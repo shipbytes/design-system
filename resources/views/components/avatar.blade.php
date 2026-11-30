@@ -20,6 +20,12 @@
      * Hides it from assistive technology instead of announcing the name twice.
      */
     'decorative' => false,
+    /**
+     * online | away | busy | offline: a dot on the corner, each its own
+     * shape as well as colour, and the word for a screen reader. Left out,
+     * the avatar renders exactly as before it existed (AvatarUnchangedTest).
+     */
+    'status' => null,
 ])
 
 @php
@@ -59,6 +65,17 @@
 
     $shape = $square ? 'rounded-control' : 'rounded-full';
 
+    $statuses = [
+        'online' => ['Online', 'bg-success'],
+        // Half full: the colour is not the only thing telling away from online.
+        'away' => ['Away', 'border-2 border-warning bg-[linear-gradient(to_top,var(--color-warning)_50%,var(--color-surface)_50%)]'],
+        // A bar across, as a no-entry sign.
+        'busy' => ['Busy', 'bg-danger before:absolute before:inset-x-[22%] before:top-1/2 before:h-[2px] before:-translate-y-1/2 before:rounded-full before:bg-surface'],
+        'offline' => ['Offline', 'border-2 border-fg-subtle bg-surface'],
+    ];
+    $status = $status !== null && isset($statuses[$status]) ? $status : null;
+    $dots = ['xs' => 'size-2', 'sm' => 'size-2.5', 'md' => 'size-3', 'lg' => 'size-3.5', 'xl' => 'size-4'];
+
     $classes = implode(' ', [
         'inline-flex shrink-0 items-center justify-center overflow-hidden',
         'bg-neutral-tint font-medium text-on-neutral-tint select-none',
@@ -67,6 +84,11 @@
     ]);
 @endphp
 
+@if ($status !== null)
+{{-- The dot sits outside the avatar's clipped box, in a wrapper, so a round
+     avatar does not cut it. --}}
+<span class="relative inline-flex shrink-0 align-middle" data-ds-status="{{ $status }}" @if ($decorative || $name === null) aria-hidden="true" @endif>
+@endif
 <span
     {{ $attributes->merge(['class' => $classes]) }}
     @if ($decorative || $name === null) aria-hidden="true" @endif
@@ -92,3 +114,8 @@
         <x-ds::icon name="user" variant="mini" size="4" class="text-fg-subtle" />
     @endif
 </span>
+@if ($status !== null)
+<span aria-hidden="true" class="absolute end-0 bottom-0 rounded-full ring-2 ring-surface {{ $dots[$size] ?? $dots['md'] }} {{ $statuses[$status][1] }}"></span>
+<span class="sr-only">{{ $statuses[$status][0] }}</span>
+</span>
+@endif
