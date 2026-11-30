@@ -12,6 +12,7 @@
  * registers nothing. The conventions are in CLAUDE.md under "The shared script".
  */
 import { anchorDirective } from './behaviours/anchor.js';
+import { audio } from './behaviours/audio.js';
 import { avatarUpload } from './behaviours/avatar-upload.js';
 import { calendar } from './behaviours/calendar.js';
 import { chart } from './behaviours/chart.js';
@@ -22,12 +23,14 @@ import { colour } from './behaviours/colour.js';
 import { commandPalette } from './behaviours/command-palette.js';
 import { contextMenu } from './behaviours/context-menu.js';
 import { confirmDialog } from './behaviours/confirm-dialog.js';
+import { dictation } from './behaviours/dictation.js';
 import { dismiss } from './behaviours/dismiss.js';
 import { hold } from './behaviours/hold.js';
 import { inlineConfirm } from './behaviours/confirm.js';
 import { inlineEdit } from './behaviours/inline-edit.js';
 import { jsonView } from './behaviours/json-view.js';
 import { kbdShortcut } from './behaviours/kbd-shortcut.js';
+import { lightbox } from './behaviours/lightbox.js';
 import { glide } from './behaviours/glide.js';
 import { hoverCard } from './behaviours/hover-card.js';
 import { mention } from './behaviours/mention.js';
@@ -58,7 +61,7 @@ import { toolbar } from './behaviours/toolbar.js';
 import { tree } from './behaviours/tree.js';
 import { treegrid } from './behaviours/treegrid.js';
 
-const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence];
+const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation];
 
 // Symbol.for, not a module-level flag. Two copies of this script, say the
 // inlined one AND a Vite import, are two separate modules with two separate

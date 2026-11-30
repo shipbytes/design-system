@@ -2475,4 +2475,88 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── batch 22: media
+     The photos and the recording are tests/Fixtures/media as data URIs, the
+     page being opened from disk. --}}
+@php
+    $docsMedia = \Shipbytes\BladeUi\Tests\Fixtures\Media::class;
+    $docsPhotos = $docsMedia::photos();
+@endphp
+<div data-shot="photo-grid" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4">
+                <x-ds::photo-grid :photos="$docsPhotos" :max="4" label="Trip" />
+                <x-ds::photo-grid :photos="array_slice($docsPhotos, 0, 4)" layout="justified" label="Trip, justified" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- Opened on its second photo by build-docs.mjs. --}}
+<div data-shot="lightbox" class="shot shot-calendar">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }} relative [transform:translateZ(0)]">
+            <div class="flex gap-2">
+                @foreach (array_slice($docsPhotos, 0, 4) as $p)
+                    <a href="{{ $p['src'] }}" x-ds-lightbox="docs-lb{{ $loop->parent->index }}" @if ($p['caption']) data-ds-lightbox-caption="{{ $p['caption'] }}" @endif @if ($loop->index === 1) data-shot-open @endif>
+                        <img src="{{ $p['src'] }}" alt="{{ $p['alt'] }}" class="size-16 rounded-control object-cover" />
+                    </a>
+                @endforeach
+            </div>
+            <x-ds::lightbox name="docs-lb{{ $loop->index }}" :thumbnails="true" :original="true" />
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="link-preview" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col items-start gap-3">
+                <x-ds::link-preview class="w-full" url="https://www.example.com/journal/harbour-mornings" title="Mornings in the harbour: a year of photographs" description="Fifty-two dawns from the same pier, one each week, and what changed." :image="$docsPhotos[0]['src']" site="The Example Journal" author="Ada Lovelace" publishedAt="2026-11-14" />
+                <div class="grid w-full grid-cols-2 items-start gap-3">
+                    <x-ds::link-preview url="https://example.org/guides/ridge" title="The ridge path, step by step" description="Six miles, two climbs, one view." :image="$docsPhotos[1]['src']" variant="card" :dismiss="true" />
+                    <div class="flex flex-col items-start gap-3">
+                        <x-ds::link-preview url="https://example.net/releases/4.2" title="Release notes for 4.2" variant="compact" />
+                        <x-ds::link-preview class="w-full" url="https://example.com" :loading="true" variant="compact" />
+                        <x-ds::link-preview url="https://example.com/gone" :failed="true" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- Played to 0:34 by build-docs.mjs, so the waveform and the transcript show where it is. --}}
+<div data-shot="audio-player" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4">
+                <div class="rounded-panel border border-border bg-surface p-4">
+                    <x-ds::audio-player :src="$docsMedia::audio()" title="Voice note from Maya" artist="Maya Patel" :duration="90" :waveform="$docsMedia::waveform()" :download="true"
+                        :cues="[['start' => 0, 'end' => 4, 'text' => 'Hi, it is Maya, about Thursday.', 'speaker' => 'Maya'], ['start' => 4, 'end' => 30, 'text' => 'The room moved to the third floor.'], ['start' => 30, 'end' => 90, 'text' => 'Call me back when you can.', 'speaker' => 'Maya']]" />
+                </div>
+                <div class="max-w-sm rounded-panel bg-surface p-2"><x-ds::audio-player :src="$docsMedia::audio()" variant="compact" label="Voice message" :duration="90" :waveform="$docsMedia::waveform(36)" /></div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- The second button drawn listening by build-docs.mjs. --}}
+<div data-shot="dictation-button" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4">
+                <div class="flex items-end gap-2">
+                    <div class="flex-1"><x-ds::input id="docs-msg-{{ $loop->index }}" name="msg" label="Message" /></div>
+                    <x-ds::dictation-button for="docs-msg-{{ $loop->index }}" variant="secondary" />
+                </div>
+                <div class="flex items-center gap-2" data-shot-listening>
+                    <x-ds::dictation-button for="docs-msg-{{ $loop->index }}" :interim="true" />
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── In situ --}}

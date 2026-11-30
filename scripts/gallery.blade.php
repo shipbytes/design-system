@@ -1747,6 +1747,127 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Media (batch 22) --}}
+@php
+    $galleryMedia = \Shipbytes\BladeUi\Tests\Fixtures\Media::class;
+    $galleryPhotos = $galleryMedia::photos();
+@endphp
+<section class="ds-spec" id="photo-grid">
+    <header class="ds-spec-head">
+        <h2>Photo grid</h2>
+        <p>Photos as tiles in a named list: equal tiles, masonry columns or justified rows, with &ldquo;+N&rdquo; past a maximum. Each tile is a link to its photo; with <code>lightbox</code> it opens large in place.</p>
+    </header>
+
+    <div class="ds-note">Columns follow the grid's own width, not the window's. A photo with no alt throws while debugging and is named by its position in production.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Grid <span>&middot; square, max 5 with +N, a lightbox with thumbnails (press a tile)</span></div>
+        <div class="max-w-xl px-4"><x-ds::photo-grid :photos="$galleryPhotos" :max="5" :lightbox="true" label="Trip" /></div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Grid ratios <span>&middot; 16:9 at four columns, gap md, unrounded</span></div>
+        <div class="px-4"><x-ds::photo-grid :photos="array_slice($galleryPhotos, 0, 4)" :columns="4" ratio="16:9" gap="md" :rounded="false" /></div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Masonry <span>&middot; each photo at its own shape, down the columns</span></div>
+        <div class="max-w-xl px-4"><x-ds::photo-grid :photos="$galleryPhotos" layout="masonry" /></div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Justified <span>&middot; rows of one height, by aspect ratio</span></div>
+        <div class="px-4"><x-ds::photo-grid :photos="$galleryPhotos" layout="justified" gap="md" /></div>
+    </div>
+</section>
+
+<section class="ds-spec" id="lightbox">
+    <header class="ds-spec-head">
+        <h2>Lightbox</h2>
+        <p>Photos one at a time over the page, in the modal's layer and always dark: arrows, swipe, Home and End; zoom by click, double tap, pinch or <kbd>+</kbd>; the thumbnail blurred while a photo loads.</p>
+    </header>
+
+    <div class="ds-note">Openers are any links marked <code>x-ds-lightbox="name"</code>. Without the script they are links to the full photo.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Own openers <span>&middot; the original link, no swipe-down to close</span></div>
+        <div class="{{ $row }} gap-2 px-4" x-data>
+            @foreach (array_slice($galleryPhotos, 0, 3) as $p)
+                <a href="{{ $p['src'] }}" x-ds-lightbox="gallery-loose" @if ($p['caption']) data-ds-lightbox-caption="{{ $p['caption'] }}" @endif class="block size-20 overflow-hidden rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                    <img src="{{ $p['src'] }}" alt="{{ $p['alt'] }}" class="size-full object-cover" />
+                </a>
+            @endforeach
+        </div>
+        <x-ds::lightbox name="gallery-loose" :original="true" :dismissible="false" />
+    </div>
+</section>
+
+<section class="ds-spec" id="link-preview">
+    <header class="ds-spec-head">
+        <h2>Link preview</h2>
+        <p>A URL as a card, from metadata the server already fetched. Only http and https become links; the whole card is one link, named by its title and domain.</p>
+    </header>
+
+    <div class="ds-note">A failed image leaves its frame and a photo icon, with no script. <code>javascript:</code> and <code>data:</code> URLs are drawn as text.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Row and card <span>&middot; favicon, site, author and date; dismiss in a composer</span></div>
+        <div class="grid gap-4 px-4 md:grid-cols-2">
+            <x-ds::link-preview url="https://www.example.com/journal/harbour-mornings" title="Mornings in the harbour: a year of photographs" description="Fifty-two dawns from the same pier, one each week, and what changed." :image="$galleryPhotos[0]['src']" site="The Example Journal" author="Ada Lovelace" publishedAt="2026-11-14" />
+            <x-ds::link-preview url="https://example.org/guides/ridge" title="The ridge path, step by step" description="Six miles, two climbs, one view." :image="$galleryPhotos[1]['src']" variant="card" site="Example Guides" :dismiss="true" />
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Compact, loading, failed, unsafe <span>&middot; a broken image keeps its frame</span></div>
+        <div class="flex flex-col items-start gap-3 px-4">
+            <x-ds::link-preview url="https://example.net/a/very/long/path" title="Release notes for 4.2" variant="compact" />
+            <x-ds::link-preview url="https://example.com" :loading="true" class="w-full max-w-md" />
+            <x-ds::link-preview url="https://example.com/gone" :failed="true" />
+            <x-ds::link-preview url="https://example.com/broken" title="An image that did not load" image="data:image/png;base64,AAAA" class="w-full max-w-md" />
+            <x-ds::link-preview url="javascript:alert(1)" title="Not a link: the URL was javascript:" variant="compact" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="audio-player">
+    <header class="ds-spec-head">
+        <h2>Audio player</h2>
+        <p>A recording with its own controls over a real audio element: a scrubber over the waveform, the time in words for a screen reader, speed, and a transcript that follows along. One plays at a time.</p>
+    </header>
+
+    <div class="ds-note">Without the script it is the browser's own player, and the transcript plain text.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Full <span>&middot; waveform, cues, download</span></div>
+        <div class="max-w-xl px-4">
+            <x-ds::audio-player :src="$galleryMedia::audio()" title="Voice note from Maya" artist="Maya Patel" :duration="90" :waveform="$galleryMedia::waveform()" :download="true"
+                :cues="[['start' => 0, 'end' => 4, 'text' => 'Hi, it is Maya, about Thursday.', 'speaker' => 'Maya'], ['start' => 4, 'end' => 30, 'text' => 'The room moved to the third floor.'], ['start' => 30, 'end' => 90, 'text' => 'Call me back when you can.']]" />
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Compact <span>&middot; for a chat bubble; with and without a waveform</span></div>
+        <div class="flex max-w-md flex-col gap-3 px-4">
+            <x-ds::audio-player :src="$galleryMedia::audio()" variant="compact" label="Voice message" :duration="90" :waveform="$galleryMedia::waveform(40)" />
+            <x-ds::audio-player :src="$galleryMedia::audio()" variant="compact" label="Call recording" :duration="90" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="dictation-button">
+    <header class="ds-spec-head">
+        <h2>Dictation button</h2>
+        <p>A microphone toggle that types what is said into a field, at its caret. Shown only where the browser has speech recognition: in Chrome, Edge and Safari, not Firefox.</p>
+    </header>
+
+    <div class="ds-note">In Chrome and Edge the audio goes to the browser maker's speech service. Escape stops it.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Beside a field <span>&middot; ghost and secondary, md and sm</span></div>
+        <div class="flex max-w-md items-end gap-2 px-4">
+            <div class="flex-1"><x-ds::input as="textarea" id="gallery-dictate" name="gallery-dictate" label="Message" /></div>
+            <x-ds::dictation-button for="gallery-dictate" />
+            <x-ds::dictation-button for="gallery-dictate" size="sm" variant="secondary" />
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Progress --}}
 <section class="ds-spec" id="progress">
     <header class="ds-spec-head">

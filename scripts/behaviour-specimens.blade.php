@@ -1478,6 +1478,58 @@
         ]" />
     </div>
 
+    {{-- ── batch 22: photo grid and lightbox (dsLightbox, x-ds-lightbox),
+         link preview, audio player (dsAudio), dictation button (dsDictation,
+         on the stub SpeechRecognition below: headless Chromium has none
+         that works). Media from http://localhost/_media/, which the suite
+         serves from tests/Fixtures/media and can hold back or fail. Every
+         id here starts b22-. --}}
+    @php
+        $b22Media = \Shipbytes\BladeUi\Tests\Fixtures\Media::class;
+        $b22Base = 'http://localhost/_media/';
+    @endphp
+    <script>
+        window.b22Speech = { made: [] };
+        window.SpeechRecognition = class {
+            constructor() { window.b22Speech.made.push(this); window.b22Speech.last = this; }
+            start() { this.started = true; setTimeout(() => this.onstart?.(), 0); }
+            stop() { this.stopped = true; setTimeout(() => this.onend?.(), 0); }
+            abort() { this.stop(); }
+            say(text, final) { const result = [{ transcript: text }]; result.isFinal = final; this.onresult?.({ resultIndex: 0, results: [result] }); }
+            fail(error) { this.onerror?.({ error }); this.onend?.(); }
+        };
+    </script>
+    <div id="b22" class="mt-6 flex w-[640px] flex-col gap-6" x-data="{ b22log: [] }"
+        x-on:dismiss="b22log.push('dismiss')"
+        x-on:play="b22log.push('play:' + $event.target.id)" x-on:pause="b22log.push('pause:' + $event.target.id)" x-on:ended="b22log.push('ended:' + $event.target.id)"
+        x-on:timeupdate="b22log.push('time:' + $event.target.id)"
+        x-on:start="b22log.push('start:' + $event.target.id)" x-on:end="b22log.push('end:' + $event.target.id)"
+        x-on:result="b22log.push('result:' + $event.detail.text + ':' + $event.detail.final)" x-on:error="b22log.push('error:' + $event.detail.error)">
+        <button type="button" id="b22-before">before the grid</button>
+        <x-ds::photo-grid id="b22-pg" :photos="$b22Media::photos($b22Base)" :max="4" :lightbox="true" label="Trip" />
+
+        <div class="flex items-center gap-3">
+            <a id="b22-open-a" href="{{ $b22Base }}harbour.svg?loose" x-ds-lightbox="b22-loose" data-ds-lightbox-caption="Loose one"><img src="{{ $b22Base }}harbour.svg?thumb" alt="Harbour, on its own" width="80" height="53" /></a>
+            <a id="b22-open-b" href="{{ $b22Base }}flaky.svg" x-ds-lightbox="b22-loose" data-ds-lightbox-alt="The flaky one">Flaky photo</a>
+            <a id="b22-open-none" href="#b22-followed" x-ds-lightbox="b22-nobox">No lightbox of this name</a>
+        </div>
+        <x-ds::lightbox name="b22-loose" :original="true" />
+
+        <x-ds::link-preview id="b22-lp" url="https://example.com/post" title="A post" description="About things." site="Example" :dismiss="true" />
+        <x-ds::link-preview id="b22-lp-bad" url="javascript:alert(1)" title="Not a link" />
+
+        <x-ds::audio-player id="b22-ap" :src="$b22Base.'silence.ogg'" title="Voice note" artist="Maya Patel" :waveform="$b22Media::waveform(40)" :download="true"
+            :cues="[['start' => 0, 'end' => 4, 'text' => 'Hello, it is Maya.', 'speaker' => 'Maya'], ['start' => 4, 'end' => 40, 'text' => 'About Thursday.'], ['start' => 40, 'end' => 90, 'text' => 'Call me back.']]" />
+        <x-ds::audio-player id="b22-ap2" :src="$b22Base.'silence.ogg?2'" variant="compact" label="Second" />
+        <x-ds::audio-player id="b22-ap3" :src="$b22Base.'silence.ogg?3'" variant="compact" label="Third" :independent="true" />
+        <x-ds::audio-player id="b22-ap-bad" :src="$b22Base.'missing.ogg'" variant="compact" label="Missing" preload="auto" />
+
+        <textarea id="b22-notes" class="border">Dear Sam,</textarea>
+        <x-ds::dictation-button id="b22-dict" for="b22-notes" lang="en-GB" :interim="true" :timeout="400" />
+        <x-ds::dictation-button id="b22-dict-only" label="Dictate a search" />
+    </div>
+    <!-- /b22 -->
+
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}
     <div class="mt-6" x-data="{ mnModal: false }">
