@@ -53,6 +53,25 @@ neighbours; CSS `:first-child`, `:last-child` and `:only-child` decide.
 Inside a group the same holds within the group, so the rail breaks at each
 heading, as the time it marks does.
 
+`rail="dashed"` draws an item's piece as a dashed `border-border-strong`
+line on the same 1px box, for what has not happened yet (ds::agent-timeline
+dashes its pending, running and waiting rows). A step stronger than the solid
+`bg-border`, so its gaps do not fade it out.
+
+## Added for the agent timeline (batch 23)
+
+Three options, each changing nothing when left out (`TimelineUnchangedTest`
+holds an item without them byte for byte to the output before they existed):
+
+| | |
+|---|---|
+| `rail` | `solid` or `dashed`, above. |
+| `marker` slot | Replaces what is drawn inside the marker, keeping its ring cut out of the rail. ds::agent-timeline puts a pulsing loader there for a running row. |
+| `collapsible`, `open` | With a body or actions: the title line becomes a native `details` element's summary (spans, a chevron, no link, since a summary is itself the control), and the body and actions open under it. `x-ds-keep-toggle`, an enhancement, keeps the reader's choice over a re-render. |
+
+`title` may also be passed as a named slot, which ds::agent-timeline uses to
+put an actor and a duration in the title line.
+
 ## Time
 
 | `time` | Shown | `<time datetime>` |

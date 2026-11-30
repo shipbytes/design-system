@@ -63,11 +63,21 @@ Grouped, and dense for a side panel:
 | `icon` | string | — | A Heroicon for the marker. |
 | `tone` | `neutral` `accent` `success` `warning` `danger` | `neutral` | The marker's colour. |
 | `avatar` | string or array | — | A person as the marker: a name, or [avatar's](avatar.md) props (`['name' => …, 'src' => …]`). |
+| `rail` | `solid` `dashed` | `solid` | This item's piece of the rail. Dashed for what has not happened yet. |
+| `collapsible` | bool | `false` | With a body or actions: the title line becomes a native disclosure, and the body opens under it. The title is not a link then. |
+| `open` | bool | `false` | With `collapsible`: open on first paint. |
 
 | Slot | What it does |
 |---|---|
 | default | The body, under the title. Long words and URLs wrap. |
 | `actions` | Buttons or links under the body. |
+| `title` | The title line as markup, in place of the `title` prop. |
+| `marker` | What is drawn inside the marker, in place of the avatar, icon or dot. |
+
+A `collapsible` item's disclosure keeps the reader's open or closed when a
+host re-renders it, with Alpine and the package's script; without them it
+opens and closes natively and a re-render sets it as the server says. The
+[agent timeline](agent-timeline.md) is built on these.
 
 The marker is the avatar if there is one, otherwise the icon, otherwise a dot.
 

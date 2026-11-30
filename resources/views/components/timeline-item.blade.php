@@ -15,6 +15,12 @@
     'tone' => 'neutral',
     /** A person as the marker: their name, or ds::avatar's props as an array (['name' => …, 'src' => …]). */
     'avatar' => null,
+    /** solid | dashed: this item's piece of the rail. Dashed for what has not happened yet. */
+    'rail' => 'solid',
+    /** The title line becomes a native disclosure, and the body and actions open under it. */
+    'collapsible' => false,
+    /** With `collapsible`: open on first paint. */
+    'open' => false,
 ])
 
 @use('Illuminate\Support\Carbon')
@@ -77,6 +83,12 @@
     ];
 
     $hasBody = trim((string) $slot) !== '';
+
+    // Literal, for the scanner. A dashed piece is a border on the same 1px
+    // box, a step stronger so its gaps do not fade it out.
+    $railLine = $rail === 'dashed' ? 'border-l border-dashed border-border-strong' : 'bg-border';
+    $hasTitle = $title !== null && trim((string) $title) !== '';
+    $fold = $collapsible && ($hasBody || isset($actions));
 @endphp
 
 {{--
@@ -89,13 +101,15 @@
     a ring of the background, the same --ds-timeline-bg a group's heading uses.
 --}}
 <li {{ $attributes->class(['group/item relative flex gap-3 pb-6 last:pb-0 group-data-dense/timeline:gap-2.5 group-data-dense/timeline:pb-4 group-data-dense/timeline:last:pb-0']) }}>
-    <span aria-hidden="true" class="absolute bottom-0 left-4 top-0 -ml-px w-px bg-border group-first/item:top-4 group-last/item:bottom-auto group-last/item:h-4 group-only/item:hidden group-data-dense/timeline:left-3 group-data-dense/timeline:group-first/item:top-3 group-data-dense/timeline:group-last/item:h-3"></span>
+    <span aria-hidden="true" class="absolute bottom-0 left-4 top-0 -ml-px w-px {{ $railLine }} group-first/item:top-4 group-last/item:bottom-auto group-last/item:h-4 group-only/item:hidden group-data-dense/timeline:left-3 group-data-dense/timeline:group-first/item:top-3 group-data-dense/timeline:group-last/item:h-3"></span>
 
     <span aria-hidden="true" @class([
         'relative flex size-8 shrink-0 items-center justify-center group-data-dense/timeline:size-6',
-        'rounded-full bg-(--ds-timeline-bg,var(--color-surface)) ring-4 ring-(--ds-timeline-bg,var(--color-surface))' => $person || $icon,
+        'rounded-full bg-(--ds-timeline-bg,var(--color-surface)) ring-4 ring-(--ds-timeline-bg,var(--color-surface))' => $person || $icon || isset($marker),
     ])>
-        @if ($person)
+        @isset($marker)
+            {{ $marker }}
+        @elseif ($person)
             <x-ds::avatar :src="$person['src'] ?? null" :name="$person['name'] ?? null" size="sm" :square="(bool) ($person['square'] ?? false)" :decorative="true" class="group-data-dense/timeline:size-6 group-data-dense/timeline:text-[0.625rem]" />
         @elseif ($icon)
             <span class="flex size-full items-center justify-center rounded-full {{ $tints[$tone] }}">
@@ -103,10 +117,40 @@
             </span>
         @else
             <span class="size-2.5 rounded-full ring-4 ring-(--ds-timeline-bg,var(--color-surface)) {{ $dots[$tone] }} group-data-dense/timeline:size-2"></span>
-        @endif
+        @endisset
     </span>
 
     <div class="min-w-0 flex-1 pt-1.5 group-data-dense/timeline:pt-0.5">
+@if ($fold)
+            {{-- The title line as a native disclosure's summary: it opens with
+                 no script and find-in-page opens it. Spans, because a summary
+                 holds phrasing content; no link, because a summary is itself
+                 the control. x-ds-keep-toggle, an enhancement, keeps the
+                 reader's choice when the host re-renders the item. --}}
+            <details class="group/entry" x-data x-ds-keep-toggle @if ($open) open @endif>
+                <summary class="-mx-1 -my-0.5 flex cursor-pointer list-none items-baseline gap-x-3 rounded-chip px-1 py-0.5 hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter">
+                    <span class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        @if ($hasTitle)
+                            <span class="min-w-0 text-body font-medium text-fg wrap-break-word">{{ $title }}</span>
+                        @endif
+                        @if ($when)
+                            @if ($when['datetime'] !== null && $when['datetime'] !== '')
+                                <time datetime="{{ $when['datetime'] }}" @if ($when['title']) title="{{ $when['title'] }}" @endif class="shrink-0 text-meta tabular-nums text-fg-muted">{{ $when['text'] }}</time>
+                            @else
+                                <span class="shrink-0 text-meta tabular-nums text-fg-muted">{{ $when['text'] }}</span>
+                            @endif
+                        @endif
+                    </span>
+                    <x-ds::icon name="chevron-down" variant="mini" size="4" class="shrink-0 self-center text-fg-muted group-open/entry:rotate-180 motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter" />
+                </summary>
+                @if ($hasBody)
+                    <div class="mt-1 text-body text-fg-muted wrap-break-word">{{ $slot }}</div>
+                @endif
+                @isset($actions)
+                    <div class="mt-2 flex flex-wrap items-center gap-2">{{ $actions }}</div>
+                @endisset
+            </details>
+@else
         @if ($title !== null && trim((string) $title) !== '' || $when)
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 @if ($title !== null && trim((string) $title) !== '')
@@ -135,5 +179,6 @@
         @isset($actions)
             <div class="mt-2 flex flex-wrap items-center gap-2">{{ $actions }}</div>
         @endisset
+@endif
     </div>
 </li>
