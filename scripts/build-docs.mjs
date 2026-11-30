@@ -640,9 +640,22 @@ const lowContrast = await tab.evaluate(() => {
         if (el.closest('[aria-disabled="true"], [disabled], :disabled')) continue;
 
         const bg = ground(el);
-        const fg = over(rgba(style.color), bg);
-        const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
-        const ratio = (hi + 0.05) / (lo + 0.05);
+
+        /*
+          Text painted by its own background, clipped to the glyphs (the
+          shimmer), has a transparent colour and is read in the colours of
+          that gradient. Each colour in it is measured and the weakest is the
+          one held to the line, since the band passes over all of them.
+        */
+        let colours = [style.color];
+        if ((style.backgroundClip === 'text' || style.webkitBackgroundClip === 'text') && rgba(style.color)[3] === 0) {
+            colours = style.backgroundImage.match(/(?:rgba?|hsla?|oklch|oklab|lch|lab|color)\([^()]*\)/g) ?? colours;
+        }
+        const ratio = Math.min(...colours.map((colour) => {
+            const fg = over(rgba(colour), bg);
+            const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+            return (hi + 0.05) / (lo + 0.05);
+        }));
 
         // 3.0 for large text, per WCAG: 24px, or 18.66px at 700+.
         const px = parseFloat(style.fontSize);
