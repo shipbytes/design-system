@@ -540,6 +540,30 @@ const themeCss = `${banner('Tailwind CSS v4 theme, mapping the tokens onto utili
 }
 
 /*
+  ds::metric-ticker's \`marquee\`: a track holding the items twice, moved
+  half its width, so the copy lands exactly where the original started and
+  the loop has no seam. Toward the start of the line, so the right on a
+  right-to-left page. Its period grows with the items (--ds-marquee-items,
+  set by the view), so it reads at the same pace however many there are.
+  Written behind motion-safe: in the view, which also swaps the whole thing
+  for a plain scrolling row under reduced motion (WCAG 2.2.2), and pauses it
+  on hover, on focus and from its pause button.
+*/
+@utility marquee {
+  --ds-marquee-to: -50%;
+  animation: ds-marquee calc(var(--ds-marquee-items, 4) * 5s) linear infinite;
+
+  &:dir(rtl) {
+    --ds-marquee-to: 50%;
+  }
+}
+
+@keyframes ds-marquee {
+  from { translate: 0 0; }
+  to { translate: var(--ds-marquee-to) 0; }
+}
+
+/*
   ds::checklist-item's summary draws its own chevron. list-none removes the
   browser's triangle everywhere but Safari, which keeps it as a
   pseudo-element that no utility reaches.

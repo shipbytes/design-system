@@ -16,11 +16,18 @@
      * affects people who are not in the room.
      */
     'countUp' => true,
+    /**
+     * Draw the number with ds::counter, whose digits roll when a re-render
+     * (a Livewire morph) changes it; with `countUp`, it rolls up from zero
+     * the first time it is scrolled into view, in place of the count-up.
+     * Left out, the tile renders exactly as before it existed.
+     */
+    'roll' => false,
 ])
 
 @php
     $numeric = is_numeric(str_replace(',', '', (string) $value));
-    $animate = $countUp && $numeric;
+    $animate = $countUp && $numeric && ! $roll;
     $target = $numeric ? (float) str_replace(',', '', (string) $value) : null;
 
     // Group thousands server-side. The count-up finishes with toLocaleString,
@@ -60,6 +67,11 @@
     ]);
 
     $tag = $href ? 'a' : 'div';
+
+    // The counter reads the number as the tile shows it: grouped, with as
+    // many decimals as it was given.
+    $rolls = $roll && $numeric;
+    $decimals = $rolls && str_contains((string) $value, '.') ? strlen(substr(strrchr((string) $value, '.'), 1)) : 0;
 @endphp
 
 <{{ $tag }} {{ $attributes->merge(['class' => $classes, 'href' => $href])->filter(fn ($v) => $v !== null) }}>
@@ -73,7 +85,7 @@
         @if ($animate)
             data-count-up="{{ $target }}"
         @endif
-    >{{ $display }}</div>
+    >@if ($rolls)<x-ds::counter :value="$target" :format="['decimals' => $decimals]" :animateIn="(bool) $countUp" />@else{{ $display }}@endif</div>
 
     @if ($delta !== null)
         <div class="mt-2 flex items-center gap-2 text-body">

@@ -54,6 +54,16 @@ Alpine — the component is presentation only, and a count-up should not decide
 which JavaScript framework the host application runs. React and Vue
 implementations do this their own way; the contract is only *what* happens.
 
+## Roll
+
+`roll` draws the value as `ds::counter` (format: the tile's decimals), whose
+digits roll to a new value when a re-render changes it: a tile kept current by
+a poll. With `countUp` too, the counter's `animateIn` replaces the stacked
+count-up script, so one number never has two animations. The roll is the
+counter's enhancement (`x-ds-roll`): without the script the new number simply
+arrives. Without `roll` the markup is byte-for-byte as before
+(tests/StatTileUnchangedTest.php).
+
 ## Interactive tiles
 
 A tile that drills down is an `<a>` and gets a hover state: border to `fg/20`,
