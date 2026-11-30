@@ -84,6 +84,14 @@ src/              the service provider
                                 tree drawn as one string from
                                 partials/json.php, against a breadth-first
                                 node budget (JsonTest)
+  Support/Url.php               a URL read as link-preview and the source
+                                cards do: only http(s) with a host is a
+                                link; pictures may also be paths or data:image
+  Support/Moment.php            a time for timeline-item and agent-handoff:
+                                formatted, relative with the full date as
+                                title, or shown as written
+  Support/ProviderState.php     provider-status's status set: synonyms,
+                                marks, tones, and the worst-of summary
 config/           blade-ui.php — icon aliases, default icon size
 resources/views/  the Blade components + the two pagination views and
                   their two Livewire variants
@@ -783,17 +791,17 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 146 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 157 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
-accordion, accordion-item, activity-heatmap, activity-rings, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
+accordion, accordion-item, activity-heatmap, activity-rings, agent-handoff, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, api-key-field, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
-button-group, checklist, checklist-item, chip-group, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
-context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, hold-button, hover-card, icon, icon-swap,
+button-group, checklist, checklist-item, chip-group, citation, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
+context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
 inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,
 nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input, photo-grid,
-popover, presence-stack, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating, reasoning,
-scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, sparkline, split, split-bar, split-pane, stat-tile,
+popover, presence-stack, progress, provider-keys, provider-status, provider-status-item, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating, reasoning, response-feedback,
+scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, source-card, sources, sparkline, split, split-bar, split-pane, starter-prompts, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
 tab-panel, table, table-cell, table-row, tabs, tag-input, team-switcher, theme-switcher,
 time-picker, timeline, timeline-group, timeline-item,
@@ -901,7 +909,11 @@ photo-grid's `lightbox` (renders one), audio-player (`dsAudio`; without the
 script the native `<audio controls>`), dictation-button (`dsDictation`;
 hidden until the script finds speech recognition) and link-preview's
 `dismiss` (`dsDismiss`, the announcement bar's). photo-grid and link-preview
-are otherwise plain Blade and CSS. metric-ticker is plain Blade and
+are otherwise plain Blade and CSS. Batch 24: response-feedback without an
+`action` (`dsFeedback`, on `dsToolbar` and copy-button's `dsClipboard`),
+starter-prompts' `for` and `select` (`x-ds-prompt`, an enhancement, so in
+`ENHANCEMENTS`), citation's preview (`dsHoverCard`) and api-key-field's
+reveal (`dsPassword`) and Remove (`dsConfirm`). metric-ticker is plain Blade and
 CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
 shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
@@ -926,6 +938,28 @@ tool-call's copy is json-viewer's and code-block's. Stick-to-bottom is
 `data-ds-folded` in PHP (rows stay in place for Livewire's loop markers).
 timeline-item gained `rail`, a `marker` slot and `collapsible`/`open` under
 the unchanged-output rule (tests/TimelineUnchangedTest.php).
+Batch 24 (chat building blocks): starter-prompts, sources (with source-card
+and citation), response-feedback, agent-handoff, generation-stats,
+api-key-field (with provider-keys) and provider-status (with
+provider-status-item) are host-driven and render their state in PHP.
+starter-prompts is links or submit buttons; `x-ds-prompt` (an enhancement
+in `ENHANCEMENTS`, behaviours/prompt.js) adds a cancelable `select` and fills
+the field named by `for` with a native `input` Event. response-feedback is
+a form when given `action` and posts natively; `dsFeedback`
+(behaviours/feedback.js) dispatches a cancelable `feedback` and, when nobody
+posts, draws the pressed state, the follow-up and the thanks. Its follow-up
+is an in-flow `details`, not a popover, so one set of fields posts with the
+rating. citation is a ds::hover-card around a link to its card's anchor.
+generation-stats' popover is a native `details` with inline Alpine
+light-dismiss and `x-ds-anchor` as an enhancement. api-key-field refuses a
+`value`, renders only the host's masked `hint`, and puts a hidden default
+submit (intent=save) first so Enter never presses Remove (measured: the
+first submit in tree order wins). provider-status's statuses are
+Support\ProviderState; its pill holds the only live region, with the
+overall state's words only. Support\Url (link-preview's URL rules) and
+Support\Moment (timeline-item's time) were extracted with output
+unchanged. ds::toolbar gained a `ghost` variant and ds::input a
+`revealLabel`, both additive.
 `<x-ds::theme-script />` is a class component like
 `ds::scripts`, plain inline JavaScript with no Alpine and no script. segmented-control
 uses `x-ds-glide` as an enhancement only, and dropdown, select, combobox
