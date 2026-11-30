@@ -30,6 +30,7 @@ Covers `toolbar-button` and `toolbar-separator`.
 |---|---|
 | `muted` (default) | `bg-fg/5`, no border: a tray within the page |
 | `floating` | `bg-surface border-border shadow-overlay`: a tray over content |
+| `ghost` | no fill, a transparent border, no padding: buttons in a row under content (ds::response-feedback) |
 
 ## Sizes
 
@@ -76,7 +77,7 @@ holding still over gaps and disabled items, hides on `pointerleave`, follows
 ## Choices and why
 
 - **Named toolbar,** not floating-button-group: it is the ARIA role, and
-  "floating" is only one of its two looks.
+  "floating" is only one of its looks.
 - **`pressed` is rendered, not managed.** A toolbar button's pressed state is
   the host's (is this post starred?), so the host flips it. Toggles that own
   their state are `ds::toggle-group`, which may sit inside.
