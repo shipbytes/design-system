@@ -3941,6 +3941,101 @@ const __ds_behaviours_dismiss = (() => {
     return { dismiss };
 })();
 
+// behaviours/feedback.js
+const __ds_behaviours_feedback = (() => {
+    /*
+     * dsFeedback: thumbs up or down on an answer, and the follow-up a thumbs
+     * down opens, behind ds::response-feedback.
+     *
+     *   x-data="dsFeedback"   on the component's root: a form when the host
+     *                         gave an `action`, a plain element when it did not
+     *
+     * The markup is the component's, rendered complete by PHP: the two choices
+     * are submit buttons marked data-ds-feedback-choice ("up", "down") with
+     * aria-pressed, each posting its value, or nothing ('') when it is the one
+     * pressed, so a second press clears; the follow-up is a details element
+     * marked data-ds-feedback-more holding the reasons (checkboxes), the
+     * comment (a textarea) and a Send button marked data-ds-feedback-send,
+     * which posts the down again with them; the thanks is a
+     * polite status marked data-ds-feedback-thanks. With no script that is a
+     * working form.
+     *
+     * A press on a choice or on Send dispatches `feedback` from the root,
+     * bubbling and cancelable, with { value, reasons, comment }. Then:
+     *
+     *   - in a form with an action, unless the host cancelled the event, the
+     *     form posts as it would without the script, and the server's next
+     *     page draws the result;
+     *   - otherwise the press is the host's to save (Livewire, an Alpine
+     *     listener) and this draws it here: the pressed choice, the follow-up
+     *     open under a thumbs down, the thanks once the choice is final.
+     *
+     * The scope exposes nothing but Alpine's own init and destroy.
+     */
+    function feedback(Alpine) {
+        Alpine.data('dsFeedback', () => {
+            let teardown = null;
+
+            return {
+                init() {
+                    teardown = wire(this.$el);
+                },
+
+                destroy() {
+                    teardown?.();
+                },
+            };
+        });
+    }
+
+    function wire(root) {
+        const own = (el) => el.closest('[data-ds-feedback]') === root;
+        const all = (selector) => [...root.querySelectorAll(selector)].filter(own);
+        const more = all('[data-ds-feedback-more]')[0] ?? null;
+        const thanks = all('[data-ds-feedback-thanks]')[0] ?? null;
+        const posts = root.tagName === 'FORM' && root.hasAttribute('action');
+
+        function draw(value, sent) {
+            for (const choice of all('[data-ds-feedback-choice]')) {
+                const on = choice.dataset.dsFeedbackChoice === value;
+                choice.setAttribute('aria-pressed', on ? 'true' : 'false');
+                choice.value = on ? '' : choice.dataset.dsFeedbackChoice;
+            }
+            const asking = Boolean(more) && value === 'down' && !sent;
+            if (more) {
+                more.hidden = !asking;
+                more.open = asking;
+            }
+            if (thanks) thanks.textContent = value !== '' && !asking ? thanks.dataset.dsFeedbackThanks : '';
+        }
+
+        function onClick(event) {
+            const button = event.target.closest('[data-ds-feedback-choice], [data-ds-feedback-send]');
+            if (!button || !own(button) || button.disabled) return;
+
+            const send = button.hasAttribute('data-ds-feedback-send');
+            const value = send ? 'down' : button.value;
+            const detail = {
+                value,
+                reasons: send && more ? [...more.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value) : [],
+                comment: send && more ? (more.querySelector('textarea')?.value ?? '') : '',
+            };
+
+            const go = root.dispatchEvent(new CustomEvent('feedback', { bubbles: true, cancelable: true, detail }));
+            if (go && posts) return;
+
+            event.preventDefault();
+            draw(value, send);
+        }
+
+        root.addEventListener('click', onClick);
+
+        return () => root.removeEventListener('click', onClick);
+    }
+
+    return { feedback };
+})();
+
 // behaviours/hold.js
 const __ds_behaviours_hold = (() => {
     /*
@@ -8504,6 +8599,69 @@ const __ds_behaviours_presence = (() => {
     return { presence };
 })();
 
+// behaviours/prompt.js
+const __ds_behaviours_prompt = (() => {
+    /*
+     * x-ds-prompt: a suggested prompt goes into the reader's message field,
+     * behind ds::starter-prompts.
+     *
+     *   x-data x-ds-prompt="message"   on the list; "message" is the id of the
+     *                                  field to fill, or empty for none
+     *
+     * Each suggestion is marked data-ds-prompt with its full text. A press:
+     *
+     *   - dispatches `select` from the suggestion, bubbling and cancelable,
+     *     with { prompt } as its detail;
+     *   - if the host cancelled it, the press does nothing more (a Livewire
+     *     host that sends the prompt itself);
+     *   - else, with a field to fill, writes the prompt into it, dispatches a
+     *     native `input` (an Event, not a CustomEvent: x-model and wire:model
+     *     take a CustomEvent's detail as the value), focuses it with the caret
+     *     at the end, and stops the link or the submit;
+     *   - else leaves the link or the submit to do what it does.
+     *
+     * An ENHANCEMENT (test-js.mjs): without it each suggestion is a link or a
+     * submit button posting `name=prompt` in the host's form. It exposes
+     * nothing.
+     */
+    function prompt(Alpine) {
+        Alpine.directive('ds-prompt', (el, { expression }, { cleanup }) => {
+            const target = (expression || '').trim();
+
+            const onClick = (event) => {
+                const item = event.target.closest('[data-ds-prompt]');
+                if (!item || !el.contains(item)) return;
+                const text = item.getAttribute('data-ds-prompt') ?? '';
+
+                const chosen = item.dispatchEvent(new CustomEvent('select', { bubbles: true, cancelable: true, detail: { prompt: text } }));
+                if (!chosen) {
+                    event.preventDefault();
+                    return;
+                }
+
+                const field = target ? document.getElementById(target) : null;
+                if (!field || !('value' in field)) return;
+
+                event.preventDefault();
+                field.value = text;
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                field.focus();
+                // Not every field type has a caret (email, number throw).
+                try {
+                    field.setSelectionRange(text.length, text.length);
+                } catch {
+                    // The value is in; where the caret sits is a nicety.
+                }
+            };
+
+            el.addEventListener('click', onClick);
+            cleanup(() => el.removeEventListener('click', onClick));
+        });
+    }
+
+    return { prompt };
+})();
+
 // behaviours/pull-refresh.js
 const __ds_behaviours_pull_refresh = (() => {
     /*
@@ -12422,6 +12580,7 @@ const __ds_blade_ui = (() => {
     const { confirmDialog } = __ds_behaviours_confirm_dialog;
     const { dictation } = __ds_behaviours_dictation;
     const { dismiss } = __ds_behaviours_dismiss;
+    const { feedback } = __ds_behaviours_feedback;
     const { hold } = __ds_behaviours_hold;
     const { inlineConfirm } = __ds_behaviours_confirm;
     const { inlineEdit } = __ds_behaviours_inline_edit;
@@ -12439,6 +12598,7 @@ const __ds_blade_ui = (() => {
     const { phoneInput } = __ds_behaviours_phone_input;
     const { popover } = __ds_behaviours_popover;
     const { presence } = __ds_behaviours_presence;
+    const { prompt } = __ds_behaviours_prompt;
     const { pullRefresh } = __ds_behaviours_pull_refresh;
     const { roll } = __ds_behaviours_roll;
     const { scrollShadows } = __ds_behaviours_scroll_shadows;
@@ -12459,7 +12619,7 @@ const __ds_blade_ui = (() => {
     const { tree } = __ds_behaviours_tree;
     const { treegrid } = __ds_behaviours_treegrid;
 
-    const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle];
+    const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback];
 
     // Symbol.for, not a module-level flag. Two copies of this script, say the
     // inlined one AND a Vite import, are two separate modules with two separate
