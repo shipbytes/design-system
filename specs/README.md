@@ -29,8 +29,8 @@ independent implementations the same component rather than three lookalikes.
 | [button.md](button.md) | Button, icon button, the FAB |
 | [input.md](input.md) | Input, select, textarea, the two-layer construction, `reveal` and `clearable` |
 | [panel.md](panel.md) | Bordered card, header, action, divided rows, `collapsible` |
-| [stat-tile.md](stat-tile.md) | Metric tile, delta, caption |
-| [table.md](table.md) | Table, row, cell, alignment and density |
+| [stat-tile.md](stat-tile.md) | Metric tile, delta, caption, the counter roll |
+| [table.md](table.md) | Table, row, cell, alignment and density, the tree table (treegrid) |
 | [nav-item.md](nav-item.md) | Sidebar item, active state, collapsed state, chip |
 | [sheet.md](sheet.md) | Mobile sheet, rows, the three tones, snap points and drag |
 | [modal.md](modal.md) | Modal, sizes, the focus contract |
@@ -52,7 +52,7 @@ independent implementations the same component rather than three lookalikes.
 | [tabs.md](tabs.md) | Tabs, panels, and tablist vs navigation |
 | [tooltip.md](tooltip.md) | Tip, placement, and why it is never the only copy |
 | [toast.md](toast.md) | Toast, the always-rendered region, the undo toast's countdown, events and keyboard |
-| [avatar.md](avatar.md) | Image, initials, round and square |
+| [avatar.md](avatar.md) | Image, initials, round and square, the status dot |
 | [breadcrumb.md](breadcrumb.md) | Path, separators, the current page |
 | [empty-state.md](empty-state.md) | Nothing here, and what to say about it |
 | [skeleton.md](skeleton.md) | Loading placeholder, and who announces it; the shimmer band |
@@ -124,6 +124,9 @@ independent implementations the same component rather than three lookalikes.
 | [team-switcher.md](team-switcher.md) | A popover listbox over a no-script select or links, ranked search, the change event x-model can read |
 | [tree.md](tree.md) | Navigation, single and checkbox trees, structure counted in PHP, the keyboard model |
 | [filter-bar.md](filter-bar.md) | Search, controls and chips as layout, the collapsible fold rendered once, filter-chip |
+| [json-viewer.md](json-viewer.md) | Native details drawn in PHP, the breadth-first node budget, stubs, the path and value a node copies |
+| [presence-stack.md](presence-stack.md) | Avatar status shapes, faces with tooltips, the ghost that fades out, wire:key, announcing |
+| [metric-ticker.md](metric-ticker.md) | Counters with chips and sparklines; wrap, scroll and a pausable marquee that stands still under reduced motion |
 | [code-block.md](code-block.md) | Chrome without a highlighter, the token colours, the indentation trap, lines that copy |
 | [scroll-area.md](scroll-area.md) | Native scrolling, scroll-driven edge shadows with a script fallback, when the region is a Tab stop |
 | [kbd.md](kbd.md) | A key sized by its text, and combinations |

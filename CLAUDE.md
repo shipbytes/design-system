@@ -76,6 +76,14 @@ src/              the service provider
                                 picker draw: dates as Y-m-d strings, weeks,
                                 ISO weeks, presets, the cells' state;
                                 mirrored by shared/dates.js (dates.json)
+  Support/TreeGrid.php          a tree table's structure written into its
+                                rendered rows (setsize/posinset, the stop,
+                                data-ds-row-hidden; throws on a bad tree),
+                                and the first cell's toggle (TreeGridTest)
+  Support/Json.php              ds::json-viewer: normalise, decode, and the
+                                tree drawn as one string from
+                                partials/json.php, against a breadth-first
+                                node budget (JsonTest)
 config/           blade-ui.php — icon aliases, default icon size
 resources/views/  the Blade components + the two pagination views and
                   their two Livewire variants
@@ -136,6 +144,11 @@ resources/views/  the Blade components + the two pagination views and
   partials/panel-collapsible.blade.php  ds::panel with `collapsible`: a
                                 partial so the panel without it stays byte for
                                 byte 1.x (PanelUnchangedTest)
+  partials/json.php             the JSON viewer recipe, read through
+                                Support\Json::recipe()
+  partials/treegrid-toggle.blade.php  a tree table row's indent and chevron
+  partials/metric-ticker-items.blade.php  a metric ticker's items, drawn
+                                twice for a marquee
   partials/calendar-grid.blade.php  the month grid of ds::calendar and the
                                 date picker's popover: six rows a month, the
                                 cells dsCalendar rewrites in place
@@ -158,7 +171,10 @@ resources/js/     the shared script's source: plain ES modules, hand-edited
                     release, slop, axis lock, capture once it moves,
                     velocity, the click after a drag dropped — split,
                     sortable, the sheet, swipe actions and pull to refresh
-                    all drag through it)
+                    all drag through it; tree-nav.js: the tree keys,
+                    roving stop and type-ahead dsTree, dsTreegrid and
+                    x-ds-json share; copy.js: the clipboard write with its
+                    fallback, dsClipboard's and x-ds-json's)
                   (export-ignored: consumers get dist/, not the modules)
 
 tokens/           DTCG source. Edited by hand, like resources/js/.
@@ -765,16 +781,16 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 130 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 133 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, alert, announcement-bar, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
 button-group, checklist, checklist-item, chip-group, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
 context-menu, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, hold-button, hover-card, icon, icon-swap,
-inline-edit, input, kbd, line-chart, loader, mention-input, modal, money-input,
+inline-edit, input, json-viewer, kbd, line-chart, loader, mention-input, metric-ticker, modal, money-input,
 nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input,
-popover, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating,
+popover, presence-stack, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating,
 scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, sparkline, split, split-bar, split-pane, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
 tab-panel, table, table-cell, table-row, tabs, tag-input, team-switcher, theme-switcher,
@@ -798,7 +814,7 @@ command-group and command-item), sortable-list (with sortable-item), split
 (with split-pane), swap-button, team-switcher, money-input, phone-input,
 shortcut-input, mention-input, color-picker (but not with `presetsOnly`, native
 radios), swipe-actions (with swipe-action), pull-refresh, user-menu (a
-dropdown), sub-nav —
+dropdown), presence-stack (its tooltips and the "+K" popover), sub-nav —
 always (sub-nav only to toggle: its open state is rendered from PHP; tree's
 structure, selection and open folders are rendered from PHP too). Plus ONE optional prop each on
 checkbox (`indeterminate`), nav-item (`collapsedWhen`),
@@ -811,7 +827,8 @@ and `actionLabel`, inline Alpine: the timer is the countdown bar's CSS
 animation, ended on `animationend`), THREE on input (`reveal`, `clearable`, and `expanding`, whose
 opening is CSS and whose Escape and `shortcut` are the script's), kbd's
 `shortcut` (its Mac drawing only), code-block's copy button
-(on by default) and `expandable`, counter when its `value` is bound to Alpine state (`::value`; its
+(on by default) and `expandable`, table's `tree`, json-viewer's copy (on by
+default; its nodes are native details), stat-tile's `roll` (the counter's), counter when its `value` is bound to Alpine state (`::value`; its
 roll is otherwise an enhancement), and the pagination views' Livewire variants, whose scroll to
 the top is an `x-on:click` that Livewire's bundled Alpine runs. Everything else
 is plain Blade and CSS (stat-tile's count-up is a plain script it pushes to a
@@ -865,7 +882,16 @@ sheet's snap points and drag (`x-ds-sheet`, an enhancement, so in
 `ENHANCEMENTS`: without it the sheet opens at its natural height; every drag
 goes through shared/drag.js, as split's and sortable's do), slider's `histogram` and `inputs`
 (in `dsSlider`) and input's
-`expanding` (`dsSearch`, partials/input-expanding.blade.php). icon-swap
+`expanding` (`dsSearch`, partials/input-expanding.blade.php). Batch 21: table's
+`tree` (`dsTreegrid`; structure counted by Support\TreeGrid, the keys
+shared/tree-nav.js, which ds::tree now uses too; with JavaScript off every row
+shows, `[@media(scripting:enabled)]:data-ds-row-hidden:hidden`), json-viewer
+(`x-ds-json`, an enhancement, so in `ENHANCEMENTS`: drawn by Support\Json from
+partials/json.php as native details; copying through shared/copy.js, which
+dsClipboard uses too), presence-stack (`dsPopover` for "+K", tooltips;
+`x-ds-presence`, an enhancement, fades a departing face and announces) and
+stat-tile's `roll` (counter's `x-ds-roll`). metric-ticker is plain Blade and
+CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
 shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
 `onclick`, as the alert's), skeleton's `shimmer`, skeleton-swap (a crossfade

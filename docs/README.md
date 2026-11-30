@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-130 Blade components for Laravel, plus two pagination views. Presentation
+133 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -58,8 +58,9 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | | |
 |---|---|
 | [Panel](components/panel.md) | Bordered card, with rows or free-form |
-| [Table](components/table.md) | Rows of records, scrolling in its own box, with sortable headers |
+| [Table](components/table.md) | Rows of records, scrolling in its own box, with sortable headers; a tree table needs Alpine and the script |
 | [Stat tile](components/stat-tile.md) | One number, with its change |
+| [Metric ticker](components/metric-ticker.md) | A strip of live figures with changes and trends: wrapping, scrolling or a pausable marquee |
 | [Accordion](components/accordion.md) | Sections that expand one at a time — needs Alpine |
 | [Empty state](components/empty-state.md) | What a region says when it has nothing |
 | [Skeleton](components/skeleton.md) | A picture of content that is still loading |
@@ -70,6 +71,7 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Usage meter](components/usage-meter.md) | An allowance and what fills it |
 | [Upgrade prompt](components/upgrade-prompt.md) | A limit near or reached: the meter, what the next plan adds, the way to it; a gate in place of locked content |
 | [Checklist](components/checklist.md) | Onboarding, "3 of 5 done": steps the host detects as done, each a link to the task |
+| [JSON viewer](components/json-viewer.md) | A JSON document as a tree that opens and closes; keys, Expand all and node copying need Alpine and the script |
 | [Code block](components/code-block.md) | Code to read and copy, with line numbers and highlighted lines; bring your own highlighter |
 | [Kbd](components/kbd.md) | A key on the keyboard, inline in text |
 | [Expandable text](components/expandable-text.md) | Text held to a few lines with Read more — needs Alpine and the script |
@@ -156,6 +158,7 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Icon swap](components/icon-swap.md) | Two icons that turn into each other with their button's state: menu and close, play and pause |
 | [Avatar](components/avatar.md) | A person or a thing, at a glance |
 | [Avatar group](components/avatar-group.md) | A few faces from a larger set, overlapping |
+| [Presence stack](components/presence-stack.md) | Who is here now, with status and activity; arrivals and departures animate — needs Alpine and the script |
 | [Badge](components/badge.md) | A small label that annotates |
 | [Alert](components/alert.md) | Something about the page you are on |
 | [Announcement bar](components/announcement-bar.md) | A banner above the app for everyone: maintenance, a trial, news; dismissal needs Alpine and the script |
@@ -177,7 +180,7 @@ plain Blade view. The one opt-in exception is the pagination views' Livewire
 variants, which emit `wire:click` for a component that uses `WithPagination`.
 
 [Alpine](https://alpinejs.dev) — a single 15 kB script, not a framework — is
-needed by forty-five components, and by optional props on others:
+needed by forty-six components, and by optional props on others:
 
 | | Needs Alpine |
 |---|---|
@@ -200,6 +203,7 @@ needed by forty-five components, and by optional props on others:
 | `avatar-upload` | **Always, and the package's script too.** Without them it is a plain file input posting the original photo, for the server to crop, and a Remove checkbox. |
 | `swipe-actions` | **Always, and the package's script too.** Without them the actions sit after the row's content as ordinary buttons. |
 | `pull-refresh` | **Always, and the package's script too.** Without them it is its Refresh button: a link, or a submit for its form. |
+| `presence-stack` | **Always, and the package's script too**, for its tooltips and the "+K" popover. Without them the faces show, named, with their status. Its fade-out and `announce` are an enhancement on top. |
 | `sheet` | Its snap points and drag need the package's script as well. Without it the sheet opens at its natural height. |
 | `share-sheet` | **Never.** Its controls post as a form. With Alpine each change is also dispatched as an event, and the device share button appears where the browser has one. |
 | `icon-swap` | **Never.** It reads its button's state from CSS. |
@@ -210,6 +214,9 @@ needed by forty-five components, and by optional props on others:
 | `segmented-control` | **Never.** With Alpine and the package's script, its highlight slides; without them, the chosen segment draws its own face, and nothing throws. |
 | `input` | Only for `reveal` and `clearable`, which also need the package's script, and for `expanding`'s Escape and `shortcut`; an expanding search opens and closes from CSS without them. |
 | `kbd` | Only for `shortcut`, and then only to draw it for a Mac: without Alpine and the script it shows Ctrl + K. |
+| `table` | Only for `tree`, which also needs the package's script. With JavaScript off a tree table shows every row and no toggles. |
+| `json-viewer` | Only for its copy button (on by default), which needs Alpine; its keys, Expand all and node copying also need the package's script. Without them every node opens and closes natively. |
+| `metric-ticker` | **Never.** Its marquee and pause button are CSS and a plain handler. With Alpine and the package's script its figures roll, as `counter`'s do. |
 | `code-block` | Only for its copy button (on by default) and `expandable`, which also need the package's script. Without them the code shows and scrolls. |
 | `filter-bar` | Only for `collapsible`, which also needs the package's script. |
 | `panel` | Only for `collapsible`. Without it the body shows as `open` says. |
@@ -226,7 +233,7 @@ needed by forty-five components, and by optional props on others:
 
 The package also ships a small script of its own, the behaviours several
 components share, which goes in the layout as `<x-ds::scripts />` above Alpine.
-The twenty-six above that need it, and `sheet`'s snap points, `input`'s `reveal` and the dismissal of
+The twenty-seven above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, and the dismissal of
 `announcement-bar`, `trial-banner` and `checklist`, say so at the top of
 their pages. See [Add the script](getting-started.md#3-add-the-script).
 
