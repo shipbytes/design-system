@@ -448,6 +448,33 @@ const OPERATE = {
             picker.files = transfer.files;
             picker.dispatchEvent(new Event('change'));
         }),
+    // Batch 22. The lightbox opened at its second opener by the directive's
+    // own click (on the element, not bubbling), then given time to decode.
+    lightbox: async (pane) => {
+        await pane.locator('[data-shot-open]').dispatchEvent('click', { bubbles: false, button: 0 });
+        await tab.waitForTimeout(500);
+        await tab.evaluate(() => document.activeElement?.blur());
+    },
+    // Played to 0:34 the way a reader's seek does it: the third line current.
+    'audio-player': async (pane) => {
+        for (const media of await pane.locator('audio').all()) {
+            await media.evaluate((el) => new Promise((done) => {
+                setTimeout(done, 3000);
+                const at = () => ((el.currentTime = 34), el.addEventListener('seeked', done, { once: true }));
+                el.readyState >= 1 ? at() : el.addEventListener('loadedmetadata', at, { once: true });
+            }));
+        }
+        await tab.waitForTimeout(150);
+    },
+    // Listening is a microphone and a person: drawn as dsDictation draws it.
+    'dictation-button': async (pane) =>
+        pane.locator('[data-shot-listening] [data-ds-dictation]').evaluate((root) => {
+            root.dataset.dsState = 'listening';
+            const button = root.querySelector('button');
+            button.setAttribute('aria-pressed', 'true');
+            button.setAttribute('aria-label', 'Stop dictation');
+            root.querySelector('[role=status]').textContent = 'thanks for Thursday';
+        }),
     // Real files, set on the real input, so the list and the thumbnail are the
     // component's own doing rather than a pose arranged for the photograph.
     'file-upload': async (pane) =>

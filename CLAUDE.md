@@ -174,7 +174,9 @@ resources/js/     the shared script's source: plain ES modules, hand-edited
                     all drag through it; tree-nav.js: the tree keys,
                     roving stop and type-ahead dsTree, dsTreegrid and
                     x-ds-json share; copy.js: the clipboard write with its
-                    fallback, dsClipboard's and x-ds-json's)
+                    fallback, dsClipboard's and x-ds-json's; pan-zoom.js:
+                    zoom about a point, the pan bounds and the pinch from
+                    a pointer map, the avatar crop's and the lightbox's)
                   (export-ignored: consumers get dist/, not the modules)
 
 tokens/           DTCG source. Edited by hand, like resources/js/.
@@ -781,15 +783,15 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 133 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 138 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
-accordion, accordion-item, activity-heatmap, activity-rings, alert, announcement-bar, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
+accordion, accordion-item, activity-heatmap, activity-rings, alert, announcement-bar, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
 button-group, checklist, checklist-item, chip-group, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
-context-menu, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, hold-button, hover-card, icon, icon-swap,
-inline-edit, input, json-viewer, kbd, line-chart, loader, mention-input, metric-ticker, modal, money-input,
-nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input,
+context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, hold-button, hover-card, icon, icon-swap,
+inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,
+nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input, photo-grid,
 popover, presence-stack, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating,
 scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, sparkline, split, split-bar, split-pane, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
@@ -814,14 +816,15 @@ command-group and command-item), sortable-list (with sortable-item), split
 (with split-pane), swap-button, team-switcher, money-input, phone-input,
 shortcut-input, mention-input, color-picker (but not with `presetsOnly`, native
 radios), swipe-actions (with swipe-action), pull-refresh, user-menu (a
-dropdown), presence-stack (its tooltips and the "+K" popover), sub-nav —
+dropdown), presence-stack (its tooltips and the "+K" popover), lightbox,
+audio-player, dictation-button, sub-nav —
 always (sub-nav only to toggle: its open state is rendered from PHP; tree's
 structure, selection and open folders are rendered from PHP too). Plus ONE optional prop each on
 checkbox (`indeterminate`), nav-item (`collapsedWhen`),
 panel (`collapsible`, inline Alpine), filter-bar (`collapsible`),
 skeleton-swap (`event`), trial-banner (`dismissKey`) and
 announcement-bar (`dismissible`, and `dismissKey`, which
-implies it), TWO on checklist (`collapsible`, through panel, and
+implies it), photo-grid (`lightbox`), link-preview (`dismiss`), TWO on checklist (`collapsible`, through panel, and
 `dismissKey`), THREE on toast (`dismiss`, and the undo toast's `duration`
 and `actionLabel`, inline Alpine: the timer is the countdown bar's CSS
 animation, ended on `animationend`), THREE on input (`reveal`, `clearable`, and `expanding`, whose
@@ -890,7 +893,15 @@ shows, `[@media(scripting:enabled)]:data-ds-row-hidden:hidden`), json-viewer
 partials/json.php as native details; copying through shared/copy.js, which
 dsClipboard uses too), presence-stack (`dsPopover` for "+K", tooltips;
 `x-ds-presence`, an enhancement, fades a departing face and announces) and
-stat-tile's `roll` (counter's `x-ds-roll`). metric-ticker is plain Blade and
+stat-tile's `roll` (counter's `x-ds-roll`). Batch 22: lightbox (`dsLightbox`
+in the modal recipe's layer, `x-ds-lightbox` on its openers, an enhancement
+in `ENHANCEMENTS`; swipe through shared/drag.js, pinch and the pan bounds
+through shared/pan-zoom.js, which avatar-upload's crop now uses too) and
+photo-grid's `lightbox` (renders one), audio-player (`dsAudio`; without the
+script the native `<audio controls>`), dictation-button (`dsDictation`;
+hidden until the script finds speech recognition) and link-preview's
+`dismiss` (`dsDismiss`, the announcement bar's). photo-grid and link-preview
+are otherwise plain Blade and CSS. metric-ticker is plain Blade and
 CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
 shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain

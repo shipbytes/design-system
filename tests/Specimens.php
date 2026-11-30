@@ -1741,6 +1741,66 @@ final class Specimens
                 <x-ds::stat-tile label="Status" value="—" :roll="true" />
                 BLADE,
 
+            'photo-grid/all' => <<<'BLADE'
+                @php
+                    $photos = [
+                        ['src' => '/p/harbour.jpg', 'thumb' => '/p/harbour-400.jpg', 'alt' => 'Boats in a harbour', 'width' => 1600, 'height' => 1067, 'caption' => 'Morning', 'srcset' => '/p/harbour-400.jpg 400w, /p/harbour-800.jpg 800w', 'sizes' => '(min-width: 640px) 33vw, 50vw'],
+                        ['src' => '/p/forest.jpg', 'alt' => 'Pine trees', 'width' => 1067, 'height' => 1600, 'href' => '/albums/1/photos/2'],
+                        (object) ['src' => '/p/dunes.jpg', 'alt' => 'Dunes', 'width' => 1600, 'height' => 900],
+                        ['src' => '/p/city.jpg', 'decorative' => true, 'caption' => 'Rooftops'],
+                        ['src' => '/p/lake.jpg', 'decorative' => true],
+                        ['src' => '/p/meadow.jpg', 'alt' => 'Meadow', 'width' => 1000, 'height' => 1400],
+                    ];
+                @endphp
+                <x-ds::photo-grid :photos="$photos" label="Trip" />
+                <x-ds::photo-grid :photos="$photos" layout="masonry" :columns="4" gap="md" :rounded="false" />
+                <x-ds::photo-grid :photos="$photos" layout="justified" gap="lg" :lightbox="true" :max="4" />
+                <x-ds::photo-grid :photos="$photos" :columns="6" ratio="4:3" :max="3" moreHref="/albums/1" />
+                <x-ds::photo-grid :photos="$photos" :columns="5" ratio="16:9" lightbox="shared" />
+                <x-ds::photo-grid :photos="array_slice($photos, 0, 2)" :columns="1" ratio="3:4" />
+                <x-ds::photo-grid :photos="array_slice($photos, 0, 2)" :columns="2" ratio="3:2" />
+                BLADE,
+
+            'lightbox/all' => <<<'BLADE'
+                <a href="/p/a.jpg" x-ds-lightbox="shared" data-ds-lightbox-caption="A"><img src="/p/a-thumb.jpg" alt="A photo" /></a>
+                <x-ds::lightbox name="shared" :thumbnails="true" :original="true" label="Image :n of :total" />
+                <x-ds::lightbox name="other" :original="true" :download="true" :dismissible="false" />
+                BLADE,
+
+            'link-preview/all' => <<<'BLADE'
+                <x-ds::link-preview url="https://www.example.com/post/1" title="A very long title that goes on and on, long enough to be clamped at two lines in a narrow column" description="What the page says about itself." image="https://example.com/og.png" site="Example" favicon="https://example.com/favicon.ico" author="Ada Lovelace" publishedAt="2026-12-03" />
+                <x-ds::link-preview url="http://example.org" title="Card" image="/og/card.png" variant="card" target="_self" :publishedAt="new \DateTimeImmutable('2026-01-02')" />
+                <x-ds::link-preview url="https://example.net/x" title="Compact" favicon="data:image/png;base64,AAAA" variant="compact" target="" />
+                <x-ds::link-preview url="https://example.net/x" variant="compact" />
+                <x-ds::link-preview url="https://example.com" :loading="true" />
+                <x-ds::link-preview url="https://example.com" :loading="true" variant="card" />
+                <x-ds::link-preview url="https://example.com" :loading="true" variant="compact" />
+                <x-ds::link-preview url="https://example.com/gone" :failed="true" />
+                <x-ds::link-preview url="javascript:alert(1)" title="Not a link" :failed="true" />
+                <x-ds::link-preview url="javascript:alert(1)" title="Not a link" image="javascript:alert(2)" />
+                <x-ds::link-preview url="data:text/html,hi" title="Not a link either" variant="card" />
+                <x-ds::link-preview url="https://example.com" title="In a composer" :dismiss="true" dismissLabel="Remove" variant="row" />
+                BLADE,
+
+            'audio-player/all' => <<<'BLADE'
+                <x-ds::audio-player src="/a/note.ogg" title="Voice note" artist="Maya Patel" :duration="252" :download="true"
+                    :waveform="[0.1, 0.5, 0.9, 0.3, 0, 0.7]"
+                    :cues="[['start' => 0, 'end' => 4.5, 'text' => 'Hi, it is Maya.', 'speaker' => 'Maya'], (object) ['start' => 4.5, 'text' => 'Call me back.'], ['text' => 'no start, dropped']]"
+                    :tracks="[['src' => '/a/note.vtt', 'srclang' => 'en', 'label' => 'English', 'default' => true]]" />
+                <x-ds::audio-player :sources="[['src' => '/a/call.opus', 'type' => 'audio/ogg'], ['src' => '/a/call.mp3']]" label="Call recording" :duration="3725" download="/a/call.zip" :speeds="[1, 2]" :independent="true" preload="none" />
+                <x-ds::audio-player src="/a/clip.mp3" variant="compact" :waveform="[1, 2, 3]" />
+                <x-ds::audio-player src="/a/clip.mp3" variant="compact">
+                    <x-slot:transcript><p data-ds-audio-cue data-start="0" data-end="3" class="px-3 py-2">Hello.</p></x-slot:transcript>
+                </x-ds::audio-player>
+                BLADE,
+
+            'dictation-button/all' => <<<'BLADE'
+                <textarea id="notes"></textarea>
+                <x-ds::dictation-button for="notes" />
+                <x-ds::dictation-button for="notes" lang="en-GB" :continuous="true" :interim="true" :timeout="0" size="sm" variant="secondary" label="Speak" stopLabel="Stop" />
+                <x-ds::dictation-button />
+                BLADE,
+
             // Not a visual component, but it renders inside a host's layout and
             // so inside a Livewire render too; this puts it through the markers
             // test with everything else.

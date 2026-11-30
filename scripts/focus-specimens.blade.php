@@ -153,6 +153,14 @@
 <section data-focus="presence-stack"><x-ds::presence-stack :max="2" :people="[['name' => 'Maya Patel', 'status' => 'online'], ['name' => 'Sam Lee', 'status' => 'away'], ['name' => 'Ola Nordmann']]" /></section>
 {{-- A linked figure, then the marquee's region and its pause button. --}}
 <section data-focus="metric-ticker" class="max-w-xl"><x-ds::metric-ticker :items="[['label' => 'MRR', 'value' => 48200, 'href' => '#mrr']]" /><x-ds::metric-ticker scroll="marquee" :items="[['label' => 'Queue', 'value' => 12]]" /></section>
+{{-- Batch 22. Each tile (a link; the lightbox's inside is walked from the first). --}}
+<section data-focus="photo-grid" class="max-w-md"><x-ds::photo-grid id="f-pg" :photos="\Shipbytes\BladeUi\Tests\Fixtures\Media::photos(null, 3)" :lightbox="true" /></section>
+{{-- The card (one link), then its ✕. --}}
+<section data-focus="link-preview" class="max-w-md"><x-ds::link-preview url="https://example.com/post" title="A post" description="About things." :dismiss="true" /></section>
+{{-- Play, back, forward, the scrubber (its ring on its track), speed, mute, volume, download, then each cue's time. --}}
+<section data-focus="audio-player" class="max-w-xl"><x-ds::audio-player :src="\Shipbytes\BladeUi\Tests\Fixtures\Media::audio()" title="Voice note" :duration="90" :download="true" :cues="[['start' => 0, 'end' => 4, 'text' => 'Hello.'], ['start' => 4, 'text' => 'Bye.']]" /></section>
+{{-- Shown: this Chromium has speech recognition, never started here. --}}
+<section data-focus="dictation-button"><x-ds::dictation-button /></section>
 {{-- The walk stops here. A plain button, so it is not checked. --}}
 <p><button id="f-end" type="button">end</button></p>
 </div>

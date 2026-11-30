@@ -390,6 +390,51 @@ const serveFromLaravel = async (route) => {
 
 await context.route(`${LARAVEL}/**`, serveFromLaravel);
 
+/*
+  Batch 22's photos and recording, from tests/Fixtures/media, at
+  http://localhost/_media/. Registered after Laravel's route, so it wins for
+  these paths. `media.hold` names files (with their query) to keep waiting
+  (a slow photo) until released, `media.fail` files to answer with junk
+  (flaky.svg fails until a test takes it off, then is served as
+  harbour.svg: the retry; missing.ogg always fails). Ranges are
+  honoured, as a real server's are, or the browser cannot seek the audio.
+*/
+const media = { hold: new Map(), fail: new Set(['flaky.svg']), asked: [] };
+const MEDIA_TYPES = { svg: 'image/svg+xml', ogg: 'audio/ogg' };
+const serveMedia = async (route) => {
+    const url = new URL(route.request().url());
+    const file = url.pathname.replace('/_media/', '');
+    media.asked.push(file + url.search);
+    // A 200 of junk, not a 404: it fails to decode all the same, without the
+    // console line a 404 writes, which the page's error check would count.
+    if (media.fail.has(file) || file === 'missing.ogg') return route.fulfill({ status: 200, body: 'not media', contentType: 'text/plain' });
+    if (media.hold.has(file + url.search)) await media.hold.get(file + url.search).promise;
+    let body;
+    try {
+        body = await readFile(join(ROOT, 'tests/Fixtures/media', file === 'flaky.svg' ? 'harbour.svg' : file));
+    } catch {
+        return route.fulfill({ status: 404, body: '' });
+    }
+    const contentType = MEDIA_TYPES[file.split('.').pop()] ?? 'application/octet-stream';
+    const range = /bytes=(\d+)-(\d*)/.exec((await route.request().headerValue('range')) ?? '');
+    if (!range) return route.fulfill({ status: 200, body, contentType, headers: { 'Accept-Ranges': 'bytes' } });
+    const from = Number(range[1]);
+    const to = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+    return route.fulfill({
+        status: 206,
+        body: body.subarray(from, to + 1),
+        contentType,
+        headers: { 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${from}-${to}/${body.length}` },
+    });
+};
+const holdMedia = (file) => {
+    let release;
+    const promise = new Promise((resolve) => (release = resolve));
+    media.hold.set(file, { promise });
+    return () => (media.hold.delete(file), release());
+};
+await context.route(`${LARAVEL}/_media/**`, serveMedia);
+
 const jsErrors = [];
 page.on('pageerror', (e) => jsErrors.push('uncaught: ' + e.message));
 page.on('console', (m) => m.type() === 'error' && jsErrors.push('console: ' + m.text()));
@@ -8148,6 +8193,398 @@ group('metric ticker (marquee)');
     });
 }
 
+// ---------------------------------------------------------------- batch 22
+
+group('batch 22: photo grid and lightbox');
+{
+    const lb = (sel = '#b22-pg') => page.evaluate((s) => {
+        const root = document.querySelector(s).querySelector('[data-ds-lightbox]') ?? document.querySelector(s);
+        const panel = root.querySelector('[data-ds-lightbox-panel]');
+        const image = root.querySelector('[data-ds-lightbox-image]');
+        return {
+            open: root.querySelector('[data-ds-lightbox-layer]').checkVisibility(),
+            name: panel.getAttribute('aria-label'),
+            state: panel.dataset.dsState,
+            counter: root.querySelector('[data-ds-lightbox-counter]').textContent,
+            caption: root.querySelector('[data-ds-lightbox-caption]').hidden ? null : root.querySelector('[data-ds-lightbox-caption]').textContent,
+            said: root.querySelector('[data-ds-lightbox-status]').textContent,
+            prev: root.querySelector('[data-ds-lightbox-prev]').disabled,
+            next: root.querySelector('[data-ds-lightbox-next]').disabled,
+            src: image.getAttribute('src') ?? '',
+            alt: image.alt,
+            ghost: root.querySelector('[data-ds-lightbox-placeholder]').getAttribute('src') ?? '',
+            transform: image.style.transform,
+            zoomed: root.querySelector('[data-ds-lightbox-zoom]').getAttribute('aria-pressed'),
+            thumbs: [...root.querySelectorAll('[data-ds-lightbox-strip] button')].map((b) => b.getAttribute('aria-current')).join(''),
+            focus: document.activeElement === panel ? 'panel' : (document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.tagName),
+            back: document.activeElement.closest('li') ? [...document.activeElement.closest('ul').children].indexOf(document.activeElement.closest('li')) : -1,
+        };
+    }, sel);
+    const tile = (n) => `#b22-pg li:nth-child(${n}) a`;
+    const settle = () => page.waitForTimeout(450);
+
+    await check('each tile is a link to the full photo, marked for the lightbox; those past `max` are in the list, hidden', async () => {
+        const s = await page.evaluate(() => [...document.querySelectorAll('#b22-pg li')].map((li) => `${li.hidden ? 'h' : 's'}:${li.querySelector('a').getAttribute('href').split('/').pop()}`).join(' '));
+        return s === 's:harbour.svg s:forest.svg s:dunes.svg s:city.svg h:lake.svg h:meadow.svg' || s;
+    });
+
+    await check('a photo still loading: the panel says loading after 100 ms, over the thumbnail blurred; then the photo', async () => {
+        const release = holdMedia('harbour.svg');
+        await page.click(tile(1));
+        await page.waitForTimeout(250);
+        const loading = await lb();
+        release();
+        await settle();
+        const ready = await lb();
+        return (loading.open && loading.state === 'loading' && loading.ghost.endsWith('harbour.svg?thumb') && ready.state === 'ready' && ready.src.endsWith('/harbour.svg'))
+            || JSON.stringify({ loading, ready });
+    });
+
+    await check('opened: a dialog named for the photo, focus on it, the counter, caption, strip and Previous disabled', async () => {
+        const s = await lb();
+        return (s.name === 'Photo 1 of 6: Two fishing boats in a calm harbour at sunrise' && s.focus === 'panel' && s.counter === '1 / 6'
+            && s.caption === 'Morning in the harbour' && s.prev && !s.next && s.thumbs === 'truefalsefalsefalsefalsefalse' && s.alt.startsWith('Two fishing'))
+            || JSON.stringify(s);
+    });
+
+    await check('Right moves on and says where it is; End and Home go to the ends, hidden photos included', async () => {
+        await page.keyboard.press('ArrowRight');
+        await settle();
+        const two = await lb();
+        await page.keyboard.press('End');
+        await settle();
+        const last = await lb();
+        await page.keyboard.press('Home');
+        await settle();
+        const first = await lb();
+        return (two.name === 'Photo 2 of 6: Pine trees on a hillside' && two.said === two.name && two.caption === 'The ridge path'
+            && last.counter === '6 / 6' && last.next && last.src.endsWith('meadow.svg') && first.counter === '1 / 6')
+            || JSON.stringify({ two, last, first });
+    });
+
+    await check('+ zooms (Zoom pressed), the arrows then pan and do not move on, - fits it again', async () => {
+        await page.keyboard.press('+');
+        const zoomed = await lb();
+        await page.keyboard.press('ArrowRight');
+        const panned = await lb();
+        await page.keyboard.press('-');
+        const fit = await lb();
+        return (zoomed.zoomed === 'true' && /scale\(/.test(zoomed.transform) && panned.counter === '1 / 6' && panned.transform !== zoomed.transform
+            && fit.zoomed === 'false' && fit.transform === '') || JSON.stringify({ zoomed, panned, fit });
+    });
+
+    await check('a click on the photo zooms in at the pointer, another fits it', async () => {
+        const box = await page.locator('#b22-pg [data-ds-lightbox-image]').boundingBox();
+        await page.mouse.click(box.x + box.width * 0.75, box.y + box.height / 2);
+        const zoomed = await lb();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        const fit = await lb();
+        return (zoomed.zoomed === 'true' && fit.zoomed === 'false') || JSON.stringify({ zoomed, fit });
+    });
+
+    await check('a swipe sideways moves on; a short one does not', async () => {
+        const box = await page.locator('#b22-pg [data-ds-lightbox-stage]').boundingBox();
+        const swipe = async (dx) => {
+            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+            await page.mouse.down();
+            for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 + (dx * i) / 8, box.y + box.height / 2, { steps: 2 });
+            await page.waitForTimeout(150);
+            await page.mouse.up();
+            await settle();
+        };
+        await swipe(-30);
+        const short = await lb();
+        await swipe(-(box.width / 2));
+        const long = await lb();
+        return (short.counter === '1 / 6' && long.counter === '2 / 6') || JSON.stringify({ short: short.counter, long: long.counter });
+    });
+
+    await check('the thumbnail strip is one Tab stop; its arrows move between photos', async () => {
+        await page.focus('#b22-pg [data-ds-lightbox-strip] button[aria-current="true"]');
+        await page.keyboard.press('ArrowRight');
+        await settle();
+        const s = await lb();
+        await page.focus('#b22-pg [data-ds-lightbox-panel]');
+        return (s.counter === '3 / 6' && s.thumbs === 'falsefalsetruefalsefalsefalse'
+            && (await page.evaluate(() => [...document.querySelectorAll('#b22-pg [data-ds-lightbox-strip] button')].filter((b) => b.tabIndex === 0).length)) === 1)
+            || JSON.stringify(s);
+    });
+
+    await check('Escape closes it; focus goes back to the tile of the photo last shown', async () => {
+        await page.keyboard.press('Escape');
+        await settle();
+        const s = await lb();
+        return (!s.open && s.back === 2) || JSON.stringify(s);
+    });
+
+    await check('from "+2", moved to a hidden photo: focus goes back to the last tile that can be seen', async () => {
+        await page.click(tile(4));
+        await settle();
+        await page.keyboard.press('ArrowRight');
+        await settle();
+        const five = await lb();
+        await page.click('#b22-pg [data-ds-lightbox-close]');
+        await settle();
+        const s = await lb();
+        return (five.counter === '5 / 6' && !s.open && s.back === 3) || JSON.stringify({ five, s });
+    });
+
+    await check('a press on the stage beside the photo closes it', async () => {
+        await page.click(tile(2));
+        await settle();
+        const box = await page.locator('#b22-pg [data-ds-lightbox-stage]').boundingBox();
+        await page.mouse.click(box.x + 4, box.y + box.height / 2);
+        await settle();
+        return !(await lb()).open || 'still open';
+    });
+
+    await check('on near-black in the light theme too: the layer takes the dark tokens', async () => {
+        await page.click(tile(1));
+        await settle();
+        const lightness = await page.evaluate(() => {
+            const probe = document.createElement('canvas').getContext('2d');
+            probe.fillStyle = getComputedStyle(document.querySelector('#b22-pg [data-ds-lightbox-panel]')).backgroundColor;
+            probe.fillRect(0, 0, 1, 1);
+            const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+            return (r + g + b) / 3;
+        });
+        await page.keyboard.press('Escape');
+        await settle();
+        return lightness < 40 || `mean channel ${lightness}`;
+    });
+
+    await check('a photo that fails: the message and Try again, which loads it once it can', async () => {
+        await page.click('#b22-open-b');
+        await settle();
+        const failed = await lb('#b22 [data-ds-lightbox="b22-loose"]');
+        const retry = await page.locator('#b22 [data-ds-lightbox="b22-loose"] [data-ds-lightbox-retry]').isVisible();
+        media.fail.delete('flaky.svg');
+        await page.click('#b22 [data-ds-lightbox="b22-loose"] [data-ds-lightbox-retry]');
+        await settle();
+        const ok = await lb('#b22 [data-ds-lightbox="b22-loose"]');
+        await page.keyboard.press('Escape');
+        await settle();
+        return (failed.state === 'error' && retry && failed.name === 'Photo 2 of 2: The flaky one' && ok.state === 'ready' && ok.src.endsWith('flaky.svg'))
+            || JSON.stringify({ failed, retry, ok });
+    });
+
+    await check('the original link points at the photo shown', async () => {
+        await page.click('#b22-open-a');
+        await settle();
+        const href = await page.locator('#b22 [data-ds-lightbox="b22-loose"] [data-ds-lightbox-original]').getAttribute('href');
+        await page.keyboard.press('Escape');
+        await settle();
+        return href.endsWith('harbour.svg?loose') || href;
+    });
+
+    await check('a modified click, or an opener with no lightbox of its name, is left to the browser', async () => {
+        const s = await page.evaluate(() => {
+            let prevented = null;
+            const note = (e) => ((prevented = e.defaultPrevented), e.preventDefault());
+            document.addEventListener('click', note, { once: true });
+            document.querySelector('#b22-pg li a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+            const ctrl = prevented;
+            document.addEventListener('click', note, { once: true });
+            document.querySelector('#b22-open-none').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+            return { ctrl, none: prevented, open: document.querySelector('#b22-pg [data-ds-lightbox-layer]').checkVisibility() };
+        });
+        return (s.ctrl === false && s.none === false && !s.open) || JSON.stringify(s);
+    });
+}
+
+group('batch 22: link preview');
+{
+    await check('the card is one link: named by title, domain and "opens in a new tab", described by its description', async () => {
+        const s = await page.evaluate(() => {
+            const a = document.querySelector('#b22-lp a');
+            const text = (ids) => ids.split(' ').map((id) => document.getElementById(id).textContent.trim()).join(' | ');
+            return { rel: a.rel, target: a.target, name: text(a.getAttribute('aria-labelledby')), desc: text(a.getAttribute('aria-describedby')) };
+        });
+        return (s.rel === 'noopener noreferrer' && s.target === '_blank' && s.name === 'A post | example.com | , opens in a new tab' && s.desc === 'About things.') || JSON.stringify(s);
+    });
+    await check('a javascript: URL is no link at all', async () =>
+        (await page.locator('#b22-lp-bad a').count()) === 0 || 'it is a link');
+    await check('✕ removes it and dispatches `dismiss`', async () => {
+        await page.click('#b22-lp [data-ds-dismiss]');
+        const s = await page.evaluate(() => ({ shown: document.querySelector('#b22-lp').checkVisibility(), log: Alpine.$data(document.getElementById('b22')).b22log.join() }));
+        return (!s.shown && s.log.includes('dismiss')) || JSON.stringify(s);
+    });
+}
+
+group('batch 22: audio player');
+{
+    const ap = (id = 'b22-ap') => page.evaluate((i) => {
+        const root = document.getElementById(i);
+        const media = root.querySelector('audio');
+        return {
+            ready: root.hasAttribute('data-ds-ready'),
+            controls: media.hasAttribute('controls'),
+            native: media.checkVisibility(),
+            ui: root.querySelector('[data-ds-audio-ui]').checkVisibility(),
+            t: Math.round(media.currentTime),
+            paused: media.paused,
+            playing: root.hasAttribute('data-ds-playing'),
+            play: root.querySelector('[data-ds-audio-play]').getAttribute('aria-label'),
+            text: root.querySelector('[data-ds-audio-seek]').getAttribute('aria-valuetext'),
+            elapsed: root.querySelector('[data-ds-audio-elapsed]')?.textContent,
+            remaining: root.querySelector('[data-ds-audio-remaining]')?.textContent,
+            rate: root.querySelector('[data-ds-audio-rate]').textContent,
+            muted: root.querySelector('[data-ds-audio-mute]')?.getAttribute('aria-pressed'),
+            cue: [...root.querySelectorAll('[data-ds-audio-cue]')].map((c) => (c.getAttribute('aria-current') === 'true' ? 1 : 0)).join(''),
+            error: root.querySelector('[data-ds-audio-error]').textContent,
+        };
+    }, id);
+    const log = () => page.evaluate(() => Alpine.$data(document.getElementById('b22')).b22log.join(' '));
+    await page.waitForFunction(() => document.querySelector('#b22-ap audio').readyState >= 1, null, { timeout: 5000 }).catch(() => {});
+
+    await check('its own controls in place of the browser\'s; the scrubber says where it is in words', async () => {
+        const s = await ap();
+        return (s.ready && !s.controls && !s.native && s.ui && s.text === '0 seconds of 1 minute 30 seconds' && s.remaining === '−1:30') || JSON.stringify(s);
+    });
+    await check('the scrubber: arrows 5 s, Page Up 30 s, End and Home; times and words follow', async () => {
+        await page.focus('#b22-ap [data-ds-audio-seek]');
+        await page.keyboard.press('ArrowRight');
+        const five = await ap();
+        await page.keyboard.press('PageUp');
+        const later = await ap();
+        await page.keyboard.press('End');
+        const end = await ap();
+        await page.keyboard.press('Home');
+        const home = await ap();
+        return (five.t === 5 && five.text === '5 seconds of 1 minute 30 seconds' && five.elapsed === '0:05' && five.remaining === '−1:25'
+            && later.t === 35 && later.cue === '010' && end.t === 90 && home.t === 0 && home.cue === '100')
+            || JSON.stringify({ five, later, end, home });
+    });
+    await check('Space on the scrubber plays and pauses; play, pause and timeupdate are dispatched', async () => {
+        await page.keyboard.press(' ');
+        await page.waitForTimeout(1300);
+        const on = await ap();
+        await page.keyboard.press(' ');
+        await page.waitForTimeout(100);
+        const off = await ap();
+        const l = await log();
+        return (!on.paused && on.playing && on.play === 'Pause' && off.paused && !off.playing && off.play === 'Play'
+            && l.includes('play:b22-ap') && l.includes('pause:b22-ap') && l.includes('time:b22-ap')) || JSON.stringify({ on, off, l });
+    });
+    await check('a cue seeks there and plays, and is marked current', async () => {
+        await page.click('#b22-ap [data-ds-audio-cue]:nth-child(3) button');
+        await page.waitForTimeout(200);
+        const s = await ap();
+        return (!s.paused && s.t >= 40 && s.t < 42 && s.cue === '001') || JSON.stringify(s);
+    });
+    await check('one at a time: starting another pauses it, but not an independent one', async () => {
+        await page.click('#b22-ap2 [data-ds-audio-play]');
+        await page.waitForTimeout(200);
+        const first = await ap();
+        await page.click('#b22-ap3 [data-ds-audio-play]');
+        await page.waitForTimeout(200);
+        const second = await ap('b22-ap2');
+        const third = await ap('b22-ap3');
+        await page.click('#b22-ap2 [data-ds-audio-play]');
+        await page.click('#b22-ap3 [data-ds-audio-play]');
+        return (first.paused && !second.paused && !third.paused) || JSON.stringify({ first: first.paused, second: second.paused, third: third.paused });
+    });
+    await check('speed steps through its list; mute is a toggle that says so', async () => {
+        await page.click('#b22-ap [data-ds-audio-speed]');
+        await page.click('#b22-ap [data-ds-audio-speed]');
+        await page.click('#b22-ap [data-ds-audio-mute]');
+        const s = await ap();
+        await page.click('#b22-ap [data-ds-audio-mute]');
+        const back = await ap();
+        return (s.rate === '1.5×' && s.muted === 'true' && back.muted === 'false') || JSON.stringify({ s, back });
+    });
+    await check('a recording that cannot be played says so', async () => {
+        await page.waitForTimeout(200);
+        const s = await ap('b22-ap-bad');
+        return s.error === 'This recording could not be played.' || JSON.stringify(s);
+    });
+}
+
+group('batch 22: dictation button (on a stub SpeechRecognition)');
+{
+    const dict = (id = 'b22-dict') => page.evaluate((i) => {
+        const root = document.getElementById(i);
+        const button = root.querySelector('button');
+        return {
+            hidden: root.hidden, state: root.dataset.dsState, pressed: button.getAttribute('aria-pressed'), name: button.getAttribute('aria-label'),
+            status: root.querySelector('[role=status]').textContent, value: document.getElementById('b22-notes').value,
+            ring: root.querySelector('button > span').checkVisibility(),
+        };
+    }, id);
+    const last = () => page.evaluate(() => ({ lang: b22Speech.last.lang, interim: b22Speech.last.interimResults, continuous: b22Speech.last.continuous }));
+    const log = () => page.evaluate(() => Alpine.$data(document.getElementById('b22')).b22log.join(' '));
+
+    await check('shown where the browser has speech recognition, a toggle at rest', async () => {
+        const s = await dict();
+        return (!s.hidden && s.pressed === 'false' && s.name === 'Dictate' && s.state === 'idle') || JSON.stringify(s);
+    });
+    await check('a press listens: pressed, renamed, "Listening…", the ring; in its language', async () => {
+        await page.click('#b22-dict button');
+        await page.waitForTimeout(50);
+        const s = await dict();
+        const r = await last();
+        return (s.pressed === 'true' && s.name === 'Stop dictation' && s.status === 'Listening…' && s.state === 'listening' && s.ring
+            && r.lang === 'en-GB' && r.interim && !r.continuous && (await log()).includes('start:b22-dict')) || JSON.stringify({ s, r });
+    });
+    await check('words as heard show in the status; the final ones go at the end of a field never focused, spaced, with an input event', async () => {
+        await page.evaluate(() => {
+            const f = document.getElementById('b22-notes');
+            window.b22Input = 0;
+            f.addEventListener('input', () => window.b22Input++);
+        });
+        await page.evaluate(() => b22Speech.last.say('thanks for', false));
+        const interim = await dict();
+        await page.evaluate(() => b22Speech.last.say('thanks for Thursday', true));
+        const s = await dict();
+        const l = await log();
+        return (interim.status === 'thanks for' && s.value === 'Dear Sam, thanks for Thursday' && (await page.evaluate(() => window.b22Input)) === 1
+            && l.includes('result:thanks for:false') && l.includes('result:thanks for Thursday:true')) || JSON.stringify({ interim, s, l });
+    });
+    await check('Escape stops it (and goes no further); `end` is dispatched', async () => {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(50);
+        const s = await dict();
+        return (s.pressed === 'false' && s.name === 'Dictate' && s.status === '' && (await log()).includes('end:b22-dict')) || JSON.stringify(s);
+    });
+    await check('once the field has been in use, at its caret, spaced on both sides', async () => {
+        await page.evaluate(() => {
+            const f = document.getElementById('b22-notes');
+            f.focus();
+            f.setSelectionRange(4, 4);
+        });
+        await page.click('#b22-dict button');
+        await page.waitForTimeout(50);
+        await page.evaluate(() => b22Speech.last.say('old', true));
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(50);
+        const s = await dict();
+        await page.evaluate(() => (document.getElementById('b22-notes').value = 'Dear Sam, thanks for Thursday'));
+        return s.value === 'Dear old Sam, thanks for Thursday' || JSON.stringify(s);
+    });
+    await check('it stops by itself after `timeout` with nothing heard', async () => {
+        await page.click('#b22-dict button');
+        await page.waitForTimeout(700);
+        const s = await dict();
+        return (s.state === 'idle' && s.pressed === 'false') || JSON.stringify(s);
+    });
+    await check('an error says what went wrong, and is dispatched', async () => {
+        await page.click('#b22-dict button');
+        await page.waitForTimeout(50);
+        await page.evaluate(() => b22Speech.last.fail('not-allowed'));
+        const s = await dict();
+        return (s.state === 'error' && s.pressed === 'false' && s.status === 'Microphone permission was denied.' && (await log()).includes('error:not-allowed')) || JSON.stringify(s);
+    });
+    await check('without `for` it only dispatches what it heard', async () => {
+        await page.click('#b22-dict-only button');
+        await page.waitForTimeout(50);
+        await page.evaluate(() => b22Speech.last.say('red shoes', true));
+        await page.click('#b22-dict-only button');
+        await page.waitForTimeout(50);
+        const s = await dict('b22-dict-only');
+        return (s.value === 'Dear Sam, thanks for Thursday' && (await log()).includes('result:red shoes:true') && s.pressed === 'false') || JSON.stringify(s);
+    });
+}
+
 // ---------------------------------------------------------------- focus indicators
 
 /*
@@ -8323,6 +8760,8 @@ const overlays = [
     ['command palette, its field', '#f-cmd-open', 'Enter', 'Escape', 1],
     // lg:hidden: walked at phone width only.
     ['sheet with snap points: the handle, the close button, a row, round the trap', '#f-sheet-open', 'Enter', 'Tab', 4, 'phone'],
+    // Previous and next are max-sm:hidden: walked at desktop width only.
+    ['lightbox: Zoom, Close, Next, the strip', '#f-pg li:first-child a', 'Enter', 'Tab', 5, 'desktop'],
 ];
 
 const sections = await fpage.evaluate(() => [...document.querySelectorAll('[data-focus]')].map((el) => el.dataset.focus));
@@ -8425,6 +8864,7 @@ const b16Markup = specimens.match(/<div class="mt-6 w-\[640px\]" id="b16"[\s\S]*
 const b17Markup = specimens.match(/<div class="mt-6 w-\[640px\]" id="b17"[\s\S]*?<!-- \/b17 -->/)?.[0];
 const b19Markup = specimens.match(/<div id="b19"[\s\S]*?<!-- \/b19 -->/)?.[0];
 const b19sMarkup = specimens.match(/<div class="mt-6 max-w-\[480px\]" id="b19s"[\s\S]*?<!-- \/b19s -->/)?.[0];
+const b22Markup = specimens.match(/<div id="b22"[\s\S]*?<!-- \/b22 -->/)?.[0];
 const clipMarkup = specimens.match(/<div class="mt-6" id="clip"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
 
 const hostPages = {
@@ -8570,6 +9010,16 @@ ${include}
     'b21-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
 </head><body>${b21NoJsMarkup}</body></html>`,
+
+    // Batch 22 with no script at all, then with Alpine and no include.
+    'b22-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+</head><body>${b22Markup}</body></html>`,
+
+    'b22-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b22Markup}</body></html>`,
 
     'b21-missing.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
@@ -8746,7 +9196,7 @@ group('host setup (b): Alpine bundled by the host, Alpine.plugin(bladeUi)');
     await check('the plugin works', () => copiesOn(tab));
     await check('plugin twice plus the include: each name registered exactly once', async () => {
         const names = await tab.evaluate(() => window.dsRegistered);
-        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid'];
+        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation'];
         return JSON.stringify(names) === JSON.stringify(expected) || `registered ${JSON.stringify(names)}`;
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
@@ -10545,6 +10995,50 @@ group('batch 21 re-rendered by a morph (Livewire\'s Alpine.morph, keyed by wire:
         return (s.ticker === '250' && s.tile === '2,500') || JSON.stringify(s);
     });
     await check('nothing in the console', async () => !errors.length || errors.join(' | '));
+    await tab.close();
+}
+
+group('batch 22 with no script at all: links, the browser\'s own player, no dictation');
+{
+    const { tab } = await openHost('b22-nojs.html');
+    const s = await tab.evaluate(() => ({
+        tiles: [...document.querySelectorAll('#b22-pg li:not([hidden]) a[href]')].length,
+        lightbox: document.querySelector('#b22-pg [data-ds-lightbox-layer]').checkVisibility(),
+        native: document.querySelector('#b22-ap audio[controls]')?.checkVisibility(),
+        ui: document.querySelector('#b22-ap [data-ds-audio-ui]').checkVisibility(),
+        cueButtons: [...document.querySelectorAll('#b22-ap [data-ds-audio-cue] button')].some((b) => b.checkVisibility()),
+        cueTimes: document.querySelector('#b22-ap [data-ds-audio-cue] span').checkVisibility(),
+        dictation: document.querySelector('#b22-dict').checkVisibility(),
+        card: document.querySelector('#b22-lp a[href="https://example.com/post"]')?.checkVisibility(),
+        dismiss: document.querySelector('#b22-lp [data-ds-dismiss]').checkVisibility({ visibilityProperty: true }),
+    }));
+    await check('the tiles are links, the lightbox stays shut, the audio is the browser\'s player with the transcript as text', async () =>
+        (s.tiles === 4 && !s.lightbox && s.native && !s.ui && !s.cueButtons && s.cueTimes) || JSON.stringify(s));
+    await check('no dictation button at all; the link card is a link, with no ✕', async () => (!s.dictation && s.card && !s.dismiss) || JSON.stringify(s));
+    await tab.close();
+}
+
+group('batch 22 with Alpine and no include: the same, and a tile still goes to its photo');
+{
+    const { tab, errors } = await openHost('b22-missing.html');
+    await check('the audio is the browser\'s player; no dictation button', async () => {
+        const s = await tab.evaluate(() => ({
+            native: document.querySelector('#b22-ap audio').hasAttribute('controls'),
+            dictation: document.querySelector('#b22-dict').checkVisibility(),
+        }));
+        return (s.native && !s.dictation) || JSON.stringify(s);
+    });
+    await check('a tile is followed to its full photo', async () => {
+        await Promise.all([tab.waitForURL(/_media\/harbour\.svg$/, { timeout: 5000 }), tab.click('#b22-pg li:first-child a')]);
+        return true;
+    });
+    // Each behaviour's own error names the fix; the lightbox's inner
+    // bindings then fail on the state it never got, which is Alpine's echo.
+    await check('the console names the missing include for each behaviour, and says nothing else', async () => {
+        const named = ['dsLightbox', 'dsAudio', 'dsDictation'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
+        const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|Alpine Expression Error: dsOpen is not defined|^dsOpen is not defined$|^JSHandle@node$/.test(e.trim()));
+        return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${other.join(' | ')}`;
+    });
     await tab.close();
 }
 

@@ -199,7 +199,221 @@ cleanup(() => anchored?.stop());
 }
 return { anchorDirective };
 })();
+const __ds_behaviours_audio = (() => {
+const playing = new Set();
+const KEYS = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -30, PageUp: 30 };
+function audio(Alpine) {
+Alpine.data('dsAudio', (options = {}) => {
+let control = null;
+return {
+init() {
+control = wire(this.$el, options);
+},
+destroy() {
+control?.teardown();
+},
+};
+});
+}
+function wire(root, options) {
+const q = (s) => root.querySelector(s);
+const media = q('[data-ds-audio-media]');
+const seek = q('[data-ds-audio-seek]');
+const play = q('[data-ds-audio-play]');
+const words = options.words ?? {};
+const units = words.units ?? {};
+const speeds = options.speeds?.length ? options.speeds : [1];
+const me = { media, independent: Boolean(options.independent) };
+let whole = -1;
+let sent = 0;
+let held = false;
+const length = () => (Number.isFinite(media.duration) ? media.duration : Number(options.duration) || 0);
+const emit = (type) => root.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { currentTime: media.currentTime, duration: length() } }));
+const set = (selector, text) => {
+const el = q(selector);
+if (el) el.textContent = text;
+};
+function spoken(seconds) {
+const s = Math.max(0, Math.floor(seconds));
+const part = (n, [one, many] = []) => `${n} ${n === 1 ? one : many}`;
+const [h, m, r] = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60];
+return [h && part(h, units.hour), m && part(m, units.minute), (r || s === 0) && part(r, units.second)].filter(Boolean).join(' ');
+}
+function clock(seconds) {
+const s = Math.max(0, Math.floor(seconds));
+const pad = (n) => String(n).padStart(2, '0');
+const m = Math.floor((s % 3600) / 60);
+return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+}
+function draw(force) {
+const t = media.currentTime;
+const d = length();
+root.style.setProperty('--ds-audio-at', String(d ? Math.min(1, t / d) : 0));
+if (Math.floor(t) === whole && !force) return;
+whole = Math.floor(t);
+if (!held) {
+seek.max = String(d);
+seek.value = String(t);
+}
+seek.setAttribute('aria-valuetext', d ? String(words.of ?? ':now of :total').replace(':now', spoken(t)).replace(':total', spoken(d)) : spoken(t));
+set('[data-ds-audio-elapsed]', clock(t));
+set('[data-ds-audio-remaining]', `−${clock(d - t)}`);
+for (const cue of root.querySelectorAll('[data-ds-audio-cue]')) {
+const on = t >= Number(cue.dataset.start) && t < Number(cue.dataset.end ?? Infinity);
+if (on === (cue.getAttribute('aria-current') === 'true')) continue;
+cue.setAttribute('aria-current', String(on));
+const list = cue.closest('[data-ds-audio-cues]');
+if (on && list && (cue.offsetTop < list.scrollTop || cue.offsetTop + cue.offsetHeight > list.scrollTop + list.clientHeight)) {
+list.scrollTop = cue.offsetTop - list.clientHeight / 3;
+}
+}
+}
+function to(seconds) {
+media.currentTime = Math.min(length() || Infinity, Math.max(0, seconds));
+draw(true);
+}
+function toggle() {
+if (media.paused) media.play().catch(() => {});
+else media.pause();
+}
+function onMedia(event) {
+const type = event.type;
+if (type === 'play') {
+for (const other of playing) if (other !== me && !other.independent && !me.independent) other.media.pause();
+playing.add(me);
+root.setAttribute('data-ds-playing', '');
+play.setAttribute('aria-label', words.pause ?? 'Pause');
+if (options.title && 'mediaSession' in navigator && typeof MediaMetadata === 'function') {
+navigator.mediaSession.metadata = new MediaMetadata({ title: options.title, artist: options.artist ?? '' });
+}
+} else if (type === 'pause') {
+playing.delete(me);
+root.removeAttribute('data-ds-playing');
+play.setAttribute('aria-label', words.play ?? 'Play');
+} else if (type === 'timeupdate') {
+draw();
+if (event.timeStamp - sent < 1000) return;
+sent = event.timeStamp;
+} else if (type === 'error') {
+set('[data-ds-audio-error]', words.error ?? 'This recording could not be played.');
+return;
+} else if (type === 'volumechange') {
+q('[data-ds-audio-mute]')?.setAttribute('aria-pressed', String(media.muted || media.volume === 0));
+const volume = q('[data-ds-audio-volume]');
+if (volume) volume.value = String(media.muted ? 0 : media.volume);
+return;
+} else if (type === 'ratechange') {
+set('[data-ds-audio-rate]', `${media.playbackRate}×`);
+return;
+} else {
+draw(true);
+if (type !== 'ended') return;
+}
+emit(type);
+}
+function onClick(event) {
+const target = event.target.closest('button, [data-ds-audio-cue]');
+if (!target || !root.contains(target)) return;
+if (target === play) toggle();
+else if (target.dataset.dsAudioSkip) to(media.currentTime + Number(target.dataset.dsAudioSkip));
+else if (target.matches('[data-ds-audio-speed]')) {
+media.playbackRate = speeds[(speeds.indexOf(media.playbackRate) + 1) % speeds.length];
+} else if (target.matches('[data-ds-audio-mute]')) {
+media.muted = !(media.muted || media.volume === 0);
+if (!media.muted && media.volume === 0) media.volume = 1;
+} else {
+const cue = target.closest('[data-ds-audio-cue]');
+if (!cue || getSelection()?.toString()) return;
+to(Number(cue.dataset.start));
+if (media.paused) toggle();
+}
+}
+function onInput(event) {
+if (event.target === seek) to(Number(seek.value));
+else if (event.target.matches('[data-ds-audio-volume]')) {
+media.volume = Number(event.target.value);
+media.muted = media.volume === 0;
+}
+}
+function onKeyDown(event) {
+if (event.altKey || event.ctrlKey || event.metaKey) return;
+if (event.target === seek && (event.key in KEYS || event.key === 'Home' || event.key === 'End')) {
+to(event.key === 'Home' ? 0 : event.key === 'End' ? length() : media.currentTime + KEYS[event.key]);
+} else if (event.key === ' ' && !event.target.closest('button, a, textarea, select, input:not([type=range])')) toggle();
+else return;
+event.preventDefault();
+}
+const hold = (on) => () => (held = on);
+const listeners = [
+[root, 'click', onClick], [root, 'input', onInput], [root, 'keydown', onKeyDown],
+[seek, 'pointerdown', hold(true)], [seek, 'change', hold(false)], [seek, 'pointerup', hold(false)],
+...['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'durationchange', 'error', 'volumechange', 'ratechange'].map((type) => [media, type, onMedia]),
+];
+for (const [target, type, fn] of listeners) target.addEventListener(type, fn);
+media.removeAttribute('controls');
+root.setAttribute('data-ds-ready', '');
+draw(true);
+if (media.error) onMedia({ type: 'error' });
+return {
+teardown() {
+for (const [target, type, fn] of listeners) target.removeEventListener(type, fn);
+playing.delete(me);
+media.setAttribute('controls', '');
+root.removeAttribute('data-ds-ready');
+},
+};
+}
+return { audio };
+})();
+const __ds_shared_pan_zoom = (() => {
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const edge = (extent, box) => Math.max(0, (extent - box) / 2);
+function zoomAt(view, zoom, x = 0, y = 0) {
+const k = zoom / view.zoom;
+view.x = x - (x - view.x) * k;
+view.y = y - (y - view.y) * k;
+view.zoom = zoom;
+}
+function pointers(hooks) {
+const at = new Map();
+let spread = 0;
+const apart = () => {
+const [[ax, ay], [bx, by]] = [...at.values()];
+return [Math.hypot(ax - bx, ay - by) || 1, (ax + bx) / 2, (ay + by) / 2];
+};
+return {
+get count() {
+return at.size;
+},
+down(event) {
+at.set(event.pointerId, [event.clientX, event.clientY]);
+if (at.size === 2) spread = apart()[0];
+},
+move(event) {
+const last = at.get(event.pointerId);
+if (!last) return;
+at.set(event.pointerId, [event.clientX, event.clientY]);
+if (spread && at.size > 1) {
+const [now, x, y] = apart();
+hooks.pinch?.(now / spread, x, y);
+} else {
+hooks.pan?.(event.clientX - last[0], event.clientY - last[1]);
+}
+},
+up(event) {
+at.delete(event.pointerId);
+if (at.size < 2) spread = 0;
+},
+clear() {
+at.clear();
+spread = 0;
+},
+};
+}
+return { clamp, edge, zoomAt, pointers };
+})();
 const __ds_behaviours_avatar_upload = (() => {
+const { clamp, edge, zoomAt, pointers } = __ds_shared_pan_zoom;
 function avatarUpload(Alpine) {
 Alpine.data('dsAvatarUpload', (options = {}) => {
 let control = null;
@@ -228,7 +442,6 @@ control?.teardown();
 });
 }
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 function wire(root, options, hooks) {
 const find = (selector) => root.querySelector(selector);
 const input = find('[data-ds-avatar-input]');
@@ -244,10 +457,9 @@ const image = find('[data-ds-avatar-image]');
 const crop = find('[data-ds-avatar-crop]');
 const dialog = find('[data-ds-modal-panel]');
 const words = options.words ?? {};
-const pointers = new Map();
 let source = null;
 let view = { x: 0, y: 0, zoom: 1, turn: 0 };
-let pinch = null;
+let pinchFrom = 1;
 let shown = null;
 const disabled = () => input.disabled;
 const zoomInput = () => crop.querySelector('[data-ds-avatar-zoom] input[type="range"]');
@@ -308,7 +520,7 @@ const turned = view.turn % 180 !== 0;
 const w = turned ? source.height : source.width;
 const h = turned ? source.width : source.height;
 const scale = (size / Math.min(w, h)) * view.zoom;
-return { size, scale, maxX: Math.max(0, (w * scale - size) / 2), maxY: Math.max(0, (h * scale - size) / 2) };
+return { size, scale, maxX: edge(w * scale, size), maxY: edge(h * scale, size) };
 }
 function draw() {
 if (!source) return;
@@ -320,13 +532,10 @@ image.style.height = `${source.height}px`;
 image.style.transform = `translate(-50%, -50%) translate(${view.x}px, ${view.y}px) rotate(${view.turn}deg) scale(${g.scale})`;
 }
 function zoomTo(zoom, fromSlider = false) {
-zoom = clamp(zoom, 1, 4);
-view.x *= zoom / view.zoom;
-view.y *= zoom / view.zoom;
-view.zoom = zoom;
+zoomAt(view, clamp(zoom, 1, 4));
 const range = zoomInput();
 if (range && !fromSlider) {
-range.value = String(Math.round(zoom * 100));
+range.value = String(Math.round(view.zoom * 100));
 range.dispatchEvent(new Event('input', { bubbles: true }));
 }
 draw();
@@ -418,28 +627,21 @@ if (event.type === 'drop') choose(event.dataTransfer.files[0]);
 function onSlider(event) {
 if (event.target === zoomInput()) zoomTo(Number(event.target.value) / 100, true);
 }
+const hands = pointers({
+pan(dx, dy) {
+view.x += dx;
+view.y += dy;
+draw();
+},
+pinch: (ratio) => zoomTo(pinchFrom * ratio),
+});
 function onDown(event) {
 stage.setPointerCapture(event.pointerId);
-pointers.set(event.pointerId, [event.clientX, event.clientY]);
-if (pointers.size === 2) pinch = { distance: spread(), zoom: view.zoom };
+hands.down(event);
+if (hands.count === 2) pinchFrom = view.zoom;
 }
-function spread() {
-const [[ax, ay], [bx, by]] = [...pointers.values()];
-return Math.hypot(ax - bx, ay - by) || 1;
-}
-function onMove(event) {
-const last = pointers.get(event.pointerId);
-if (!last) return;
-pointers.set(event.pointerId, [event.clientX, event.clientY]);
-if (pinch && pointers.size > 1) return zoomTo((pinch.zoom * spread()) / pinch.distance);
-view.x += event.clientX - last[0];
-view.y += event.clientY - last[1];
-draw();
-}
-function onUp(event) {
-pointers.delete(event.pointerId);
-if (pointers.size < 2) pinch = null;
-}
+const onMove = (event) => hands.move(event);
+const onUp = (event) => hands.up(event);
 function onWheel(event) {
 event.preventDefault();
 zoomTo(view.zoom * Math.exp(-event.deltaY / 500));
@@ -475,8 +677,7 @@ find('[data-ds-avatar-change]')?.focus();
 }
 });
 forget();
-pointers.clear();
-pinch = null;
+hands.clear();
 },
 teardown() {
 for (const [target, type, fn, opts] of listeners) target.removeEventListener(type, fn, opts);
@@ -2263,6 +2464,124 @@ teardown?.();
 }
 return { confirmDialog };
 })();
+const __ds_behaviours_dictation = (() => {
+function dictation(Alpine) {
+Alpine.data('dsDictation', (options = {}) => {
+let control = null;
+return {
+init() {
+const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+if (typeof Recognition === 'function') control = wire(this.$el, options, Recognition);
+},
+destroy() {
+control?.teardown();
+},
+};
+});
+}
+function wire(root, options, Recognition) {
+const button = root.querySelector('[data-ds-dictation-button]');
+const status = root.querySelector('[data-ds-dictation-status]');
+const words = options.words ?? {};
+let recognition = null;
+let timer = 0;
+let touched = false;
+const emit = (type, detail) => root.dispatchEvent(new CustomEvent(type, { bubbles: true, detail }));
+const say = (text) => (status.textContent = text ?? '');
+function draw(state) {
+root.dataset.dsState = state;
+const on = state === 'listening';
+button.setAttribute('aria-pressed', String(on));
+button.setAttribute('aria-label', on ? words.stop ?? 'Stop dictation' : words.start ?? 'Dictate');
+}
+function quiet() {
+clearTimeout(timer);
+if (options.timeout > 0) timer = setTimeout(stop, options.timeout);
+}
+function insert(text) {
+const field = options.for ? document.getElementById(options.for) : null;
+if (!field || !('value' in field) || field.disabled || field.readOnly) return;
+const start = touched ? field.selectionStart ?? field.value.length : field.value.length;
+const end = touched ? field.selectionEnd ?? start : start;
+const before = field.value.slice(0, start);
+const after = field.value.slice(end);
+const spaced = (before && !/\s$/.test(before) ? ' ' : '') + text + (after && !/^\s/.test(after) ? ' ' : '');
+field.setRangeText(spaced, start, end, 'end');
+field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function start() {
+recognition = new Recognition();
+recognition.lang = options.lang || document.documentElement.lang || '';
+recognition.continuous = Boolean(options.continuous);
+recognition.interimResults = Boolean(options.interim);
+recognition.onstart = () => {
+draw('listening');
+say(words.listening);
+quiet();
+emit('start');
+};
+recognition.onresult = (event) => {
+quiet();
+let heard = '';
+for (let i = event.resultIndex; i < event.results.length; i++) {
+const text = event.results[i][0].transcript;
+if (event.results[i].isFinal) {
+insert(text.trim());
+emit('result', { text: text.trim(), final: true });
+} else heard += text;
+}
+if (heard) emit('result', { text: heard.trim(), final: false });
+if (options.interim) say(heard.trim() || words.listening);
+};
+recognition.onerror = (event) => {
+const errors = words.errors ?? {};
+draw('error');
+say(errors[event.error] ?? errors.other);
+emit('error', { error: event.error });
+};
+recognition.onend = () => {
+clearTimeout(timer);
+recognition = null;
+if (root.dataset.dsState !== 'error') {
+draw('idle');
+say('');
+}
+emit('end');
+};
+try {
+recognition.start();
+} catch {
+recognition = null;
+}
+}
+function stop() {
+clearTimeout(timer);
+recognition?.stop();
+}
+const onClick = () => (recognition ? stop() : start());
+const onKey = (event) => {
+if (event.key !== 'Escape' || !recognition) return;
+event.stopPropagation();
+stop();
+};
+const onFocus = (event) => (touched ||= Boolean(options.for) && event.target.id === options.for);
+const onLeave = (event) => {
+if (recognition && (event.type === 'blur' || document.hidden)) stop();
+};
+const listeners = [[button, 'click', onClick], [document, 'keydown', onKey], [document, 'focusin', onFocus], [document, 'visibilitychange', onLeave], [window, 'blur', onLeave]];
+for (const [target, type, fn] of listeners) target.addEventListener(type, fn);
+draw('idle');
+root.hidden = false;
+return {
+teardown() {
+for (const [target, type, fn] of listeners) target.removeEventListener(type, fn);
+recognition?.abort();
+root.hidden = true;
+},
+};
+}
+return { dictation };
+})();
 const __ds_behaviours_dismiss = (() => {
 function dismiss(Alpine) {
 Alpine.data('dsDismiss', (options = {}) => {
@@ -3105,6 +3424,414 @@ cleanup(() => observer.disconnect());
 });
 }
 return { kbdShortcut };
+})();
+const __ds_shared_drag = (() => {
+const WINDOW = 100;
+function drag(root, options) {
+const slop = options.slop ?? 0;
+let d = null;
+let swallow = false;
+function track(event) {
+const t = event.timeStamp;
+d.trail.push([t, event.clientX, event.clientY]);
+while (d.trail.length > 2 && t - d.trail[0][0] > WINDOW) d.trail.shift();
+const [t0, x0, y0] = d.trail[0];
+const dt = t - t0;
+Object.assign(d, {
+event, x: event.clientX, y: event.clientY, dx: event.clientX - d.x0, dy: event.clientY - d.y0,
+vx: dt > 0 ? (event.clientX - x0) / dt : 0, vy: dt > 0 ? (event.clientY - y0) / dt : 0,
+});
+}
+function listen(on) {
+const method = on ? addEventListener : removeEventListener;
+method('pointermove', onMove);
+method('pointerup', onUp);
+method('pointercancel', onCancel);
+}
+function finish(how) {
+const state = d;
+d = null;
+listen(false);
+if (state.target.hasPointerCapture?.(state.id)) state.target.releasePointerCapture(state.id);
+if (!state.started) return;
+if (how === 'end' && options.swallowClick) {
+swallow = true;
+setTimeout(() => (swallow = false));
+}
+options[how]?.(state);
+}
+function begin() {
+if (options.start?.(d) === false) return finish('cancel');
+d.started = true;
+try {
+d.target.setPointerCapture(d.id);
+} catch {}
+}
+function onDown(event) {
+if (d || event.button !== 0 || !event.isPrimary) return;
+const target = options.press(event);
+if (!target) return;
+d = {
+target, pressed: event.target, id: event.pointerId, type: event.pointerType, started: false, event,
+x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY,
+dx: 0, dy: 0, vx: 0, vy: 0, trail: [[event.timeStamp, event.clientX, event.clientY]],
+};
+listen(true);
+if (!slop) begin();
+}
+function onMove(event) {
+if (!d || event.pointerId !== d.id) return;
+if (!d.started) {
+const dx = Math.abs(event.clientX - d.x0);
+const dy = Math.abs(event.clientY - d.y0);
+if (Math.hypot(dx, dy) < slop) return;
+if (options.axis === 'x' ? dy > dx : options.axis === 'y' && dx > dy) return finish('cancel');
+track(event);
+begin();
+if (!d) return;
+} else {
+track(event);
+}
+options.move?.(d);
+}
+function onUp(event) {
+if (!d || event.pointerId !== d.id) return;
+if (d.started) track(event);
+finish('end');
+}
+function onCancel(event) {
+if (d && event.pointerId === d.id) finish('cancel');
+}
+function onClick(event) {
+if (!swallow) return;
+swallow = false;
+event.preventDefault();
+event.stopPropagation();
+}
+root.addEventListener('pointerdown', onDown);
+root.addEventListener('click', onClick, true);
+return {
+cancel() {
+if (d) finish('cancel');
+},
+stop() {
+if (d) finish('cancel');
+root.removeEventListener('pointerdown', onDown);
+root.removeEventListener('click', onClick, true);
+},
+};
+}
+return { drag };
+})();
+const __ds_behaviours_lightbox = (() => {
+const { drag } = __ds_shared_drag;
+const { roving } = __ds_shared_roving;
+const { clamp, edge, zoomAt, pointers } = __ds_shared_pan_zoom;
+const LATE = 100;
+const SLIDE = 40;
+const TAP = 300;
+function lightbox(Alpine) {
+Alpine.directive('ds-lightbox', (el, { expression }, { cleanup }) => {
+const onClick = (event) => {
+if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+const box = document.querySelector(`[data-ds-lightbox="${CSS.escape(expression)}"]`);
+if (!box) return;
+event.preventDefault();
+box.dispatchEvent(new CustomEvent('ds-lightbox-open', { detail: el }));
+};
+el.addEventListener('click', onClick);
+cleanup(() => el.removeEventListener('click', onClick));
+});
+Alpine.data('dsLightbox', (options = {}) => {
+let control = null;
+return {
+dsOpen: false,
+init() {
+control = wire(this.$el, options, (open) => {
+this.dsOpen = open;
+});
+this.$watch('dsOpen', (open) => open || control.closed());
+},
+destroy() {
+control?.teardown();
+},
+};
+});
+}
+function photoOf(el) {
+const img = el.querySelector('img');
+const d = el.dataset;
+return {
+el,
+src: d.dsLightboxSrc || el.getAttribute('href') || img?.getAttribute('src') || '',
+srcset: d.dsLightboxSrcset || '',
+alt: d.dsLightboxAlt ?? img?.getAttribute('alt') ?? '',
+thumb: img?.currentSrc || img?.getAttribute('src') || '',
+caption: d.dsLightboxCaption || '',
+};
+}
+function wire(root, options, setOpen) {
+const q = (s) => root.querySelector(s);
+const layer = q('[data-ds-lightbox-layer]');
+const panel = q('[data-ds-lightbox-panel]');
+const stage = q('[data-ds-lightbox-stage]');
+const image = q('[data-ds-lightbox-image]');
+const ghost = q('[data-ds-lightbox-placeholder]');
+const status = q('[data-ds-lightbox-status]');
+const strip = q('[data-ds-lightbox-strip]');
+const template = q('template[data-ds-lightbox-thumb]');
+const zoomButton = q('[data-ds-lightbox-zoom]');
+const original = q('[data-ds-lightbox-original]');
+const name = root.dataset.dsLightbox;
+let photos = [];
+let at = 0;
+let view = { x: 0, y: 0, zoom: 1 };
+let ticket = 0;
+let late = 0;
+let mode = null;
+let from = null;
+let pinchFrom = 1;
+let tapped = 0;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rtl = () => getComputedStyle(root).direction === 'rtl';
+const thumbs = () => (strip ? [...strip.querySelectorAll('button')] : []);
+const set = (selector, fn) => q(selector) && fn(q(selector));
+const still = (on) => stage.toggleAttribute('data-ds-still', on);
+const full = () => Math.max(2, image.naturalWidth / (image.clientWidth || 1));
+const label = () => {
+const p = photos[at];
+const said = String(options.label ?? 'Photo :n of :total').replace(':n', at + 1).replace(':total', photos.length);
+return p?.alt ? `${said}: ${p.alt}` : said;
+};
+function draw() {
+const W = stage.clientWidth;
+const H = stage.clientHeight;
+view.x = clamp(view.x, -edge(image.clientWidth * view.zoom, W), edge(image.clientWidth * view.zoom, W));
+view.y = clamp(view.y, -edge(image.clientHeight * view.zoom, H), edge(image.clientHeight * view.zoom, H));
+image.style.transform = view.zoom === 1 ? '' : `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`;
+stage.toggleAttribute('data-ds-zoomed', view.zoom > 1);
+zoomButton?.setAttribute('aria-pressed', String(view.zoom > 1));
+}
+function zoomTo(zoom, x, y) {
+const box = stage.getBoundingClientRect();
+zoomAt(view, clamp(zoom, 1, full()), x === undefined ? 0 : x - box.left - box.width / 2, y === undefined ? 0 : y - box.top - box.height / 2);
+if (view.zoom === 1) view = { x: 0, y: 0, zoom: 1 };
+draw();
+}
+const toggleZoom = (x, y) => zoomTo(view.zoom > 1 ? 1 : full(), x, y);
+function state(value) {
+panel.dataset.dsState = value;
+}
+async function show(index, direction = 0) {
+at = clamp(index, 0, photos.length - 1);
+const p = photos[at];
+const mine = ++ticket;
+view = { x: 0, y: 0, zoom: 1 };
+image.style.transform = '';
+image.style.translate = '';
+draw();
+panel.setAttribute('aria-label', label());
+if (direction) status.textContent = label();
+set('[data-ds-lightbox-counter]', (c) => (c.textContent = `${at + 1} / ${photos.length}`));
+set('[data-ds-lightbox-caption]', (c) => {
+c.textContent = p.caption;
+c.hidden = !p.caption;
+});
+set('[data-ds-lightbox-prev]', (b) => (b.disabled = at === 0));
+set('[data-ds-lightbox-next]', (b) => (b.disabled = at === photos.length - 1));
+if (original) original.href = p.src;
+thumbs().forEach((b, i) => b.setAttribute('aria-current', String(i === at)));
+stopRoving?.settle();
+if (p.el.checkVisibility?.()) layer._returnFocusTo = p.el;
+ghost.src = p.thumb;
+clearTimeout(late);
+if (!image.getAttribute('src') || panel.dataset.dsState === 'error') state('loading');
+else late = setTimeout(() => mine === ticket && state('loading'), LATE);
+const next = new Image();
+if (p.srcset) next.srcset = p.srcset;
+next.src = p.src;
+try {
+await next.decode();
+} catch {
+if (mine === ticket) {
+clearTimeout(late);
+state('error');
+}
+return;
+}
+if (mine !== ticket) return;
+clearTimeout(late);
+still(true);
+if (p.srcset) image.srcset = p.srcset;
+else image.removeAttribute('srcset');
+image.src = next.currentSrc || p.src;
+image.alt = p.alt;
+if (direction && !reduced()) {
+image.style.translate = `${direction * (rtl() ? -SLIDE : SLIDE)}px 0`;
+image.style.opacity = '0';
+void image.offsetWidth;
+}
+still(false);
+image.style.translate = '';
+image.style.opacity = '';
+state('ready');
+for (const n of [at + 1, at - 1]) if (photos[n]) new Image().src = photos[n].src;
+}
+const go = (index) => {
+if (index >= 0 && index < photos.length && index !== at) show(index, index > at ? 1 : -1);
+};
+function open(opener) {
+photos = [...document.querySelectorAll('[x-ds-lightbox]')].filter((el) => el.getAttribute('x-ds-lightbox') === name).map(photoOf);
+const index = Math.max(0, photos.findIndex((p) => p.el === opener));
+if (!photos.length) return;
+if (strip) {
+strip.replaceChildren(...photos.map((p, i) => {
+const button = template.content.firstElementChild.cloneNode(true);
+button.setAttribute('aria-label', p.alt || String(options.label ?? 'Photo :n of :total').replace(':n', i + 1).replace(':total', photos.length));
+button.querySelector('img').src = p.thumb;
+return button;
+}));
+strip.hidden = photos.length < 2;
+}
+opener.focus?.({ preventScroll: true });
+image.removeAttribute('src');
+status.textContent = '';
+setOpen(true);
+show(index);
+}
+const stopRoving = strip
+? roving(strip, {
+items: thumbs,
+current: () => thumbs()[at],
+moved: (button) => go(thumbs().indexOf(button)),
+})
+: null;
+const hands = pointers({
+pinch(ratio, x, y) {
+if (mode !== 'pinch') return;
+zoomTo(pinchFrom * ratio, x, y);
+},
+});
+const dragging = drag(stage, {
+slop: 8,
+swallowClick: true,
+press: (event) => (event.target.closest('button, a') || mode === 'pinch' ? null : stage),
+start(d) {
+mode = view.zoom > 1 ? 'pan' : Math.abs(d.dx) > Math.abs(d.dy) ? 'swipe' : options.dismissible && d.dy > 0 ? 'dismiss' : null;
+if (!mode) return false;
+from = { ...view };
+still(true);
+},
+move(d) {
+if (mode === 'pan') {
+view.x = from.x + d.dx;
+view.y = from.y + d.dy;
+draw();
+} else if (mode === 'swipe') image.style.translate = `${d.dx}px 0`;
+else if (mode === 'dismiss') {
+image.style.translate = `0 ${Math.max(0, d.dy)}px`;
+image.style.opacity = String(1 - Math.min(0.6, Math.max(0, d.dy) / stage.clientHeight));
+}
+},
+end(d) {
+const done = mode;
+mode = null;
+still(false);
+image.style.translate = '';
+image.style.opacity = '';
+if (done === 'swipe' && (Math.abs(d.dx) > stage.clientWidth / 4 || Math.abs(d.vx) > 0.5)) {
+go(at + ((d.dx < 0) !== rtl() ? 1 : -1));
+} else if (done === 'dismiss' && (d.dy > stage.clientHeight / 5 || d.vy > 0.5)) setOpen(false);
+},
+cancel() {
+if (mode !== 'pinch') mode = null;
+still(false);
+image.style.translate = '';
+image.style.opacity = '';
+},
+});
+function onPointerDown(event) {
+hands.down(event);
+if (hands.count === 2) {
+dragging.cancel();
+mode = 'pinch';
+pinchFrom = view.zoom;
+still(true);
+}
+}
+function onPointerUp(event) {
+hands.up(event);
+if (mode === 'pinch' && hands.count < 2) {
+mode = null;
+still(false);
+}
+}
+function onClick(event) {
+const button = event.target.closest('button');
+if (button) {
+if (button.matches('[data-ds-lightbox-prev]')) go(at - 1);
+else if (button.matches('[data-ds-lightbox-next]')) go(at + 1);
+else if (button.matches('[data-ds-lightbox-zoom]')) toggleZoom();
+else if (button.matches('[data-ds-lightbox-retry]')) show(at);
+else if (strip?.contains(button)) go(thumbs().indexOf(button));
+return;
+}
+if (event.target === stage || event.target === ghost) return setOpen(false);
+if (event.target !== image) return;
+if (event.pointerType === 'touch' && event.timeStamp - tapped > TAP) {
+tapped = event.timeStamp;
+return;
+}
+tapped = 0;
+toggleZoom(event.clientX, event.clientY);
+}
+function onKeyDown(event) {
+if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+const ahead = rtl() ? -1 : 1;
+const step = event.shiftKey ? 120 : 40;
+const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key];
+if (view.zoom > 1 && pan) {
+view.x += pan[0];
+view.y += pan[1];
+draw();
+} else if (event.key === 'ArrowLeft') go(at - ahead);
+else if (event.key === 'ArrowRight') go(at + ahead);
+else if (event.key === 'Home') go(0);
+else if (event.key === 'End') go(photos.length - 1);
+else if (event.key === '+' || event.key === '=') zoomTo(full());
+else if (event.key === '-' || event.key === '_') zoomTo(1);
+else return;
+event.preventDefault();
+}
+const onOpen = (event) => open(event.detail);
+const resized = new ResizeObserver(() => draw());
+const listeners = [
+[root, 'ds-lightbox-open', onOpen], [panel, 'click', onClick], [panel, 'keydown', onKeyDown],
+[stage, 'pointerdown', onPointerDown], [stage, 'pointermove', hands.move], [stage, 'pointerup', onPointerUp],
+[stage, 'pointercancel', onPointerUp], [image, 'dragstart', (event) => event.preventDefault()],
+];
+for (const [target, type, fn] of listeners) target.addEventListener(type, fn);
+resized.observe(stage);
+return {
+closed() {
+ticket++;
+clearTimeout(late);
+dragging.cancel();
+hands.clear();
+mode = null;
+view = { x: 0, y: 0, zoom: 1 };
+draw();
+},
+teardown() {
+clearTimeout(late);
+dragging.stop();
+stopRoving?.();
+resized.disconnect();
+for (const [target, type, fn] of listeners) target.removeEventListener(type, fn);
+},
+};
+}
+return { lightbox };
 })();
 const __ds_behaviours_glide = (() => {
 const SELECTED = ':is([aria-current]:not([aria-current="false"]), [aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])';
@@ -4942,104 +5669,6 @@ for (const timer of timers) clearTimeout(timer);
 });
 }
 return { presence };
-})();
-const __ds_shared_drag = (() => {
-const WINDOW = 100;
-function drag(root, options) {
-const slop = options.slop ?? 0;
-let d = null;
-let swallow = false;
-function track(event) {
-const t = event.timeStamp;
-d.trail.push([t, event.clientX, event.clientY]);
-while (d.trail.length > 2 && t - d.trail[0][0] > WINDOW) d.trail.shift();
-const [t0, x0, y0] = d.trail[0];
-const dt = t - t0;
-Object.assign(d, {
-event, x: event.clientX, y: event.clientY, dx: event.clientX - d.x0, dy: event.clientY - d.y0,
-vx: dt > 0 ? (event.clientX - x0) / dt : 0, vy: dt > 0 ? (event.clientY - y0) / dt : 0,
-});
-}
-function listen(on) {
-const method = on ? addEventListener : removeEventListener;
-method('pointermove', onMove);
-method('pointerup', onUp);
-method('pointercancel', onCancel);
-}
-function finish(how) {
-const state = d;
-d = null;
-listen(false);
-if (state.target.hasPointerCapture?.(state.id)) state.target.releasePointerCapture(state.id);
-if (!state.started) return;
-if (how === 'end' && options.swallowClick) {
-swallow = true;
-setTimeout(() => (swallow = false));
-}
-options[how]?.(state);
-}
-function begin() {
-if (options.start?.(d) === false) return finish('cancel');
-d.started = true;
-try {
-d.target.setPointerCapture(d.id);
-} catch {}
-}
-function onDown(event) {
-if (d || event.button !== 0 || !event.isPrimary) return;
-const target = options.press(event);
-if (!target) return;
-d = {
-target, pressed: event.target, id: event.pointerId, type: event.pointerType, started: false, event,
-x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY,
-dx: 0, dy: 0, vx: 0, vy: 0, trail: [[event.timeStamp, event.clientX, event.clientY]],
-};
-listen(true);
-if (!slop) begin();
-}
-function onMove(event) {
-if (!d || event.pointerId !== d.id) return;
-if (!d.started) {
-const dx = Math.abs(event.clientX - d.x0);
-const dy = Math.abs(event.clientY - d.y0);
-if (Math.hypot(dx, dy) < slop) return;
-if (options.axis === 'x' ? dy > dx : options.axis === 'y' && dx > dy) return finish('cancel');
-track(event);
-begin();
-if (!d) return;
-} else {
-track(event);
-}
-options.move?.(d);
-}
-function onUp(event) {
-if (!d || event.pointerId !== d.id) return;
-if (d.started) track(event);
-finish('end');
-}
-function onCancel(event) {
-if (d && event.pointerId === d.id) finish('cancel');
-}
-function onClick(event) {
-if (!swallow) return;
-swallow = false;
-event.preventDefault();
-event.stopPropagation();
-}
-root.addEventListener('pointerdown', onDown);
-root.addEventListener('click', onClick, true);
-return {
-cancel() {
-if (d) finish('cancel');
-},
-stop() {
-if (d) finish('cancel');
-root.removeEventListener('pointerdown', onDown);
-root.removeEventListener('click', onClick, true);
-},
-};
-}
-return { drag };
 })();
 const __ds_behaviours_pull_refresh = (() => {
 const { drag } = __ds_shared_drag;
@@ -7680,6 +8309,7 @@ return { treegrid };
 })();
 const __ds_blade_ui = (() => {
 const { anchorDirective } = __ds_behaviours_anchor;
+const { audio } = __ds_behaviours_audio;
 const { avatarUpload } = __ds_behaviours_avatar_upload;
 const { calendar } = __ds_behaviours_calendar;
 const { chart } = __ds_behaviours_chart;
@@ -7690,12 +8320,14 @@ const { colour } = __ds_behaviours_colour;
 const { commandPalette } = __ds_behaviours_command_palette;
 const { contextMenu } = __ds_behaviours_context_menu;
 const { confirmDialog } = __ds_behaviours_confirm_dialog;
+const { dictation } = __ds_behaviours_dictation;
 const { dismiss } = __ds_behaviours_dismiss;
 const { hold } = __ds_behaviours_hold;
 const { inlineConfirm } = __ds_behaviours_confirm;
 const { inlineEdit } = __ds_behaviours_inline_edit;
 const { jsonView } = __ds_behaviours_json_view;
 const { kbdShortcut } = __ds_behaviours_kbd_shortcut;
+const { lightbox } = __ds_behaviours_lightbox;
 const { glide } = __ds_behaviours_glide;
 const { hoverCard } = __ds_behaviours_hover_card;
 const { mention } = __ds_behaviours_mention;
@@ -7725,7 +8357,7 @@ const { toggleGroup } = __ds_behaviours_toggle_group;
 const { toolbar } = __ds_behaviours_toolbar;
 const { tree } = __ds_behaviours_tree;
 const { treegrid } = __ds_behaviours_treegrid;
-const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence];
+const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation];
 const REGISTERED = Symbol.for('shipbytes.blade-ui');
 function bladeUi(Alpine) {
 if (!Alpine || Alpine[REGISTERED]) return;
