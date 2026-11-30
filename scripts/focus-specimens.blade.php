@@ -145,6 +145,14 @@
 <section data-focus="upgrade-prompt" class="max-w-xl"><x-ds::upgrade-prompt label="Seats" :used="9" :limit="10" href="#up" secondaryHref="#plans" :dismissible="true" /></section>
 {{-- Every summary, and the open item's Start. --}}
 <section data-focus="checklist" class="max-w-md"><x-ds::checklist title="Get set up"><x-ds::checklist-item label="One" :done="true" description="Done." /><x-ds::checklist-item label="Two" description="Next." href="#two" /></x-ds::checklist></section>
+{{-- Batch 21. The tree table's first row (the one stop for the rows), then the link in it. --}}
+<section data-focus="table-tree" class="max-w-md"><x-ds::table tree label="Accounts"><x-ds::table-row :level="1" :open="true"><x-ds::table-cell><a href="#acme" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Acme</a></x-ds::table-cell></x-ds::table-row><x-ds::table-row :level="2"><x-ds::table-cell>Acme UK</x-ds::table-cell></x-ds::table-row></x-ds::table></section>
+{{-- Expand all, Collapse all, Copy JSON, the scroll region, the first row, then its node's Copy value and Copy path. --}}
+<section data-focus="json-viewer" class="max-w-md"><x-ds::json-viewer label="Payload" rootName="data" :data="['id' => 42, 'tags' => ['a']]" /></section>
+{{-- Each face (an image that takes focus for its tooltip), then +1. --}}
+<section data-focus="presence-stack"><x-ds::presence-stack :max="2" :people="[['name' => 'Maya Patel', 'status' => 'online'], ['name' => 'Sam Lee', 'status' => 'away'], ['name' => 'Ola Nordmann']]" /></section>
+{{-- A linked figure, then the marquee's region and its pause button. --}}
+<section data-focus="metric-ticker" class="max-w-xl"><x-ds::metric-ticker :items="[['label' => 'MRR', 'value' => 48200, 'href' => '#mrr']]" /><x-ds::metric-ticker scroll="marquee" :items="[['label' => 'Queue', 'value' => 12]]" /></section>
 {{-- The walk stops here. A plain button, so it is not checked. --}}
 <p><button id="f-end" type="button">end</button></p>
 </div>

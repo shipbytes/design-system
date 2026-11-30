@@ -35,10 +35,26 @@
      * taking the key and direction. Wins over `sortUrl`.
      */
     'sortAction' => null,
+    /**
+     * Rows that nest: a treegrid. Each ds::table-row says its `level`, and a
+     * row with rows under it is `expandable` (or `open`). The rows stay flat,
+     * in display order, every child straight after its parent. Needs Alpine
+     * and the package's script (dsTreegrid).
+     */
+    'tree' => false,
+    /** The table's name, as a visually hidden caption. A tree table should have one. */
+    'label' => null,
 ])
 
 @php
     $direction = $direction === 'desc' ? 'desc' : 'asc';
+
+    // Echoed into the tags, so a table without `tree` or `label` renders
+    // exactly what it did before either existed (TableUnchangedTest).
+    $treeRoot = $tree ? ' x-data="'.e(\Shipbytes\BladeUi\Support\Behaviour::data('dsTreegrid')).'" data-ds-treegrid' : '';
+    $treeTable = $tree ? ' role="treegrid"' : '';
+    $caption = $label !== null && $label !== '' ? '<caption class="sr-only">'.e($label).'</caption>' : '';
+    $rows = $tree ? new \Illuminate\Support\HtmlString(\Shipbytes\BladeUi\Support\TreeGrid::rows((string) $slot)) : $slot;
 
     $fill = function ($with, string $key, string $next, bool $url) {
         if ($with instanceof \Closure) {
@@ -133,8 +149,8 @@
     cell makes the whole layout scroll, which on a phone is indistinguishable
     from a broken page.
 --}}
-<div {{ $attributes->merge(['class' => 'overflow-x-auto rounded-control border border-border']) }}>
-    <table class="w-full divide-y divide-divider">
+<div {{ $attributes->merge(['class' => 'overflow-x-auto rounded-control border border-border']) }}{!! $treeRoot !!}>
+    <table class="w-full divide-y divide-divider"{!! $treeTable !!}>{!! $caption !!}
         @if ($columns)
             <thead class="bg-surface-subtle">
                 <tr>
@@ -156,7 +172,7 @@
         @endif
 
         <tbody class="divide-y divide-divider">
-            {{ $slot }}
+            {{ $rows }}
         </tbody>
     </table>
 </div>

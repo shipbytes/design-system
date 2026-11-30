@@ -1662,6 +1662,85 @@ final class Specimens
                 <x-ds::pull-refresh button="Check for new" updatedLabel="Up to date">List</x-ds::pull-refresh>
                 BLADE,
 
+            // Batch 21. A tree table: open, closed with a closed child under
+            // it, a link in the first cell, a parent named, a label.
+            'table/tree' => <<<'BLADE'
+                <x-ds::table tree label="Accounts" :columns="['Account', ['label' => 'Balance', 'align' => 'right']]">
+                    <x-ds::table-row id="t-acme" :level="1" :open="true">
+                        <x-ds::table-cell><a href="/acme">Acme Corp</a></x-ds::table-cell>
+                        <x-ds::table-cell align="right">£12,400</x-ds::table-cell>
+                    </x-ds::table-row>
+                    <x-ds::table-row id="t-acme-uk" :level="2" parent="t-acme" :expandable="true">
+                        <x-ds::table-cell>Acme UK</x-ds::table-cell>
+                        <x-ds::table-cell align="right">£8,000</x-ds::table-cell>
+                    </x-ds::table-row>
+                    <x-ds::table-row id="t-london" :level="3" :hover="false">
+                        <x-ds::table-cell>London</x-ds::table-cell>
+                        <x-ds::table-cell align="right">£8,000</x-ds::table-cell>
+                    </x-ds::table-row>
+                    <x-ds::table-row id="t-globex" :level="1" :expandable="true">
+                        <x-ds::table-cell>Globex</x-ds::table-cell>
+                        <x-ds::table-cell align="right">£900</x-ds::table-cell>
+                    </x-ds::table-row>
+                </x-ds::table>
+                <x-ds::table label="Plain, with a caption" :columns="['Name']">
+                    <x-ds::table-row><x-ds::table-cell>One</x-ds::table-cell></x-ds::table-row>
+                </x-ds::table>
+                BLADE,
+
+            'json-viewer/all' => <<<'BLADE'
+                <x-ds::json-viewer label="Webhook payload" rootName="data" :linkify="true" :truncate="24" :maxItems="3" :maxHeight="12"
+                    :data="['id' => 'evt_1', 'live' => false, 'amount' => 12.5, 'count' => 3, 'refunded' => null, 'url' => 'https://example.com/a?b=1&c=2', 'items' => [['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], 'meta' => new stdClass, 'tags' => [], 'a b' => ['3' => 'three']]" />
+                <x-ds::json-viewer json='{"b": 1, "a": [true, null]}' :sortKeys="true" :expand="true" :copy="false" />
+                <x-ds::json-viewer json="{not json" label="Broken" />
+                <x-ds::json-viewer :data="['deep' => ['deeper' => ['deepest' => [1, 2, 3]]], 'wide' => range(1, 6)]" :maxNodes="5" :expand="0" />
+                <x-ds::json-viewer :data="42" />
+                BLADE,
+
+            'presence-stack/all' => <<<'BLADE'
+                @php
+                    $here = [
+                        ['name' => 'Maya Patel', 'status' => 'online', 'activity' => 'typing…', 'tone' => 2],
+                        ['name' => 'Sam Lee', 'status' => 'away', 'href' => '/u/sam', 'src' => '/sam.jpg'],
+                        ['name' => 'Ola N', 'status' => 'busy', 'tone' => 'accent', 'initials' => 'ON'],
+                        ['name' => 'Kim Ito', 'status' => 'offline', 'activity' => 'viewing'],
+                    ];
+                @endphp
+                <x-ds::presence-stack :people="$here" label="On this page" :announce="true" />
+                <x-ds::presence-stack :people="$here" :max="2" size="md" :total="9" />
+                <x-ds::presence-stack :people="$here" :max="1" size="xs" href="/people" />
+                <x-ds::presence-stack :people="$here" :max="3" size="lg" />
+                BLADE,
+
+            'avatar/status' => <<<'BLADE'
+                <x-ds::avatar name="Ada Lovelace" status="online" size="xs" />
+                <x-ds::avatar name="Ada Lovelace" status="away" size="sm" />
+                <x-ds::avatar name="Ada Lovelace" status="busy" size="md" src="/ada.jpg" />
+                <x-ds::avatar name="Ada Lovelace" status="offline" size="lg" :decorative="true" />
+                <x-ds::avatar name="Acme" status="online" size="xl" :square="true" />
+                <x-ds::avatar name="Ada Lovelace" status="unknown" />
+                BLADE,
+
+            'metric-ticker/all' => <<<'BLADE'
+                @php
+                    $figures = [
+                        ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [3, 4, 4, 6, 7], 'tone' => 'success', 'href' => '/mrr'],
+                        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'announce' => true],
+                        ['label' => 'Queue', 'value' => 1204, 'delta' => 0, 'trend' => [9, 7, 8], 'tone' => 'warning'],
+                        ['label' => 'Region', 'value' => 'eu-west'],
+                    ];
+                @endphp
+                <x-ds::metric-ticker :items="$figures" label="Live" />
+                <x-ds::metric-ticker :items="$figures" scroll="scroll" size="sm" :dividers="false" />
+                <x-ds::metric-ticker :items="$figures" scroll="marquee" size="lg" pauseLabel="Pause figures" />
+                BLADE,
+
+            'stat-tile/roll' => <<<'BLADE'
+                <x-ds::stat-tile label="Users" value="2847" :roll="true" :delta="4" />
+                <x-ds::stat-tile label="Rate" value="3.25" :roll="true" :countUp="false" />
+                <x-ds::stat-tile label="Status" value="—" :roll="true" />
+                BLADE,
+
             // Not a visual component, but it renders inside a host's layout and
             // so inside a Livewire render too; this puts it through the markers
             // test with everything else.

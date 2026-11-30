@@ -1416,6 +1416,68 @@
     </div>
     <!-- /b19 -->
 
+    {{-- ── batch 21: tree table (dsTreegrid), JSON viewer (x-ds-json),
+         presence stack (x-ds-presence), metric ticker, stat tile's roll.
+         Every id here starts b21-. --}}
+    <div id="b21" class="mt-6 flex flex-col gap-6" x-data="{ b21log: [] }"
+        @expand="b21log.push('expand:' + ($event.detail.id ?? $event.detail.path) + ($event.detail.stub ? ':stub' : ''))"
+        @collapse="b21log.push('collapse:' + ($event.detail.id ?? $event.detail.path))">
+        <button type="button" id="b21-before">before the tree table</button>
+        <x-ds::table tree label="Accounts" id="b21-tg" :columns="['Account', 'Owner', ['label' => 'Balance', 'align' => 'right']]">
+            <x-ds::table-row id="b21-acme" :level="1" :open="true">
+                <x-ds::table-cell><a href="#b21-acme-page" id="b21-acme-link">Acme Corp</a></x-ds::table-cell>
+                <x-ds::table-cell><button type="button" id="b21-acme-owner">Maya</button></x-ds::table-cell>
+                <x-ds::table-cell align="right">£12,400</x-ds::table-cell>
+            </x-ds::table-row>
+            <x-ds::table-row id="b21-uk" :level="2" :open="true" parent="b21-acme">
+                <x-ds::table-cell>Acme UK</x-ds::table-cell>
+                <x-ds::table-cell>Sam</x-ds::table-cell>
+                <x-ds::table-cell align="right">£8,000</x-ds::table-cell>
+            </x-ds::table-row>
+            <x-ds::table-row id="b21-london" :level="3">
+                <x-ds::table-cell>London</x-ds::table-cell>
+                <x-ds::table-cell>Sam</x-ds::table-cell>
+                <x-ds::table-cell align="right">£8,000</x-ds::table-cell>
+            </x-ds::table-row>
+            <x-ds::table-row id="b21-de" :level="2" :expandable="true">
+                <x-ds::table-cell>Acme DE</x-ds::table-cell>
+                <x-ds::table-cell>Ola</x-ds::table-cell>
+                <x-ds::table-cell align="right">£4,400</x-ds::table-cell>
+            </x-ds::table-row>
+            <x-ds::table-row id="b21-berlin" :level="3">
+                <x-ds::table-cell>Berlin</x-ds::table-cell>
+                <x-ds::table-cell>Ola</x-ds::table-cell>
+                <x-ds::table-cell align="right">£4,400</x-ds::table-cell>
+            </x-ds::table-row>
+            <x-ds::table-row id="b21-globex" :level="1" :expandable="true">
+                <x-ds::table-cell>Globex</x-ds::table-cell>
+                <x-ds::table-cell>Kim</x-ds::table-cell>
+                <x-ds::table-cell align="right">£900</x-ds::table-cell>
+            </x-ds::table-row>
+        </x-ds::table>
+        <button type="button" id="b21-after">after the tree table</button>
+
+        <x-ds::json-viewer id="b21-jv" label="Payload" rootName="data" :truncate="12" :maxItems="6" :linkify="true"
+            :data="['id' => 42, 'name' => 'Ada <b>Lovelace</b>', 'url' => 'https://example.com/x', 'items' => [['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4], ['id' => 5], ['id' => 6], ['id' => 7], ['id' => 8]], 'meta' => ['a b' => true, 'c' => null], 'note' => 'a long string that is cut']" />
+        <x-ds::json-viewer id="b21-jv-stub" label="Large" :maxNodes="4" :data="['a' => [1, 2], 'b' => ['c' => [3, 4]]]" :copy="false" />
+
+        <x-ds::presence-stack id="b21-ps" label="On this page" :max="2" :announce="true" :people="[
+            ['name' => 'Maya Patel', 'status' => 'online', 'activity' => 'typing…', 'tone' => 1],
+            ['name' => 'Sam Lee', 'status' => 'away', 'href' => '#b21-sam'],
+            ['name' => 'Ola Nordmann', 'status' => 'busy'],
+            ['name' => 'Kim Ito', 'status' => 'offline', 'activity' => 'viewing'],
+        ]" />
+
+        <x-ds::metric-ticker id="b21-mt" scroll="marquee" label="Live" :items="[
+            ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2],
+            ['label' => 'Errors', 'value' => 3, 'delta' => -10, 'announce' => true],
+            ['label' => 'Queue', 'value' => 12, 'delta' => 0, 'href' => '#b21-queue'],
+        ]" />
+        <x-ds::metric-ticker id="b21-mt-scroll" scroll="scroll" label="Scrolling" class="max-w-40" :items="[
+            ['label' => 'One', 'value' => 1], ['label' => 'Two', 'value' => 2], ['label' => 'Three', 'value' => 3], ['label' => 'Four', 'value' => 4],
+        ]" />
+    </div>
+
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}
     <div class="mt-6" x-data="{ mnModal: false }">

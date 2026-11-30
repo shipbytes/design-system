@@ -20,6 +20,7 @@ One number, with its change.
 | `caption` | string | `from last week` | The text beside the delta, or replaces it when there is no delta. |
 | `href` | string | — | Makes the whole tile a link. |
 | `countUp` | bool | `true` | Count up from zero on first paint. |
+| `roll` | bool | `false` | Draw the number as a [counter](counter.md), whose digits roll when a re-render changes it. |
 
 ## `delta` is a number, and its sign picks the colour
 
@@ -72,6 +73,23 @@ the script runs. Turn it off with `:countUp="false"`.
 The script is pushed to a `scripts` stack, so your layout needs `@stack('scripts')`
 before `</body>` for the animation to run. Without it the tile still renders the
 final value correctly.
+
+## Rolling to a new value
+
+For a tile a Livewire poll keeps up to date, pass `:roll="true"`. The number
+is then a [counter](counter.md): when a re-render changes it, the digits roll
+to the new value rather than jumping. With `countUp` as well, the first paint
+rolls up from zero instead of counting.
+
+> **The roll needs Alpine** and the package's script. See
+> [getting started](../getting-started.md#3-add-the-script). Without them the
+> new number simply arrives, as it does without `roll`.
+
+```blade
+<div wire:poll.10s>
+    <x-ds::stat-tile label="Active users" :value="$active" :delta="$change" :roll="true" />
+</div>
+```
 
 ## Don't
 

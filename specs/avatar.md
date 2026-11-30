@@ -49,6 +49,23 @@ for "Umbrella Labs" is the rule; "UMB" is a choice). It does not change `alt`.
 With neither `src` nor `name` the component renders a placeholder mark rather
 than an empty circle. A blank avatar is a bug the reader cannot report.
 
+## Status
+
+`status`: online, away, busy or offline, a dot on the end-bottom corner sized
+with the avatar and ringed in `surface` so it reads on the face and the
+ground. Each is a shape as well as a colour (WCAG 1.4.1):
+
+| Status | Shape | Colour |
+|---|---|---|
+| online | solid | `success` |
+| away | half filled, bordered | `warning` |
+| busy | solid with a bar | `danger` |
+| offline | hollow ring | `fg-muted` |
+
+The word follows as visually hidden text, so the avatar reads "Ada Lovelace,
+away"; when `decorative`, it is hidden with the rest. Without `status` the
+markup is byte-for-byte 1.x (tests/AvatarUnchangedTest.php).
+
 ## Accessibility
 
 - With `src`, the image's `alt` is `name`.
@@ -68,7 +85,9 @@ than an empty circle. A blank avatar is a bug the reader cannot report.
 - **Do not derive the colour from the name.** A hash-to-hue avatar is nine
   unmanaged colours arriving through the back door — the exact sprawl
   [sheet.md](sheet.md#tone) removed from this system.
-- **Do not put a status dot on it here.** Compose one: the dot belongs to the
-  layout that knows what "online" means, not to the avatar.
+- **Do not add a fifth status.** The four are presence; anything else is
+  words beside the avatar. (Until 2.0 this said not to put a dot here at all;
+  presence-stack needed one, and a dot composed outside the avatar could not
+  size or ring itself with it.)
 - **Do not stretch it.** It is `shrink-0` for a reason — in a flex row a
   squashed avatar is an ellipse, and nobody notices until it is in production.

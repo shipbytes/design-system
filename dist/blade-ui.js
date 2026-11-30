@@ -1842,6 +1842,66 @@ const __ds_behaviours_clear = (() => {
     return { clear };
 })();
 
+// shared/copy.js
+const __ds_shared_copy = (() => {
+    /*
+     * Put text on the clipboard: the async API where the page may use it, else
+     * the old selection and execCommand route. Resolves to whether it worked.
+     * dsClipboard and the JSON viewer's node actions copy through it. Registers
+     * nothing.
+     */
+
+    async function copyText(text) {
+        // The async API exists only in a secure context, so a plain-http intranet
+        // page has no navigator.clipboard at all. It also rejects when the document
+        // is not focused. Both fall through to the old path rather than reporting a
+        // failure the browser could have avoided.
+        if (window.isSecureContext && navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch {
+                // fall through
+            }
+        }
+
+        return legacyCopy(text);
+    }
+
+    function legacyCopy(text) {
+        const area = document.createElement('textarea');
+        const focused = document.activeElement;
+
+        area.value = text;
+        // Off screen rather than display:none, which cannot hold a selection.
+        // readonly keeps a phone from raising its keyboard for one frame.
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        area.style.opacity = '0';
+
+        document.body.appendChild(area);
+        area.select();
+
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch {
+            ok = false;
+        }
+
+        area.remove();
+        // Selecting the textarea moved focus into it. Give it back, or the button
+        // that was pressed loses its focus ring and a keyboard user loses their
+        // place.
+        focused?.focus?.();
+
+        return ok;
+    }
+
+    return { copyText };
+})();
+
 // shared/flag.js
 const __ds_shared_flag = (() => {
     /*
@@ -1902,6 +1962,7 @@ const __ds_behaviours_clipboard = (() => {
      * the closure: a host with its own `text` keeps it.
      */
 
+    const { copyText } = __ds_shared_copy;
     const { timedFlag } = __ds_shared_flag;
 
     // Long enough to read "Copied" at a glance, short enough that a second copy a
@@ -1920,7 +1981,7 @@ const __ds_behaviours_clipboard = (() => {
 
                 async copy(value) {
                     const text = value !== undefined ? String(value ?? '') : target !== null ? read(target) : fallback;
-                    const ok = text !== null && (await write(text));
+                    const ok = text !== null && (await copyText(text));
 
                     // Restarted rather than stacked (shared/flag.js): two quick
                     // copies keep the flag up for the full time after the SECOND.
@@ -1953,54 +2014,6 @@ const __ds_behaviours_clipboard = (() => {
 
         const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
         return field ? el.value : el.textContent.trim();
-    }
-
-    async function write(text) {
-        // The async API exists only in a secure context, so a plain-http intranet
-        // page has no navigator.clipboard at all. It also rejects when the document
-        // is not focused. Both fall through to the old path rather than reporting a
-        // failure the browser could have avoided.
-        if (window.isSecureContext && navigator.clipboard?.writeText) {
-            try {
-                await navigator.clipboard.writeText(text);
-                return true;
-            } catch {
-                // fall through
-            }
-        }
-
-        return legacyCopy(text);
-    }
-
-    function legacyCopy(text) {
-        const area = document.createElement('textarea');
-        const focused = document.activeElement;
-
-        area.value = text;
-        // Off screen rather than display:none, which cannot hold a selection.
-        // readonly keeps a phone from raising its keyboard for one frame.
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.top = '-1000px';
-        area.style.opacity = '0';
-
-        document.body.appendChild(area);
-        area.select();
-
-        let ok = false;
-        try {
-            ok = document.execCommand('copy');
-        } catch {
-            ok = false;
-        }
-
-        area.remove();
-        // Selecting the textarea moved focus into it. Give it back, or the button
-        // that was pressed loses its focus ring and a keyboard user loses their
-        // place.
-        focused?.focus?.();
-
-        return ok;
     }
 
     return { clipboard };
@@ -4227,6 +4240,385 @@ const __ds_behaviours_inline_edit = (() => {
     }
 
     return { inlineEdit };
+})();
+
+// shared/tree-nav.js
+const __ds_shared_tree_nav = (() => {
+    /*
+     * The keyboard of a tree: one tab stop kept where the reader last was, and
+     * the keys of the WAI-ARIA tree pattern. dsTree, dsTreegrid and dsJsonView
+     * walk their rows through it, each describing its own structure: nested
+     * lists, flat table rows by level, native details. Registers nothing.
+     *
+     *   const nav = treeNav(root, {
+     *       rowOf: (el) => row | null,     the row an event target is, or null
+     *       rows: () => [...],             every row, in reading order
+     *       showing: (row) => bool,        not inside anything closed
+     *       isParent, isOpen: (row) => bool
+     *       setOpen: (row, open) => {},
+     *       parentOf: (row) => row | null,
+     *       childrenOf: (row) => [...],
+     *       siblingsOf: (row) => [...],    the row's own level, itself included
+     *       label: (row) => string,        lower case, for type-ahead
+     *       initial: (rows) => row | null, the stop before the reader moves it
+     *       activate: (row, key) => bool,  Enter or Space; true if it was used
+     *   });
+     *   nav.settle(row?), nav.focus(row), nav.teardown()
+     *
+     *   Down / Up        the next or previous row showing
+     *   Right            a closed parent opens; an open one moves to its first child
+     *   Left             an open parent closes; anything else moves to its parent
+     *                    (the two swap on a right-to-left page)
+     *   Home / End       the first and last rows showing
+     *   a letter         the next row whose words start with it; typed quickly,
+     *                    the letters run together
+     *   *                opens every parent beside this one
+     *   Enter / Space    whatever `activate` makes of them
+     *
+     * Keys pressed on a control inside a row (a link in a cell) are the
+     * control's: only a key on the row itself is read.
+     */
+
+    const TYPE_AHEAD_FOR = 500;
+
+    function treeNav(root, m) {
+        let stop = null;
+        let typed = '';
+        let typedAt = 0;
+
+        const shown = () => m.rows().filter(m.showing);
+
+        function settle(preferred = null) {
+            const all = m.rows();
+            let next = preferred ?? stop;
+            if (!next || !all.includes(next)) next = m.initial(all) ?? all.find(m.showing) ?? null;
+            // A stop inside a closed parent moves up to the nearest one showing.
+            while (next && !m.showing(next)) next = m.parentOf(next) ?? all.find(m.showing) ?? null;
+
+            stop = next;
+            for (const row of all) {
+                const want = row === stop ? '0' : '-1';
+                // Written only when it differs: an observer may hear every write.
+                if (row.getAttribute('tabindex') !== want) row.setAttribute('tabindex', want);
+            }
+        }
+
+        function focus(row) {
+            if (!row) return;
+            settle(row);
+            row.focus();
+        }
+
+        function step(row, by) {
+            const list = shown();
+            return list[list.indexOf(row) + by] ?? null;
+        }
+
+        function typeAhead(row, key) {
+            const now = Date.now();
+            typed = now - typedAt > TYPE_AHEAD_FOR ? key : typed + key;
+            typedAt = now;
+
+            // The same letter again cycles through the rows that start with it.
+            const same = [...typed].every((c) => c === typed[0]);
+            const wanted = same ? typed[0] : typed;
+            const list = shown();
+            const at = list.indexOf(row);
+            const from = same || typed.length === 1 ? at + 1 : at;
+            const order = [...list.slice(from), ...list.slice(0, from)];
+            return order.find((r) => m.label(r).startsWith(wanted)) ?? null;
+        }
+
+        function onKeyDown(event) {
+            const row = m.rowOf(event.target);
+            if (!row || event.target !== row || event.defaultPrevented) return;
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+            const rtl = getComputedStyle(root).direction === 'rtl';
+            const key = event.key;
+            let used = true;
+
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+                focus(step(row, key === 'ArrowDown' ? 1 : -1) ?? row);
+            } else if (key === 'Home' || key === 'End') {
+                const list = shown();
+                focus(key === 'Home' ? list[0] : list[list.length - 1]);
+            } else if (key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+                if (m.isParent(row) && !m.isOpen(row)) m.setOpen(row, true);
+                else if (m.isParent(row)) focus(m.childrenOf(row)[0] ?? row);
+            } else if (key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
+                if (m.isParent(row) && m.isOpen(row)) m.setOpen(row, false);
+                else focus(m.parentOf(row) ?? row);
+            } else if (key === '*') {
+                for (const sibling of m.siblingsOf(row)) if (m.isParent(sibling)) m.setOpen(sibling, true);
+            } else if (key === 'Enter' || key === ' ') {
+                used = m.activate(row, key);
+            } else if (key.length === 1 && key.trim() !== '') {
+                const found = typeAhead(row, key.toLowerCase());
+                used = Boolean(found);
+                if (found) focus(found);
+            } else {
+                used = false;
+            }
+
+            if (used) event.preventDefault();
+        }
+
+        function onFocusIn(event) {
+            const row = m.rowOf(event.target);
+            if (row && row !== stop) settle(row);
+        }
+
+        root.addEventListener('keydown', onKeyDown);
+        root.addEventListener('focusin', onFocusIn);
+
+        // Rows a host adds later (children loaded on `expand`, a Livewire
+        // update) join the one tab stop rather than each being one.
+        const observer = new MutationObserver(() => settle());
+        observer.observe(root, { childList: true, subtree: true });
+
+        settle();
+
+        return {
+            settle,
+            focus,
+            stop: () => stop,
+            teardown() {
+                observer.disconnect();
+                root.removeEventListener('keydown', onKeyDown);
+                root.removeEventListener('focusin', onFocusIn);
+            },
+        };
+    }
+
+    return { treeNav };
+})();
+
+// behaviours/json-view.js
+const __ds_behaviours_json_view = (() => {
+    /*
+     * x-ds-json: the optional extras of ds::json-viewer. The viewer is complete
+     * without it, nested native details that open and close with no script, so
+     * this is an ENHANCEMENT (test-js.mjs) and the behaviour suite renders the
+     * viewer with no include to prove it.
+     *
+     *   x-data x-ds-json
+     *
+     * The markup is the view's (Support\Json): every row, a summary or a leaf,
+     * marked data-ds-json-row, inside li[data-ds-json-node]; the path of each
+     * node as a JSON array of keys in data-ds-json-path on its details or leaf;
+     * pre[data-ds-json-source], hidden, the document as text. What this adds:
+     *
+     *   - the tree's keys on the rows (shared/tree-nav.js): one tab stop, the
+     *     arrows, Home and End, type-ahead, `*` opens the nodes beside this one,
+     *     Enter and Space open and close
+     *   - "Expand all" and "Collapse all" (data-ds-json-expand, -collapse,
+     *     rendered hidden), over every node drawn, never a stub
+     *   - the node actions, data-ds-json-actions: one small bar, moved to the
+     *     row under the pointer or holding focus, whose buttons copy that node's
+     *     value (a string as its text, anything else as JSON) or its path
+     *     (data.items[3].id), and say so in data-ds-json-status
+     *   - `expand` and `collapse` from a node the READER opens or closes,
+     *     bubbling, with `{ path, keys, stub }`: `stub` is true for a node past
+     *     the budget, whose children are not in the page, for a host to load
+     *
+     * Classes are never added: the bar and the buttons are the view's, shown
+     * with `hidden` and the swap recipe's data-ds-swapped.
+     */
+
+    const { treeNav } = __ds_shared_tree_nav;
+    const { copyText } = __ds_shared_copy;
+    const { timedFlag } = __ds_shared_flag;
+
+    const COPIED_FOR = 1500;
+    const NAME = /^[A-Za-z_$][\w$]*$/;
+
+    function jsonView(Alpine) {
+        Alpine.directive('ds-json', (el, _, { cleanup }) => {
+            cleanup(wire(el));
+        });
+    }
+
+    function wire(root) {
+        const mine = (el) => el.closest('[data-ds-json]') === root;
+        const rows = () => [...root.querySelectorAll('[data-ds-json-row]')].filter(mine);
+        const nodeOf = (row) => row.closest('[data-ds-json-node]');
+        const isParent = (row) => row.tagName === 'SUMMARY';
+        const isOpen = (row) => isParent(row) && row.parentElement.open;
+        const above = (row) => nodeOf(row).parentElement?.closest('details');
+        const firstRow = (li) => li.querySelector(':scope > [data-ds-json-row], :scope > details > summary');
+
+        function showing(row) {
+            for (let d = above(row); d && root.contains(d); d = d.parentElement?.closest('details')) {
+                if (!d.open) return false;
+            }
+            return true;
+        }
+
+        const parentOf = (row) => {
+            const d = above(row);
+            return d && root.contains(d) ? d.querySelector(':scope > summary') : null;
+        };
+
+        const keysOf = (row) => {
+            try {
+                return JSON.parse((isParent(row) ? row.parentElement : row).dataset.dsJsonPath ?? 'null');
+            } catch {
+                return null;
+            }
+        };
+
+        function setOpen(row, open) {
+            const details = row.parentElement;
+            if (!isParent(row) || details.open === open) return;
+            details.open = open;
+            if (!open && details.contains(document.activeElement) && document.activeElement !== row) nav.focus(row);
+
+            // Only the nodes: a long string's "Show more" and a "Show 40 more"
+            // are this viewer's business, not the host's.
+            if (details.matches('[data-ds-json-more], [data-ds-json-rest]')) return;
+            const keys = keysOf(row) ?? [];
+            row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', {
+                bubbles: true,
+                detail: { path: pathText(keys), keys, stub: details.hasAttribute('data-ds-json-stub') },
+            }));
+        }
+
+        const nav = treeNav(root, {
+            rowOf: (el) => (el.matches?.('[data-ds-json-row]') && mine(el) ? el : null),
+            rows,
+            showing,
+            isParent,
+            isOpen,
+            setOpen,
+            parentOf,
+            childrenOf: (row) => [...(row.parentElement.querySelector(':scope > ul')?.children ?? [])].map(firstRow).filter(Boolean),
+            // `*` opens the nodes beside this one, as Expand all does: never a
+            // long string's "Show more" or a "Show 40 more".
+            siblingsOf: (row) => [...nodeOf(row).parentElement.children].map(firstRow)
+                .filter((r) => r && !r.parentElement.matches('[data-ds-json-more], [data-ds-json-rest]')),
+            label: (row) => row.textContent.trim().toLowerCase(),
+            initial: () => null,
+            activate: (row) => {
+                if (!isParent(row)) return false;
+                setOpen(row, !isOpen(row));
+                return true;
+            },
+        });
+
+        // ------------------------------------------------- the path and the value
+
+        const rootName = root.dataset.dsJsonRoot ?? '';
+
+        function pathText(keys) {
+            let out = rootName;
+            for (const key of keys) {
+                if (typeof key === 'number') out += `[${key}]`;
+                else if (NAME.test(key)) out += (out ? '.' : '') + key;
+                else out += `[${JSON.stringify(key)}]`;
+            }
+            return out;
+        }
+
+        let doc;
+        function valueAt(keys) {
+            const source = root.querySelector('[data-ds-json-source]');
+            if (doc === undefined) doc = JSON.parse(source?.textContent ?? 'null');
+            let value = doc;
+            for (const key of keys) value = value?.[key];
+            return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+        }
+
+        // ---------------------------------------------------------- the actions
+
+        const actions = root.querySelector('[data-ds-json-actions]');
+        const status = root.querySelector('[data-ds-json-status]');
+        const flags = new Map();
+        let target = null;
+
+        function place(row) {
+            if (!actions) return;
+            const keys = row ? keysOf(row) : null;
+            if (!keys) {
+                actions.hidden = true;
+                target = null;
+                return;
+            }
+            target = row;
+            if (actions.parentElement !== nodeOf(row)) nodeOf(row).append(actions);
+            // The document itself has no path, unless the view gave it a name.
+            const path = actions.querySelector('[data-ds-json-copy="path"]');
+            if (path) path.hidden = pathText(keys) === '';
+            actions.hidden = false;
+        }
+
+        async function copy(button) {
+            const keys = target && keysOf(target);
+            if (!keys) return;
+            const ok = await copyText(button.dataset.dsJsonCopy === 'path' ? pathText(keys) : valueAt(keys));
+
+            if (!flags.has(button)) {
+                flags.set(button, timedFlag((on) => button.toggleAttribute('data-ds-swapped', on), COPIED_FOR));
+            }
+            flags.get(button).set(ok);
+            if (status) status.textContent = ok ? status.dataset.dsJsonCopied ?? '' : '';
+        }
+
+        function onClick(event) {
+            const button = event.target.closest?.('[data-ds-json-copy]');
+            if (button && mine(button)) return copy(button);
+
+            if (event.target.closest?.('[data-ds-json-expand], [data-ds-json-collapse]')) {
+                const open = Boolean(event.target.closest('[data-ds-json-expand]'));
+                for (const details of root.querySelectorAll('details:not([data-ds-json-stub], [data-ds-json-more], [data-ds-json-rest])')) {
+                    // Collapse all leaves the document itself open.
+                    if (mine(details) && (open || above(details.querySelector(':scope > summary')))) details.open = open;
+                }
+                return nav.settle();
+            }
+
+            // A press on a summary goes through setOpen, so it says `expand`;
+            // a press on a link inside one (a long string, linkified) is the
+            // link's.
+            const row = event.target.closest?.('summary[data-ds-json-row]');
+            if (!row || !mine(row) || event.target.closest('a')) return;
+            event.preventDefault();
+            nav.settle(row);
+            setOpen(row, !isOpen(row));
+        }
+
+        function onFocusIn(event) {
+            const row = event.target.closest?.('[data-ds-json-row]');
+            if (row && mine(row)) place(row);
+        }
+
+        function onPointerOver(event) {
+            if (actions?.contains(document.activeElement)) return;
+            const row = event.target.closest?.('[data-ds-json-row]');
+            if (row && mine(row) && row !== target) place(row);
+        }
+
+        function onPointerLeave() {
+            if (!root.contains(document.activeElement)) place(null);
+        }
+
+        for (const button of root.querySelectorAll('[data-ds-json-expand], [data-ds-json-collapse]')) button.hidden = false;
+        root.addEventListener('click', onClick);
+        root.addEventListener('focusin', onFocusIn);
+        root.addEventListener('pointerover', onPointerOver);
+        root.addEventListener('pointerleave', onPointerLeave);
+
+        return () => {
+            nav.teardown();
+            for (const flag of flags.values()) flag.stop();
+            root.removeEventListener('click', onClick);
+            root.removeEventListener('focusin', onFocusIn);
+            root.removeEventListener('pointerover', onPointerOver);
+            root.removeEventListener('pointerleave', onPointerLeave);
+        };
+    }
+
+    return { jsonView };
 })();
 
 // behaviours/kbd-shortcut.js
@@ -6956,6 +7348,98 @@ const __ds_behaviours_popover = (() => {
     }
 
     return { popover };
+})();
+
+// behaviours/presence.js
+const __ds_behaviours_presence = (() => {
+    /*
+     * x-ds-presence: ds::presence-stack's arrivals and departures, when a host
+     * re-renders the list (a Livewire morph on an Echo event, say).
+     *
+     *   x-data x-ds-presence
+     *
+     * A face arriving needs nothing from here: the view draws it in from
+     * @starting-style. A face leaving is gone from the page before CSS can do
+     * anything with it, so this puts it back where it was, inert, hidden from
+     * assistive technology and marked data-ds-ghost (no entrance), raises
+     * data-ds-leaving, which the view fades and shrinks, and removes it when
+     * that is done. Not under reduced motion: it simply goes.
+     *
+     * With [data-ds-presence-live] in the stack (the view's `announce`), the
+     * names before and after a change, from data-ds-presence-people, are
+     * compared and the region told who joined and who left, in the words its
+     * data-ds-joined and data-ds-left give (":name joined").
+     *
+     * An ENHANCEMENT (test-js.mjs): without it the faces still come and go and
+     * the stack is right; nothing fades out and nothing is announced.
+     */
+
+    const LEAVE_FOR = 400;
+
+    function presence(Alpine) {
+        Alpine.directive('ds-presence', (el, _, { cleanup }) => {
+            const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const names = () => {
+                try {
+                    return JSON.parse(el.dataset.dsPresencePeople || '[]');
+                } catch {
+                    return [];
+                }
+            };
+            let before = names();
+            const timers = new Set();
+
+            function announce() {
+                const now = names();
+                const live = el.querySelector('[data-ds-presence-live]');
+                const said = (list, words) => list.map((name) => (words ?? '').replace(':name', name));
+                const joined = now.filter((name) => !before.includes(name));
+                const left = before.filter((name) => !now.includes(name));
+                before = now;
+                if (live && (joined.length || left.length)) {
+                    live.textContent = [...said(joined, live.dataset.dsJoined), ...said(left, live.dataset.dsLeft)].join('. ');
+                }
+            }
+
+            function ghost(node, next) {
+                node.setAttribute('data-ds-ghost', '');
+                node.setAttribute('aria-hidden', 'true');
+                // Alpine started and stopped its tooltip once; not again.
+                node.setAttribute('x-ignore', '');
+                node.inert = true;
+                el.insertBefore(node, next && next.parentNode === el ? next : el.querySelector(':scope > :not([data-ds-presence-person])'));
+                void node.offsetWidth;
+                node.setAttribute('data-ds-leaving', '');
+                const timer = setTimeout(() => {
+                    timers.delete(timer);
+                    node.remove();
+                }, LEAVE_FOR);
+                timers.add(timer);
+            }
+
+            const observer = new MutationObserver((records) => {
+                for (const record of records) {
+                    if (record.type === 'attributes') continue;
+                    for (const node of record.removedNodes) {
+                        if (node.nodeType !== 1 || !node.hasAttribute('data-ds-presence-person') || node.hasAttribute('data-ds-ghost')) continue;
+                        // A face a keyed morph MOVED is removed and put back in
+                        // one go: still here by now, so it is not leaving.
+                        if (node.parentNode === el) continue;
+                        if (!reduced()) ghost(node, record.nextSibling);
+                    }
+                }
+                if (records.some((record) => record.type === 'attributes')) announce();
+            });
+            observer.observe(el, { childList: true, attributes: true, attributeFilter: ['data-ds-presence-people'] });
+
+            cleanup(() => {
+                observer.disconnect();
+                for (const timer of timers) clearTimeout(timer);
+            });
+        });
+    }
+
+    return { presence };
 })();
 
 // shared/drag.js
@@ -10659,7 +11143,7 @@ const __ds_behaviours_tree = (() => {
      * `dsValue` and nothing else.
      */
 
-    const TYPE_AHEAD_FOR = 500;
+    const { treeNav } = __ds_shared_tree_nav;
 
     function tree(Alpine) {
         Alpine.data('dsTree', (options = {}) => {
@@ -10688,7 +11172,6 @@ const __ds_behaviours_tree = (() => {
         const mine = (el) => el.closest('[data-ds-tree]') === root;
         const rows = () => [...root.querySelectorAll('[data-ds-tree-item]')].filter(mine);
         const showing = (row) => !row.closest('[data-ds-tree-group][hidden]') || !root.contains(row.closest('[data-ds-tree-group][hidden]'));
-        const shown = () => rows().filter(showing);
 
         const isParent = (row) => row.hasAttribute('aria-expanded');
         const isOpen = (row) => row.getAttribute('aria-expanded') === 'true';
@@ -10707,38 +11190,6 @@ const __ds_behaviours_tree = (() => {
         const below = (row) => [...(groupOf(row)?.querySelectorAll('[data-ds-tree-item]') ?? [])];
         const labelOf = (row) => (row.querySelector('[data-ds-tree-label]')?.textContent ?? '').trim().toLowerCase();
 
-        let stop = null;
-        let typed = '';
-        let typedAt = 0;
-
-        // ---------------------------------------------------------- the tab stop
-
-        function settle(preferred = null) {
-            const all = rows();
-            const visible = all.filter(showing);
-            let next = preferred ?? stop;
-
-            if (!next || !all.includes(next)) {
-                next = all.find((r) => r.getAttribute('aria-current') === 'page')
-                    ?? all.find((r) => r.getAttribute('aria-selected') === 'true')
-                    ?? visible[0] ?? null;
-            }
-            // A stop inside a closed parent moves up to the nearest one showing.
-            while (next && !showing(next)) next = parentOf(next) ?? visible[0] ?? null;
-
-            stop = next;
-            for (const row of all) {
-                const want = row === stop ? '0' : '-1';
-                if (row.getAttribute('tabindex') !== want) row.setAttribute('tabindex', want);
-            }
-        }
-
-        function focus(row) {
-            if (!row) return;
-            settle(row);
-            row.focus();
-        }
-
         // ------------------------------------------------------ open and close
 
         function setOpen(row, open, { announce = true } = {}) {
@@ -10747,8 +11198,8 @@ const __ds_behaviours_tree = (() => {
             const group = groupOf(row);
             if (group) group.hidden = !open;
 
-            if (!open && group?.contains(document.activeElement)) focus(row);
-            if (!open && stop && group?.contains(stop)) settle(row);
+            if (!open && group?.contains(document.activeElement)) nav.focus(row);
+            if (!open && group?.contains(nav.stop())) nav.settle(row);
 
             if (announce) {
                 row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', { bubbles: true, detail: { value: valueOf(row) } }));
@@ -10816,84 +11267,11 @@ const __ds_behaviours_tree = (() => {
             if (isParent(row)) setOpen(row, !isOpen(row));
         }
 
-        // ---------------------------------------------------------- the keys
-
-        function step(row, by) {
-            const list = shown();
-            const at = list.indexOf(row);
-            return list[at + by] ?? null;
-        }
-
-        function typeAhead(row, key) {
-            const now = Date.now();
-            typed = now - typedAt > TYPE_AHEAD_FOR ? key : typed + key;
-            typedAt = now;
-
-            // The same letter again cycles through the rows that start with it.
-            const same = [...typed].every((c) => c === typed[0]);
-            const wanted = same ? typed[0] : typed;
-            const list = shown();
-            const at = list.indexOf(row);
-            const from = same || typed.length === 1 ? at + 1 : at;
-            const order = [...list.slice(from), ...list.slice(0, from)];
-            return order.find((r) => labelOf(r).startsWith(wanted)) ?? null;
-        }
-
-        function onKeyDown(event) {
-            const row = event.target.closest?.('[data-ds-tree-item]');
-            if (!row || !mine(row) || event.target !== row) return;
-            if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-            const rtl = getComputedStyle(root).direction === 'rtl';
-            const inward = rtl ? 'ArrowLeft' : 'ArrowRight';
-            const outward = rtl ? 'ArrowRight' : 'ArrowLeft';
-            const key = event.key;
-
-            if (key === 'ArrowDown' || key === 'ArrowUp') {
-                event.preventDefault();
-                focus(step(row, key === 'ArrowDown' ? 1 : -1) ?? row);
-            } else if (key === 'Home' || key === 'End') {
-                event.preventDefault();
-                const list = shown();
-                focus(key === 'Home' ? list[0] : list[list.length - 1]);
-            } else if (key === inward) {
-                event.preventDefault();
-                if (!isParent(row)) return;
-                if (!isOpen(row)) setOpen(row, true);
-                else focus(childrenOf(row)[0] ?? row);
-            } else if (key === outward) {
-                event.preventDefault();
-                if (isParent(row) && isOpen(row)) setOpen(row, false);
-                else focus(parentOf(row) ?? row);
-            } else if (key === '*') {
-                event.preventDefault();
-                const siblings = [...row.parentElement.parentElement.children]
-                    .map((li) => li.querySelector(':scope > [data-ds-tree-item]'))
-                    .filter(Boolean);
-                for (const sibling of siblings) setOpen(sibling, true);
-            } else if (key === 'Enter') {
-                // A link follows itself, natively.
-                if (isLink(row)) return;
-                event.preventDefault();
-                act(row);
-            } else if (key === ' ') {
-                if (isLink(row)) return;
-                event.preventDefault();
-                act(row);
-            } else if (key.length === 1 && key.trim() !== '') {
-                const found = typeAhead(row, key.toLowerCase());
-                if (found) {
-                    event.preventDefault();
-                    focus(found);
-                }
-            }
-        }
-
         function onClick(event) {
             const row = event.target.closest?.('[data-ds-tree-item]');
             if (!row || !mine(row)) return;
 
-            settle(row);
+            nav.settle(row);
 
             if (event.target.closest('[data-ds-tree-toggle]') && isParent(row)) {
                 // The chevron opens and closes, and never follows the link.
@@ -10905,21 +11283,30 @@ const __ds_behaviours_tree = (() => {
             act(row);
         }
 
-        function onFocusIn(event) {
-            const row = event.target.closest?.('[data-ds-tree-item]');
-            if (row && mine(row) && row !== stop) settle(row);
-        }
+        const nav = treeNav(root, {
+            rowOf: (el) => (el.matches?.('[data-ds-tree-item]') && mine(el) ? el : null),
+            rows,
+            showing,
+            isParent,
+            isOpen,
+            setOpen,
+            parentOf,
+            childrenOf,
+            siblingsOf: (row) => [...row.parentElement.parentElement.children]
+                .map((li) => li.querySelector(':scope > [data-ds-tree-item]'))
+                .filter(Boolean),
+            label: labelOf,
+            initial: (all) => all.find((r) => r.getAttribute('aria-current') === 'page')
+                ?? all.find((r) => r.getAttribute('aria-selected') === 'true'),
+            // A link follows itself, natively, on Enter, and Space scrolls.
+            activate: (row) => {
+                if (isLink(row)) return false;
+                act(row);
+                return true;
+            },
+        });
 
-        root.addEventListener('keydown', onKeyDown);
         root.addEventListener('click', onClick);
-        root.addEventListener('focusin', onFocusIn);
-
-        // Rows a host adds later (children loaded on `expand`, a Livewire
-        // update) join the one tab stop rather than each being one.
-        const observer = new MutationObserver(() => settle());
-        observer.observe(root, { childList: true, subtree: true });
-
-        settle();
 
         return {
             value() {
@@ -10947,15 +11334,147 @@ const __ds_behaviours_tree = (() => {
             },
 
             teardown() {
-                observer.disconnect();
-                root.removeEventListener('keydown', onKeyDown);
+                nav.teardown();
                 root.removeEventListener('click', onClick);
-                root.removeEventListener('focusin', onFocusIn);
             },
         };
     }
 
     return { tree };
+})();
+
+// behaviours/treegrid.js
+const __ds_behaviours_treegrid = (() => {
+    /*
+     * dsTreegrid: a ds::table with `tree`, after the WAI-ARIA treegrid pattern,
+     * rows focused (not cells).
+     *
+     *   x-data="dsTreegrid()"
+     *
+     * The rows are flat table rows in display order, rendered complete by PHP
+     * (Support\TreeGrid): tr[data-ds-treegrid-row] with aria-level, -setsize and
+     * -posinset counted, aria-expanded on a row with rows under it, and
+     * `data-ds-row-hidden` on every row under a closed one. A row's children are
+     * the rows after it one level deeper, up to the next row at its own level or
+     * above. Nothing here adds a class: hiding is the view's variant on that
+     * attribute, and the chevron reads aria-expanded.
+     *
+     * The keys are the tree's (shared/tree-nav.js), on the rows: one tab stop,
+     * Up and Down, Right and Left to open, close and move in and out, Home, End,
+     * type-ahead on the first cell's words. Enter follows the row's first link,
+     * or opens and closes a row that has none. Links and buttons in the cells are
+     * their own Tab stops and keep their own keys.
+     *
+     * Closing a row hides everything under it and leaves each row's own
+     * aria-expanded alone, so opening it again brings back what was open inside.
+     * Opening or closing dispatches `expand` or `collapse` from the row,
+     * bubbling, with `{ id }`: the row's id, for a host that loads children.
+     * The scope exposes nothing.
+     */
+
+    const { treeNav } = __ds_shared_tree_nav;
+
+    function treegrid(Alpine) {
+        Alpine.data('dsTreegrid', () => {
+            let teardown = null;
+
+            return {
+                init() {
+                    teardown = wire(this.$el);
+                },
+
+                destroy() {
+                    teardown?.();
+                },
+            };
+        });
+    }
+
+    function wire(root) {
+        const mine = (el) => el.closest('[data-ds-treegrid]') === root;
+        const rows = () => [...root.querySelectorAll('tr[data-ds-treegrid-row]')].filter(mine);
+        const level = (row) => Number(row.getAttribute('aria-level')) || 1;
+        const isParent = (row) => row.hasAttribute('aria-expanded');
+        const isOpen = (row) => row.getAttribute('aria-expanded') === 'true';
+
+        function below(row, all = rows()) {
+            const out = [];
+            for (let i = all.indexOf(row) + 1; i < all.length && level(all[i]) > level(row); i++) out.push(all[i]);
+            return out;
+        }
+
+        function parentOf(row) {
+            const all = rows();
+            for (let i = all.indexOf(row) - 1; i >= 0; i--) if (level(all[i]) < level(row)) return all[i];
+            return null;
+        }
+
+        const childrenOf = (row) => below(row).filter((r) => level(r) === level(row) + 1);
+
+        function setOpen(row, open) {
+            if (!isParent(row) || isOpen(row) === open) return;
+            row.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+            // The levels of the closed rows above the one being looked at.
+            const closed = open ? [] : [level(row)];
+            const under = below(row);
+            for (const r of under) {
+                while (closed.length && closed[closed.length - 1] >= level(r)) closed.pop();
+                r.toggleAttribute('data-ds-row-hidden', closed.length > 0);
+                if (isParent(r) && !isOpen(r)) closed.push(level(r));
+            }
+
+            if (!open && under.some((r) => r.contains(document.activeElement))) nav.focus(row);
+            if (!open && under.includes(nav.stop())) nav.settle(row);
+
+            row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', { bubbles: true, detail: { id: row.id || null } }));
+        }
+
+        function onClick(event) {
+            const row = event.target.closest?.('tr[data-ds-treegrid-row]');
+            if (!row || !mine(row)) return;
+            nav.settle(row);
+            if (event.target.closest('[data-ds-treegrid-toggle]')) setOpen(row, !isOpen(row));
+        }
+
+        const nav = treeNav(root, {
+            // The row a control in a cell sits in, too: focusing that control
+            // makes its row the stop, so Shift+Tab from it lands on the row.
+            rowOf: (el) => {
+                const row = el.closest?.('tr[data-ds-treegrid-row]');
+                return row && mine(row) ? row : null;
+            },
+            rows,
+            showing: (row) => !row.hasAttribute('data-ds-row-hidden'),
+            isParent,
+            isOpen,
+            setOpen,
+            parentOf,
+            childrenOf,
+            siblingsOf: (row) => {
+                const parent = parentOf(row);
+                return parent ? childrenOf(parent) : rows().filter((r) => level(r) === 1);
+            },
+            label: (row) => (row.cells[0]?.textContent ?? '').trim().toLowerCase(),
+            initial: () => null,
+            activate: (row, key) => {
+                if (key !== 'Enter') return false;
+                const link = row.querySelector('a[href]');
+                if (link) link.click();
+                else if (isParent(row)) setOpen(row, !isOpen(row));
+                return Boolean(link) || isParent(row);
+            },
+        });
+
+        root.addEventListener('click', onClick);
+
+        return () => {
+            nav.teardown();
+            root.removeEventListener('click', onClick);
+        };
+    }
+
+    return { treegrid };
 })();
 
 // blade-ui.js
@@ -10988,6 +11507,7 @@ const __ds_blade_ui = (() => {
     const { hold } = __ds_behaviours_hold;
     const { inlineConfirm } = __ds_behaviours_confirm;
     const { inlineEdit } = __ds_behaviours_inline_edit;
+    const { jsonView } = __ds_behaviours_json_view;
     const { kbdShortcut } = __ds_behaviours_kbd_shortcut;
     const { glide } = __ds_behaviours_glide;
     const { hoverCard } = __ds_behaviours_hover_card;
@@ -10998,6 +11518,7 @@ const __ds_blade_ui = (() => {
     const { password } = __ds_behaviours_password;
     const { phoneInput } = __ds_behaviours_phone_input;
     const { popover } = __ds_behaviours_popover;
+    const { presence } = __ds_behaviours_presence;
     const { pullRefresh } = __ds_behaviours_pull_refresh;
     const { roll } = __ds_behaviours_roll;
     const { scrollShadows } = __ds_behaviours_scroll_shadows;
@@ -11016,8 +11537,9 @@ const __ds_blade_ui = (() => {
     const { toggleGroup } = __ds_behaviours_toggle_group;
     const { toolbar } = __ds_behaviours_toolbar;
     const { tree } = __ds_behaviours_tree;
+    const { treegrid } = __ds_behaviours_treegrid;
 
-    const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh];
+    const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence];
 
     // Symbol.for, not a module-level flag. Two copies of this script, say the
     // inlined one AND a Vite import, are two separate modules with two separate

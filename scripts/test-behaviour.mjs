@@ -236,6 +236,43 @@ const b17MorphBefore = await render(join(TMP, 'b17-morph-a.blade.php'));
 await writeFile(join(TMP, 'b17-morph-b.blade.php'), b17Blade(['Ask @Omar Malik', '#ff0000', '0, 40']));
 const b17MorphAfter = await render(join(TMP, 'b17-morph-b.blade.php'));
 
+// Batch 21 as a Livewire re-render brings it back: a tree table whose
+// closed Globex comes back open with the children the host loaded on
+// `expand`, a presence stack one person changed, a ticker and a stat tile
+// with new figures.
+const b21Blade = (loaded, people, figure) => '<div id="b21-morph">'
+    + '<x-ds::table tree label="Morphed" id="b21m-tg">'
+    + '<x-ds::table-row id="b21m-acme" :level="1" :expandable="true"><x-ds::table-cell>Acme</x-ds::table-cell></x-ds::table-row>'
+    + '<x-ds::table-row id="b21m-acme-uk" :level="2"><x-ds::table-cell>Acme UK</x-ds::table-cell></x-ds::table-row>'
+    + `<x-ds::table-row id="b21m-globex" :level="1" :expandable="true" :open="${loaded}"><x-ds::table-cell>Globex</x-ds::table-cell></x-ds::table-row>`
+    + (loaded ? '<x-ds::table-row id="b21m-globex-1" :level="2"><x-ds::table-cell>Globex One</x-ds::table-cell></x-ds::table-row><x-ds::table-row id="b21m-globex-2" :level="2"><x-ds::table-cell>Globex Two</x-ds::table-cell></x-ds::table-row>' : '')
+    + '</x-ds::table>'
+    + `<x-ds::presence-stack id="b21m-ps" :announce="true" :people="[${people.map((n) => `['name' => '${n}', 'status' => 'online']`).join(', ')}]" />`
+    + `<x-ds::metric-ticker id="b21m-mt" :items="[['label' => 'Orders', 'value' => ${figure}]]" />`
+    + `<x-ds::stat-tile id="b21m-st" label="Users" value="${figure * 10}" :roll="true" :countUp="false" />`
+    + '</div>';
+await writeFile(join(TMP, 'b21-morph-a.blade.php'), b21Blade(false, ['Maya Patel', 'Sam Lee', 'Ola Nordmann'], 100));
+const b21MorphBefore = await render(join(TMP, 'b21-morph-a.blade.php'));
+await writeFile(join(TMP, 'b21-morph-b.blade.php'), b21Blade(true, ['Maya Patel', 'Ola Nordmann', 'Kim Ito'], 250));
+const b21MorphAfter = await render(join(TMP, 'b21-morph-b.blade.php'));
+
+// The parts of batch 21 that are complete without the script, for a host
+// with Alpine and no include.
+await writeFile(join(TMP, 'b21-missing.blade.php'), '<x-ds::json-viewer id="b21n-jv" :copy="false" :data="[\'a\' => [1, 2], \'b\' => [\'c\' => true]]" />'
+    + '<x-ds::presence-stack id="b21n-ps" :announce="true" :people="[[\'name\' => \'Maya Patel\', \'status\' => \'online\']]" />'
+    + '<x-ds::metric-ticker id="b21n-mt" scroll="marquee" :items="[[\'label\' => \'Orders\', \'value\' => 5]]" />');
+const b21MissingMarkup = await render(join(TMP, 'b21-missing.blade.php'));
+await writeFile(join(TMP, 'b21-nojs.blade.php'), `<x-ds::table tree label="Accounts" id="b21-tg">
+<x-ds::table-row :level="1" :open="true"><x-ds::table-cell>Acme</x-ds::table-cell></x-ds::table-row>
+<x-ds::table-row :level="2" :expandable="true"><x-ds::table-cell>Acme UK</x-ds::table-cell></x-ds::table-row>
+<x-ds::table-row :level="3"><x-ds::table-cell>London</x-ds::table-cell></x-ds::table-row>
+<x-ds::table-row :level="1" :expandable="true"><x-ds::table-cell>Globex</x-ds::table-cell></x-ds::table-row>
+<x-ds::table-row :level="2"><x-ds::table-cell>Globex One</x-ds::table-cell></x-ds::table-row>
+<x-ds::table-row :level="2"><x-ds::table-cell>Globex Two</x-ds::table-cell></x-ds::table-row>
+</x-ds::table>`);
+const b21NoJsMarkup = await render(join(TMP, 'b21-nojs.blade.php'));
+await writeFile(join(TMP, 'b21-morph.html'), b21MorphBefore + b21MorphAfter + b21MissingMarkup);
+
 // A snapping sheet for a host with Alpine and no include: it must open at its
 // natural height, with its handle still only a picture.
 await writeFile(join(TMP, 'b19-missing.blade.php'), `<div x-data="{ open: false }">
@@ -256,6 +293,7 @@ await writeFile(
 @source "${join(TMP, 'guards.html')}";
 @source "${join(TMP, 'roll.html')}";
 @source "${join(TMP, 'c-morph.html')}";
+@source "${join(TMP, 'b21-morph.html')}";
 `,
 );
 
@@ -7783,6 +7821,333 @@ group('share sheet (form controls; events with Alpine)');
 }
 
 
+// ---------------------------------------------------------------- batch 21
+
+const b21log = () => page.evaluate(() => {
+    const scope = window.Alpine.$data(document.getElementById('b21'));
+    const said = [...scope.b21log];
+    scope.b21log.length = 0;
+    return said.join(',');
+});
+const tgRow = (id) => page.evaluate((i) => {
+    const r = document.getElementById(i);
+    return {
+        level: r.getAttribute('aria-level'), size: r.getAttribute('aria-setsize'), pos: r.getAttribute('aria-posinset'),
+        expanded: r.getAttribute('aria-expanded'), shown: r.checkVisibility(), tab: r.getAttribute('tabindex'),
+        focused: document.activeElement === r,
+        name: r.querySelector('[data-ds-treegrid-toggle]') ? [...r.querySelectorAll('[data-ds-treegrid-toggle] .sr-only > span')].filter((s) => s.checkVisibility()).map((s) => s.textContent).join('') + r.querySelector('[data-ds-treegrid-toggle] .sr-only').lastChild.textContent : null,
+    };
+}, id);
+const tgFocused = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+
+group('tree table (dsTreegrid)');
+{
+    await check('a treegrid named by its caption, rows counted by PHP: level, setsize, posinset', async () => {
+        const named = await page.getByRole('treegrid', { name: 'Accounts' }).count();
+        const r = { uk: await tgRow('b21-uk'), london: await tgRow('b21-london'), de: await tgRow('b21-de'), globex: await tgRow('b21-globex') };
+        const at = (s) => `${s.level}/${s.size}/${s.pos}`;
+        return (named === 1 && at(r.uk) === '2/2/1' && at(r.london) === '3/1/1' && at(r.de) === '2/2/2' && at(r.globex) === '1/2/2') || JSON.stringify({ named, r });
+    });
+    await check('rows under a closed row are hidden from the first paint; the rest show', async () => {
+        const berlin = await tgRow('b21-berlin');
+        const london = await tgRow('b21-london');
+        return (!berlin.shown && london.shown) || JSON.stringify({ berlin, london });
+    });
+    await check('one Tab stop for the rows: Tab lands on the first row, the next Tab on the link in it', async () => {
+        await page.focus('#b21-before');
+        await page.keyboard.press('Tab');
+        const first = await tgFocused();
+        await page.keyboard.press('Tab');
+        const second = await tgFocused();
+        await page.keyboard.press('Tab');
+        const third = await tgFocused();
+        const stops = await page.evaluate(() => [...document.querySelectorAll('#b21-tg tr[tabindex="0"]')].map((r) => r.id).join());
+        return (first === 'b21-acme' && second === 'b21-acme-link' && third === 'b21-acme-owner' && stops === 'b21-acme') || [first, second, third, stops].join(' → ');
+    });
+    await check('Shift+Tab from a control in a row lands back on its row', async () => {
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Shift+Tab');
+        return (await tgFocused()) === 'b21-acme' || await tgFocused();
+    });
+    await check('Down walks the rows showing, past the hidden Berlin', async () => {
+        const seen = [];
+        for (let i = 0; i < 4; i++) {
+            await page.keyboard.press('ArrowDown');
+            seen.push(await tgFocused());
+        }
+        return seen.join() === 'b21-uk,b21-london,b21-de,b21-globex' || seen.join();
+    });
+    await check('Right opens a closed row and says `expand` with its id; Right again moves to its first child', async () => {
+        await page.focus('#b21-de');
+        await b21log();
+        const before = await tgRow('b21-de');
+        await page.keyboard.press('ArrowRight');
+        const de = await tgRow('b21-de');
+        const berlin = await tgRow('b21-berlin');
+        const said = await b21log();
+        await page.keyboard.press('ArrowRight');
+        return (before.name === 'Expand Acme DE' && de.expanded === 'true' && de.name === 'Collapse Acme DE' && berlin.shown && said === 'expand:b21-de' && await tgFocused() === 'b21-berlin')
+            || JSON.stringify({ before, de, berlin, said, now: await tgFocused() });
+    });
+    await check('Left on a child moves to its parent; Left on an open row closes it and says `collapse`', async () => {
+        await page.keyboard.press('ArrowLeft');
+        const at = await tgFocused();
+        await page.keyboard.press('ArrowLeft');
+        const de = await tgRow('b21-de');
+        const berlin = await tgRow('b21-berlin');
+        return (at === 'b21-de' && de.expanded === 'false' && !berlin.shown && await b21log() === 'collapse:b21-de') || JSON.stringify({ at, de, berlin });
+    });
+    await check('closing Acme hides every row under it; opening it again brings back UK open and DE closed, as they were', async () => {
+        await page.focus('#b21-acme');
+        await page.keyboard.press('ArrowLeft');
+        const hidden = await page.evaluate(() => ['b21-uk', 'b21-london', 'b21-de', 'b21-berlin'].map((i) => document.getElementById(i).checkVisibility()).join());
+        await page.keyboard.press('ArrowRight');
+        const back = await page.evaluate(() => ['b21-uk', 'b21-london', 'b21-de', 'b21-berlin'].map((i) => document.getElementById(i).checkVisibility()).join());
+        await b21log();
+        return (hidden === 'false,false,false,false' && back === 'true,true,true,false') || `${hidden} / ${back}`;
+    });
+    await check('closing a row while a row under it has focus brings focus up to it', async () => {
+        await page.focus('#b21-london');
+        await page.click('#b21-uk [data-ds-treegrid-toggle]');
+        const uk = await tgRow('b21-uk');
+        await page.click('#b21-uk [data-ds-treegrid-toggle]');
+        await b21log();
+        return (uk.expanded === 'false' && !(await tgRow('b21-london')).focused && uk.tab === '0') || JSON.stringify(uk);
+    });
+    await check('the toggle is a real button, out of the Tab order, pressing it opens and closes', async () => {
+        const t = await page.evaluate(() => {
+            const b = document.querySelector('#b21-globex [data-ds-treegrid-toggle]');
+            return `${b.tagName}|${b.getAttribute('type')}|${b.getAttribute('tabindex')}`;
+        });
+        await page.click('#b21-globex [data-ds-treegrid-toggle]');
+        const open = (await tgRow('b21-globex')).expanded;
+        await page.click('#b21-globex [data-ds-treegrid-toggle]');
+        const said = await b21log();
+        return (t === 'BUTTON|button|-1' && open === 'true' && said === 'expand:b21-globex,collapse:b21-globex') || JSON.stringify({ t, open, said });
+    });
+    await check('Home and End go to the first and last rows showing', async () => {
+        await page.focus('#b21-uk');
+        await page.keyboard.press('End');
+        const end = await tgFocused();
+        await page.keyboard.press('Home');
+        return (end === 'b21-globex' && await tgFocused() === 'b21-acme') || `${end} ${await tgFocused()}`;
+    });
+    await check('Enter follows the row\'s link', async () => {
+        await page.focus('#b21-acme');
+        await page.keyboard.press('Enter');
+        await settle(50);
+        const hash = await page.evaluate(() => location.hash);
+        await page.evaluate(() => history.replaceState(null, '', location.pathname));
+        return hash === '#b21-acme-page' || hash;
+    });
+    await check('a row draws the focus ring', async () => {
+        await page.focus('#b21-uk');
+        await page.keyboard.press('ArrowUp');
+        const ring = await page.evaluate(() => getComputedStyle(document.getElementById('b21-acme')).outlineStyle);
+        return ring === 'solid' || ring;
+    });
+}
+
+const jvRow = (sel) => `#b21-jv ${sel}`;
+group('JSON viewer (x-ds-json)');
+{
+    await check('every key and value is escaped: the markup in a string is text', async () => {
+        const s = await page.evaluate(() => ({ tags: document.querySelectorAll('#b21-jv b').length, text: document.getElementById('b21-jv').textContent.includes('"Ada <b>Lovelace</b>"') }));
+        return (s.tags === 0 && s.text) || JSON.stringify(s);
+    });
+    await check('a summary reads as key, type and count ("items, array, 8 items")', async () => {
+        const name = await page.evaluate(() => {
+            const d = document.querySelector('#b21-jv details[data-ds-json-path=\'["items"]\'] > summary');
+            return [...d.childNodes].filter((n) => n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true').map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+        });
+        return name === 'items: , array, 8 items' || name;
+    });
+    await check('linkify: an http address is a link, rel noopener noreferrer', async () => {
+        const a = await page.evaluate(() => { const l = document.querySelector('#b21-jv a[href]'); return l && `${l.getAttribute('href')}|${l.getAttribute('rel')}`; });
+        return a === 'https://example.com/x|noopener noreferrer' || a;
+    });
+    await check('Expand all and Collapse all are shown by the script; Expand all opens every node drawn', async () => {
+        const shown = await page.evaluate(() => !document.querySelector('#b21-jv [data-ds-json-expand]').hidden);
+        await page.click('#b21-jv [data-ds-json-expand]');
+        const closed = await page.evaluate(() => [...document.querySelectorAll('#b21-jv details:not([data-ds-json-more], [data-ds-json-rest])')].filter((d) => !d.open).length);
+        return (shown && closed === 0) || JSON.stringify({ shown, closed });
+    });
+    await check('Collapse all closes all but the document itself', async () => {
+        await page.click('#b21-jv [data-ds-json-collapse]');
+        const open = await page.evaluate(() => [...document.querySelectorAll('#b21-jv details[open]')].map((d) => d.dataset.dsJsonPath).join());
+        return open === '[]' || open;
+    });
+    await check('one Tab stop for the rows after the scroll box; Down, Right opens and says `expand` with the path, Right again goes in', async () => {
+        await page.focus('#b21-jv [role="region"]');
+        await page.keyboard.press('Tab');
+        const first = await page.evaluate(() => document.activeElement.textContent.trim().slice(0, 4));
+        const stops = await page.evaluate(() => [...document.querySelectorAll('#b21-jv [data-ds-json-row]')].filter((r) => r.tabIndex === 0).length);
+        for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+        await b21log();
+        await page.keyboard.press('ArrowRight');
+        const said = await b21log();
+        await page.keyboard.press('ArrowRight');
+        const inside = await page.evaluate(() => document.activeElement.closest('[data-ds-json-node]').querySelector('[data-ds-json-path]').dataset.dsJsonPath);
+        return (first === 'data' && stops === 1 && said === 'expand:data.items' && inside === '["items",0]') || JSON.stringify({ first, stops, said, inside });
+    });
+    await check('Left goes back to the parent, then closes it', async () => {
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('ArrowLeft');
+        const open = await page.evaluate(() => document.querySelector('#b21-jv details[data-ds-json-path=\'["items"]\']').open);
+        return (!open && await b21log() === 'collapse:data.items') || `still open: ${open}`;
+    });
+    await check('* opens every node beside this one, not a long string', async () => {
+        await page.keyboard.press('*');
+        const open = await page.evaluate(() => ['["items"]', '["meta"]', '["note"]'].map((p) => document.querySelector(`#b21-jv details[data-ds-json-path='${p}']`).open).join());
+        await b21log();
+        return open === 'true,true,false' || open;
+    });
+    await check('the node actions follow focus; Copy path copies data.meta["a b"]', async () => {
+        await page.focus('#b21-jv details[data-ds-json-path=\'["meta"]\'] li:first-child [data-ds-json-row]');
+        await page.keyboard.press('Tab');
+        const on = await page.evaluate(() => document.activeElement.dataset.dsJsonCopy);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+        await settle(100);
+        const text = await page.evaluate(() => navigator.clipboard.readText());
+        const said = await page.evaluate(() => document.querySelector('#b21-jv [data-ds-json-status]').textContent);
+        return (on === 'value' && text === 'data.meta["a b"]' && said === 'Copied') || JSON.stringify({ on, text, said });
+    });
+    await check('Copy value copies a node as JSON, and a string as its text', async () => {
+        // Off the bar first: while focus is in it, the pointer leaves it be.
+        await page.focus('#b21-before');
+        await page.hover('#b21-jv details[data-ds-json-path=\'["meta"]\'] > summary');
+        await page.click('#b21-jv [data-ds-json-copy="value"]');
+        await settle(100);
+        const meta = await page.evaluate(() => navigator.clipboard.readText());
+        await page.focus('#b21-before');
+        await page.click('#b21-jv details[data-ds-json-path=\'["note"]\'] > summary');
+        await page.hover('#b21-jv details[data-ds-json-path=\'["note"]\'] > summary');
+        await page.click('#b21-jv [data-ds-json-copy="value"]');
+        await settle(100);
+        const note = await page.evaluate(() => navigator.clipboard.readText());
+        return (JSON.stringify(JSON.parse(meta)) === '{"a b":true,"c":null}' && note === 'a long string that is cut') || JSON.stringify({ meta, note });
+    });
+    await check('a long string opens to its whole text, and "Show 2 more" to the rest of the items', async () => {
+        const s = await page.evaluate(() => {
+            const d = document.querySelector('#b21-jv details[data-ds-json-path=\'["note"]\']');
+            const rest = document.querySelector('#b21-jv [data-ds-json-rest] > summary').textContent.trim();
+            return { open: d.open, full: d.querySelector(':scope > span').checkVisibility(), rest };
+        });
+        return (s.open && s.full && s.rest === 'Show 2 more') || JSON.stringify(s);
+    });
+    await check('past maxNodes: a stub with nothing inside; opening it says `expand` with stub', async () => {
+        const s = await page.evaluate(() => {
+            const stub = document.querySelector('#b21-jv-stub [data-ds-json-stub]');
+            return { path: stub?.dataset.dsJsonPath, rows: stub?.querySelectorAll('[data-ds-json-row]').length };
+        });
+        await b21log();
+        await page.click('#b21-jv-stub [data-ds-json-stub] > summary');
+        const said = await b21log();
+        return (s.rows === 1 && said.endsWith(':stub')) || JSON.stringify({ ...s, said });
+    });
+}
+
+group('presence stack (x-ds-presence)');
+{
+    await check('each face is a Tab stop named by its person, status and activity, its tooltip showing the same', async () => {
+        await page.focus('#b21-ps [role="img"]');
+        await settle(200);
+        const s = await page.evaluate(() => ({
+            name: document.activeElement.getAttribute('aria-label'),
+            tip: [...document.querySelectorAll('#b21-ps [role="tooltip"]')].find((t) => t.checkVisibility())?.textContent.trim(),
+        }));
+        return (s.name === 'Maya Patel, online, typing…' && s.tip === 'Maya Patel, online, typing…') || JSON.stringify(s);
+    });
+    await check('focus fans the faces out (a transform, the layout unmoved)', async () => {
+        const s = await page.evaluate(() => {
+            const faces = [...document.querySelectorAll('#b21-ps [data-ds-presence-person]')];
+            return faces.map((f) => getComputedStyle(f).translate).join('|');
+        });
+        await page.focus('#b21-before');
+        await settle(250);
+        const rest = await page.evaluate(() => [...document.querySelectorAll('#b21-ps [data-ds-presence-person]')].map((f) => getComputedStyle(f).translate).join('|'));
+        return (s !== rest && /px/.test(s)) || `${s} / ${rest}`;
+    });
+    await check('"+2" opens a popover listing everyone, with status and activity', async () => {
+        await page.click('#b21-ps [data-ds-popover-trigger] button');
+        await settle(250);
+        const s = await page.evaluate(() => {
+            const panel = document.querySelector('#b21-ps [data-ds-popover-panel]');
+            return { shown: panel.checkVisibility(), names: [...panel.querySelectorAll('li')].map((li) => {
+                const said = li.cloneNode(true);
+                said.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+                return said.textContent.replace(/\s+/g, ' ').trim();
+            }).join(' / ') };
+        });
+        await page.keyboard.press('Escape');
+        return (s.shown && s.names === 'Maya Patel Online, typing… / Sam Lee Away / Ola Nordmann Busy / Kim Ito Offline, viewing') || JSON.stringify(s);
+    });
+    await check('the status is a word too, not colour alone', async () => {
+        const s = await page.evaluate(() => [...document.querySelectorAll('#b21-ps [data-ds-status]')].map((w) => w.dataset.dsStatus + ':' + w.querySelector('.sr-only').textContent).slice(0, 2).join());
+        return s === 'online:Online,away:Away' || s;
+    });
+}
+
+group('metric ticker (marquee)');
+{
+    const mt = () => page.evaluate(() => {
+        const root = document.getElementById('b21-mt');
+        const track = root.querySelector('.marquee, [class*="marquee"]');
+        const lists = root.querySelectorAll('ul');
+        return {
+            lists: lists.length, copy: `${lists[1]?.getAttribute('aria-hidden')}|${lists[1]?.inert}`,
+            name: getComputedStyle(track).animationName, state: getComputedStyle(track).animationPlayState,
+            pressed: root.querySelector('[data-ds-ticker-pause]').getAttribute('aria-pressed'),
+            button: root.querySelector('[data-ds-ticker-pause]').checkVisibility(),
+            live: [...lists[0].querySelectorAll('[aria-live]')].map((l) => l.textContent.replace(/\s+/g, ' ').trim()).join(),
+            copyLive: lists[1]?.querySelectorAll('[aria-live]').length,
+        };
+    });
+    await check('it moves, the loop\'s copy aria-hidden and inert, and only the one asked for is a live region', async () => {
+        await page.mouse.move(0, 0);
+        const s = await mt();
+        return (s.lists === 2 && s.copy === 'true|true' && s.name === 'ds-marquee' && s.state === 'running' && s.live === 'Errors 3 3' && s.copyLive === 0) || JSON.stringify(s);
+    });
+    await check('the pause button stops it, and says so with aria-pressed', async () => {
+        await page.click('#b21-mt [data-ds-ticker-pause]');
+        await page.mouse.move(0, 0);
+        await page.focus('#b21-before');
+        const s = await mt();
+        await page.click('#b21-mt [data-ds-ticker-pause]');
+        await page.mouse.move(0, 0);
+        await page.focus('#b21-before');
+        const again = await mt();
+        return (s.pressed === 'true' && s.state === 'paused' && again.state === 'running') || JSON.stringify({ s, again });
+    });
+    await check('hover and focus pause it too', async () => {
+        await page.hover('#b21-mt [role="region"]');
+        const hovered = (await mt()).state;
+        await page.mouse.move(0, 0);
+        await page.focus('#b21-mt [role="region"]');
+        const focused = (await mt()).state;
+        await page.focus('#b21-before');
+        return (hovered === 'paused' && focused === 'paused') || `${hovered} ${focused}`;
+    });
+    await check('under reduced motion: a still row that scrolls, no copy shown, no pause button', async () => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const s = await mt();
+        const scroll = await page.evaluate(() => {
+            const v = document.querySelector('#b21-mt [role="region"]');
+            return `${getComputedStyle(v).overflowX}|${document.querySelectorAll('#b21-mt ul')[1].checkVisibility()}`;
+        });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        return (s.name === 'none' && !s.button && scroll === 'auto|false') || JSON.stringify({ s, scroll });
+    });
+    await check('scroll: one line, scrolled sideways in a keyboard-reachable region', async () => {
+        const s = await page.evaluate(() => {
+            const v = document.querySelector('#b21-mt-scroll [role="region"]');
+            return { tab: v.tabIndex, over: v.scrollWidth > v.clientWidth, snap: getComputedStyle(v).scrollSnapType };
+        });
+        return (s.tab === 0 && s.over && s.snap.startsWith('x')) || JSON.stringify(s);
+    });
+}
+
 // ---------------------------------------------------------------- focus indicators
 
 /*
@@ -7870,7 +8235,7 @@ const tabWalk = async () => {
     });
     await fpage.mouse.click(1, 1);
     const stops = [];
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 300; i++) {
         await fpage.keyboard.press('Tab');
         const stop = await fpage.evaluate((n) => {
             const el = document.activeElement;
@@ -8194,6 +8559,23 @@ ${include}
 <style>${css}</style>
 </head><body>${b19sMarkup}${b19Markup}</body></html>`,
 
+    'b21-morph.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+${include}
+</head><body>${b21MorphBefore}
+<script>window.b21MorphNext = ${JSON.stringify(b21MorphAfter)};</script>
+<script src="livewire.js"></script>
+</body></html>`,
+
+    'b21-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+</head><body>${b21NoJsMarkup}</body></html>`,
+
+    'b21-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b21MissingMarkup}</body></html>`,
+
     'b17-morph.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
 ${include}
@@ -8364,7 +8746,7 @@ group('host setup (b): Alpine bundled by the host, Alpine.plugin(bladeUi)');
     await check('the plugin works', () => copiesOn(tab));
     await check('plugin twice plus the include: each name registered exactly once', async () => {
         const names = await tab.evaluate(() => window.dsRegistered);
-        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh'];
+        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid'];
         return JSON.stringify(names) === JSON.stringify(expected) || `registered ${JSON.stringify(names)}`;
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
@@ -10123,6 +10505,86 @@ group('mention input, colour picker and slider histogram re-rendered by a morph 
     });
     await check('nothing in the console', async () => !errors.length || errors.join(' | '));
     await tab.close();
+}
+
+group('batch 21 re-rendered by a morph (Livewire\'s Alpine.morph, keyed by wire:key)');
+{
+    const { tab, errors } = await openHost('b21-morph.html');
+    const morph = () => tab.evaluate(() => window.Alpine.morph(document.getElementById('b21-morph'), window.b21MorphNext, {
+        key: (el) => (typeof el.hasAttribute === 'function' && el.hasAttribute('wire:key') ? el.getAttribute('wire:key') : el.id || undefined),
+    }));
+
+    await check('the host loads Globex\'s children on `expand`: the rows arrive open, counted, the tab stop kept', async () => {
+        await tab.focus('#b21m-globex');
+        await tab.keyboard.press('ArrowRight');
+        await morph();
+        await tab.waitForTimeout(100);
+        const s = await tab.evaluate(() => ({
+            open: document.getElementById('b21m-globex').getAttribute('aria-expanded'),
+            kids: ['b21m-globex-1', 'b21m-globex-2'].map((i) => { const r = document.getElementById(i); return `${r.checkVisibility()}:${r.getAttribute('aria-posinset')}/${r.getAttribute('aria-setsize')}`; }).join(),
+            stops: [...document.querySelectorAll('#b21m-tg tr[tabindex="0"]')].length,
+        }));
+        await tab.keyboard.press('ArrowDown');
+        const next = await tab.evaluate(() => document.activeElement.id);
+        return (s.open === 'true' && s.kids === 'true:1/2,true:2/2' && s.stops === 1 && next === 'b21m-globex-1') || JSON.stringify({ ...s, next });
+    });
+    await check('the presence stack: Sam fades out as a ghost, then goes; the change is announced', async () => {
+        const s = await tab.evaluate(() => {
+            const ghost = document.querySelector('#b21m-ps [data-ds-ghost]');
+            return { ghost: ghost?.dataset.dsPresencePerson, leaving: ghost?.hasAttribute('data-ds-leaving'), hidden: ghost?.getAttribute('aria-hidden'), inert: ghost?.inert, said: document.querySelector('#b21m-ps [data-ds-presence-live]').textContent };
+        });
+        await tab.waitForTimeout(500);
+        const after = await tab.evaluate(() => [...document.querySelectorAll('#b21m-ps [data-ds-presence-person]')].map((f) => f.dataset.dsPresencePerson).join());
+        return (s.ghost === 'Sam Lee' && s.leaving && s.hidden === 'true' && s.inert && s.said === 'Kim Ito joined. Sam Lee left' && after === 'Maya Patel,Ola Nordmann,Kim Ito') || JSON.stringify({ ...s, after });
+    });
+    await check('the ticker and the stat tile with `roll` settle on the new figures', async () => {
+        const s = await tab.evaluate(() => ({
+            ticker: document.querySelector('#b21m-mt [data-ds-counter-text]').textContent,
+            tile: document.querySelector('#b21m-st [data-ds-counter-text]')?.textContent,
+        }));
+        return (s.ticker === '250' && s.tile === '2,500') || JSON.stringify(s);
+    });
+    await check('nothing in the console', async () => !errors.length || errors.join(' | '));
+    await tab.close();
+}
+
+group('JSON viewer, presence stack and ticker with Alpine and no include (each is an enhancement)');
+{
+    const { tab, errors } = await openHost('b21-missing.html');
+    await check('nothing in the console', async () => !errors.length || errors.join(' | '));
+    await check('the viewer\'s nodes still open and close, natively; Expand all stays hidden', async () => {
+        await tab.click('#b21n-jv details[data-ds-json-path=\'["a"]\'] > summary');
+        const s = await tab.evaluate(() => ({
+            open: document.querySelector('#b21n-jv details[data-ds-json-path=\'["a"]\']').open,
+            expandAll: document.querySelector('#b21n-jv [data-ds-json-expand]').checkVisibility(),
+        }));
+        return (s.open && !s.expandAll) || JSON.stringify(s);
+    });
+    await check('the stack shows its face; the marquee still has its pause button', async () => {
+        const s = await tab.evaluate(() => ({
+            faces: document.querySelectorAll('#b21n-ps [data-ds-presence-person]').length,
+            pause: document.querySelector('#b21n-mt [data-ds-ticker-pause]').checkVisibility(),
+        }));
+        return (s.faces === 1 && s.pause) || JSON.stringify(s);
+    });
+    await tab.close();
+}
+
+group('tree table with JavaScript off: every row shows, the toggles do not');
+{
+    const noJs = await browser.newContext({ viewport: { width: 1200, height: 1000 }, javaScriptEnabled: false });
+    await noJs.route(`${ORIGIN}/**`, serveHostPage);
+    const tab = await noJs.newPage();
+    await tab.goto(`${ORIGIN}/b21-nojs.html`, { waitUntil: 'load' });
+    await check('the rows under closed rows show, and no chevron is drawn', async () => {
+        const s = await tab.evaluate(() => ({
+            rows: [...document.querySelectorAll('#b21-tg tr[data-ds-treegrid-row]')].filter((r) => r.checkVisibility()).length,
+            toggles: [...document.querySelectorAll('#b21-tg [data-ds-treegrid-toggle]')].filter((t) => getComputedStyle(t).visibility === 'visible').length,
+        }));
+        return (s.rows === 6 && s.toggles === 0) || JSON.stringify(s);
+    });
+    await tab.close();
+    await noJs.close();
 }
 
 group('a host WITHOUT the script');

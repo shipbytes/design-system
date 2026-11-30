@@ -12,7 +12,7 @@
 A design system for Laravel and Blade, with design tokens any other stack can
 use from plain CSS or JavaScript.
 
-**130 Blade components**, a spec and a documentation page for each, design tokens
+**133 Blade components**, a spec and a documentation page for each, design tokens
 with light and dark values, and three test suites — including one that drives
 every interactive component in a real browser.
 
@@ -38,7 +38,7 @@ compiled CSS; the install is one `composer require` and three lines of CSS. Add
 `@shipbytes/design-tokens` only if your own JavaScript needs the token *values*
 — a chart palette reading `tokens.js` rather than repeating hex literals.
 
-**Laravel with Inertia + React?** Skip `blade-ui` — 130 Blade components you
+**Laravel with Inertia + React?** Skip `blade-ui` — 133 Blade components you
 cannot render are not useful — and take `@shipbytes/design-tokens`: the same
 `tokens.css` and `theme.css`, so your own React components draw from the same
 values. If you have both, Blade marketing pages and a React app behind login,
@@ -182,7 +182,7 @@ source, in both themes.
 
 ### What you get
 
-130 Blade components, plus the pagination views.
+133 Blade components, plus the pagination views.
 
 **Layout & content** — `panel` `panel-row` `table` `table-cell` `table-row`
 `stat-tile` `empty-state` `skeleton` `skeleton-swap` `loader` `shimmer`
@@ -206,8 +206,8 @@ source, in both themes.
 **Data** — `counter` `sparkline` `gauge` `activity-heatmap` `bar-chart`
 `line-chart` `donut-chart` `split-bar` `waffle-chart` `activity-rings`
 `slope-chart` `funnel-chart` `radar-chart` `treemap` `timeline`
-`timeline-item` `timeline-group`
-**Marks** — `icon` `icon-swap` `avatar` `avatar-group` `badge` `alert` `announcement-bar`
+`timeline-item` `timeline-group` `metric-ticker` `json-viewer`
+**Marks** — `icon` `icon-swap` `avatar` `avatar-group` `presence-stack` `badge` `alert` `announcement-bar`
 `trial-banner`
 
 Wire pagination up in a service provider:

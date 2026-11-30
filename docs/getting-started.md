@@ -115,7 +115,7 @@ group, so it starts no session and sets no cookie, and it works under
 
 **A page that cannot reach the route** (a static export, an HTML email
 preview, a host whose routing will not take a package's) can carry the script
-in the page instead, about 217 kB (55 kB compressed), uncached:
+in the page instead, about 243 kB (61 kB compressed), uncached:
 
 ```blade
 <x-ds::scripts inline />
@@ -225,6 +225,9 @@ use the component.
 | `dsSwipe` | Behind `ds::swipe-actions`. Puts the actions under the row's content and slides it to show them: a horizontal drag (pan-y, so a vertical one is the page's scroll), opening past `threshold` or on a flick, the side by reading direction; with `full`, a swipe most of the way presses the outer action and dispatches `swipe` with `{ side }`. More opens the end, then the start, then closes; focus on an action opens its side; Escape closes onto More. One row open per list or `group`. |
 | `dsPullRefresh` | Behind `ds::pull-refresh`. A touch pull down at the top brings the content down against a growing resistance and fills the `ds::progress` ring; past `threshold`, and on the Refresh button, marks the root `data-refreshing` and `aria-busy` and dispatches a cancelable `refresh`; unanswered, follows the button's link or submits its form. Ends on `refreshed`, a re-render that drops `data-refreshing`, or `timeout`, and says "Updated". |
 | `dsTree` | Behind `ds::tree`. One Tab stop for the tree; the arrow keys, Home, End, type-ahead and `*`; opens and closes folders (dispatching `expand` and `collapse`), selects or checks rows with tri-state parents, keeps the posted inputs in step, and binds `wire:model` / `x-model` both ways. |
+| `dsTreegrid` | Behind `ds::table`'s `tree`. One Tab stop for the rows; the arrow keys, Home, End, type-ahead and `*`; Right and Left open and close a row, hiding the rows under it and keeping what was open inside; Enter follows the row's first link; dispatches `expand` and `collapse` with `{ id }`. |
+| `x-ds-json` | A directive, behind `ds::json-viewer`. The tree's keys on its rows, Expand all and Collapse all, and Copy value and Copy path on the node under the pointer or focus; dispatches `expand` and `collapse` with `{ path, keys, stub }` from a node the reader opens or closes. An enhancement: without it every node opens and closes natively. |
+| `x-ds-presence` | A directive, behind `ds::presence-stack`. When a re-render removes a face, fades it out where it was before it goes; with `announce`, says who joined and who left. An enhancement: without it faces simply come and go. |
 | `x-ds-roll` | A directive, behind `ds::counter` when its value comes from the server. Rolls the digits when a re-render (a Livewire morph) changes the number; with `.in`, rolls up from zero the first time the counter is half in view. Instant under reduced motion. |
 | `x-ds-scroll-shadows` | A directive, behind `ds::scroll-area`. Where the browser cannot draw the edge shadows from CSS (no scroll-driven animations), marks each edge that has more content past it, on scroll and on resize. Does nothing where CSS can. |
 | `x-ds-chart` | A directive, behind `ds::bar-chart`, `ds::line-chart`, `ds::donut-chart`, `ds::split-bar`, `ds::waffle-chart`, `ds::activity-rings`, `ds::slope-chart`, `ds::funnel-chart`, `ds::radar-chart` and `ds::treemap` when `interactive` (the default). Shows a readout (label, value, series) beside the mark under the pointer or keyboard focus; makes the marks reachable through one Tab stop per chart, the arrow keys moving along a series and across to the next, Home and End to the ends, Escape putting the readout away; and, on a chart with several series, turns the legend's entries into buttons that show and hide their series without re-scaling anything. |
@@ -245,7 +248,7 @@ pressed. In your own `x-data` the same cause reads as Alpine's
 `dsClipboard is not defined`.
 
 `x-ds-glide`, `x-ds-anchor`, `x-ds-roll`, `x-ds-chart`,
-`x-ds-scroll-shadows` and `x-ds-sheet` are the six registrations that are silent when missing, on purpose. `x-ds-glide` only adds the sliding highlight, and
+`x-ds-scroll-shadows`, `x-ds-sheet`, `x-ds-json` and `x-ds-presence` are the eight registrations that are silent when missing, on purpose. `x-ds-glide` only adds the sliding highlight, and
 `ds::segmented-control`, which uses it without any `ds…` behaviour, works and
 posts the same without it: Alpine skips a directive it does not know, and the
 chosen segment keeps the face CSS draws. `x-ds-anchor` keeps an overlay on
@@ -262,7 +265,9 @@ is what every reader gets without it. `x-ds-scroll-shadows` only draws the
 scroll area's edge shadows in a browser whose CSS cannot: the box scrolls the
 same without it. `x-ds-sheet` only adds the snap points and the drag: without
 it a sheet opens at its natural height and closes by its ✕, its backdrop and
-Escape, as a 1.x sheet does.
+Escape, as a 1.x sheet does. `x-ds-json` only adds the JSON viewer's keys, Expand
+all and node copying: its nodes are native `details`. `x-ds-presence` only
+fades a departing face and makes `announce` speak.
 
 ## 4. Use a component
 

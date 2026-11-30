@@ -44,7 +44,7 @@
  * `dsValue` and nothing else.
  */
 
-const TYPE_AHEAD_FOR = 500;
+import { treeNav } from '../shared/tree-nav.js';
 
 export function tree(Alpine) {
     Alpine.data('dsTree', (options = {}) => {
@@ -73,7 +73,6 @@ function wire(root, select, write) {
     const mine = (el) => el.closest('[data-ds-tree]') === root;
     const rows = () => [...root.querySelectorAll('[data-ds-tree-item]')].filter(mine);
     const showing = (row) => !row.closest('[data-ds-tree-group][hidden]') || !root.contains(row.closest('[data-ds-tree-group][hidden]'));
-    const shown = () => rows().filter(showing);
 
     const isParent = (row) => row.hasAttribute('aria-expanded');
     const isOpen = (row) => row.getAttribute('aria-expanded') === 'true';
@@ -92,38 +91,6 @@ function wire(root, select, write) {
     const below = (row) => [...(groupOf(row)?.querySelectorAll('[data-ds-tree-item]') ?? [])];
     const labelOf = (row) => (row.querySelector('[data-ds-tree-label]')?.textContent ?? '').trim().toLowerCase();
 
-    let stop = null;
-    let typed = '';
-    let typedAt = 0;
-
-    // ---------------------------------------------------------- the tab stop
-
-    function settle(preferred = null) {
-        const all = rows();
-        const visible = all.filter(showing);
-        let next = preferred ?? stop;
-
-        if (!next || !all.includes(next)) {
-            next = all.find((r) => r.getAttribute('aria-current') === 'page')
-                ?? all.find((r) => r.getAttribute('aria-selected') === 'true')
-                ?? visible[0] ?? null;
-        }
-        // A stop inside a closed parent moves up to the nearest one showing.
-        while (next && !showing(next)) next = parentOf(next) ?? visible[0] ?? null;
-
-        stop = next;
-        for (const row of all) {
-            const want = row === stop ? '0' : '-1';
-            if (row.getAttribute('tabindex') !== want) row.setAttribute('tabindex', want);
-        }
-    }
-
-    function focus(row) {
-        if (!row) return;
-        settle(row);
-        row.focus();
-    }
-
     // ------------------------------------------------------ open and close
 
     function setOpen(row, open, { announce = true } = {}) {
@@ -132,8 +99,8 @@ function wire(root, select, write) {
         const group = groupOf(row);
         if (group) group.hidden = !open;
 
-        if (!open && group?.contains(document.activeElement)) focus(row);
-        if (!open && stop && group?.contains(stop)) settle(row);
+        if (!open && group?.contains(document.activeElement)) nav.focus(row);
+        if (!open && group?.contains(nav.stop())) nav.settle(row);
 
         if (announce) {
             row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', { bubbles: true, detail: { value: valueOf(row) } }));
@@ -201,84 +168,11 @@ function wire(root, select, write) {
         if (isParent(row)) setOpen(row, !isOpen(row));
     }
 
-    // ---------------------------------------------------------- the keys
-
-    function step(row, by) {
-        const list = shown();
-        const at = list.indexOf(row);
-        return list[at + by] ?? null;
-    }
-
-    function typeAhead(row, key) {
-        const now = Date.now();
-        typed = now - typedAt > TYPE_AHEAD_FOR ? key : typed + key;
-        typedAt = now;
-
-        // The same letter again cycles through the rows that start with it.
-        const same = [...typed].every((c) => c === typed[0]);
-        const wanted = same ? typed[0] : typed;
-        const list = shown();
-        const at = list.indexOf(row);
-        const from = same || typed.length === 1 ? at + 1 : at;
-        const order = [...list.slice(from), ...list.slice(0, from)];
-        return order.find((r) => labelOf(r).startsWith(wanted)) ?? null;
-    }
-
-    function onKeyDown(event) {
-        const row = event.target.closest?.('[data-ds-tree-item]');
-        if (!row || !mine(row) || event.target !== row) return;
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-        const rtl = getComputedStyle(root).direction === 'rtl';
-        const inward = rtl ? 'ArrowLeft' : 'ArrowRight';
-        const outward = rtl ? 'ArrowRight' : 'ArrowLeft';
-        const key = event.key;
-
-        if (key === 'ArrowDown' || key === 'ArrowUp') {
-            event.preventDefault();
-            focus(step(row, key === 'ArrowDown' ? 1 : -1) ?? row);
-        } else if (key === 'Home' || key === 'End') {
-            event.preventDefault();
-            const list = shown();
-            focus(key === 'Home' ? list[0] : list[list.length - 1]);
-        } else if (key === inward) {
-            event.preventDefault();
-            if (!isParent(row)) return;
-            if (!isOpen(row)) setOpen(row, true);
-            else focus(childrenOf(row)[0] ?? row);
-        } else if (key === outward) {
-            event.preventDefault();
-            if (isParent(row) && isOpen(row)) setOpen(row, false);
-            else focus(parentOf(row) ?? row);
-        } else if (key === '*') {
-            event.preventDefault();
-            const siblings = [...row.parentElement.parentElement.children]
-                .map((li) => li.querySelector(':scope > [data-ds-tree-item]'))
-                .filter(Boolean);
-            for (const sibling of siblings) setOpen(sibling, true);
-        } else if (key === 'Enter') {
-            // A link follows itself, natively.
-            if (isLink(row)) return;
-            event.preventDefault();
-            act(row);
-        } else if (key === ' ') {
-            if (isLink(row)) return;
-            event.preventDefault();
-            act(row);
-        } else if (key.length === 1 && key.trim() !== '') {
-            const found = typeAhead(row, key.toLowerCase());
-            if (found) {
-                event.preventDefault();
-                focus(found);
-            }
-        }
-    }
-
     function onClick(event) {
         const row = event.target.closest?.('[data-ds-tree-item]');
         if (!row || !mine(row)) return;
 
-        settle(row);
+        nav.settle(row);
 
         if (event.target.closest('[data-ds-tree-toggle]') && isParent(row)) {
             // The chevron opens and closes, and never follows the link.
@@ -290,21 +184,30 @@ function wire(root, select, write) {
         act(row);
     }
 
-    function onFocusIn(event) {
-        const row = event.target.closest?.('[data-ds-tree-item]');
-        if (row && mine(row) && row !== stop) settle(row);
-    }
+    const nav = treeNav(root, {
+        rowOf: (el) => (el.matches?.('[data-ds-tree-item]') && mine(el) ? el : null),
+        rows,
+        showing,
+        isParent,
+        isOpen,
+        setOpen,
+        parentOf,
+        childrenOf,
+        siblingsOf: (row) => [...row.parentElement.parentElement.children]
+            .map((li) => li.querySelector(':scope > [data-ds-tree-item]'))
+            .filter(Boolean),
+        label: labelOf,
+        initial: (all) => all.find((r) => r.getAttribute('aria-current') === 'page')
+            ?? all.find((r) => r.getAttribute('aria-selected') === 'true'),
+        // A link follows itself, natively, on Enter, and Space scrolls.
+        activate: (row) => {
+            if (isLink(row)) return false;
+            act(row);
+            return true;
+        },
+    });
 
-    root.addEventListener('keydown', onKeyDown);
     root.addEventListener('click', onClick);
-    root.addEventListener('focusin', onFocusIn);
-
-    // Rows a host adds later (children loaded on `expand`, a Livewire
-    // update) join the one tab stop rather than each being one.
-    const observer = new MutationObserver(() => settle());
-    observer.observe(root, { childList: true, subtree: true });
-
-    settle();
 
     return {
         value() {
@@ -332,10 +235,8 @@ function wire(root, select, write) {
         },
 
         teardown() {
-            observer.disconnect();
-            root.removeEventListener('keydown', onKeyDown);
+            nav.teardown();
             root.removeEventListener('click', onClick);
-            root.removeEventListener('focusin', onFocusIn);
         },
     };
 }

@@ -801,6 +801,34 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Metric ticker --}}
+<section class="ds-spec" id="metric-ticker">
+    <header class="ds-spec-head">
+        <h2>Metric ticker</h2>
+        <p>A strip of live numbers for a dashboard header or a status bar: each a label, a counter that rolls when a re-render changes it, a delta chip and a trend.</p>
+    </header>
+
+    <div class="ds-note">Not a live region: a ticker that spoke every change would never stop. One figure can ask to be announced. The marquee has a pause button and stops for hover and focus, and under reduced motion it is a plain scrolling row.</div>
+
+    @php
+        $galleryFigures = [
+            ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [31, 34, 33, 38, 41, 44, 48], 'tone' => 'success', 'href' => '#metric-ticker'],
+            ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'trend' => [0.6, 0.55, 0.5, 0.48, 0.42], 'tone' => 'danger'],
+            ['label' => 'Queue', 'value' => 1204, 'delta' => 0],
+            ['label' => 'p95', 'value' => 182, 'format' => ['suffix' => ' ms']],
+        ];
+    @endphp
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">wrap, scroll and marquee</div>
+        <div class="flex flex-col gap-4">
+            <x-ds::metric-ticker :items="$galleryFigures" label="Live metrics" />
+            <x-ds::metric-ticker :items="$galleryFigures" size="sm" scroll="scroll" class="max-w-md" />
+            <x-ds::metric-ticker :items="$galleryFigures" size="sm" scroll="marquee" />
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Panel --}}
 <section class="ds-spec" id="panel">
     <header class="ds-spec-head">
@@ -954,6 +982,43 @@
                         <x-ds::icon name="users" size="10" class="mx-auto text-fg-subtle" />
                         <p class="mt-2 text-body text-fg-muted">No users found.</p>
                     </x-ds::table-cell>
+                </x-ds::table-row>
+            </x-ds::table>
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Tree <span>&middot; rows that nest, flat in the DOM; level, expandable and open per row; a treegrid with the script</span></div>
+        <div>
+            <x-ds::table tree label="Accounts" :columns="['Account', ['label' => 'Owner', 'width' => 'w-32'], ['label' => 'Balance', 'align' => 'right']]">
+                <x-ds::table-row :level="1" :open="true">
+                    <x-ds::table-cell><a href="#table" class="font-medium text-fg hover:underline">Acme Corp</a></x-ds::table-cell>
+                    <x-ds::table-cell>Maya</x-ds::table-cell>
+                    <x-ds::table-cell align="right">£12,400</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="2" :open="true">
+                    <x-ds::table-cell>Acme UK</x-ds::table-cell>
+                    <x-ds::table-cell>Sam</x-ds::table-cell>
+                    <x-ds::table-cell align="right">£8,000</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="3">
+                    <x-ds::table-cell>London office</x-ds::table-cell>
+                    <x-ds::table-cell>Sam</x-ds::table-cell>
+                    <x-ds::table-cell align="right">£8,000</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="2" :expandable="true">
+                    <x-ds::table-cell>Acme DE</x-ds::table-cell>
+                    <x-ds::table-cell>Ola</x-ds::table-cell>
+                    <x-ds::table-cell align="right">£4,400</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="3">
+                    <x-ds::table-cell>Berlin office</x-ds::table-cell>
+                    <x-ds::table-cell>Ola</x-ds::table-cell>
+                    <x-ds::table-cell align="right">£4,400</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="1" :expandable="true">
+                    <x-ds::table-cell>Globex</x-ds::table-cell>
+                    <x-ds::table-cell>Kim</x-ds::table-cell>
+                    <x-ds::table-cell align="right">£900</x-ds::table-cell>
                 </x-ds::table-row>
             </x-ds::table>
         </div>
@@ -1648,6 +1713,36 @@
         <div class="ds-plate-label">On the sunken ground</div>
         <div class="rounded-control bg-surface-sunken p-4">
             <x-ds::avatar-group :avatars="$galleryTeam" :max="4" />
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Presence stack --}}
+<section class="ds-spec" id="presence-stack">
+    <header class="ds-spec-head">
+        <h2>Presence stack</h2>
+        <p>Who is here now: the avatar group's stack, with a status dot on each face, what they are doing in its tooltip, and the rest in a popover behind &ldquo;+K&rdquo;.</p>
+    </header>
+
+    <div class="ds-note">The status is a shape as well as a colour: online solid, away half full, busy barred, offline hollow. The words are in each face's name.</div>
+
+    @php
+        $galleryHere = [
+            ['name' => 'Maya Patel', 'status' => 'online', 'activity' => 'typing…', 'tone' => 1],
+            ['name' => 'Sam Lee', 'status' => 'away'],
+            ['name' => 'Ola Nordmann', 'status' => 'busy', 'tone' => 3],
+            ['name' => 'Kim Ito', 'status' => 'offline', 'activity' => 'viewing'],
+            ['name' => 'Ana Silva', 'status' => 'online'],
+        ];
+    @endphp
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Sizes <span>&middot; rings in a cursor's colour; +K a popover, or a link with href</span></div>
+        <div class="{{ $row }} gap-6 px-4">
+            <x-ds::presence-stack :people="$galleryHere" :max="3" size="xs" />
+            <x-ds::presence-stack :people="$galleryHere" :max="4" label="On this page" />
+            <x-ds::presence-stack :people="$galleryHere" :max="3" size="md" :total="12" href="#presence-stack" />
+            <x-ds::presence-stack :people="array_slice($galleryHere, 0, 3)" size="lg" />
         </div>
     </div>
 </section>
@@ -2815,6 +2910,22 @@
         <div class="grid gap-3 sm:grid-cols-2">
             <x-ds::code-block :code="'composer require shipbytes/blade-ui'" />
             <x-ds::code-block :maxHeight="3" :expandable="true" :code="implode(PHP_EOL, ['one', 'two', 'three', 'four', 'five'])" />
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── JSON viewer --}}
+<section class="ds-spec" id="json-viewer">
+    <header class="ds-spec-head">
+        <h2>JSON viewer</h2>
+        <p>A webhook payload or an API response, drawn on the server as nested native details: it opens and closes with no script. The script adds Expand all, the tree's keys, and copying a node's value or path.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Two levels open <span>&middot; a long string cut, an array past maxItems, a document past its node budget</span></div>
+        <div class="grid gap-3 lg:grid-cols-2">
+            <x-ds::json-viewer label="invoice.paid" rootName="event" :expand="2" :truncate="40" :maxItems="2" :data="['id' => 'evt_1Nx42', 'livemode' => false, 'data' => ['amount' => 4900, 'customer' => null, 'lines' => [['id' => 'il_1'], ['id' => 'il_2'], ['id' => 'il_3']], 'description' => 'Pro plan, monthly, billed on the first of every month']]" />
+            <x-ds::json-viewer label="Too large" :maxNodes="6" :data="['a' => [1, 2, 3], 'b' => ['c' => [4, 5]]]" />
         </div>
     </div>
 </section>
