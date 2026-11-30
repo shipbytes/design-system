@@ -11406,11 +11406,12 @@ for (const host of ['b24-nojs.html', 'b24-missing.html']) {
         await check(`${host}: nothing in the console`, async () => !errors.length || errors.join(' | '));
     } else {
         // Each behaviour's own error names the fix (response-feedback's
-        // toolbar and copy button each say theirs too); the hover card's
-        // inner bindings then fail on the state it never got, Alpine's echo.
+        // toolbar and copy button each say theirs too); the hover card's and
+        // the copy button's inner bindings then fail on the state they never
+        // got (dsOpen, copied), which is Alpine's echo.
         await check(`${host}: the console names the missing include for each behaviour, and says nothing else`, async () => {
             const named = ['dsFeedback', 'dsToolbar', 'dsClipboard', 'dsHoverCard', 'dsPassword', 'dsConfirm'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
-            const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|Alpine Expression Error: dsOpen is not defined|^dsOpen is not defined$|^JSHandle@node$/.test(e.trim()));
+            const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|Alpine Expression Error: (dsOpen|copied) is not defined|^(dsOpen|copied) is not defined$|^JSHandle@node$/.test(e.trim()));
             return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ')}`;
         });
     }
