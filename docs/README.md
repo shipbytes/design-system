@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-133 Blade components for Laravel, plus two pagination views. Presentation
+138 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -164,6 +164,16 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Announcement bar](components/announcement-bar.md) | A banner above the app for everyone: maintenance, a trial, news; dismissal needs Alpine and the script |
 | [Trial banner](components/trial-banner.md) | "Your trial ends in 5 days", counted on the server, as a bar or a card; dismissal needs Alpine and the script |
 
+### Media
+
+| | |
+|---|---|
+| [Photo grid](components/photo-grid.md) | Photos as tiles: a grid, masonry or justified rows, "+N" past a maximum; its lightbox needs Alpine and the script |
+| [Lightbox](components/lightbox.md) | Photos one at a time, large, with swipe, zoom and thumbnails — needs Alpine and the script |
+| [Link preview](components/link-preview.md) | A URL as a card from metadata your server fetched, with the safe-fetching recipe; dismissal needs Alpine and the script |
+| [Audio player](components/audio-player.md) | A recording with its own controls, a waveform and a transcript that follows along — needs Alpine and the script |
+| [Dictation button](components/dictation-button.md) | A microphone that types what is said into a field, where the browser can — needs Alpine and the script |
+
 ## See everything at once
 
 `dist/gallery.html` is a single self-contained page rendering **every** component
@@ -180,7 +190,7 @@ plain Blade view. The one opt-in exception is the pagination views' Livewire
 variants, which emit `wire:click` for a component that uses `WithPagination`.
 
 [Alpine](https://alpinejs.dev) — a single 15 kB script, not a framework — is
-needed by forty-six components, and by optional props on others:
+needed by forty-nine components, and by optional props on others:
 
 | | Needs Alpine |
 |---|---|
@@ -204,6 +214,9 @@ needed by forty-six components, and by optional props on others:
 | `swipe-actions` | **Always, and the package's script too.** Without them the actions sit after the row's content as ordinary buttons. |
 | `pull-refresh` | **Always, and the package's script too.** Without them it is its Refresh button: a link, or a submit for its form. |
 | `presence-stack` | **Always, and the package's script too**, for its tooltips and the "+K" popover. Without them the faces show, named, with their status. Its fade-out and `announce` are an enhancement on top. |
+| `lightbox` | **Always, and the package's script too.** Without them its openers are plain links to the full photos. |
+| `audio-player` | **Always, and the package's script too.** Without them it is the browser's own audio player, and its transcript plain text. |
+| `dictation-button` | **Always, and the package's script too**, and a browser with speech recognition. Without them no button is shown. |
 | `sheet` | Its snap points and drag need the package's script as well. Without it the sheet opens at its natural height. |
 | `share-sheet` | **Never.** Its controls post as a form. With Alpine each change is also dispatched as an event, and the device share button appears where the browser has one. |
 | `icon-swap` | **Never.** It reads its button's state from CSS. |
@@ -228,13 +241,15 @@ needed by forty-six components, and by optional props on others:
 | `trial-banner` | Only for `dismissKey`, which also needs the package's script. Without them it shows with no close control. |
 | `upgrade-prompt` `loader` `shimmer` | **Never.** The prompt's close control is a plain handler, as the alert's. |
 | `announcement-bar` | Only for `dismissible` and `dismissKey`, which also need the package's script. Without them the bar shows with no close control. |
+| `photo-grid` | Only for `lightbox`, which also needs the package's script. Without them each tile is a link to its photo. |
+| `link-preview` | Only for `dismiss`, which also needs the package's script. Without them the preview shows with no remove button. |
 | `pagination-livewire` `simple-pagination-livewire` | For the scroll back to the top on a page change. Livewire brings its own Alpine, so there is nothing to add. |
 | Everything else | **Never.** |
 
 The package also ships a small script of its own, the behaviours several
 components share, which goes in the layout as `<x-ds::scripts />` above Alpine.
-The twenty-seven above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, and the dismissal of
-`announcement-bar`, `trial-banner` and `checklist`, say so at the top of
+The thirty above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, `photo-grid`'s `lightbox`, and the dismissal of
+`announcement-bar`, `trial-banner`, `checklist` and `link-preview`, say so at the top of
 their pages. See [Add the script](getting-started.md#3-add-the-script).
 
 `stat-tile` pushes its own count-up script to a `scripts` stack — plain
