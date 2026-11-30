@@ -131,6 +131,11 @@ independent implementations the same component rather than three lookalikes.
 | [link-preview.md](link-preview.md) | Only http(s) is a link, one link named by title and domain, the image fallback without script, dismissal |
 | [audio-player.md](audio-player.md) | Own controls over a native audio, the waveform lit by one property, words for the time, one at a time, cues |
 | [dictation-button.md](dictation-button.md) | Hidden until recognition exists, a toggle renamed as it listens, insertion at the caret, the ways it stops |
+| [agent-status.md](agent-status.md) | The status set the agent components share; a polite atomic region with the clock outside it |
+| [reasoning.md](reasoning.md) | Native details open while thinking, the reader's choice kept over a re-render, a column-reverse body that follows the text |
+| [tool-call.md](tool-call.md) | One invocation as a details card, what draws arguments and results, approval, the group's aggregate |
+| [agent-plan.md](agent-plan.md) | Steps read from the rendered slot, the current step marked in HTML, compact by CSS |
+| [agent-timeline.md](agent-timeline.md) | Built on the timeline: kind markers, a dashed rail ahead, a fold that leaves rows in place, follow |
 | [metric-ticker.md](metric-ticker.md) | Counters with chips and sparklines; wrap, scroll and a pausable marquee that stands still under reduced motion |
 | [code-block.md](code-block.md) | Chrome without a highlighter, the token colours, the indentation trap, lines that copy |
 | [scroll-area.md](scroll-area.md) | Native scrolling, scroll-driven edge shadows with a script fallback, when the region is a Tab stop |
@@ -146,6 +151,8 @@ breadcrumb.md, `tab` and `tab-panel` in tabs.md, `step` in stepper.md, `radio-gr
 segmented-control.md, `toolbar-button` and `toolbar-separator` in toolbar.md,
 `toggle` in toggle-group.md, `tree-item` in tree.md, `filter-chip` in
 filter-bar.md, `swipe-action` in swipe-actions.md, `checklist-item` in checklist.md,
+`tool-call-group` in tool-call.md, `agent-plan-step` in agent-plan.md,
+`agent-timeline-item` in agent-timeline.md,
 and `toast-region` in toast.md.
 
 **Every built component now has a spec.** Specs are written **alongside** their

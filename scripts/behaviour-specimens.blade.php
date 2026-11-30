@@ -1530,6 +1530,49 @@
     </div>
     <!-- /b22 -->
 
+    {{-- ── batch 23: agent activity. Copy buttons off, so the host pages
+         without the script say nothing in the console: everything here is
+         native details and CSS, with x-ds-keep-toggle on top. Every id here
+         starts b23-. --}}
+    <div id="b23" class="mt-6 flex w-[640px] flex-col gap-6">
+        <x-ds::reasoning id="b23-rs" status="running" :maxHeight="3">
+            <p>First line of thought.</p>
+        </x-ds::reasoning>
+        <x-ds::reasoning id="b23-rd" :duration="12" :open="true" :maxHeight="3">
+            <p>One.</p><p>Two.</p><p>Three.</p><p>Four.</p><p>Five.</p>
+        </x-ds::reasoning>
+        <x-ds::tool-call id="b23-tc" name="search_docs" summary="3 results" :copy="false" :arguments="['q' => 'refunds']" result="Three results." />
+        <x-ds::tool-call id="b23-tw" name="send_email" status="waiting" :copy="false" :arguments="['to' => 'maya@example.com']">
+            <x-slot:actions><button type="button" id="b23-approve">Approve</button></x-slot:actions>
+        </x-ds::tool-call>
+        <x-ds::agent-status id="b23-as" label="Searching" :elapsed="14" cancelHref="#b23-stopped" />
+        <x-ds::agent-plan id="b23-ap" title="Plan" :collapsible="true">
+            <x-ds::agent-plan-step label="One" status="done" />
+            <x-ds::agent-plan-step label="Two" status="running" />
+            <x-ds::agent-plan-step label="Three" />
+        </x-ds::agent-plan>
+        <x-ds::agent-plan id="b23-apc" title="Compact plan" variant="compact">
+            <x-ds::agent-plan-step label="One" status="done" />
+            <x-ds::agent-plan-step label="Two" />
+            <x-ds::agent-plan-step label="Three" />
+        </x-ds::agent-plan>
+        <x-ds::agent-timeline id="b23-tl" label="Run" :fold="2">
+            <x-ds::agent-timeline-item id="b23-r1" type="message" title="Asked" />
+            <x-ds::agent-timeline-item id="b23-r2" type="reasoning" title="Thought" :collapsed="true">Hidden body.</x-ds::agent-timeline-item>
+            <x-ds::agent-timeline-item id="b23-r3" type="tool" title="search_docs" />
+            <x-ds::agent-timeline-item id="b23-r4" type="tool" status="running" title="read_order" />
+        </x-ds::agent-timeline>
+        <x-ds::agent-timeline id="b23-tf" label="Followed run" :follow="true" maxHeight="120">
+            <x-ds::agent-timeline-item type="message" title="First" />
+            <x-ds::agent-timeline-item type="message" title="Second" />
+            <x-ds::agent-timeline-item type="message" title="Third" />
+            <x-ds::agent-timeline-item type="message" title="Fourth" />
+            <x-ds::agent-timeline-item type="message" title="Fifth" />
+            <x-ds::agent-timeline-item type="message" title="Sixth" />
+        </x-ds::agent-timeline>
+    </div>
+    <!-- /b23 -->
+
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}
     <div class="mt-6" x-data="{ mnModal: false }">

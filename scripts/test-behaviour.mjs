@@ -273,6 +273,23 @@ await writeFile(join(TMP, 'b21-nojs.blade.php'), `<x-ds::table tree label="Accou
 const b21NoJsMarkup = await render(join(TMP, 'b21-nojs.blade.php'));
 await writeFile(join(TMP, 'b21-morph.html'), b21MorphBefore + b21MorphAfter + b21MissingMarkup);
 
+// Batch 23 as a Livewire re-render brings a run back a step later: the
+// reasoning has finished, a row has been added, and nothing the reader
+// opened or closed is any of the server's business.
+const b23Blade = (later) => '<div id="b23-morph">'
+    + `<x-ds::reasoning id="b23m-a" status="${later ? 'done' : 'running'}" :duration="${later ? 5 : 'null'}">A</x-ds::reasoning>`
+    + `<x-ds::reasoning id="b23m-b" status="${later ? 'done' : 'running'}" :openWhileRunning="false" :duration="${later ? 7 : 'null'}">B</x-ds::reasoning>`
+    + '<x-ds::tool-call id="b23m-c" name="lookup" :copy="false" result="C" />'
+    + '<x-ds::agent-timeline id="b23m-tl" label="Run" :fold="1">'
+    + '<x-ds::agent-timeline-item id="b23m-r1" title="One" />'
+    + `<x-ds::agent-timeline-item id="b23m-r2" title="Two" status="${later ? 'done' : 'running'}" />`
+    + (later ? '<x-ds::agent-timeline-item id="b23m-r3" title="Three" status="running" />' : '')
+    + '</x-ds::agent-timeline></div>';
+await writeFile(join(TMP, 'b23-morph-a.blade.php'), b23Blade(false));
+const b23MorphBefore = await render(join(TMP, 'b23-morph-a.blade.php'));
+await writeFile(join(TMP, 'b23-morph-b.blade.php'), b23Blade(true));
+const b23MorphAfter = await render(join(TMP, 'b23-morph-b.blade.php'));
+
 // A snapping sheet for a host with Alpine and no include: it must open at its
 // natural height, with its handle still only a picture.
 await writeFile(join(TMP, 'b19-missing.blade.php'), `<div x-data="{ open: false }">
@@ -8585,6 +8602,149 @@ group('batch 22: dictation button (on a stub SpeechRecognition)');
     });
 }
 
+group('batch 23: agent activity (native details and CSS; x-ds-keep-toggle on top)');
+{
+    const isOpen = (sel) => page.evaluate((q) => document.querySelector(q).open, sel);
+    // A re-render's change to `open`, as a morph makes it: the attribute,
+    // then a task, by which the directive's observer has had its say.
+    const rerender = async (sel, open) => {
+        await page.evaluate(([q, o]) => document.querySelector(q).toggleAttribute('open', o), [sel, open]);
+        await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
+    };
+    const body = '#b23-rs [role=region]';
+    const addLines = (n) => page.evaluate(([q, n]) => {
+        const box = document.querySelector(q).firstElementChild;
+        for (let i = 0; i < n; i++) {
+            const line = document.createElement('p');
+            line.textContent = `Another line of thought, number ${box.children.length + 1}.`;
+            box.append(line);
+        }
+    }, [body, n]);
+    const view = () => page.evaluate((q) => {
+        const el = document.querySelector(q);
+        const box = el.getBoundingClientRect();
+        const lines = [...el.firstElementChild.children];
+        const last = lines.at(-1).getBoundingClientRect();
+        return {
+            overflow: el.scrollHeight > el.clientHeight + 1,
+            lastInView: last.bottom <= box.bottom + 1 && last.bottom > box.top,
+            firstSeen: lines.find((l) => l.getBoundingClientRect().bottom > box.top + 2)?.textContent,
+        };
+    }, body);
+
+    await check('a running reasoning block follows new text to its bottom, with no script', async () => {
+        await addLines(6);
+        await settle(50);
+        const v = await view();
+        return (v.overflow && v.lastInView) || JSON.stringify(v);
+    });
+    await check('…and stays where a reader who scrolled up is reading', async () => {
+        await page.evaluate((q) => { document.querySelector(q).scrollTop = -30; }, body);
+        await settle(50);
+        const before = await view();
+        await addLines(3);
+        await settle(50);
+        const after = await view();
+        await page.evaluate((q) => { document.querySelector(q).scrollTop = 0; }, body);
+        return (!after.lastInView && before.firstSeen === after.firstSeen) || JSON.stringify({ before, after });
+    });
+    await check('the body is no live region; the state change is the status region outside the details', async () => {
+        const s = await page.evaluate(() => ({
+            live: document.querySelectorAll('#b23-rs details [aria-live], #b23-rs details [role=status]:not([data-ds-loader])').length,
+            running: document.querySelector('#b23-rs > [role=status]').textContent.trim(),
+            done: document.querySelector('#b23-rd > [role=status]').textContent.trim(),
+        }));
+        return (s.live === 0 && s.running === '' && s.done === 'Thought for 12 seconds') || JSON.stringify(s);
+    });
+    await check('a re-render that closes a tool call the reader opened is refused', async () => {
+        await page.click('#b23-tc > summary');
+        await settle(50);
+        const opened = await isOpen('#b23-tc');
+        await rerender('#b23-tc', false);
+        return (opened && (await isOpen('#b23-tc'))) || `opened by the reader: ${opened}, after the re-render: ${await isOpen('#b23-tc')}`;
+    });
+    await check('…and one that opens it after the reader closed it', async () => {
+        await page.click('#b23-tc > summary');
+        await settle(50);
+        const closed = !(await isOpen('#b23-tc'));
+        await rerender('#b23-tc', true);
+        return (closed && !(await isOpen('#b23-tc'))) || `closed by the reader: ${closed}, after: ${await isOpen('#b23-tc')}`;
+    });
+    await check('one the reader never touched follows the server', async () => {
+        await rerender('#b23-ap', false);
+        const closed = !(await isOpen('#b23-ap'));
+        await rerender('#b23-ap', true);
+        return (closed && (await isOpen('#b23-ap'))) || 'the untouched plan did not follow the re-render';
+    });
+    await check('collapsing while focus is in the body is refused, and the focus stays', async () => {
+        await page.focus('#b23-rd [role=region]');
+        await rerender('#b23-rd details', false);
+        await settle(50);
+        const s = await page.evaluate(() => ({
+            open: document.querySelector('#b23-rd details').open,
+            focus: document.activeElement?.matches('#b23-rd [role=region]'),
+        }));
+        return (s.open && s.focus) || JSON.stringify(s);
+    });
+    await check('a call waiting for approval opens over the reader\'s earlier close', async () => {
+        await page.click('#b23-tw > summary');
+        await settle(50);
+        const closed = !(await isOpen('#b23-tw'));
+        await rerender('#b23-tw', true);
+        return (closed && (await isOpen('#b23-tw')) && (await page.locator('#b23-approve').isVisible())) || `closed: ${closed}, after: ${await isOpen('#b23-tw')}`;
+    });
+    await check('the fold hides all but the last rows, says how many, and shows them when opened', async () => {
+        const seen = () => page.evaluate(() => ['b23-r1', 'b23-r2', 'b23-r3', 'b23-r4'].map((id) => (document.getElementById(id).checkVisibility() ? 1 : 0)).join(''));
+        const words = () => page.locator('#b23-tl [data-ds-agent-fold] summary').innerText();
+        const before = [await seen(), await words()];
+        await page.click('#b23-tl [data-ds-agent-fold] summary');
+        await settle(50);
+        const after = [await seen(), await words()];
+        return (before.join() === '0011,Show 2 earlier steps' && after.join() === '1111,Hide earlier steps') || JSON.stringify({ before, after });
+    });
+    await check('a collapsed row shows its title line, and opens natively', async () => {
+        const hidden = () => page.getByText('Hidden body.').isVisible();
+        const before = await hidden();
+        await page.click('#b23-r2 summary');
+        await settle(50);
+        return (!before && (await hidden())) || `before ${before}, after ${await hidden()}`;
+    });
+    await check('the plan: the running step is aria-current="step", and every status is in words', async () => {
+        const s = await page.evaluate(() => ({
+            current: document.querySelector('#b23-ap [aria-current="step"] p')?.textContent.replace(/\s+/g, ' ').trim(),
+            words: [...document.querySelectorAll('#b23-ap li .sr-only')].filter((e) => !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim()).join('|'),
+            count: document.querySelector('#b23-ap summary').innerText.includes('1 of 3 done'),
+        }));
+        return (s.current === 'In progress: Two' && s.words === 'Done:|In progress:|Pending:' && s.count) || JSON.stringify(s);
+    });
+    await check('the compact plan shows only the step the reader is on', async () => {
+        const shown = await page.evaluate(() => [...document.querySelectorAll('#b23-apc li')].filter((li) => li.checkVisibility()).map((li) => li.querySelector('p').textContent.replace(/\s+/g, ' ').trim()));
+        return (shown.length === 1 && shown[0] === 'Pending: Two') || JSON.stringify(shown);
+    });
+    await check('the agent status: a polite, atomic status region; the clock and Stop outside it', async () => {
+        const s = await page.evaluate(() => {
+            const region = document.querySelector('#b23-as [role=status][aria-live]');
+            return {
+                live: region?.getAttribute('aria-live'),
+                atomic: region?.getAttribute('aria-atomic'),
+                clockOutside: !region?.querySelector('time') && document.querySelector('#b23-as time')?.getAttribute('aria-hidden') === 'true',
+                stopOutside: !region?.querySelector('a') && Boolean(document.querySelector('#b23-as a[href="#b23-stopped"]')),
+            };
+        });
+        return (s.live === 'polite' && s.atomic === 'true' && s.clockOutside && s.stopOutside) || JSON.stringify(s);
+    });
+    await check('a followed run opens on its newest row', async () => {
+        const s = await page.evaluate(() => {
+            const box = document.getElementById('b23-tf');
+            const rows = box.querySelectorAll('li');
+            const b = box.getBoundingClientRect();
+            const last = rows[rows.length - 1].getBoundingClientRect();
+            return { scrolls: box.scrollHeight > box.clientHeight, lastInView: last.bottom <= b.bottom + 1, focusable: box.tabIndex === 0 && box.getAttribute('role') === 'region' };
+        });
+        return (s.scrolls && s.lastInView && s.focusable) || JSON.stringify(s);
+    });
+}
+
 // ---------------------------------------------------------------- focus indicators
 
 /*
@@ -8865,6 +9025,7 @@ const b17Markup = specimens.match(/<div class="mt-6 w-\[640px\]" id="b17"[\s\S]*
 const b19Markup = specimens.match(/<div id="b19"[\s\S]*?<!-- \/b19 -->/)?.[0];
 const b19sMarkup = specimens.match(/<div class="mt-6 max-w-\[480px\]" id="b19s"[\s\S]*?<!-- \/b19s -->/)?.[0];
 const b22Markup = specimens.match(/<div id="b22"[\s\S]*?<!-- \/b22 -->/)?.[0];
+const b23Markup = specimens.match(/<div id="b23"[\s\S]*?<!-- \/b23 -->/)?.[0];
 const clipMarkup = specimens.match(/<div class="mt-6" id="clip"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
 
 const hostPages = {
@@ -9010,6 +9171,24 @@ ${include}
     'b21-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
 </head><body>${b21NoJsMarkup}</body></html>`,
+
+    // Batch 23 with no script at all, then with Alpine and no include.
+    'b23-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+</head><body>${b23Markup}</body></html>`,
+
+    'b23-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b23Markup}</body></html>`,
+
+    'b23-morph.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+${include}
+</head><body>${b23MorphBefore}
+<script>window.b23MorphNext = ${JSON.stringify(b23MorphAfter)};</script>
+<script src="livewire.js"></script>
+</body></html>`,
 
     // Batch 22 with no script at all, then with Alpine and no include.
     'b22-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
@@ -10995,6 +11174,57 @@ group('batch 21 re-rendered by a morph (Livewire\'s Alpine.morph, keyed by wire:
         return (s.ticker === '250' && s.tile === '2,500') || JSON.stringify(s);
     });
     await check('nothing in the console', async () => !errors.length || errors.join(' | '));
+    await tab.close();
+}
+
+group('batch 23 re-rendered by a morph (Livewire\'s Alpine.morph): the reader\'s choices stand');
+{
+    const { tab, errors } = await openHost('b23-morph.html');
+    const morph = () => tab.evaluate(() => window.Alpine.morph(document.getElementById('b23-morph'), window.b23MorphNext, {
+        key: (el) => (typeof el.hasAttribute === 'function' && el.hasAttribute('wire:key') ? el.getAttribute('wire:key') : el.id || undefined),
+    }));
+    // The reader opens B (closed while running) and the tool call; A is left alone.
+    await tab.click('#b23m-b > details > summary');
+    await tab.click('#b23m-c > summary');
+    await tab.waitForTimeout(50);
+    await morph();
+    await tab.waitForTimeout(100);
+    const s = await tab.evaluate(() => ({
+        a: document.querySelector('#b23m-a details').open,
+        b: document.querySelector('#b23m-b details').open,
+        c: document.getElementById('b23m-c').open,
+        said: document.querySelector('#b23m-a > [role=status]').textContent.trim(),
+        rows: ['b23m-r1', 'b23m-r2', 'b23m-r3'].map((id) => (document.getElementById(id)?.checkVisibility() ? 1 : 0)).join(''),
+        fold: document.querySelector('#b23m-tl [data-ds-agent-fold] summary')?.innerText.trim(),
+    }));
+    await check('done: the block nobody touched collapses, and its status region says so', async () =>
+        (!s.a && s.said === 'Thought for 5 seconds') || JSON.stringify(s));
+    await check('done: the block the reader opened by hand stays open', async () => s.b || JSON.stringify(s));
+    await check('a tool call the reader opened stays open over a render that has it closed', async () => s.c || JSON.stringify(s));
+    await check('the new row arrives, and the fold counts the rows it now hides', async () =>
+        (s.rows === '001' && s.fold === 'Show 2 earlier steps') || JSON.stringify(s));
+    await check('nothing in the console', async () => !errors.length || errors.join(' | '));
+    await tab.close();
+}
+
+group('batch 23 with no script at all, then with Alpine and no include: every disclosure still opens');
+for (const host of ['b23-nojs.html', 'b23-missing.html']) {
+    const { tab, errors } = await openHost(host);
+    await check(`${host}: a tool call, the fold and a collapsed row open natively; the compact plan shows one step`, async () => {
+        await tab.click('#b23-tc > summary');
+        await tab.click('#b23-tl [data-ds-agent-fold] summary');
+        await tab.click('#b23-r2 summary');
+        await tab.waitForTimeout(50);
+        const s = await tab.evaluate(() => ({
+            call: document.getElementById('b23-tc').open,
+            rows: ['b23-r1', 'b23-r2', 'b23-r3', 'b23-r4'].map((id) => (document.getElementById(id).checkVisibility() ? 1 : 0)).join(''),
+            row: document.querySelector('#b23-r2 details').open,
+            compact: [...document.querySelectorAll('#b23-apc li')].filter((li) => li.checkVisibility()).length,
+            waiting: document.getElementById('b23-tw').open,
+        }));
+        return (s.call && s.rows === '1111' && s.row && s.compact === 1 && s.waiting) || JSON.stringify(s);
+    });
+    await check(`${host}: nothing in the console`, async () => !errors.length || errors.join(' | '));
     await tab.close();
 }
 

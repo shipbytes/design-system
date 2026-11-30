@@ -20,6 +20,8 @@ final class Components
      */
     public const PARENTS = [
         'accordion-item' => 'accordion',
+        'agent-plan-step' => 'agent-plan',
+        'agent-timeline-item' => 'agent-timeline',
         'bottom-nav-item' => 'bottom-nav',
         'breadcrumb-item' => 'breadcrumb',
         'checklist-item' => 'checklist',
@@ -46,6 +48,7 @@ final class Components
         'toast-region' => 'toast',
         'toggle' => 'toggle-group',
         'toolbar-button' => 'toolbar',
+        'tool-call-group' => 'tool-call',
         'toolbar-separator' => 'toolbar',
         'tree-item' => 'tree',
     ];

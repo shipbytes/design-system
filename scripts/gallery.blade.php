@@ -2435,6 +2435,123 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Agent activity (batch 23) --}}
+<section class="ds-spec" id="reasoning">
+    <header class="ds-spec-head">
+        <h2>Reasoning</h2>
+        <p>A "Thinking…" block above an answer that becomes "Thought for 12 seconds". A native details: open while running, closed once done. A capped body lays itself out from the bottom while running, so new text stays in view with no script. The state change is announced; the streamed text never is.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Running, done, done and open <span>&middot; the running body capped at three lines</span></div>
+        <div class="flex max-w-xl flex-col gap-3 px-4 pb-4">
+            <x-ds::reasoning status="running" :maxHeight="3">
+                <p>The handbook gives 30 days from delivery, not from the order.</p>
+                <p>The order was delivered on 6 November, so the window closes on 6 December.</p>
+                <p>Checking whether the item was opened…</p>
+            </x-ds::reasoning>
+            <x-ds::reasoning :duration="12">Hidden until opened.</x-ds::reasoning>
+            <x-ds::reasoning :duration="64" :open="true">Two policies apply, and the stricter one wins.</x-ds::reasoning>
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="agent-status">
+    <header class="ds-spec-head">
+        <h2>Agent status</h2>
+        <p>What an agent is doing right now, as a pill, a row or inline. A polite, atomic status region: a new label is read once; the elapsed time sits outside it, hidden from assistive technology, so a re-render that only moves the clock says nothing.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Pill, row, inline <span>&middot; every status in the shared set</span></div>
+        <div class="flex flex-col items-start gap-3 px-4 pb-4">
+            <x-ds::agent-status label="Searching the workspace" detail="refund policy" :elapsed="14" :steps="[3, 7]" cancelHref="#agent-status" />
+            <x-ds::agent-status status="waiting" variant="row" label="Waiting for your approval" detail="Send a refund confirmation" :elapsed="83" />
+            <div class="flex flex-wrap gap-2">
+                <x-ds::agent-status status="pending" label="Queued" />
+                <x-ds::agent-status status="done" label="Answered" :elapsed="41" />
+                <x-ds::agent-status status="failed" label="Could not reach the order system" />
+                <x-ds::agent-status status="cancelled" label="Stopped" />
+            </div>
+            <p class="text-body text-fg">Inline: <x-ds::agent-status variant="inline" label="Drafting a reply" :elapsed="6" /></p>
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="tool-call">
+    <header class="ds-spec-head">
+        <h2>Tool call</h2>
+        <p>One tool invocation: name, arguments, result. A native details card; arrays and JSON strings are drawn by the JSON viewer, text by the code block. A call waiting for approval is open, ringed, and holds the host's buttons. The group folds consecutive calls into "Used N tools".</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Done and open, running, failed, waiting, a group</div>
+        <div class="flex max-w-xl flex-col gap-2 px-4 pb-4">
+            <x-ds::tool-call name="search_docs" icon="magnifying-glass" summary="3 results" :duration="1.24" :open="true" :copy="false" :arguments="['query' => 'refund window']" result="Refunds: 30 days from delivery." />
+            <x-ds::tool-call name="read_order" summary="Order 1042" status="running" />
+            <x-ds::tool-call name="fetch_tracking" status="failed" :duration="30" :open="true" error="The carrier did not answer within 30 seconds." />
+            <x-ds::tool-call name="send_email" status="waiting" summary="to maya@example.com" :copy="false" :arguments="['to' => 'maya@example.com']">
+                <x-slot:actions>
+                    <x-ds::button size="sm">Approve</x-ds::button>
+                    <x-ds::button size="sm" variant="secondary">Deny</x-ds::button>
+                </x-slot:actions>
+            </x-ds::tool-call>
+            <x-ds::tool-call-group :open="true">
+                <x-ds::tool-call name="list_files" :duration="0.2" />
+                <x-ds::tool-call name="read_file" result="Lines 1 to 500 of 12,000" :truncated="'#tool-call'" :copy="false" />
+            </x-ds::tool-call-group>
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="agent-plan">
+    <header class="ds-spec-head">
+        <h2>Agent plan</h2>
+        <p>The agent's plan as a live task list: an ordered list, each step's status in words, the running one <code>aria-current="step"</code>, one level of substeps, "2 of 5 done" and a bar. Collapsible, or compact: one line, the current step and the count. A mark that changes grows in from <code>@starting-style</code>, motion-safe.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Default, collapsible, compact</div>
+        <div class="flex max-w-xl flex-col gap-3 px-4 pb-4">
+            <x-ds::agent-plan title="Answer the refund question">
+                <x-ds::agent-plan-step label="Read the refund policy" status="done" />
+                <x-ds::agent-plan-step label="Check the delivery date" status="running" detail="Asking the carrier">
+                    <x-ds::agent-plan-step label="Look up the tracking number" status="done" />
+                    <x-ds::agent-plan-step label="Fetch the delivery event" status="running" />
+                </x-ds::agent-plan-step>
+                <x-ds::agent-plan-step label="Check whether the item was opened" status="failed" detail="No photo was attached." />
+                <x-ds::agent-plan-step label="Ask a person" status="waiting" />
+                <x-ds::agent-plan-step label="Draft the reply" />
+                <x-ds::agent-plan-step label="Send it" status="cancelled" />
+            </x-ds::agent-plan>
+            <x-ds::agent-plan title="Tidy the inbox" :collapsible="true" :steps="[['label' => 'Archive newsletters', 'status' => 'done'], ['label' => 'Flag replies', 'status' => 'running']]" />
+            <x-ds::agent-plan title="Answer the refund question" variant="compact" :steps="[['label' => 'Read the policy', 'status' => 'done'], ['label' => 'Check the delivery date', 'status' => 'running'], ['label' => 'Reply', 'status' => 'pending']]" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="agent-timeline">
+    <header class="ds-spec-head">
+        <h2>Agent timeline</h2>
+        <p>A chronological trace of a run, built on the timeline. A finished row is marked by its kind; the rail is dashed toward what has not happened; the running node pulses. Earlier rows fold behind "Show N earlier steps" (still in the page); a collapsed row is a native details. New rows grow in from <code>@starting-style</code>. Here on the sunken plate, so <code>--ds-timeline-bg</code> is set to it.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Folded to the last four <span>&middot; actors, a collapsed row, a tool call, a failure, running, pending</span></div>
+        <div class="max-w-xl px-4 pb-4">
+            <x-ds::agent-timeline label="Refund question" :fold="4" class="[--ds-timeline-bg:var(--color-surface-sunken)]">
+                <x-ds::agent-timeline-item type="note" title="Run started" time="10:00:02" />
+                <x-ds::agent-timeline-item type="message" title="Asked about a refund" actor="Maya Patel" time="10:00:04">Can I still return the headphones?</x-ds::agent-timeline-item>
+                <x-ds::agent-timeline-item type="reasoning" title="Thought for 12 seconds" :collapsed="true" time="10:00:16">The policy gives 30 days from delivery.</x-ds::agent-timeline-item>
+                <x-ds::agent-timeline-item type="tool" title="search_docs" :duration="1.24" time="10:00:18"><x-ds::tool-call name="search_docs" summary="3 results" :duration="1.24" /></x-ds::agent-timeline-item>
+                <x-ds::agent-timeline-item type="error" status="failed" title="fetch_tracking" :actor="['name' => 'Billing agent', 'square' => true]" time="10:00:52">The carrier did not answer.</x-ds::agent-timeline-item>
+                <x-ds::agent-timeline-item type="tool" status="running" title="read_order" time="10:00:53" />
+                <x-ds::agent-timeline-item type="message" status="pending" title="Reply to Maya" />
+            </x-ds::agent-timeline>
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Stepper --}}
 <section class="ds-spec" id="stepper">
     <header class="ds-spec-head">

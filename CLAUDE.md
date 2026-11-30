@@ -783,21 +783,21 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 138 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 146 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
-accordion, accordion-item, activity-heatmap, activity-rings, alert, announcement-bar, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
+accordion, accordion-item, activity-heatmap, activity-rings, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
 button-group, checklist, checklist-item, chip-group, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
 context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, hold-button, hover-card, icon, icon-swap,
 inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,
 nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input, photo-grid,
-popover, presence-stack, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating,
+popover, presence-stack, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating, reasoning,
 scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, sparkline, split, split-bar, split-pane, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
 tab-panel, table, table-cell, table-row, tabs, tag-input, team-switcher, theme-switcher,
 time-picker, timeline, timeline-group, timeline-item,
-toast, toast-region,
+toast, toast-region, tool-call, tool-call-group,
 toggle, toggle-group, toolbar, toolbar-button, toolbar-separator, tooltip,
 tree, tree-item, treemap, trial-banner, upgrade-prompt, usage-meter, user-menu, waffle-chart.
 
@@ -912,6 +912,20 @@ dropdown, with the script as an enhancement only. kbd (but for `shortcut`, whose
 `x-ds-shortcut` is an enhancement only) and
 filter-chip are plain Blade and CSS; a chip's `remove` and the bar's `reset`
 are plain inline `onclick` dispatches.
+Batch 23 (agent activity): reasoning, agent-status, tool-call (with
+tool-call-group), agent-plan (with agent-plan-step) and agent-timeline (with
+agent-timeline-item) are plain Blade and CSS, host-driven, sharing one status
+set mapped by Support\AgentState and drawn by partials/agent-mark.blade.php.
+Their disclosures (and timeline-item's new `collapsible`) carry
+`x-ds-keep-toggle`, an enhancement in `ENHANCEMENTS`
+(behaviours/keep-toggle.js): it keeps the reader's open/closed over a
+morph, refuses a close while focus is inside, and lets
+`data-ds-open-required` open; without it the details follow the server.
+tool-call's copy is json-viewer's and code-block's. Stick-to-bottom is
+`flex-col-reverse`, the timeline fold a `peer/fold` toggle with rows marked
+`data-ds-folded` in PHP (rows stay in place for Livewire's loop markers).
+timeline-item gained `rail`, a `marker` slot and `collapsible`/`open` under
+the unchanged-output rule (tests/TimelineUnchangedTest.php).
 `<x-ds::theme-script />` is a class component like
 `ds::scripts`, plain inline JavaScript with no Alpine and no script. segmented-control
 uses `x-ds-glide` as an enhancement only, and dropdown, select, combobox
