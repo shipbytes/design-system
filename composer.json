@@ -12,7 +12,7 @@
         "design-tokens",
         "alpinejs"
     ],
-    "homepage": "https://github.com/shipbytes/design-system",
+    "homepage": "https://shipbytes.dev/docs/design-system",
     "license": "MIT",
     "type": "library",
     "authors": [
@@ -24,7 +24,7 @@
     "support": {
         "issues": "https://github.com/shipbytes/design-system/issues",
         "source": "https://github.com/shipbytes/design-system",
-        "docs": "https://github.com/shipbytes/design-system/tree/master/docs"
+        "docs": "https://shipbytes.dev/docs/design-system"
     },
     "require": {
         "php": "^8.2",
