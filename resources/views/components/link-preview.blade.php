@@ -28,26 +28,13 @@
     $variant = in_array($variant, ['row', 'card', 'compact'], true) ? $variant : 'row';
 
     /*
-     * The URL is the host's data and usually a stranger's: `javascript:` in
-     * an href runs on a click, and `data:` can carry a page. Only http and
-     * https are links. Leading space and control characters are cut first,
-     * as a browser would before reading the scheme.
+     * The URL is the host's data and usually a stranger's: only http and
+     * https are links, and Support\Url decides which, for every component
+     * that shows a stranger's link (source-card and citation too).
      */
-    $raw = trim(preg_replace('/[\x00-\x20]+/', ' ', (string) $url));
-    $scheme = strtolower((string) parse_url($raw, PHP_URL_SCHEME));
-    $host = strtolower((string) parse_url($raw, PHP_URL_HOST));
-    $safe = in_array($scheme, ['http', 'https'], true) && $host !== '';
-    $domain = $safe ? preg_replace('/^www\./', '', $host) : $raw;
-
-    // An image may also be on the host's own path or a data: image.
-    $picture = function ($src) {
-        $src = trim((string) $src);
-        $s = strtolower((string) parse_url($src, PHP_URL_SCHEME));
-
-        return $src !== '' && ($s === '' || in_array($s, ['http', 'https'], true) || str_starts_with(strtolower($src), 'data:image/')) ? $src : null;
-    };
-    $image = $picture($image);
-    $favicon = $picture($favicon);
+    ['raw' => $raw, 'safe' => $safe, 'domain' => $domain] = \Shipbytes\BladeUi\Support\Url::read($url);
+    $image = \Shipbytes\BladeUi\Support\Url::picture($image);
+    $favicon = \Shipbytes\BladeUi\Support\Url::picture($favicon);
 
     $date = null;
     if ($publishedAt instanceof \DateTimeInterface) {
