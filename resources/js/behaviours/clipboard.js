@@ -21,6 +21,7 @@
  * the closure: a host with its own `text` keeps it.
  */
 
+import { copyText } from '../shared/copy.js';
 import { timedFlag } from '../shared/flag.js';
 
 // Long enough to read "Copied" at a glance, short enough that a second copy a
@@ -39,7 +40,7 @@ export function clipboard(Alpine) {
 
             async copy(value) {
                 const text = value !== undefined ? String(value ?? '') : target !== null ? read(target) : fallback;
-                const ok = text !== null && (await write(text));
+                const ok = text !== null && (await copyText(text));
 
                 // Restarted rather than stacked (shared/flag.js): two quick
                 // copies keep the flag up for the full time after the SECOND.
@@ -72,52 +73,4 @@ function read(target) {
 
     const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
     return field ? el.value : el.textContent.trim();
-}
-
-async function write(text) {
-    // The async API exists only in a secure context, so a plain-http intranet
-    // page has no navigator.clipboard at all. It also rejects when the document
-    // is not focused. Both fall through to the old path rather than reporting a
-    // failure the browser could have avoided.
-    if (window.isSecureContext && navigator.clipboard?.writeText) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch {
-            // fall through
-        }
-    }
-
-    return legacyCopy(text);
-}
-
-function legacyCopy(text) {
-    const area = document.createElement('textarea');
-    const focused = document.activeElement;
-
-    area.value = text;
-    // Off screen rather than display:none, which cannot hold a selection.
-    // readonly keeps a phone from raising its keyboard for one frame.
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.top = '-1000px';
-    area.style.opacity = '0';
-
-    document.body.appendChild(area);
-    area.select();
-
-    let ok = false;
-    try {
-        ok = document.execCommand('copy');
-    } catch {
-        ok = false;
-    }
-
-    area.remove();
-    // Selecting the textarea moved focus into it. Give it back, or the button
-    // that was pressed loses its focus ring and a keyboard user loses their
-    // place.
-    focused?.focus?.();
-
-    return ok;
 }
