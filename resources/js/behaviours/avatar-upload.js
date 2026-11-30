@@ -30,6 +30,8 @@
  * state, so it is assignable) and `dsHasPhoto`, and nothing else.
  */
 
+import { clamp, edge, zoomAt, pointers } from '../shared/pan-zoom.js';
+
 export function avatarUpload(Alpine) {
     Alpine.data('dsAvatarUpload', (options = {}) => {
         let control = null;
@@ -62,7 +64,6 @@ export function avatarUpload(Alpine) {
 }
 
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 
 function wire(root, options, hooks) {
     const find = (selector) => root.querySelector(selector);
@@ -79,11 +80,10 @@ function wire(root, options, hooks) {
     const crop = find('[data-ds-avatar-crop]');
     const dialog = find('[data-ds-modal-panel]');
     const words = options.words ?? {};
-    const pointers = new Map();
 
     let source = null;
     let view = { x: 0, y: 0, zoom: 1, turn: 0 };
-    let pinch = null;
+    let pinchFrom = 1;
     let shown = null;
 
     const disabled = () => input.disabled;
@@ -152,7 +152,7 @@ function wire(root, options, hooks) {
         const w = turned ? source.height : source.width;
         const h = turned ? source.width : source.height;
         const scale = (size / Math.min(w, h)) * view.zoom;
-        return { size, scale, maxX: Math.max(0, (w * scale - size) / 2), maxY: Math.max(0, (h * scale - size) / 2) };
+        return { size, scale, maxX: edge(w * scale, size), maxY: edge(h * scale, size) };
     }
 
     function draw() {
@@ -167,13 +167,10 @@ function wire(root, options, hooks) {
 
     // Zoomed about the middle of the crop, so what is there stays there.
     function zoomTo(zoom, fromSlider = false) {
-        zoom = clamp(zoom, 1, 4);
-        view.x *= zoom / view.zoom;
-        view.y *= zoom / view.zoom;
-        view.zoom = zoom;
+        zoomAt(view, clamp(zoom, 1, 4));
         const range = zoomInput();
         if (range && !fromSlider) {
-            range.value = String(Math.round(zoom * 100));
+            range.value = String(Math.round(view.zoom * 100));
             range.dispatchEvent(new Event('input', { bubbles: true }));
         }
         draw();
@@ -278,31 +275,24 @@ function wire(root, options, hooks) {
         if (event.target === zoomInput()) zoomTo(Number(event.target.value) / 100, true);
     }
 
+    // One pointer moves the photo, two pinch it.
+    const hands = pointers({
+        pan(dx, dy) {
+            view.x += dx;
+            view.y += dy;
+            draw();
+        },
+        pinch: (ratio) => zoomTo(pinchFrom * ratio),
+    });
+
     function onDown(event) {
         stage.setPointerCapture(event.pointerId);
-        pointers.set(event.pointerId, [event.clientX, event.clientY]);
-        if (pointers.size === 2) pinch = { distance: spread(), zoom: view.zoom };
+        hands.down(event);
+        if (hands.count === 2) pinchFrom = view.zoom;
     }
 
-    function spread() {
-        const [[ax, ay], [bx, by]] = [...pointers.values()];
-        return Math.hypot(ax - bx, ay - by) || 1;
-    }
-
-    function onMove(event) {
-        const last = pointers.get(event.pointerId);
-        if (!last) return;
-        pointers.set(event.pointerId, [event.clientX, event.clientY]);
-        if (pinch && pointers.size > 1) return zoomTo((pinch.zoom * spread()) / pinch.distance);
-        view.x += event.clientX - last[0];
-        view.y += event.clientY - last[1];
-        draw();
-    }
-
-    function onUp(event) {
-        pointers.delete(event.pointerId);
-        if (pointers.size < 2) pinch = null;
-    }
+    const onMove = (event) => hands.move(event);
+    const onUp = (event) => hands.up(event);
 
     function onWheel(event) {
         event.preventDefault();
@@ -344,8 +334,7 @@ function wire(root, options, hooks) {
                 }
             });
             forget();
-            pointers.clear();
-            pinch = null;
+            hands.clear();
         },
 
         teardown() {
