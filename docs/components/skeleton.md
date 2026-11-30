@@ -19,6 +19,7 @@ A picture of content that does not exist yet.
 | `variant` | `text` `block` `circle` | `text` | Which shape. |
 | `lines` | int | `3` | Bars, for `text`. The last one is short. |
 | `size` | `sm` `md` `lg` | `md` | Height of a `block`, diameter of a `circle`. |
+| `shimmer` | bool | `false` | A light band sweeping across, instead of the pulse. |
 
 ## The wrapper is your job
 
@@ -57,6 +58,16 @@ flex row wants `class="w-auto"`.
 
 The pulse is `motion-safe` only. With reduced motion it is a static grey bar,
 which reads as "not yet" perfectly well.
+
+`:shimmer="true"` swaps the pulse for a light band travelling across each bar,
+lighter than the bar in both themes. Also `motion-safe` only, and the same grey
+bar without it.
+
+## Swapping to the content
+
+[Skeleton swap](skeleton-swap.md) holds the skeleton and the content in one
+place, sets `aria-busy` for you and crossfades from one to the other without the
+box jumping.
 
 ## Don't
 

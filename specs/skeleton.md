@@ -32,7 +32,12 @@ A translucent foreground adapts to both, and to dark, from one value.
 
 ## Motion
 
-`motion-safe:animate-pulse`.
+`motion-safe:animate-pulse`, or with `shimmer` (batch 20)
+`motion-safe:skeleton-shimmer`: a band laid over the fill as a background
+image, travelling from off one edge to off the other in 1.6 s, reversed in
+right-to-left text. The band is the surface at 70% in light and the foreground
+at 10% in dark, so it is lighter than the bar in both. A skeleton without
+`shimmer` renders byte for byte as before (`SkeletonUnchangedTest`).
 
 A pulsing block is exactly the kind of thing that triggers vestibular symptoms,
 and a loading state is not worth that. With reduced motion it is a static grey

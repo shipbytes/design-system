@@ -22,6 +22,7 @@ final class Components
         'accordion-item' => 'accordion',
         'bottom-nav-item' => 'bottom-nav',
         'breadcrumb-item' => 'breadcrumb',
+        'checklist-item' => 'checklist',
         'chip' => 'chip-group',
         'command-group' => 'command-palette',
         'command-item' => 'command-palette',

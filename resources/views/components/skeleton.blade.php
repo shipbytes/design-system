@@ -5,6 +5,11 @@
     'lines' => 3,
     /** sm | md | lg — the height of a `block`, or the diameter of a `circle`. */
     'size' => 'md',
+    /**
+     * A light band sweeping across instead of the pulse. Motion-safe, as the
+     * pulse is: with reduced motion both are the same still grey.
+     */
+    'shimmer' => false,
 ])
 
 @php
@@ -23,7 +28,7 @@
     // motion-safe: a pulsing block is exactly the kind of thing that triggers
     // vestibular symptoms, and a loading state is not worth that. Still visible
     // when the animation is off — it is a grey bar either way.
-    $pulse = 'motion-safe:animate-pulse';
+    $pulse = $shimmer ? 'motion-safe:skeleton-shimmer' : 'motion-safe:animate-pulse';
 
     $lines = max(1, (int) $lines);
 @endphp

@@ -396,6 +396,159 @@ const themeCss = `${banner('Tailwind CSS v4 theme, mapping the tokens onto utili
 }
 
 /*
+  A light band sweeping across text, for a "Thinking…" label: ds::shimmer, or
+  \`motion-safe:shimmer\` on any element of your own. The text is painted by its
+  background, clipped to the glyphs, so the band is the foreground colour
+  passing over the muted one. Write it as \`text-fg-muted motion-safe:shimmer\`:
+  under reduced motion the utility does not apply and the text is the muted
+  colour, still. The gradient is 2.5 times the box, so at 100% its left muted
+  part fills the box and at 0% its right one does, and the band crosses in
+  between. Periods here are loop lengths, as the progress sweep's is.
+*/
+@utility shimmer {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--ds-fg-muted) 0 40%, var(--ds-fg) 50%, var(--ds-fg-muted) 60% 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ds-shimmer-text 2s linear infinite;
+
+  &:dir(rtl) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes ds-shimmer-text {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/*
+  ds::skeleton's \`shimmer\`: the same idea on a filled block, a band laid over
+  the skeleton's fg/10 background colour, travelling from off its left edge
+  to off its right. Lighter than the block in light, as a highlight is; in
+  dark the surface is the darker colour, so the band is the foreground thinned
+  instead, which is lighter there.
+*/
+@utility skeleton-shimmer {
+  --ds-shimmer-band: color-mix(in oklab, var(--ds-surface) 70%, transparent);
+  background-image: linear-gradient(90deg, transparent 25%, var(--ds-shimmer-band) 50%, transparent 75%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: ds-shimmer-fill 1.6s linear infinite;
+
+  &:where(.dark, .dark *) {
+    --ds-shimmer-band: color-mix(in oklab, var(--ds-fg) 10%, transparent);
+  }
+
+  &:dir(rtl) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes ds-shimmer-fill {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/*
+  ds::loader's four drawn indicators. Each is applied behind motion-safe: on
+  the loader's root, and each part already has a static look of its own
+  (dots at three strengths, bars at three heights, a faint ring round the
+  pulse's dot), so with reduced motion the loader is a still picture of
+  "busy" rather than a frame stopped halfway. Negative delays start every
+  part mid-cycle, so the first frame is not all of them in step.
+*/
+@utility loader-dots {
+  & > * {
+    animation: ds-loader-dot 1.2s ease-in-out infinite;
+  }
+
+  & > :nth-child(1) { animation-delay: -0.32s; }
+  & > :nth-child(2) { animation-delay: -0.16s; }
+}
+
+@keyframes ds-loader-dot {
+  0%, 80%, 100% { opacity: 0.3; translate: 0 0; }
+  40% { opacity: 1; translate: 0 -30%; }
+}
+
+@utility loader-bars {
+  & > * {
+    animation: ds-loader-bar 1s ease-in-out infinite;
+  }
+
+  & > :nth-child(1) { animation-delay: -0.4s; }
+  & > :nth-child(2) { animation-delay: -0.2s; }
+}
+
+@keyframes ds-loader-bar {
+  0%, 100% { scale: 1 0.35; }
+  50% { scale: 1 1; }
+}
+
+@utility loader-pulse {
+  & > [data-ds-loader-ring] {
+    animation: ds-loader-pulse 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes ds-loader-pulse {
+  from { scale: 0.4; opacity: 0.8; }
+  to { scale: 1; opacity: 0; }
+}
+
+/* Square, circle, rounded square, square again, turning a third each time. */
+@utility loader-morph {
+  animation: ds-loader-morph 2.4s ease-in-out infinite;
+}
+
+@keyframes ds-loader-morph {
+  0%, 100% { border-radius: 8%; rotate: 0deg; }
+  33% { border-radius: 50%; rotate: 120deg; }
+  66% { border-radius: 28%; rotate: 240deg; }
+}
+
+/*
+  ds::toast's countdown, for \`duration\`: a hairline that empties over the
+  toast's time. The animation IS the timer: the toast dismisses on its
+  animationend, so the two can never disagree, and pausing the animation
+  pauses the time. Paused while the pointer is over the toast, while focus is
+  in it, and while the page is hidden (the toast sets data-ds-paused from
+  visibilitychange: a hidden tab's animations keep their clock running).
+
+  It runs under reduced motion too, deliberately: the bar is \`invisible\`
+  there (motion-reduce: in the view), so nothing moves on screen and the
+  toast keeps the same time. Not a motion-safe utility for that reason.
+*/
+[data-ds-countdown] {
+  transform-origin: left center;
+  animation: ds-countdown var(--ds-countdown-duration, 5000ms) linear forwards;
+}
+
+[data-ds-countdown]:dir(rtl) {
+  transform-origin: right center;
+}
+
+[data-ds-countdown-scope]:is(:hover, :focus-within, [data-ds-paused]) [data-ds-countdown] {
+  animation-play-state: paused;
+}
+
+@keyframes ds-countdown {
+  from { scale: 1 1; }
+  to { scale: 0 1; }
+}
+
+/*
+  ds::checklist-item's summary draws its own chevron. list-none removes the
+  browser's triangle everywhere but Safari, which keeps it as a
+  pseudo-element that no utility reaches.
+*/
+[data-ds-checklist-summary]::-webkit-details-marker {
+  display: none;
+}
+
+/*
   The activity heatmap's five steps, from ONE hue the heatmap sets as
   --ds-heat (its tone or series slot): heat-0 is a day with nothing, heat-4
   the busiest; fill-heat-0 to fill-heat-4 are the same mixes as an SVG

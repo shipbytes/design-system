@@ -665,6 +665,55 @@
         <button type="button" id="ab-after">After the bars</button>
     </div>
 
+    {{-- ── batch 20: the undo toast ──
+         Not in a toast region: a fixed region would sit over the rest of the
+         page for the whole run. Timed for ten minutes, so the countdown is
+         driven by the checks, never by the clock, except ut-plain, whose
+         real 1.5 s timeout has long passed by the time its group runs.
+         ut-floor is born paused (data-ds-paused) so it can be read. --}}
+    <div class="mt-6 flex max-w-sm flex-col gap-2" id="ut-box" x-data="{ toasts: [1, 2], utLog: [] }">
+        <template x-for="t in toasts" :key="t">
+            <x-ds::toast ::id="'ut-' + t" icon="archive-box" :duration="600000" actionLabel="Undo" shortcut="mod+z"
+                dismiss="toasts = toasts.filter(x => x !== t)"
+                x-on:action="utLog.push('action ' + t)" x-on:timeout="utLog.push('timeout ' + t)">Message archived.</x-ds::toast>
+        </template>
+        <x-ds::toast id="ut-self" :duration="600000" actionLabel="Undo" x-on:action="utLog.push('action self')">No dismiss.</x-ds::toast>
+        <x-ds::toast id="ut-slow" :duration="600000" actionLabel="Undo" dismiss="0" x-on:action="utLog.push('action slow')" x-on:timeout="utLog.push('timeout slow')">A host that is slow to remove it.</x-ds::toast>
+        <x-ds::toast id="ut-floor" :duration="2000" actionLabel="Undo" data-ds-paused>Floored.</x-ds::toast>
+        <x-ds::toast id="ut-plain" :duration="1500" x-on:timeout="utLog.push('timeout plain')">No action.</x-ds::toast>
+    </div>
+
+    {{-- ── batch 20: trial banner, upgrade prompt, checklist, skeleton swap ── --}}
+    <div class="mt-6 flex max-w-xl flex-col gap-4" id="b20-box">
+        <x-ds::trial-banner id="tb-bar" :daysLeft="2" href="#billing" />
+        <x-ds::trial-banner id="tb-card" variant="card" :daysLeft="6" href="#billing" dismissKey="behaviour-tb"
+            @dismiss="window.tbDismissed = (window.tbDismissed ?? 0) + 1" />
+        <x-ds::upgrade-prompt id="up" label="Seats" :used="10" :limit="10" href="#upgrade" :dismissible="true"
+            x-on:dismiss="window.upDismissed = (window.upDismissed ?? 0) + 1" />
+        <x-ds::checklist id="cl" title="Get set up">
+            <x-ds::checklist-item label="One" :done="true" description="Done long ago." />
+            <x-ds::checklist-item label="Two" description="The next step." href="#two" />
+            <x-ds::checklist-item label="Three" description="After that." href="#three" />
+            <x-ds::checklist-item label="Four" :optional="true" />
+        </x-ds::checklist>
+        <x-ds::checklist id="cl-done" title="All done" dismissKey="behaviour-cl"
+            x-on:dismiss="window.clDismissed = (window.clDismissed ?? 0) + 1">
+            <x-ds::checklist-item label="One" :done="true" />
+        </x-ds::checklist>
+        <x-ds::skeleton-swap id="sw" event="b20-ready">
+            <x-slot:placeholder><x-ds::skeleton :lines="2" :shimmer="true" /></x-slot:placeholder>
+            <a id="sw-link" href="#report">The report</a>
+        </x-ds::skeleton-swap>
+        <div class="flex items-center gap-3" id="ld-box">
+            <x-ds::loader id="ld-spinner" />
+            <x-ds::loader id="ld-dots" variant="dots" />
+            <x-ds::loader id="ld-bars" variant="bars" />
+            <x-ds::loader id="ld-pulse" variant="pulse" />
+            <x-ds::loader id="ld-morph" variant="morph" label="Rebuilding" />
+            <x-ds::shimmer id="sh">Thinking…</x-ds::shimmer>
+        </div>
+    </div>
+
     {{-- ── confirm button (dsConfirm) ──
          In a form of its own, so what it submits, and who submitted it, can
          be read. The first sits end-aligned in a row, for the width check;

@@ -778,6 +778,81 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── skeleton-swap --}}
+{{-- Two of them side by side: one still loading, one loaded. The swap itself
+     is a crossfade, proved in the behaviour suite. --}}
+<div data-shot="skeleton-swap" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="grid grid-cols-2 gap-3">
+                @foreach ([false, true] as $loaded)
+                    <div class="rounded-control border border-border bg-surface p-4">
+                        <x-ds::skeleton-swap :loaded="$loaded">
+                            <x-slot:placeholder>
+                                <div class="flex items-center gap-3">
+                                    <div class="shrink-0"><x-ds::skeleton variant="circle" size="sm" /></div>
+                                    <x-ds::skeleton :lines="2" />
+                                </div>
+                                <div class="mt-3"><x-ds::skeleton :lines="2" /></div>
+                            </x-slot:placeholder>
+                            <div class="flex items-center gap-3">
+                                <x-ds::avatar name="Mara Quist" size="sm" />
+                                <div class="min-w-0">
+                                    <p class="text-body font-medium text-fg">Mara Quist</p>
+                                    <p class="text-meta text-fg-muted">Joined in March</p>
+                                </div>
+                            </div>
+                            <p class="mt-3 text-body text-fg-body">Leads the billing team and owns the invoicing roadmap.</p>
+                        </x-ds::skeleton-swap>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── loader --}}
+{{-- Frozen for the photograph: each is a frame of its animation, the
+     morph at its square. The still reduced-motion forms are held by the
+     behaviour suite. --}}
+<div data-shot="loader" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-5 rounded-panel border border-border bg-surface p-5">
+                <div class="flex flex-wrap items-center gap-6">
+                    @foreach (['spinner', 'dots', 'bars', 'pulse', 'morph'] as $v)
+                        <div class="flex flex-col items-center gap-2">
+                            <x-ds::loader :variant="$v" size="lg" tone="accent" />
+                            <span class="text-meta text-fg-muted">{{ $v }}</span>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-body text-fg-body">
+                    <span class="inline-flex items-center gap-2"><x-ds::loader size="sm" /> Loading</span>
+                    <span class="inline-flex items-center gap-2"><x-ds::loader variant="dots" size="sm" tone="success" /> Syncing</span>
+                    <span class="inline-flex items-center gap-2"><x-ds::loader variant="bars" size="sm" tone="warning" /> Uploading</span>
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── shimmer --}}
+<div data-shot="shimmer" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-3 rounded-panel border border-border bg-surface p-5">
+                <div class="flex items-center gap-2">
+                    <x-ds::loader variant="dots" size="sm" />
+                    <x-ds::shimmer class="text-body font-medium">Thinking…</x-ds::shimmer>
+                </div>
+                <x-ds::shimmer as="p" class="text-body">Generating a summary of 14 documents</x-ds::shimmer>
+                <x-ds::shimmer as="p" class="text-section font-semibold">Searching your workspace</x-ds::shimmer>
+            </div>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── progress --}}
 <div data-shot="progress" class="shot">
     @foreach ($themes as $t)
@@ -814,6 +889,38 @@
                 <x-ds::usage-meter label="Storage" :limit="10" unit="GB" :segments="$storage" />
                 <x-ds::usage-meter label="Emails this month" :used="5240" :limit="5000" />
             </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── upgrade-prompt --}}
+<div data-shot="upgrade-prompt" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4">
+                <x-ds::upgrade-prompt label="AI credits" :used="44" :limit="50" unit="credits" plan="Pro" href="#upgrade"
+                    secondaryHref="#plans" :benefits="['2,000 credits a month', 'Longer documents', 'Priority support']" :dismissible="true">
+                    You have used most of this month's credits.
+                </x-ds::upgrade-prompt>
+                <x-ds::upgrade-prompt variant="gate" label="Reports" :used="3" :limit="3" unit="reports" plan="Pro" href="#upgrade" class="min-h-80">
+                    Reports past three a month are on Pro.
+                </x-ds::upgrade-prompt>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── checklist --}}
+<div data-shot="checklist" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::checklist title="Get set up">
+                <x-ds::checklist-item label="Create your workspace" :done="true" />
+                <x-ds::checklist-item label="Invite your team" :done="true" description="Everyone you invite gets an email." href="#team" />
+                <x-ds::checklist-item label="Connect your domain" description="Add a CNAME record pointing at us. It usually takes a few minutes." href="#domains" actionLabel="Connect domain" />
+                <x-ds::checklist-item label="Add a payment method" description="Needed before your trial ends." href="#billing" />
+                <x-ds::checklist-item label="Install the mobile app" :optional="true" description="On iOS and Android." href="#apps" />
+            </x-ds::checklist>
         </div>
     @endforeach
 </div>
@@ -1309,6 +1416,23 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── trial-banner --}}
+<div data-shot="trial-banner" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-2">
+                <x-ds::trial-banner :daysLeft="9" href="#billing" dismissKey="docs-trial-{{ $loop->index }}" />
+                <x-ds::trial-banner :daysLeft="2" href="#billing" />
+                <x-ds::trial-banner :daysLeft="-1" href="#billing" actionLabel="Choose a plan" />
+            </div>
+            <div class="mt-4 flex flex-col gap-3">
+                <x-ds::trial-banner variant="card" :daysLeft="5" href="#billing">Upgrade to keep your projects and history.</x-ds::trial-banner>
+                <x-ds::trial-banner variant="card" :daysLeft="0" href="#billing" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── confirm-button
      At rest, and asking: the second row is pressed by build-docs.mjs, and
      never times out, so the photograph cannot catch it putting itself away.
@@ -1620,7 +1744,7 @@
             <x-ds::toast-region position="bottom-right">
                 <x-ds::toast tone="success" title="Report exported" dismiss="0">The CSV is in your downloads.</x-ds::toast>
                 <x-ds::toast tone="danger" title="Export failed">Try a smaller date range.</x-ds::toast>
-                <x-ds::toast>Draft saved.</x-ds::toast>
+                <x-ds::toast icon="archive-box" :duration="60000" actionLabel="Undo" shortcut="mod+z" dismiss="0">Message archived.</x-ds::toast>
             </x-ds::toast-region>
         </div>
     @endforeach

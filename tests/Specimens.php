@@ -644,6 +644,11 @@ final class Specimens
                 <x-ds::skeleton variant="circle" size="md" />
                 <x-ds::skeleton variant="circle" size="lg" />
                 BLADE,
+            'skeleton/shimmer' => <<<'BLADE'
+                <x-ds::skeleton :shimmer="true" />
+                <x-ds::skeleton variant="block" size="sm" :shimmer="true" />
+                <x-ds::skeleton variant="circle" :shimmer="true" />
+                BLADE,
 
             'checkbox/all' => <<<'BLADE'
                 <x-ds::checkbox name="terms" label="I agree to the terms" />
@@ -748,6 +753,104 @@ final class Specimens
                 <x-ds::toast-region position="top-right" />
                 <x-ds::toast-region position="top-center" />
                 <x-ds::toast-region position="bottom-center" />
+                BLADE,
+
+            'toast/undo' => <<<'BLADE'
+                <x-ds::toast-region position="bottom-center">
+                    <x-ds::toast icon="archive-box" :duration="8000" actionLabel="Undo" shortcut="mod+z"
+                        dismiss="toasts = toasts.filter(t => t.id !== item.id)"
+                        x-on:action="restore(item.id)" x-on:timeout="purge(item.id)">
+                        Message archived.
+                    </x-ds::toast>
+                    <x-ds::toast tone="danger" :duration="2000" actionLabel="Undo">Floored to five seconds.</x-ds::toast>
+                    <x-ds::toast tone="success" :duration="3000">Saved, gone in three seconds.</x-ds::toast>
+                    <x-ds::toast actionLabel="Retry">An action with no timer.</x-ds::toast>
+                    <x-ds::toast :duration="6000" shortcut="mod+z">
+                        A slot action with a shortcut hint.
+                        <x-slot:action><x-ds::button variant="ghost" size="sm">Undo</x-ds::button></x-slot:action>
+                    </x-ds::toast>
+                </x-ds::toast-region>
+                BLADE,
+
+            'shimmer/all' => <<<'BLADE'
+                <x-ds::shimmer>Thinking…</x-ds::shimmer>
+                <x-ds::shimmer as="p" class="text-body">Generating a summary…</x-ds::shimmer>
+                <div role="status"><x-ds::shimmer as="strong">Searching</x-ds::shimmer></div>
+                <x-ds::shimmer as="marquee">Unknown element falls back to a span</x-ds::shimmer>
+                BLADE,
+
+            'loader/all' => <<<'BLADE'
+                <x-ds::loader />
+                <x-ds::loader variant="dots" size="sm" tone="accent" />
+                <x-ds::loader variant="bars" size="lg" tone="success" label="Uploading" />
+                <x-ds::loader variant="pulse" tone="warning" />
+                <x-ds::loader variant="morph" size="lg" tone="danger" label="Rebuilding" />
+                <x-ds::loader variant="nope" size="xl" tone="nope" />
+                BLADE,
+
+            'skeleton-swap/all' => <<<'BLADE'
+                <x-ds::skeleton-swap>
+                    <x-slot:placeholder><x-ds::skeleton :lines="2" :shimmer="true" /></x-slot:placeholder>
+                    <p>The report.</p>
+                </x-ds::skeleton-swap>
+                <x-ds::skeleton-swap :loaded="true">Already here.</x-ds::skeleton-swap>
+                <x-ds::skeleton-swap event="report-ready" class="max-w-md">Arrives on an event.</x-ds::skeleton-swap>
+                <x-ds::skeleton-swap wire:loading.attr="aria-busy" :loaded="true">Livewire's loading state.</x-ds::skeleton-swap>
+                BLADE,
+
+            'trial-banner/bar' => <<<'BLADE'
+                <x-ds::trial-banner :daysLeft="9" href="/billing" dismissKey="trial-1" />
+                <x-ds::trial-banner :daysLeft="3" :total="30" href="/billing">Keep your projects.</x-ds::trial-banner>
+                <x-ds::trial-banner :daysLeft="1" href="/billing" />
+                <x-ds::trial-banner :daysLeft="0" href="/billing" actionLabel="Choose a plan" />
+                <x-ds::trial-banner :daysLeft="-1" href="/billing" expiredMessage="Your trial is over." />
+                <x-ds::trial-banner endsAt="2001-01-01 00:00:00" />
+                BLADE,
+            'trial-banner/card' => <<<'BLADE'
+                <x-ds::trial-banner variant="card" :daysLeft="12" href="/billing" />
+                <x-ds::trial-banner variant="card" :daysLeft="2" href="/billing" dismissKey="trial-card">Upgrade to keep your projects.</x-ds::trial-banner>
+                <x-ds::trial-banner variant="card" :daysLeft="0" href="/billing" />
+                <x-ds::trial-banner variant="card" endsAt="2001-01-01" href="/billing" message="Ends in :count days" />
+                BLADE,
+
+            'upgrade-prompt/all' => <<<'BLADE'
+                <x-ds::upgrade-prompt label="AI credits" :used="42" :limit="50" unit="credits" plan="Pro" href="/upgrade"
+                    secondaryHref="/plans" :benefits="['2,000 credits a month', 'Priority support']" :dismissible="true">
+                    Pro gives you room to grow.
+                </x-ds::upgrade-prompt>
+                <x-ds::upgrade-prompt variant="inline" label="Seats" :used="10" :limit="10" href="/upgrade" />
+                <x-ds::upgrade-prompt variant="card" label="Storage" :used="1200" :limit="1000" unit="MB" plan="Team" href="/upgrade" icon="circle-stack" />
+                <x-ds::upgrade-prompt variant="gate" label="Reports" :used="3" :limit="3" plan="Pro" href="/upgrade" :dismissible="true" />
+                <x-ds::upgrade-prompt variant="gate" label="Exports" :used="5" :limit="5" href="/upgrade">
+                    <x-slot:placeholder><x-ds::skeleton variant="block" size="lg" /></x-slot:placeholder>
+                    Exports are on Pro.
+                </x-ds::upgrade-prompt>
+                BLADE,
+
+            'checklist/all' => <<<'BLADE'
+                <x-ds::checklist title="Get set up">
+                    <x-ds::checklist-item label="Create your account" :done="true" />
+                    <x-ds::checklist-item label="Invite your team" description="They get an email." href="/team" :done="true" actionLabel="Invite more" />
+                    <x-ds::checklist-item label="Connect your domain" description="Point a CNAME at us." href="/domains" />
+                    <x-ds::checklist-item label="Add a payment method" description="Needed before the trial ends." href="/billing" />
+                    <x-ds::checklist-item label="Install the app" description="iOS and Android." href="/apps" :optional="true" />
+                </x-ds::checklist>
+                <x-ds::checklist title="Launch" :collapsible="true" :open="false" progressText=":done/:total">
+                    <x-ds::checklist-item label="Write the post" />
+                    <x-ds::checklist-item label="Pick a date" description="Any weekday." :current="true">
+                        <x-slot:action><x-ds::button size="sm" variant="secondary">Choose</x-ds::button></x-slot:action>
+                    </x-ds::checklist-item>
+                    <x-ds::checklist-item label="Tell people" :optional="true" :done="true" />
+                </x-ds::checklist>
+                <x-ds::checklist title="All done" dismissKey="setup-done" completeText="Nothing left to do.">
+                    <x-ds::checklist-item label="One" :done="true" />
+                    <x-ds::checklist-item label="Two" :done="true" description="Done long ago." />
+                </x-ds::checklist>
+                <x-ds::checklist title="With a completion slot">
+                    <x-slot:completion>Your workspace is ready. <a href="/tour">Take the tour</a></x-slot:completion>
+                    <x-ds::checklist-item label="Only" :done="true" />
+                </x-ds::checklist>
+                <x-ds::checklist title="Empty" />
                 BLADE,
 
             'select/all' => <<<'BLADE'
