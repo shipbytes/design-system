@@ -1400,6 +1400,34 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Trial banner --}}
+<section class="ds-spec" id="trial-banner">
+    <header class="ds-spec-head">
+        <h2>Trial banner</h2>
+        <p>The time left in a trial, counted on the server: accent with time to spare, warning from three days, danger on the last day. An ended trial says so in its own words, with no ring.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Bar <span>&middot; an announcement bar with a ring</span></div>
+        <div class="flex flex-col gap-2">
+            <x-ds::trial-banner :daysLeft="9" href="#billing" />
+            <x-ds::trial-banner :daysLeft="3" href="#billing" />
+            <x-ds::trial-banner :daysLeft="1" href="#billing" />
+            <x-ds::trial-banner :daysLeft="0" href="#billing" />
+            <x-ds::trial-banner :daysLeft="-1" href="#billing" actionLabel="Choose a plan" />
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Card <span>&middot; in the page</span></div>
+        <div class="flex flex-col gap-3 px-4 pb-4">
+            <x-ds::trial-banner variant="card" :daysLeft="12" href="#billing">Upgrade to keep your projects and history.</x-ds::trial-banner>
+            <x-ds::trial-banner variant="card" :daysLeft="2" href="#billing" />
+            <x-ds::trial-banner variant="card" :daysLeft="-1" href="#billing" actionLabel="Choose a plan" />
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Confirm button --}}
 <section class="ds-spec" id="confirm-button">
     <header class="ds-spec-head">
@@ -1685,6 +1713,71 @@
                 ['label' => 'Files', 'value' => 9, 'tone' => 'accent'],
                 ['label' => 'Backups', 'value' => 3],
             ]" />
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Upgrade prompt --}}
+<section class="ds-spec" id="upgrade-prompt">
+    <header class="ds-spec-head">
+        <h2>Upgrade prompt</h2>
+        <p>A usage meter, a headline for its state (near, at or over the limit), what the plan adds, and the way to it. The gate stands where locked content would be; that content is never rendered.</p>
+    </header>
+
+    <div class="ds-note">No script anywhere: the close control is a plain handler, as the alert&rsquo;s is.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Card <span>&middot; near the limit, with benefits and a second link</span></div>
+        <div class="px-4 pb-4">
+            <x-ds::upgrade-prompt label="AI credits" :used="44" :limit="50" unit="credits" plan="Pro" href="#upgrade"
+                secondaryHref="#plans" :benefits="['2,000 credits a month', 'Priority support']" :dismissible="true">
+                You have used most of this month's credits.
+            </x-ds::upgrade-prompt>
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Inline <span>&middot; at the limit</span></div>
+        <div class="px-4 pb-4">
+            <x-ds::upgrade-prompt variant="inline" label="Team seats" :used="10" :limit="10" unit="seats" plan="Team" href="#upgrade" />
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Gate <span>&middot; over the limit; a dimmed placeholder, the prompt over it</span></div>
+        <div class="px-4 pb-4">
+            <x-ds::upgrade-prompt variant="gate" label="Storage" :used="1200" :limit="1000" unit="MB" plan="Team" href="#upgrade" secondaryHref="#plans" />
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Checklist --}}
+<section class="ds-spec" id="checklist">
+    <header class="ds-spec-head">
+        <h2>Checklist</h2>
+        <p>Onboarding: &ldquo;3 of 5 done&rdquo;, counted from the items. Each item is a native disclosure that opens to its description and a link to the real task; the first not done is open. Nothing is ticked by the reader: the host detects completion.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">In progress <span>&middot; the optional item is not counted</span></div>
+        <div class="max-w-lg px-4 pb-4">
+            <x-ds::checklist title="Get set up">
+                <x-ds::checklist-item label="Create your workspace" :done="true" />
+                <x-ds::checklist-item label="Invite your team" :done="true" description="Everyone you invite gets an email." href="#team" />
+                <x-ds::checklist-item label="Connect your domain" description="Add a CNAME record pointing at us." href="#domains" />
+                <x-ds::checklist-item label="Add a payment method" description="Needed before your trial ends." href="#billing" />
+                <x-ds::checklist-item label="Install the mobile app" :optional="true" description="On iOS and Android." href="#apps" />
+            </x-ds::checklist>
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Complete <span>&middot; the completion state; its Dismiss appears with the script</span></div>
+        <div class="max-w-lg px-4 pb-4">
+            <x-ds::checklist title="Get set up" dismissKey="gallery-checklist">
+                <x-ds::checklist-item label="Create your workspace" :done="true" />
+                <x-ds::checklist-item label="Invite your team" :done="true" />
+            </x-ds::checklist>
         </div>
     </div>
 </section>
@@ -2235,6 +2328,88 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Skeleton swap --}}
+<section class="ds-spec" id="skeleton-swap">
+    <header class="ds-spec-head">
+        <h2>Skeleton swap</h2>
+        <p>Skeletons and the content they stand for in one grid cell, so the box is the size of the larger from the first paint. Which shows is read from <code>aria-busy</code> on the root, the attribute assistive technology needs anyway.</p>
+    </header>
+
+    <div class="ds-note">The placeholder below uses <code>shimmer</code> on <code>ds::skeleton</code>: a light band in place of the pulse, motion-safe like it.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Loading and loaded <span>&middot; aria-busy, then not</span></div>
+        <div class="grid grid-cols-2 gap-4 px-4 pb-4">
+            @foreach ([false, true] as $loaded)
+                <div class="rounded-control border border-border bg-surface p-4">
+                    <x-ds::skeleton-swap :loaded="$loaded">
+                        <x-slot:placeholder>
+                            <div class="flex items-center gap-3">
+                                <div class="shrink-0"><x-ds::skeleton variant="circle" size="sm" :shimmer="true" /></div>
+                                <x-ds::skeleton :lines="2" :shimmer="true" />
+                            </div>
+                        </x-slot:placeholder>
+                        <div class="flex items-center gap-3">
+                            <x-ds::avatar name="Mara Quist" size="sm" />
+                            <div>
+                                <p class="text-body font-medium text-fg">Mara Quist</p>
+                                <p class="text-meta text-fg-muted">Joined in March</p>
+                            </div>
+                        </div>
+                    </x-ds::skeleton-swap>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Loader --}}
+<section class="ds-spec" id="loader">
+    <header class="ds-spec-head">
+        <h2>Loader</h2>
+        <p>Five indicators drawn in CSS: the button&rsquo;s spinner, dots, bars, a pulse and a morphing shape. A status with its words for screen readers; with reduced motion each is a still picture that still reads as busy.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Variants <span>&middot; at lg, accent</span></div>
+        <div class="{{ $row }}">
+            @foreach (['spinner', 'dots', 'bars', 'pulse', 'morph'] as $v)
+                <x-ds::loader :variant="$v" size="lg" tone="accent" :label="ucfirst($v)" />
+            @endforeach
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Sizes and tones <span>&middot; sm, md, lg; neutral, success, warning, danger</span></div>
+        <div class="{{ $row }}">
+            <x-ds::loader size="sm" />
+            <x-ds::loader variant="dots" tone="success" />
+            <x-ds::loader variant="bars" size="sm" tone="warning" />
+            <x-ds::loader variant="pulse" size="lg" tone="danger" />
+            <x-ds::loader variant="morph" size="sm" />
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Shimmer --}}
+<section class="ds-spec" id="shimmer">
+    <header class="ds-spec-head">
+        <h2>Shimmer</h2>
+        <p>A light band sweeping across muted text, for &ldquo;Thinking&hellip;&rdquo;. The text paints its own background, clipped to the glyphs. With reduced motion it is the muted text, still.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">On its own and with a loader</div>
+        <div class="flex flex-col gap-3 px-4 pb-4">
+            <div class="flex items-center gap-2">
+                <x-ds::loader variant="dots" size="sm" />
+                <x-ds::shimmer class="text-body font-medium">Thinking…</x-ds::shimmer>
+            </div>
+            <x-ds::shimmer as="p" class="text-section font-semibold">Generating a summary</x-ds::shimmer>
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Checkbox and radio --}}
 <section class="ds-spec" id="choice">
     <header class="ds-spec-head">
@@ -2400,6 +2575,15 @@
                     <x-slot:action><x-ds::button variant="ghost" size="sm">Undo</x-ds::button></x-slot:action>
                 </x-ds::toast>
                 <x-ds::toast>Draft saved.</x-ds::toast>
+            </x-ds::toast-region>
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Undo <span>&middot; <code>duration</code> draws the bar that empties; <code>actionLabel</code> and <code>shortcut</code> the action</span></div>
+        <div class="relative h-40 [transform:translateZ(0)]">
+            <x-ds::toast-region position="bottom-right">
+                <x-ds::toast icon="archive-box" :duration="60000" actionLabel="Undo" shortcut="mod+z">Message archived.</x-ds::toast>
             </x-ds::toast-region>
         </div>
     </div>

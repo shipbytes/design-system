@@ -765,23 +765,23 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 123 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 130 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, alert, announcement-bar, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
-button-group, chip-group, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
+button-group, checklist, checklist-item, chip-group, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
 context-menu, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, hold-button, hover-card, icon, icon-swap,
-inline-edit, input, kbd, line-chart, mention-input, modal, money-input,
+inline-edit, input, kbd, line-chart, loader, mention-input, modal, money-input,
 nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input,
 popover, progress, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating,
-scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shortcut-input, skeleton, slider, slope-chart, sortable-item, sortable-list, sparkline, split, split-bar, split-pane, stat-tile,
+scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, sparkline, split, split-bar, split-pane, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
 tab-panel, table, table-cell, table-row, tabs, tag-input, team-switcher, theme-switcher,
 time-picker, timeline, timeline-group, timeline-item,
 toast, toast-region,
 toggle, toggle-group, toolbar, toolbar-button, toolbar-separator, tooltip,
-tree, tree-item, treemap, usage-meter, user-menu, waffle-chart.
+tree, tree-item, treemap, trial-banner, upgrade-prompt, usage-meter, user-menu, waffle-chart.
 
 **Every built component has a spec.**
 
@@ -801,10 +801,14 @@ radios), swipe-actions (with swipe-action), pull-refresh, user-menu (a
 dropdown), sub-nav —
 always (sub-nav only to toggle: its open state is rendered from PHP; tree's
 structure, selection and open folders are rendered from PHP too). Plus ONE optional prop each on
-checkbox (`indeterminate`), nav-item (`collapsedWhen`), toast (`dismiss`),
-panel (`collapsible`, inline Alpine), filter-bar (`collapsible`) and
+checkbox (`indeterminate`), nav-item (`collapsedWhen`),
+panel (`collapsible`, inline Alpine), filter-bar (`collapsible`),
+skeleton-swap (`event`), trial-banner (`dismissKey`) and
 announcement-bar (`dismissible`, and `dismissKey`, which
-implies it), THREE on input (`reveal`, `clearable`, and `expanding`, whose
+implies it), TWO on checklist (`collapsible`, through panel, and
+`dismissKey`), THREE on toast (`dismiss`, and the undo toast's `duration`
+and `actionLabel`, inline Alpine: the timer is the countdown bar's CSS
+animation, ended on `animationend`), THREE on input (`reveal`, `clearable`, and `expanding`, whose
 opening is CSS and whose Escape and `shortcut` are the script's), kbd's
 `shortcut` (its Mac drawing only), code-block's copy button
 (on by default) and `expandable`, counter when its `value` is bound to Alpine state (`::value`; its
@@ -823,7 +827,9 @@ toolbar (`dsToolbar`, `x-ds-glide.hover`), toggle-group (`dsToggleGroup`,
 (`dsHoverCard`, `x-ds-anchor`), context-menu (`dsContextMenu`, `x-ds-anchor`
 with its `at` box), theme-switcher (`dsTheme`), confirm-button (`dsConfirm`),
 hold-button (`dsHold`), confirm-popover (`dsConfirmDialog`, on `dsPopover` and
-`x-ds-anchor`), announcement-bar's dismissal (`dsDismiss`), and input's
+`x-ds-anchor`), announcement-bar's dismissal (`dsDismiss`, which trial-banner's and
+checklist's `dismissKey` reuse with the bar's collapse and pre-paint check),
+and input's
 `reveal` (`dsPassword`) and `clearable` (`dsClear`), tree (`dsTree`),
 expandable-text and code-block's `expandable` (`dsClamp`), code-block's copy
 (`dsClipboard`, through copy-button), filter-bar's `collapsible` (`dsPopover`,
@@ -860,7 +866,11 @@ sheet's snap points and drag (`x-ds-sheet`, an enhancement, so in
 goes through shared/drag.js, as split's and sortable's do), slider's `histogram` and `inputs`
 (in `dsSlider`) and input's
 `expanding` (`dsSearch`, partials/input-expanding.blade.php). icon-swap
-and button-group's `expanding` are plain Blade and CSS; user-menu is a
+and button-group's `expanding` are plain Blade and CSS, as are loader,
+shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
+`onclick`, as the alert's), skeleton's `shimmer`, skeleton-swap (a crossfade
+read from `aria-busy`, which Livewire's `wire:loading.attr` can set) and
+checklist's items (native `details` sharing a `name`); user-menu is a
 dropdown, with the script as an enhancement only. kbd (but for `shortcut`, whose
 `x-ds-shortcut` is an enhancement only) and
 filter-chip are plain Blade and CSS; a chip's `remove` and the bar's `reset`

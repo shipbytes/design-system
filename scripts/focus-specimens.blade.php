@@ -138,6 +138,13 @@
 <section data-focus="share-sheet" class="max-w-md"><x-ds::share-sheet url="https://example.com/r/1" label="Share" access="restricted" :accessOptions="['restricted' => 'Restricted', 'link' => 'Anyone with the link']" :roles="['viewer' => 'Viewer', 'editor' => 'Editor']" :people="[['id' => 2, 'name' => 'Omar Malik', 'role' => 'editor']]" /></section>
 {{-- Lg:hidden, so its inside is walked at phone width only: the handle, the ✕, a row. --}}
 <section data-focus="sheet-snap"><x-ds::button id="f-sheet-open" @click="sheetOpen = true">Open sheet</x-ds::button><x-ds::sheet open="sheetOpen" title="Places" :snap="['40%', 'full']"><a href="#place" class="block px-5 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring">A place</a></x-ds::sheet></section>
+{{-- Batch 20. The undo toast's Undo and ✕, timed long so no walk outlasts it. --}}
+<section data-focus="toast" class="max-w-sm"><x-ds::toast :duration="600000" actionLabel="Undo" dismiss="show = false">Message archived.</x-ds::toast></section>
+{{-- The card's Upgrade and its ✕ (a key, so the script shows it). --}}
+<section data-focus="trial-banner"><x-ds::trial-banner variant="card" :daysLeft="4" href="#billing" dismissKey="focus-trial" /></section>
+<section data-focus="upgrade-prompt" class="max-w-xl"><x-ds::upgrade-prompt label="Seats" :used="9" :limit="10" href="#up" secondaryHref="#plans" :dismissible="true" /></section>
+{{-- Every summary, and the open item's Start. --}}
+<section data-focus="checklist" class="max-w-md"><x-ds::checklist title="Get set up"><x-ds::checklist-item label="One" :done="true" description="Done." /><x-ds::checklist-item label="Two" description="Next." href="#two" /></x-ds::checklist></section>
 {{-- The walk stops here. A plain button, so it is not checked. --}}
 <p><button id="f-end" type="button">end</button></p>
 </div>

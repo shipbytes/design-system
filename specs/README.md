@@ -51,13 +51,18 @@ independent implementations the same component rather than three lookalikes.
 | [radio.md](radio.md) | Radio, and why the group is a fieldset |
 | [tabs.md](tabs.md) | Tabs, panels, and tablist vs navigation |
 | [tooltip.md](tooltip.md) | Tip, placement, and why it is never the only copy |
-| [toast.md](toast.md) | Toast, the always-rendered region, timing |
+| [toast.md](toast.md) | Toast, the always-rendered region, the undo toast's countdown, events and keyboard |
 | [avatar.md](avatar.md) | Image, initials, round and square |
 | [breadcrumb.md](breadcrumb.md) | Path, separators, the current page |
 | [empty-state.md](empty-state.md) | Nothing here, and what to say about it |
-| [skeleton.md](skeleton.md) | Loading placeholder, and who announces it |
+| [skeleton.md](skeleton.md) | Loading placeholder, and who announces it; the shimmer band |
+| [skeleton-swap.md](skeleton-swap.md) | Placeholder and content in one cell, aria-busy as the only state, the Livewire route |
+| [loader.md](loader.md) | Five CSS indicators and the still form of each under reduced motion |
+| [shimmer.md](shimmer.md) | The background-clip text sweep, and who announces the wait |
 | [progress.md](progress.md) | Bar and ring, indeterminate, the one custom property |
 | [usage-meter.md](usage-meter.md) | Allowance, thresholds, segments, meter vs progressbar |
+| [upgrade-prompt.md](upgrade-prompt.md) | Near, at and over the limit; the gate that never holds the locked content |
+| [checklist.md](checklist.md) | Counted from its items, the first not done open, why there are no checkboxes |
 | [counter.md](counter.md) | The digit roll, its two routes, the hidden text, and how it relates to stat-tile |
 | [sparkline.md](sparkline.md) | One viewBox stretched, non-scaling strokes, gaps, the generated summary |
 | [gauge.md](gauge.md) | Arcs by dash, bands and their words, meter values past the range |
@@ -106,6 +111,7 @@ independent implementations the same component rather than three lookalikes.
 | [toolbar.md](toolbar.md) | One Tab stop, roving focus, the hover highlight, pressed |
 | [toggle-group.md](toggle-group.md) | Single and multiple toggles, what posts, inside a toolbar |
 | [announcement-bar.md](announcement-bar.md) | Banner above the chrome, the pre-paint dismissal check, landmark not live region |
+| [trial-banner.md](trial-banner.md) | Days left counted on the server, the tone escalation, the ended state, bar or card |
 | [confirm-button.md](confirm-button.md) | Asking in place, the fail-safe confirm control, the width it grows by |
 | [hold-button.md](hold-button.md) | Hold to confirm, the two-press path for keyboard and assistive technology |
 | [confirm-popover.md](confirm-popover.md) | Anchored confirmation, type-to-confirm, why alertdialog |
@@ -131,7 +137,8 @@ breadcrumb.md, `tab` and `tab-panel` in tabs.md, `step` in stepper.md, `radio-gr
 `chip` in chip-group.md, `radio-card` in radio-cards.md, `segment` in
 segmented-control.md, `toolbar-button` and `toolbar-separator` in toolbar.md,
 `toggle` in toggle-group.md, `tree-item` in tree.md, `filter-chip` in
-filter-bar.md, `swipe-action` in swipe-actions.md, and `toast-region` in toast.md.
+filter-bar.md, `swipe-action` in swipe-actions.md, `checklist-item` in checklist.md,
+and `toast-region` in toast.md.
 
 **Every built component now has a spec.** Specs are written **alongside** their
 implementation, not before it and not after — a speculative spec for a component

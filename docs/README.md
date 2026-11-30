@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-123 Blade components for Laravel, plus two pagination views. Presentation
+130 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -63,8 +63,13 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Accordion](components/accordion.md) | Sections that expand one at a time — needs Alpine |
 | [Empty state](components/empty-state.md) | What a region says when it has nothing |
 | [Skeleton](components/skeleton.md) | A picture of content that is still loading |
+| [Skeleton swap](components/skeleton-swap.md) | Skeletons, then the content, in one place: a crossfade on `aria-busy`, with Livewire's `wire:loading` and no script |
+| [Loader](components/loader.md) | A small busy indicator: spinner, dots, bars, pulse or morph, still under reduced motion |
+| [Shimmer](components/shimmer.md) | A light band across "Thinking…" text |
 | [Progress](components/progress.md) | How far along a task is, as a bar or a ring |
 | [Usage meter](components/usage-meter.md) | An allowance and what fills it |
+| [Upgrade prompt](components/upgrade-prompt.md) | A limit near or reached: the meter, what the next plan adds, the way to it; a gate in place of locked content |
+| [Checklist](components/checklist.md) | Onboarding, "3 of 5 done": steps the host detects as done, each a link to the task |
 | [Code block](components/code-block.md) | Code to read and copy, with line numbers and highlighted lines; bring your own highlighter |
 | [Kbd](components/kbd.md) | A key on the keyboard, inline in text |
 | [Expandable text](components/expandable-text.md) | Text held to a few lines with Read more — needs Alpine and the script |
@@ -154,6 +159,7 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Badge](components/badge.md) | A small label that annotates |
 | [Alert](components/alert.md) | Something about the page you are on |
 | [Announcement bar](components/announcement-bar.md) | A banner above the app for everyone: maintenance, a trial, news; dismissal needs Alpine and the script |
+| [Trial banner](components/trial-banner.md) | "Your trial ends in 5 days", counted on the server, as a bar or a card; dismissal needs Alpine and the script |
 
 ## See everything at once
 
@@ -171,7 +177,7 @@ plain Blade view. The one opt-in exception is the pagination views' Livewire
 variants, which emit `wire:click` for a component that uses `WithPagination`.
 
 [Alpine](https://alpinejs.dev) — a single 15 kB script, not a framework — is
-needed by forty-five components, and by eleven optional props:
+needed by forty-five components, and by optional props on others:
 
 | | Needs Alpine |
 |---|---|
@@ -209,15 +215,19 @@ needed by forty-five components, and by eleven optional props:
 | `panel` | Only for `collapsible`. Without it the body shows as `open` says. |
 | `checkbox` | Only for `indeterminate`. Without it the box renders unchecked — which is what a screen reader announces, so the feature is absent rather than lying. |
 | `nav-item` | Only for `collapsedWhen`. Omit it for a permanently expanded rail. |
-| `toast` | Only for `dismiss`, which takes an expression that removes the toast. |
+| `toast` | Only for `dismiss`, which takes an expression that removes the toast, and `duration` and `actionLabel`, the undo toast's timer and action. |
+| `skeleton-swap` | Only for `event`. Its swap is CSS on `aria-busy`, which the server, Livewire's `wire:loading` or your own binding can set with no script. |
+| `checklist` | Only for `collapsible`, and `dismissKey`, which also needs the package's script. Its items open and close natively. |
+| `trial-banner` | Only for `dismissKey`, which also needs the package's script. Without them it shows with no close control. |
+| `upgrade-prompt` `loader` `shimmer` | **Never.** The prompt's close control is a plain handler, as the alert's. |
 | `announcement-bar` | Only for `dismissible` and `dismissKey`, which also need the package's script. Without them the bar shows with no close control. |
 | `pagination-livewire` `simple-pagination-livewire` | For the scroll back to the top on a page change. Livewire brings its own Alpine, so there is nothing to add. |
 | Everything else | **Never.** |
 
 The package also ships a small script of its own, the behaviours several
 components share, which goes in the layout as `<x-ds::scripts />` above Alpine.
-The twenty-six above that need it, and `sheet`'s snap points, `input`'s `reveal` and `announcement-bar`'s
-dismissal, say so at the top of
+The twenty-six above that need it, and `sheet`'s snap points, `input`'s `reveal` and the dismissal of
+`announcement-bar`, `trial-banner` and `checklist`, say so at the top of
 their pages. See [Add the script](getting-started.md#3-add-the-script).
 
 `stat-tile` pushes its own count-up script to a `scripts` stack — plain

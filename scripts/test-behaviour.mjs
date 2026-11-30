@@ -2948,6 +2948,305 @@ await check('with reduced motion there is no transition: it is simply gone', asy
     return duration === '0s' || `transition-duration ${duration}`;
 });
 
+// ---------------------------------------------------------------- batch 20: undo toast
+
+const countdown = (id) => page.evaluate((i) => {
+    const bar = document.querySelector(`#${i} [data-ds-countdown]`);
+    if (!bar) return null;
+    const a = bar.getAnimations()[0];
+    return a ? { name: a.animationName, state: a.playState, duration: getComputedStyle(bar).animationDuration } : { name: null };
+}, id);
+const utLog = () => page.evaluate(() => Alpine.$data(document.getElementById('ut-box')).utLog.slice());
+
+group('undo toast (duration, actionLabel)');
+
+await page.evaluate(() => document.getElementById('ut-box').scrollIntoView({ block: 'center' }));
+await settle(100);
+
+await check('the countdown bar is a running CSS animation, hidden from assistive technology', async () => {
+    const r = await countdown('ut-1');
+    const hidden = await page.evaluate(() => document.querySelector('#ut-1 [data-ds-countdown]').getAttribute('aria-hidden'));
+    return (r.name === 'ds-countdown' && r.state === 'running' && r.duration === '600s' && hidden === 'true') || JSON.stringify({ ...r, hidden });
+});
+
+await check('with an action, a duration under five seconds is raised to five (WCAG 2.2.1)', async () => {
+    const r = await page.evaluate(() => document.querySelector('#ut-floor [data-ds-countdown]').style.getPropertyValue('--ds-countdown-duration').trim());
+    return r === '5000ms' || r;
+});
+
+await check('the pointer over the toast pauses it, and leaving resumes it', async () => {
+    await page.hover('#ut-1');
+    const over = (await countdown('ut-1')).state;
+    await page.mouse.move(0, 0);
+    const out = (await countdown('ut-1')).state;
+    return (over === 'paused' && out === 'running') || JSON.stringify({ over, out });
+});
+
+await check('focus inside pauses it: Tab reaches Undo and the time stops', async () => {
+    await page.focus('#ut-1 button');
+    const r = await countdown('ut-1');
+    const name = await page.evaluate(() => document.activeElement.textContent.trim());
+    await page.evaluate(() => document.activeElement.blur());
+    return (r.state === 'paused' && name === 'Undo') || JSON.stringify({ ...r, name });
+});
+
+await check('a hidden page pauses it (visibilitychange), and a visible one resumes it', async () => {
+    const hidden = await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        return document.getElementById('ut-1').hasAttribute('data-ds-paused');
+    });
+    const paused = (await countdown('ut-1')).state;
+    const shown = await page.evaluate(() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+        return document.getElementById('ut-1').hasAttribute('data-ds-paused');
+    });
+    const running = (await countdown('ut-1')).state;
+    return (hidden && paused === 'paused' && !shown && running === 'running') || JSON.stringify({ hidden, paused, shown, running });
+});
+
+await check('the toast does not take focus when it appears', async () => {
+    const active = await page.evaluate(() => document.activeElement?.closest('[data-ds-toast]') ?? null);
+    return active === null || 'focus is inside a toast';
+});
+
+await check('the shortcut is a hint (checked while the toasts carrying it are up): a key drawn beside the action, read as words', async () => {
+    const r = await page.evaluate(() => {
+        const k = document.querySelector('#ut-box [data-ds-shortcut]');
+        return k ? k.querySelector('[data-ds-kbd-words]')?.textContent : null;
+    });
+    return /Z$/.test(r ?? '') || r;
+});
+
+await check('Undo dispatches `action`, then runs dismiss: the host list drops it, and no timeout follows', async () => {
+    await page.click('#ut-1 button');
+    await settle(100);
+    const r = await page.evaluate(() => ({ gone: !document.getElementById('ut-1'), log: Alpine.$data(document.getElementById('ut-box')).utLog.slice() }));
+    return (r.gone && JSON.stringify(r.log) === JSON.stringify(['timeout plain', 'action 1'])) || JSON.stringify(r);
+});
+
+await check('the countdown ending dispatches `timeout`, then runs dismiss', async () => {
+    await page.evaluate(() => document.querySelector('#ut-2 [data-ds-countdown]').getAnimations()[0].finish());
+    await settle(100);
+    const r = await page.evaluate(() => ({ gone: !document.getElementById('ut-2'), log: Alpine.$data(document.getElementById('ut-box')).utLog.slice(-1) }));
+    return (r.gone && r.log[0] === 'timeout 2') || JSON.stringify(r);
+});
+
+await check('a toast with no time to act on (ut-plain) timed out by itself, on the real clock', async () => {
+    const r = await page.evaluate(() => ({ gone: !document.getElementById('ut-plain') }));
+    const log = await utLog();
+    return (r.gone && log.includes('timeout plain')) || JSON.stringify({ ...r, log });
+});
+
+await check('with no dismiss the toast removes its own element', async () => {
+    await page.click('#ut-self button');
+    await settle(100);
+    const r = await page.evaluate(() => !document.getElementById('ut-self'));
+    const log = await utLog();
+    return (r && log.includes('action self')) || JSON.stringify({ gone: r, log });
+});
+
+await check('pressed while the host is slow to remove it, a countdown that then ends is not a timeout', async () => {
+    await page.click('#ut-slow button');
+    await page.evaluate(() => document.querySelector('#ut-slow [data-ds-countdown]').getAnimations()[0].finish());
+    await settle(100);
+    const log = await utLog();
+    return (log.includes('action slow') && !log.includes('timeout slow')) || JSON.stringify(log);
+});
+
+await check('with reduced motion the bar is not drawn and the time still runs', async () => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const r = await page.evaluate(() => {
+        const bar = document.querySelector('#ut-floor [data-ds-countdown]');
+        return { visibility: getComputedStyle(bar).visibility, name: bar.getAnimations()[0]?.animationName };
+    });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    return (r.visibility === 'hidden' && r.name === 'ds-countdown') || JSON.stringify(r);
+});
+
+// ---------------------------------------------------------------- batch 20: trial banner, upgrade prompt
+
+group('trial banner, upgrade prompt');
+
+await page.evaluate(() => {
+    localStorage.removeItem('behaviour-tb');
+    document.getElementById('b20-box').scrollIntoView({ block: 'start' });
+});
+await settle(100);
+
+await check('the bar is the announcement bar: a region named Trial, warning with two days left', async () => {
+    const r = await page.evaluate(() => {
+        const el = document.getElementById('tb-bar');
+        return { role: el.getAttribute('role'), label: el.getAttribute('aria-label'), state: el.dataset.dsTrial, text: el.textContent.replace(/\s+/g, ' ').trim() };
+    });
+    return (r.role === 'region' && r.label === 'Trial' && r.state === 'days' && r.text.startsWith('Your trial ends in 2 days.')) || JSON.stringify(r);
+});
+
+await check('the ring is hidden from assistive technology: the sentence carries the time', async () => {
+    const r = await page.evaluate(() => document.querySelector('#tb-bar [role=progressbar]').closest('[aria-hidden=true]') !== null);
+    return r || 'the ring is exposed';
+});
+
+await check('the card\'s ✕ shows once the script runs; pressed, it collapses, remembers the key and dispatches dismiss', async () => {
+    const visible = await page.evaluate(() => getComputedStyle(document.querySelector('#tb-card [data-ds-dismiss]')).visibility);
+    await page.click('#tb-card [data-ds-dismiss]');
+    await settle(400);
+    const r = await page.evaluate(() => ({
+        height: document.getElementById('tb-card').getBoundingClientRect().height,
+        stored: localStorage.getItem('behaviour-tb'),
+        events: window.tbDismissed,
+    }));
+    return (visible === 'visible' && r.height === 0 && r.stored === '1' && r.events === 1) || JSON.stringify({ visible, ...r });
+});
+
+await check('the upgrade prompt is a region named by its headline, in the at-the-limit state', async () => {
+    const r = await page.evaluate(() => {
+        const el = document.getElementById('up');
+        return { tag: el.tagName, name: document.getElementById(el.getAttribute('aria-labelledby'))?.textContent, meter: el.querySelector('[role=meter]')?.getAttribute('aria-valuetext') };
+    });
+    return (r.tag === 'SECTION' && r.name === 'You have reached your limit' && r.meter === '10 of 10') || JSON.stringify(r);
+});
+
+await check('its ✕ is a plain handler: it dispatches dismiss and removes the prompt', async () => {
+    await page.click('#up [aria-label=Dismiss]');
+    const r = await page.evaluate(() => ({ gone: !document.getElementById('up'), events: window.upDismissed }));
+    return (r.gone && r.events === 1) || JSON.stringify(r);
+});
+
+// ---------------------------------------------------------------- batch 20: checklist
+
+group('checklist');
+
+await check('counted from its items: 1 of 3 done, the optional one left out; a progressbar named by the title', async () => {
+    const r = await page.evaluate(() => {
+        const el = document.getElementById('cl');
+        const bar = el.querySelector('[role=progressbar]');
+        return { sub: el.querySelector('h2 + p')?.textContent.trim(), name: bar.getAttribute('aria-label'), now: bar.getAttribute('aria-valuenow'), max: bar.getAttribute('aria-valuemax') };
+    });
+    return (r.sub === '1 of 3 done' && r.name === 'Get set up' && r.now === '1' && r.max === '3') || JSON.stringify(r);
+});
+
+await check('the first item not done is open on first paint, and only that one', async () => {
+    const r = await page.evaluate(() => [...document.querySelectorAll('#cl details')].map((d) => d.open));
+    return JSON.stringify(r) === JSON.stringify([false, true, false]) || JSON.stringify(r);
+});
+
+await check('each state is in words before the label', async () => {
+    const r = await page.evaluate(() => [...document.querySelectorAll('#cl li')].map((li) => li.querySelector('.sr-only')?.textContent.trim()));
+    return JSON.stringify(r) === JSON.stringify(['Done:', 'Not done:', 'Not done:', 'Not done:']) || JSON.stringify(r);
+});
+
+await check('the keyboard opens another item and the open one closes (one shared name)', async () => {
+    await page.focus('#cl li:nth-child(3) summary');
+    await page.keyboard.press('Enter');
+    await settle(100);
+    const r = await page.evaluate(() => [...document.querySelectorAll('#cl details')].map((d) => d.open));
+    return JSON.stringify(r) === JSON.stringify([false, false, true]) || JSON.stringify(r);
+});
+
+await check('complete: the Dismiss button puts the list away for good and dispatches dismiss', async () => {
+    await page.evaluate(() => localStorage.removeItem('behaviour-cl'));
+    const text = await page.evaluate(() => document.querySelector('#cl-done').textContent.includes('You are all set.'));
+    await page.click('#cl-done [data-ds-dismiss]');
+    await settle(400);
+    const r = await page.evaluate(() => ({
+        height: document.getElementById('cl-done').getBoundingClientRect().height,
+        stored: localStorage.getItem('behaviour-cl'),
+        events: window.clDismissed,
+    }));
+    return (text && r.height === 0 && r.stored === '1' && r.events === 1) || JSON.stringify({ text, ...r });
+});
+
+// ---------------------------------------------------------------- batch 20: skeleton swap, loader, shimmer
+
+group('skeleton swap, loader, shimmer');
+
+const swapState = () => page.evaluate(() => {
+    const el = document.getElementById('sw');
+    const face = (s) => getComputedStyle(el.querySelector(s)).visibility;
+    return { busy: el.getAttribute('aria-busy'), placeholder: face('[data-ds-skeleton-placeholder]'), content: face('[data-ds-skeleton-content]') };
+});
+
+await check('loading: aria-busy, the placeholder shown and hidden from assistive technology, the content unreachable', async () => {
+    const r = await swapState();
+    const focusable = await page.evaluate(() => {
+        document.getElementById('sw-link').focus();
+        return document.activeElement.id === 'sw-link';
+    });
+    const hidden = await page.evaluate(() => document.querySelector('#sw [data-ds-skeleton-placeholder]').getAttribute('aria-hidden'));
+    return (r.busy === 'true' && r.placeholder === 'visible' && r.content === 'hidden' && !focusable && hidden === 'true') || JSON.stringify({ ...r, focusable, hidden });
+});
+
+await check('both faces share one cell, so the box keeps its height across the swap', async () => {
+    const before = await page.evaluate(() => document.getElementById('sw').getBoundingClientRect().height);
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('b20-ready')));
+    await settle(400);
+    const after = await page.evaluate(() => document.getElementById('sw').getBoundingClientRect().height);
+    return before === after || `${before} → ${after}`;
+});
+
+await check('the event removes aria-busy, and the content fades in and can be reached', async () => {
+    const r = await swapState();
+    const focusable = await page.evaluate(() => {
+        document.getElementById('sw-link').focus();
+        return document.activeElement.id === 'sw-link';
+    });
+    return (r.busy === null && r.placeholder === 'hidden' && r.content === 'visible' && focusable) || JSON.stringify({ ...r, focusable });
+});
+
+await check('aria-busy set again (as wire:loading.attr does) brings the placeholder back', async () => {
+    await page.evaluate(() => document.getElementById('sw').setAttribute('aria-busy', 'true'));
+    await settle(400);
+    const r = await swapState();
+    return (r.placeholder === 'visible' && r.content === 'hidden') || JSON.stringify(r);
+});
+
+await check('the crossfade runs on the dialog-enter token, and at once under reduced motion', async () => {
+    const motion = await page.evaluate(() => getComputedStyle(document.querySelector('#sw [data-ds-skeleton-content]')).transitionDuration);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reduced = await page.evaluate(() => getComputedStyle(document.querySelector('#sw [data-ds-skeleton-content]')).transitionDuration);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    return (motion.split(',')[0].trim() === '0.2s' && reduced === '0s') || JSON.stringify({ motion, reduced });
+});
+
+await check('each loader is a status with its words, and moves with motion allowed', async () => {
+    const r = await page.evaluate(() => ['spinner', 'dots', 'bars', 'pulse', 'morph'].map((v) => {
+        const el = document.getElementById(`ld-${v}`);
+        return [el.getAttribute('role'), el.querySelector('.sr-only').textContent, el.getAnimations({ subtree: true }).length > 0];
+    }));
+    const ok = r.every(([role, , moving]) => role === 'status' && moving) && r[4][1] === 'Rebuilding' && r[0][1] === 'Loading';
+    return ok || JSON.stringify(r);
+});
+
+await check('with reduced motion nothing in a loader moves, and each still form is drawn', async () => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const r = await page.evaluate(() => ({
+        moving: ['spinner', 'dots', 'bars', 'pulse', 'morph'].filter((v) => document.getElementById(`ld-${v}`).getAnimations({ subtree: true }).length),
+        ring: getComputedStyle(document.querySelector('#ld-spinner circle')).display,
+        arc: getComputedStyle(document.querySelector('#ld-spinner path')).display,
+        shapes: getComputedStyle(document.querySelector('#ld-morph [aria-hidden] > span:last-child')).display,
+        dots: [...document.querySelectorAll('#ld-dots [aria-hidden] > span')].map((d) => getComputedStyle(d).opacity),
+    }));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    return (!r.moving.length && r.ring !== 'none' && r.arc === 'none' && r.shapes === 'flex' && r.dots.join() === '0.3,0.6,1') || JSON.stringify(r);
+});
+
+await check('the shimmer sweeps clipped text with motion, and is the muted colour, still, without', async () => {
+    const motion = await page.evaluate(() => {
+        const s = getComputedStyle(document.getElementById('sh'));
+        return { clip: s.backgroundClip || s.webkitBackgroundClip, color: s.color, name: s.animationName };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const still = await page.evaluate(() => {
+        const s = getComputedStyle(document.getElementById('sh'));
+        return { color: s.color, name: s.animationName };
+    });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const transparent = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+    return (motion.clip === 'text' && transparent(motion.color) && motion.name === 'ds-shimmer-text' && still.name === 'none' && !transparent(still.color)) || JSON.stringify({ motion, still });
+});
+
 // ---------------------------------------------------------------- confirm button
 
 const cbAsk = (id) => `[data-ds-confirm]:has(#${id}) [data-ds-confirm-ask]`;
