@@ -3383,6 +3383,45 @@ root.removeEventListener('pointerleave', onPointerLeave);
 }
 return { jsonView };
 })();
+const __ds_behaviours_keep_toggle = (() => {
+function keepToggle(Alpine) {
+Alpine.directive('ds-keep-toggle', (el, _directive, { cleanup }) => {
+if (el.tagName !== 'DETAILS' || typeof MutationObserver !== 'function') return;
+const summary = el.querySelector(':scope > summary');
+let chosen = null;
+let byReader = false;
+let timer = 0;
+const press = () => {
+byReader = true;
+clearTimeout(timer);
+timer = setTimeout(() => (byReader = false));
+};
+const observer = new MutationObserver(() => {
+if (byReader) {
+byReader = false;
+chosen = el.open;
+return;
+}
+if (el.open) {
+if (el.hasAttribute('data-ds-open-required')) chosen = null;
+else if (chosen === false) el.open = false;
+return;
+}
+const focused = document.activeElement;
+const inUse = focused && focused !== document.body && el.contains(focused) && !summary?.contains(focused);
+if (chosen === true || inUse) el.open = true;
+});
+observer.observe(el, { attributes: true, attributeFilter: ['open'] });
+summary?.addEventListener('click', press);
+cleanup(() => {
+observer.disconnect();
+summary?.removeEventListener('click', press);
+clearTimeout(timer);
+});
+});
+}
+return { keepToggle };
+})();
 const __ds_behaviours_kbd_shortcut = (() => {
 const { caps, isMac } = __ds_shared_shortcut;
 function kbdShortcut(Alpine) {
@@ -8326,6 +8365,7 @@ const { hold } = __ds_behaviours_hold;
 const { inlineConfirm } = __ds_behaviours_confirm;
 const { inlineEdit } = __ds_behaviours_inline_edit;
 const { jsonView } = __ds_behaviours_json_view;
+const { keepToggle } = __ds_behaviours_keep_toggle;
 const { kbdShortcut } = __ds_behaviours_kbd_shortcut;
 const { lightbox } = __ds_behaviours_lightbox;
 const { glide } = __ds_behaviours_glide;
@@ -8357,7 +8397,7 @@ const { toggleGroup } = __ds_behaviours_toggle_group;
 const { toolbar } = __ds_behaviours_toolbar;
 const { tree } = __ds_behaviours_tree;
 const { treegrid } = __ds_behaviours_treegrid;
-const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation];
+const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle];
 const REGISTERED = Symbol.for('shipbytes.blade-ui');
 function bladeUi(Alpine) {
 if (!Alpine || Alpine[REGISTERED]) return;
