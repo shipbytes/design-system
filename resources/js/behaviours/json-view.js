@@ -95,7 +95,10 @@ function wire(root) {
         setOpen,
         parentOf,
         childrenOf: (row) => [...(row.parentElement.querySelector(':scope > ul')?.children ?? [])].map(firstRow).filter(Boolean),
-        siblingsOf: (row) => [...nodeOf(row).parentElement.children].map(firstRow).filter(Boolean),
+        // `*` opens the nodes beside this one, as Expand all does: never a
+        // long string's "Show more" or a "Show 40 more".
+        siblingsOf: (row) => [...nodeOf(row).parentElement.children].map(firstRow)
+            .filter((r) => r && !r.parentElement.matches('[data-ds-json-more], [data-ds-json-rest]')),
         label: (row) => row.textContent.trim().toLowerCase(),
         initial: () => null,
         activate: (row) => {
