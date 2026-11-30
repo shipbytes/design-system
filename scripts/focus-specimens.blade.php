@@ -171,6 +171,20 @@
 <section data-focus="agent-plan" class="max-w-md"><x-ds::agent-plan title="Plan" :collapsible="true" :open="false" :steps="[['label' => 'One', 'status' => 'done']]" /></section>
 {{-- The followed box (a scroll stop), the fold's summary, then a collapsed row's. --}}
 <section data-focus="agent-timeline" class="max-w-md"><x-ds::agent-timeline label="Run" :fold="1" :follow="true" maxHeight="200"><x-ds::agent-timeline-item title="One" /><x-ds::agent-timeline-item title="Two" :collapsed="true">Body.</x-ds::agent-timeline-item></x-ds::agent-timeline></section>
+{{-- Batch 24. A chip, then a card. --}}
+<section data-focus="starter-prompts" class="max-w-md"><x-ds::starter-prompts :prompts="['One']" /><x-ds::starter-prompts variant="cards" :prompts="[['label' => 'Two', 'description' => 'More.']]" /></section>
+{{-- The citation, then the card in the list, then the collapsed list's summary. --}}
+<section data-focus="sources" class="max-w-md"><p>Text<x-ds::citation number="1" anchor="f-src" :preview="false" /></p><x-ds::sources anchor="f-src" :sources="[['title' => 'A', 'url' => 'https://example.com/a']]" /><x-ds::sources :collapsed="true" anchor="f-src2" :sources="[['title' => 'B', 'url' => 'https://example.com/b']]" /></section>
+{{-- The toolbar's one stop, then the follow-up's summary, a chip, the comment and Send. --}}
+<section data-focus="response-feedback" class="max-w-md"><x-ds::response-feedback value="down" :reasons="['Wrong']" /></section>
+{{-- The summary of what was handed over. --}}
+<section data-focus="agent-handoff" class="max-w-md"><x-ds::agent-handoff from="A" to="B" summary="Notes." /></section>
+{{-- The info button. --}}
+<section data-focus="generation-stats"><x-ds::generation-stats variant="popover" :outputTokens="10" /></section>
+{{-- Test, Remove, Replace, then the field and its reveal. --}}
+<section data-focus="api-key-field" class="max-w-md"><x-ds::api-key-field provider="A" hint="sk-…a1b2" :test="true" error="Too short." /></section>
+{{-- The pill's link, then a status page link in the list. --}}
+<section data-focus="provider-status" class="max-w-md"><x-ds::provider-status variant="inline" href="#f-status" :providers="[['name' => 'A', 'status' => 'up']]" /><x-ds::provider-status :providers="[['name' => 'A', 'status' => 'up', 'href' => 'https://status.example.com']]" /></section>
 {{-- The walk stops here. A plain button, so it is not checked. --}}
 <p><button id="f-end" type="button">end</button></p>
 </div>

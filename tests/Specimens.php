@@ -1897,6 +1897,93 @@ final class Specimens
                 </x-ds::agent-timeline>
                 BLADE,
 
+            'starter-prompts/all' => <<<'BLADE'
+                <x-ds::starter-prompts for="composer" :prompts="['Summarise this thread', ['label' => 'Draft a reply', 'prompt' => 'Draft a polite reply to the last message', 'icon' => 'pencil-square'], ['label' => 'Open the guide', 'href' => '/guide'], ['label' => '   ']]" />
+                <x-ds::starter-prompts variant="cards" :columns="3" label="Try asking" :hideLabel="true" name="q"
+                    :prompts="[['label' => 'Plan a trip', 'description' => 'Three days, one city', 'icon' => 'map'], (object) ['label' => 'Explain a bill'], ['label' => 'Link', 'href' => '/x', 'description' => 'Goes somewhere']]" />
+                <x-ds::starter-prompts variant="cards" :columns="1" :prompts="['One']" />
+                <x-ds::starter-prompts variant="cards" :columns="4" :prompts="['One']" />
+                <x-ds::starter-prompts variant="nonsense" :columns="'nonsense'" :prompts="[]" />
+                BLADE,
+
+            'sources/all' => <<<'BLADE'
+                <p>Thirty days<x-ds::citation number="1" title="Refund policy" url="https://www.example.com/refunds" favicon="https://example.com/f.ico" snippet="Thirty days from delivery." />, unless opened<x-ds::citation number="2" anchor="m1-source" />.</p>
+                <x-ds::citation number="3" title="No card" :preview="false" href="#elsewhere" nameText="Reference :number (:title)" />
+                <x-ds::sources :max="2" layout="grid" anchor="m1-source"
+                    :sources="[['title' => 'Refund policy', 'url' => 'https://www.example.com/refunds', 'favicon' => 'https://example.com/f.ico', 'snippet' => 'Thirty days.'], ['title' => 'Unsafe', 'url' => 'javascript:alert(1)', 'favicon' => 'javascript:alert(2)'], (object) ['title' => 'Third', 'url' => 'https://c.example.org', 'number' => 7]]" />
+                <x-ds::sources layout="list" :sources="[['url' => 'https://only-a-url.example.com']]" />
+                <x-ds::sources :collapsed="true" :open="true" summaryLabel=":count ref|:count refs"
+                    :sources="[['title' => 'A', 'url' => 'https://a.example.com', 'favicon' => 'https://a.example.com/f.ico'], ['title' => 'B', 'url' => 'https://b.example.com']]" />
+                <x-ds::sources :collapsed="true" :sources="[['title' => 'No icons', 'url' => 'https://n.example.com']]" />
+                <x-ds::sources layout="nonsense" :sources="[]" />
+                <x-ds::source-card number="4" title="Standalone" url="https://example.com/x" snippet="Shown." variant="detailed" target="_self" />
+                <x-ds::source-card title="Bare, no number" url="https://example.com/y" :bare="true" anchor="" />
+                BLADE,
+
+            'response-feedback/all' => <<<'BLADE'
+                <p id="answer-1">An answer.</p>
+                <x-ds::response-feedback copy="#answer-1" :reasons="['wrong' => 'Not correct', 'Too long']" action="/feedback/1" value="down" />
+                <x-ds::response-feedback value="up" :submitted="true" size="md" variant="muted" :showOnHover="true">
+                    <x-ds::toolbar-button label="Regenerate" icon="arrow-path" :iconOnly="true" />
+                </x-ds::response-feedback>
+                <x-ds::response-feedback :comment="false" variant="floating" />
+                <x-ds::response-feedback value="down" :submitted="true" :reasons="['Wrong']" />
+                <x-ds::response-feedback value="nonsense" size="nonsense" variant="nonsense" />
+                <x-ds::toolbar label="Ghost tray" variant="ghost" orientation="vertical"><x-ds::toolbar-button label="One" /></x-ds::toolbar>
+                BLADE,
+
+            'agent-handoff/all' => <<<'BLADE'
+                <x-ds::agent-handoff :from="['name' => 'Research agent', 'initials' => 'RA']" :to="['name' => 'Maya Patel', 'kind' => 'human', 'src' => 'https://example.com/m.png']"
+                    reason="A refund over the limit needs a person" summary="Order 1042, delivered 6 November." time="2026-12-01T10:00:00Z" timeFormat="relative" status="waiting">
+                    <x-slot:actions><x-ds::button size="sm">Take over</x-ds::button></x-slot:actions>
+                </x-ds::agent-handoff>
+                <x-ds::agent-handoff from="Research agent" to="Writer" time="10:02" datetime="2026-12-01T10:02:00Z" status="done" :statusText="['done' => 'Accepted']">
+                    <x-slot:summary><p>Notes, as markup.</p></x-slot:summary>
+                </x-ds::agent-handoff>
+                <x-ds::agent-handoff variant="divider" from="Research agent" to="Writer" time="10:02" reason="Research finished" status="running" text=":from passed the draft to :to">
+                    <x-slot:actions><x-ds::button size="sm" variant="secondary">View</x-ds::button></x-slot:actions>
+                </x-ds::agent-handoff>
+                <x-ds::agent-handoff variant="nonsense" :from="(object) ['name' => 'Bot']" />
+                BLADE,
+
+            'generation-stats/all' => <<<'BLADE'
+                <x-ds::generation-stats model="claude-sonnet" :inputTokens="1234" :outputTokens="356" :cachedTokens="1000" :duration="2400" cost="0.0042" finishReason="end_turn" :items="['Region' => 'eu', 'Empty' => '']" />
+                <x-ds::generation-stats variant="popover" placement="bottom-end" model="claude-sonnet" :inputTokens="123456" :outputTokens="356" :duration="850" :compact="true" finishReason="max_tokens" />
+                <x-ds::generation-stats variant="table" :outputTokens="12000" :duration="64000" :tokensPerSecond="5.5" cost="1.5" currency="EUR" locale="de" finishReason="content_filter" finishText="Ended: :reason" />
+                <x-ds::generation-stats variant="nonsense" :inputTokens="'nonsense'" :duration="-1" />
+                BLADE,
+
+            'api-key-field/all' => <<<'BLADE'
+                <x-ds::api-key-field provider="OpenAI" prefix="sk-" help="Find it under API keys in your dashboard." :test="true" status="invalid" message="Rejected: the key was revoked" />
+                <x-ds::api-key-field provider="Anthropic" hint="sk-ant-…a1b2" status="valid" :test="true" action="/settings/keys" logo="https://example.com/logo.png" />
+                <x-ds::api-key-field hint="key-…9f" status="checking" error="That key is too short." name="mistral_key" intent="intent[mistral]" :disabled="true">
+                    <x-slot:logo><svg viewBox="0 0 20 20"><rect width="20" height="20" /></svg></x-slot:logo>
+                    <x-slot:test><button type="button">Verify</button></x-slot:test>
+                </x-ds::api-key-field>
+                <x-ds::api-key-field label="Token" status="set" wire:model="token" />
+                <x-ds::api-key-field action="/keys" status="nonsense" />
+                <x-ds::provider-keys action="/settings/keys" description="Stored encrypted; shown masked."
+                    :providers="[['id' => 'openai', 'provider' => 'OpenAI', 'hint' => 'sk-…a1b2', 'status' => 'valid', 'test' => true], (object) ['id' => 'anthropic', 'provider' => 'Anthropic', 'prefix' => 'sk-ant-']]" />
+                <x-ds::provider-keys title="Keys" :providers="[['provider' => 'Local model']]" />
+                BLADE,
+
+            'provider-status/all' => <<<'BLADE'
+                <x-ds::provider-status :providers="[
+                    ['name' => 'OpenAI', 'status' => 'up', 'latency' => 412, 'checkedAt' => '2026-12-01T10:00:00Z', 'href' => 'https://status.example.com', 'logo' => 'https://example.com/l.png', 'uptime' => ['up', 'up', 'partial_outage', 'down', true, false, 'nonsense']],
+                    (object) ['name' => 'Anthropic', 'status' => 'degraded', 'message' => 'Elevated errors'],
+                ]">
+                    <x-ds::provider-status-item name="Local" status="maintenance" href="javascript:alert(1)" :statusText="['maintenance' => 'Upgrading']">
+                        <x-slot:logo><svg viewBox="0 0 20 20"><rect width="20" height="20" /></svg></x-slot:logo>
+                    </x-ds::provider-status-item>
+                </x-ds::provider-status>
+                <x-ds::provider-status variant="grid" :providers="[['name' => 'A', 'status' => 'down'], ['name' => 'B', 'status' => 'unknown']]" />
+                <x-ds::provider-status variant="inline" href="/status" :providers="[['name' => 'A', 'status' => 'ok']]" />
+                <x-ds::provider-status variant="inline" :providers="[['name' => 'A', 'status' => 'major_outage'], ['name' => 'B', 'status' => 'degraded'], ['name' => 'C', 'status' => 'degraded']]" :summaryText="['overall.down' => 'Something is down']" />
+                <x-ds::provider-status variant="inline" href="https://status.example.com"><x-ds::provider-status-item name="Slotted" status="maintenance" /></x-ds::provider-status>
+                <x-ds::provider-status variant="inline" />
+                <x-ds::provider-status variant="nonsense" />
+                BLADE,
+
             // Not a visual component, but it renders inside a host's layout and
             // so inside a Livewire render too; this puts it through the markers
             // test with everything else.

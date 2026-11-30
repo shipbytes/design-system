@@ -2552,6 +2552,157 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Chat building blocks --}}
+<section class="ds-spec" id="starter-prompts">
+    <header class="ds-spec-head">
+        <h2>Starter prompts</h2>
+        <p>Suggestions on an empty chat. Links or submit buttons with no script; with it, <code>for</code> fills the message box and every press dispatches a cancelable <code>select</code>.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Chips <span>&middot; with icons, one a link</span></div>
+        <div class="px-4 pb-4">
+            <x-ds::starter-prompts :prompts="['Summarise this thread', ['label' => 'Draft a reply', 'icon' => 'pencil-square'], ['label' => 'What changed this week?', 'icon' => 'calendar'], ['label' => 'Open the guide', 'href' => '#starter-prompts', 'icon' => 'book-open']]" />
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Cards <span>&middot; two columns from the container's @sm</span></div>
+        <div class="max-w-2xl px-4 pb-4">
+            <x-ds::starter-prompts variant="cards" :hideLabel="true" :prompts="[['label' => 'Where is my order?', 'description' => 'Tracking for the most recent one', 'icon' => 'truck'], ['label' => 'Start a return', 'description' => 'For anything in the last 30 days', 'icon' => 'arrow-uturn-left'], ['label' => 'Change my address', 'description' => 'Before it ships', 'icon' => 'map-pin'], ['label' => 'Talk to a person', 'description' => 'Hands you to the team', 'icon' => 'user']]" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="sources">
+    <header class="ds-spec-head">
+        <h2>Sources and citations</h2>
+        <p>Where an answer came from. A citation is a link to its card; with the script, resting on it shows the source in a hover card. Only http(s) becomes a link.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">An answer <span>&middot; citations, then a row that scrolls sideways</span></div>
+        <div class="flex max-w-2xl flex-col gap-3 px-4 pb-4">
+            <p class="text-body text-fg-body">Orders can be refunded for 30 days after delivery<x-ds::citation number="1" anchor="g-source" title="Refund policy" url="https://help.example.com/refunds" snippet="Items can be returned within 30 days of delivery." />, or 14 for opened electronics<x-ds::citation number="2" anchor="g-source" title="Opened electronics" url="https://help.example.com/electronics" />.</p>
+            <x-ds::sources anchor="g-source" :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds', 'snippet' => 'Items can be returned within 30 days of delivery.'], ['title' => 'Opened electronics', 'url' => 'https://help.example.com/electronics'], ['title' => 'Shipping times', 'url' => 'https://www.example.org/shipping'], ['title' => 'Contact us', 'url' => 'https://example.net/contact']]" />
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Collapsed, a grid with +N more, a list</div>
+        <div class="flex max-w-2xl flex-col gap-4 px-4 pb-4">
+            <x-ds::sources :collapsed="true" anchor="g2-source" :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds'], ['title' => 'Shipping times', 'url' => 'https://www.example.org/shipping'], ['title' => 'Contact us', 'url' => 'https://example.net/contact']]" />
+            <x-ds::sources layout="grid" :max="2" anchor="g3-source" :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds'], ['title' => 'Shipping times', 'url' => 'https://www.example.org/shipping'], ['title' => 'Contact us', 'url' => 'https://example.net/contact']]" />
+            <div class="flex flex-wrap gap-2"><x-ds::source-card number="5" anchor="g5-source" title="A card on its own" url="https://example.com/standalone" /><x-ds::source-card number="6" anchor="g5-source" variant="detailed" title="Detailed" url="https://example.com/detailed" snippet="Shows the quote under the title." /></div>
+            <x-ds::sources layout="list" anchor="g4-source" :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds', 'snippet' => 'Items can be returned within 30 days of delivery, in their original packaging.'], ['title' => 'Not a web link', 'url' => 'file:///etc/passwd']]" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="response-feedback">
+    <header class="ds-spec-head">
+        <h2>Response feedback</h2>
+        <p>Toggle thumbs that clear on a second press, copy, and the host's own buttons. A thumbs down opens reasons and a comment in the page; with an <code>action</code> it is an ordinary form.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Ghost, nothing pressed <span>&middot; with a regenerate button in the slot</span></div>
+        <div class="px-4 pb-4">
+            <p id="g-answer" class="text-body text-fg-body">Yes, order 1042 can still be returned until 6 December.</p>
+            <x-ds::response-feedback copy="g-answer"><x-ds::toolbar-button label="Regenerate" icon="arrow-path" :iconOnly="true" :tooltip="true" /></x-ds::response-feedback>
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">A thumbs down, asking <span>&middot; then a thumbs up, thanked</span></div>
+        <div class="flex max-w-md flex-col gap-4 px-4 pb-4">
+            <x-ds::response-feedback value="down" :reasons="['wrong' => 'Not correct', 'unhelpful' => 'Not helpful', 'Too long']" />
+            <x-ds::response-feedback value="up" :submitted="true" variant="muted" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="agent-handoff">
+    <header class="ds-spec-head">
+        <h2>Agent handoff</h2>
+        <p>Work passing from one agent, or person, to another. The sentence carries it; agents are square, people round.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">A row <span>&middot; to a person, waiting, with an action</span></div>
+        <div class="max-w-xl px-4 pb-4">
+            <x-ds::agent-handoff :from="['name' => 'Billing agent']" :to="['name' => 'Maya Patel', 'kind' => 'human']" reason="A refund over £500 needs a person" summary="Order 1042, delivered 6 November. The customer asked for a full refund." time="10:02" datetime="2026-12-01T10:02:00Z" status="waiting">
+                <x-slot:actions><x-ds::button size="sm">Take over</x-ds::button></x-slot:actions>
+            </x-ds::agent-handoff>
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">A divider</div>
+        <div class="max-w-xl px-4 pb-4">
+            <x-ds::agent-handoff variant="divider" from="Support agent" to="Billing agent" time="10:01" datetime="2026-12-01T10:01:00Z" status="done" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="generation-stats">
+    <header class="ds-spec-head">
+        <h2>Generation stats</h2>
+        <p>The small print under an answer, formatted in PHP. An unusual stop is a warning badge; the popover is a native details.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Inline, a popover, a table</div>
+        <div class="flex max-w-xl flex-col gap-4 px-4 pb-4">
+            <x-ds::generation-stats model="claude-sonnet" :inputTokens="1234" :outputTokens="356" :duration="2400" cost="0.0042" />
+            <div class="flex items-center gap-2 text-meta text-fg-muted">Stopped early <x-ds::generation-stats variant="popover" placement="bottom-start" model="claude-sonnet" :inputTokens="123456" :outputTokens="4096" :cachedTokens="100000" :duration="31000" cost="0.41" finishReason="max_tokens" /></div>
+            <x-ds::generation-stats variant="table" :compact="true" model="claude-haiku" :inputTokens="1234" :outputTokens="356" :duration="850" cost="0.0009" finishReason="end_turn" :items="['Region' => 'eu-west']" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="api-key-field">
+    <header class="ds-spec-head">
+        <h2>API key field</h2>
+        <p>The page never holds a key: a <code>value</code> is refused, a saved key shows as the server's masked hint, and Enter in the field saves rather than pressing Remove.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Empty, and rejected</div>
+        <div class="flex max-w-md flex-col gap-5 px-4 pb-4">
+            <x-ds::api-key-field provider="OpenAI" prefix="sk-" help="Create one under API keys in your dashboard." :test="true" />
+            <x-ds::api-key-field provider="Mistral" status="invalid" message="Rejected: the key was revoked" :test="true" />
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Provider keys <span>&middot; saved and working, saved, none</span></div>
+        <div class="max-w-xl px-4 pb-4">
+            <x-ds::provider-keys action="#api-key-field" description="Stored encrypted. Only the last four characters are ever shown." :providers="[['id' => 'openai', 'provider' => 'OpenAI', 'hint' => 'sk-…a1b2', 'status' => 'valid', 'test' => true], ['id' => 'anthropic', 'provider' => 'Anthropic', 'hint' => 'sk-ant-…9f3c'], ['id' => 'mistral', 'provider' => 'Mistral']]" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="provider-status">
+    <header class="ds-spec-head">
+        <h2>Provider status</h2>
+        <p>Whether each provider is up: a word beside every mark, recent checks as blocks named by their tally, and a pill whose live region speaks only when the overall state changes.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Pills</div>
+        <div class="flex flex-wrap gap-3 px-4 pb-4">
+            <x-ds::provider-status variant="inline" :providers="[['name' => 'A', 'status' => 'operational']]" />
+            <x-ds::provider-status variant="inline" href="#provider-status" :providers="[['name' => 'A', 'status' => 'degraded'], ['name' => 'B', 'status' => 'down'], ['name' => 'C', 'status' => 'operational']]" />
+            <x-ds::provider-status variant="inline" :providers="[['name' => 'A', 'status' => 'maintenance']]" />
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">A list, and a grid</div>
+        <div class="flex flex-col gap-4 px-4 pb-4">
+            <x-ds::provider-status class="max-w-xl" :providers="[['name' => 'OpenAI', 'status' => 'operational', 'latency' => 412, 'uptime' => ['up', 'up', 'up', 'up', 'degraded', 'up', 'up', 'up']], ['name' => 'Anthropic', 'status' => 'degraded', 'message' => 'Elevated errors on long requests', 'latency' => 1830, 'uptime' => ['up', 'up', 'up', 'degraded', 'degraded', 'down', 'degraded', 'degraded']], ['name' => 'Local model', 'status' => 'unknown']]" />
+            <x-ds::provider-status variant="grid" :providers="[['name' => 'OpenAI', 'status' => 'operational', 'latency' => 412], ['name' => 'Anthropic', 'status' => 'down', 'message' => 'Not answering']]">
+                <x-ds::provider-status-item name="Mistral" status="maintenance" message="Until 14:00 UTC" />
+            </x-ds::provider-status>
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Stepper --}}
 <section class="ds-spec" id="stepper">
     <header class="ds-spec-head">

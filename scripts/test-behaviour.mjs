@@ -8745,6 +8745,140 @@ group('batch 23: agent activity (native details and CSS; x-ds-keep-toggle on top
     });
 }
 
+group('batch 24: chat building blocks (x-ds-prompt, dsFeedback; the rest native)');
+{
+    await page.evaluate(() => document.getElementById('b24').scrollIntoView({ block: 'start' }));
+    await check('a starter prompt fills the field named by for: the text, a native input event, focus, the caret at the end, and select', async () => {
+        await page.click('#b24-sp button:has-text("Draft")');
+        await settle(50);
+        const s = await page.evaluate(() => {
+            const f = document.getElementById('b24-box');
+            return { value: f.value, input: window.b24Input, focus: document.activeElement === f, caret: f.selectionStart === f.value.length && f.selectionEnd === f.value.length, selected: window.b24Selected };
+        });
+        return (s.value === 'Draft a reply' && s.input === 'Event:Draft a reply' && s.focus && s.caret && s.selected === 'Draft a reply') || JSON.stringify(s);
+    });
+    await check('a suggestion in a form posts prompt=…; one whose select is cancelled posts nothing', async () => {
+        await page.click('#b24-spp button');
+        await settle(50);
+        const posted = await page.evaluate(() => window.b24SpPosted);
+        await page.evaluate(() => { window.b24SpPosted = null; });
+        await page.click('#b24-spx button');
+        await settle(50);
+        const after = await page.evaluate(() => [window.b24SpPosted, window.b24Cancelled]);
+        return (JSON.stringify(posted) === '["prompt=Posted"]' && after[0] === null && after[1] === 'Cancelled') || JSON.stringify({ posted, after });
+    });
+
+    const fb = (sel) => page.evaluate((q) => {
+        const r = document.querySelector(q);
+        const b = (w) => r.querySelector(`[data-ds-feedback-choice="${w}"]`);
+        const more = r.querySelector('[data-ds-feedback-more]');
+        return {
+            up: b('up').getAttribute('aria-pressed'), down: b('down').getAttribute('aria-pressed'), upValue: b('up').value,
+            more: more ? more.open && more.checkVisibility() : null,
+            thanks: r.querySelector('[data-ds-feedback-thanks]').textContent.trim(),
+        };
+    }, sel);
+    await check('a thumb is a toggle: pressed and thanked, and pressed again it clears; feedback carries each value', async () => {
+        await page.click('#b24-rf [data-ds-feedback-choice="up"]');
+        await settle(50);
+        const a = await fb('#b24-rf');
+        await page.click('#b24-rf [data-ds-feedback-choice="up"]');
+        await settle(50);
+        const b = await fb('#b24-rf');
+        const values = await page.evaluate(() => window.b24Feedback.map((d) => d.value).join(','));
+        return (a.up === 'true' && a.upValue === '' && a.thanks === 'Thanks for the feedback' && b.up === 'false' && b.upValue === 'up' && b.thanks === '' && values === 'up,') || JSON.stringify({ a, b, values });
+    });
+    await check('a thumbs down opens the follow-up and leaves focus on the button; Send carries the reasons and the comment, then thanks', async () => {
+        await page.click('#b24-rf [data-ds-feedback-choice="down"]');
+        await settle(50);
+        const a = await fb('#b24-rf');
+        const focus = await page.evaluate(() => document.activeElement?.dataset?.dsFeedbackChoice);
+        await page.click('#b24-rf [data-ds-feedback-more] :text("Not correct")');
+        await page.fill('#b24-rf textarea', 'Wrong date');
+        await page.click('#b24-rf [data-ds-feedback-send]');
+        await settle(50);
+        const b = await fb('#b24-rf');
+        const last = await page.evaluate(() => JSON.stringify(window.b24Feedback.at(-1)));
+        return (a.down === 'true' && a.more === true && focus === 'down' && b.down === 'true' && b.more === false && b.thanks === 'Thanks for the feedback'
+            && last === '{"value":"down","reasons":["wrong"],"comment":"Wrong date"}') || JSON.stringify({ a, focus, b, last });
+    });
+    await check('with an action the press posts the form; a cancelled feedback posts nothing and is drawn here instead', async () => {
+        await page.click('#b24-rfa [data-ds-feedback-choice="down"]');
+        await settle(50);
+        const posted = await page.evaluate(() => window.b24FbPosted);
+        await page.click('#b24-rfc [data-ds-feedback-choice="up"]');
+        await settle(50);
+        const c = await fb('#b24-rfc');
+        const s = await page.evaluate(() => [window.b24FbCancelled, window.b24FbCancelledPosted ?? false]);
+        return (JSON.stringify(posted) === '["feedback=down"]' && s[0] === 'up' && s[1] === false && c.up === 'true') || JSON.stringify({ posted, s, c });
+    });
+
+    await check('a citation is a link to its card, and keyboard focus on it shows the source, which Escape closes', async () => {
+        const card = () => page.evaluate(() => document.querySelector('#b24 [data-ds-citation] [data-ds-hover-card-panel]').checkVisibility());
+        await page.focus('#b24-before-cite');
+        await page.keyboard.press('Tab');
+        const s = await page.evaluate(() => ({ href: document.activeElement.getAttribute('href'), name: document.activeElement.getAttribute('aria-label') }));
+        await settle(750);
+        const open = await card();
+        const link = await page.evaluate(() => document.querySelector('#b24 [data-ds-citation] [data-ds-hover-card-panel] a')?.href);
+        await page.keyboard.press('Escape');
+        await settle(250);
+        const shut = !(await card());
+        return (s.href === '#b24-src-1' && s.name === 'Source 1: Refund policy' && open && link === 'https://example.com/refunds' && shut) || JSON.stringify({ s, open, link, shut });
+    });
+
+    await check('the stats popover: a native details that Escape closes onto its button, and a press outside closes', async () => {
+        const open = () => page.evaluate(() => document.querySelector('#b24-gs details').open);
+        await page.click('#b24-gs summary');
+        await settle(100);
+        const opened = (await open()) && (await page.evaluate(() => document.querySelector('#b24-gs details > div').checkVisibility()));
+        await page.keyboard.press('Escape');
+        await settle(100);
+        const escaped = !(await open()) && (await page.evaluate(() => document.activeElement === document.querySelector('#b24-gs summary')));
+        await page.click('#b24-gs summary');
+        await settle(100);
+        await page.click('#b24-before-stats');
+        await settle(100);
+        const outside = !(await open());
+        return (opened && escaped && outside) || JSON.stringify({ opened, escaped, outside });
+    });
+
+    await check('Enter in the key field saves (the hidden default button), never Remove; Test posts intent=test', async () => {
+        await page.fill('#b24-key', 'sk-new');
+        await page.press('#b24-key', 'Enter');
+        await settle(50);
+        const enter = await page.evaluate(() => window.b24KeySent);
+        await page.click('#b24-kf button[name="intent"][value="test"]');
+        await settle(50);
+        const test = await page.evaluate(() => window.b24KeySent);
+        return (enter?.includes('intent=save') && enter.includes('api_key=sk-new') && !enter.includes('intent=remove') && test?.includes('intent=test')) || JSON.stringify({ enter, test });
+    });
+    await check('reveal is a toggle named "Show key" that shows what is typed', async () => {
+        await page.click('#b24-kf button[aria-controls="b24-key"]');
+        await settle(50);
+        const s = await page.evaluate(() => {
+            const b = document.querySelector('#b24-kf button[aria-controls="b24-key"]');
+            return { type: document.getElementById('b24-key').type, name: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') };
+        });
+        await page.click('#b24-kf button[aria-controls="b24-key"]');
+        return (s.type === 'text' && s.name === 'Show key' && s.pressed === 'true') || JSON.stringify(s);
+    });
+    await check('a listener on the tag hears test; cancelling it posts nothing', async () => {
+        await page.click('#b24-kt button[value="test"]');
+        await settle(50);
+        const s = await page.evaluate(() => [window.b24Tested, window.b24TestPosted ?? false]);
+        return (s[0] === 1 && s[1] === false) || JSON.stringify(s);
+    });
+
+    await check('the provider pill: one polite status saying the overall state, not the counts', async () => {
+        const s = await page.evaluate(() => {
+            const live = [...document.querySelectorAll('#b24-ps [aria-live]')];
+            return { n: live.length, polite: live[0]?.getAttribute('aria-live'), said: live[0]?.textContent.trim(), shown: document.getElementById('b24-ps').innerText.includes('1 degraded') };
+        });
+        return (s.n === 1 && s.polite === 'polite' && s.said === 'Degraded performance' && s.shown) || JSON.stringify(s);
+    });
+}
+
 // ---------------------------------------------------------------- focus indicators
 
 /*
@@ -9026,6 +9160,7 @@ const b19Markup = specimens.match(/<div id="b19"[\s\S]*?<!-- \/b19 -->/)?.[0];
 const b19sMarkup = specimens.match(/<div class="mt-6 max-w-\[480px\]" id="b19s"[\s\S]*?<!-- \/b19s -->/)?.[0];
 const b22Markup = specimens.match(/<div id="b22"[\s\S]*?<!-- \/b22 -->/)?.[0];
 const b23Markup = specimens.match(/<div id="b23"[\s\S]*?<!-- \/b23 -->/)?.[0];
+const b24Markup = specimens.match(/<div id="b24"[\s\S]*?<!-- \/b24 -->/)?.[0];
 const clipMarkup = specimens.match(/<div class="mt-6" id="clip"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
 
 const hostPages = {
@@ -9181,6 +9316,16 @@ ${include}
 <style>${css}</style>
 <script defer src="alpine.js"></script>
 </head><body>${b23Markup}</body></html>`,
+
+    // Batch 24 with no script at all, then with Alpine and no include.
+    'b24-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+</head><body>${b24Markup}</body></html>`,
+
+    'b24-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b24Markup}</body></html>`,
 
     'b23-morph.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
@@ -9375,7 +9520,7 @@ group('host setup (b): Alpine bundled by the host, Alpine.plugin(bladeUi)');
     await check('the plugin works', () => copiesOn(tab));
     await check('plugin twice plus the include: each name registered exactly once', async () => {
         const names = await tab.evaluate(() => window.dsRegistered);
-        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation'];
+        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback'];
         return JSON.stringify(names) === JSON.stringify(expected) || `registered ${JSON.stringify(names)}`;
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
@@ -11225,6 +11370,50 @@ for (const host of ['b23-nojs.html', 'b23-missing.html']) {
         return (s.call && s.rows === '1111' && s.row && s.compact === 1 && s.waiting) || JSON.stringify(s);
     });
     await check(`${host}: nothing in the console`, async () => !errors.length || errors.join(' | '));
+    await tab.close();
+}
+
+group('batch 24 with no script at all, then with Alpine and no include: forms post, links link, disclosures open');
+for (const host of ['b24-nojs.html', 'b24-missing.html']) {
+    const { tab, errors } = await openHost(host);
+    await check(`${host}: a suggestion posts its prompt, and one with for leaves the field alone`, async () => {
+        await tab.click('#b24-spp button');
+        await tab.click('#b24-sp button:has-text("Draft")');
+        await tab.waitForTimeout(50);
+        const s = await tab.evaluate(() => [window.b24SpPosted, document.getElementById('b24-box').value]);
+        return (JSON.stringify(s[0]) === '["prompt=Posted"]' && s[1] === 'Old text') || JSON.stringify(s);
+    });
+    await check(`${host}: feedback with an action posts the thumb; the citation is a link with no card; the stats open natively`, async () => {
+        await tab.click('#b24-rfa [data-ds-feedback-choice="up"]');
+        await tab.click('#b24-gs summary');
+        await tab.waitForTimeout(50);
+        const s = await tab.evaluate(() => ({
+            posted: window.b24FbPosted,
+            href: document.querySelector('#b24 [data-ds-citation] a[aria-label]').getAttribute('href'),
+            card: document.querySelector('#b24 [data-ds-citation] [data-ds-hover-card-panel]').checkVisibility(),
+            stats: document.querySelector('#b24-gs details').open && document.querySelector('#b24-gs details > div').checkVisibility(),
+        }));
+        return (JSON.stringify(s.posted) === '["feedback=up"]' && s.href === '#b24-src-1' && !s.card && s.stats) || JSON.stringify(s);
+    });
+    await check(`${host}: Enter in the key field still saves, never Remove`, async () => {
+        await tab.fill('#b24-key', 'sk-new');
+        await tab.press('#b24-key', 'Enter');
+        await tab.waitForTimeout(50);
+        const sent = await tab.evaluate(() => window.b24KeySent);
+        return (sent?.includes('intent=save') && sent.includes('api_key=sk-new')) || JSON.stringify(sent);
+    });
+    if (host === 'b24-nojs.html') {
+        await check(`${host}: nothing in the console`, async () => !errors.length || errors.join(' | '));
+    } else {
+        // Each behaviour's own error names the fix (response-feedback's
+        // toolbar and copy button each say theirs too); the hover card's
+        // inner bindings then fail on the state it never got, Alpine's echo.
+        await check(`${host}: the console names the missing include for each behaviour, and says nothing else`, async () => {
+            const named = ['dsFeedback', 'dsToolbar', 'dsClipboard', 'dsHoverCard', 'dsPassword', 'dsConfirm'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
+            const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|Alpine Expression Error: dsOpen is not defined|^dsOpen is not defined$|^JSHandle@node$/.test(e.trim()));
+            return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ')}`;
+        });
+    }
     await tab.close();
 }
 

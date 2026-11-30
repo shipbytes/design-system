@@ -1573,6 +1573,46 @@
     </div>
     <!-- /b23 -->
 
+    {{-- ── batch 24: chat building blocks. Every form here records what it
+         would post instead of leaving the page. Every id here starts b24-. --}}
+    <div id="b24" class="mt-6 flex w-[640px] flex-col gap-6">
+        <textarea id="b24-box" class="border" oninput="window.b24Input = event.constructor.name + ':' + event.target.value">Old text</textarea>
+        <x-ds::starter-prompts id="b24-sp" for="b24-box" :prompts="['Summarise this', ['label' => 'Draft', 'prompt' => 'Draft a reply']]"
+            x-on:select="window.b24Selected = $event.detail?.prompt" />
+        <form id="b24-spf" onsubmit="event.preventDefault(); window.b24SpPosted = [...new FormData(event.target, event.submitter)].map(([k, v]) => k + '=' + v)">
+            <x-ds::starter-prompts id="b24-spp" label="Posted prompts" :prompts="['Posted']" />
+            <x-ds::starter-prompts id="b24-spx" label="Cancelled prompts" :prompts="['Cancelled']" x-on:select.prevent="window.b24Cancelled = $event.detail.prompt" />
+        </form>
+
+        <p id="b24-answer">The answer, to copy.</p>
+        <x-ds::response-feedback id="b24-rf" copy="b24-answer" :reasons="['wrong' => 'Not correct', 'Too long']"
+            x-on:feedback="(window.b24Feedback ??= []).push($event.detail)" />
+        <x-ds::response-feedback id="b24-rfa" action="#b24-sent" :comment="false"
+            onsubmit="event.preventDefault(); (window.b24FbPosted ??= []).push([...new FormData(event.target, event.submitter)].filter(([k]) => k !== '_token').map(([k, v]) => k + '=' + v).join('&'))" />
+        <x-ds::response-feedback id="b24-rfc" action="#b24-sent" :comment="false"
+            onsubmit="event.preventDefault(); window.b24FbCancelledPosted = true"
+            x-on:feedback.prevent="window.b24FbCancelled = $event.detail.value" />
+
+        <button type="button" id="b24-before-cite">Before the citation</button>
+        <p>Thirty days<x-ds::citation number="1" anchor="b24-src" title="Refund policy" url="https://example.com/refunds" snippet="Thirty days from delivery." />.</p>
+        <x-ds::sources anchor="b24-src" :sources="[['title' => 'Refund policy', 'url' => 'https://example.com/refunds']]" />
+
+        <div class="pt-48">
+            <button type="button" id="b24-before-stats">Before the stats</button>
+            <x-ds::generation-stats id="b24-gs" variant="popover" model="m" :inputTokens="1234" :outputTokens="356" :duration="2400" cost="0.0042" />
+        </div>
+
+        <form id="b24-kf" onsubmit="event.preventDefault(); window.b24KeySent = [...new FormData(event.target, event.submitter)].map(([k, v]) => k + '=' + v)">
+            <x-ds::api-key-field id="b24-key" provider="OpenAI" hint="sk-…a1b2" status="invalid" error="That key is too short." :test="true" />
+        </form>
+        <form id="b24-kt" onsubmit="event.preventDefault(); window.b24TestPosted = true">
+            <x-ds::api-key-field id="b24-key2" provider="Anthropic" :test="true" x-on:test.prevent="window.b24Tested = (window.b24Tested ?? 0) + 1" />
+        </form>
+
+        <x-ds::provider-status id="b24-ps" variant="inline" :providers="[['name' => 'A', 'status' => 'degraded'], ['name' => 'B', 'status' => 'up']]" />
+    </div>
+    <!-- /b24 -->
+
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}
     <div class="mt-6" x-data="{ mnModal: false }">
