@@ -2559,4 +2559,136 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── batch 23: agent activity --}}
+{{-- Running (open, capped, following) above two finished ones. --}}
+<div data-shot="reasoning" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-5">
+                <x-ds::reasoning status="running" :maxHeight="4">
+                    <p>The question is whether an order from 3 November can still be refunded.</p>
+                    <p>The handbook gives 30 days from delivery, not from the order. The order was delivered on 6 November, so the window closes on 6 December.</p>
+                    <p>Checking whether the item was opened, which the policy treats differently…</p>
+                </x-ds::reasoning>
+                <x-ds::reasoning :duration="12">Hidden until opened.</x-ds::reasoning>
+                <x-ds::reasoning :duration="64" :open="true">
+                    <p>Two policies apply: the general one, and the one for opened electronics, which shortens the window to 14 days.</p>
+                </x-ds::reasoning>
+                <p class="text-body text-fg">Yes: the order can be refunded until 6 December.</p>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="agent-status" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col items-start gap-3">
+                <x-ds::agent-status label="Searching the workspace" detail="refund policy" :elapsed="14" :steps="[3, 7]" cancelHref="#" />
+                <x-ds::agent-status status="waiting" variant="row" label="Waiting for your approval" detail="Send a refund confirmation to maya@example.com" :elapsed="83" />
+                <x-ds::agent-status status="failed" variant="row" label="Could not reach the order system" detail="Timed out after 30 seconds" />
+                <div class="flex flex-wrap items-center gap-3">
+                    <x-ds::agent-status status="done" label="Answered" :elapsed="41" />
+                    <x-ds::agent-status status="cancelled" label="Stopped" />
+                </div>
+                <p class="text-body text-fg-muted">Inline: <x-ds::agent-status variant="inline" label="Drafting a reply" :elapsed="6" /></p>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="tool-call" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-2">
+                <x-ds::tool-call name="search_docs" icon="magnifying-glass" summary="3 results for “refund window”" :duration="1.24" :open="true" :copy="false"
+                    :arguments="['query' => 'refund window', 'limit' => 3]"
+                    :result="['hits' => [['title' => 'Refunds', 'section' => 4], ['title' => 'Opened items', 'section' => 7]], 'total' => 3]" />
+                <x-ds::tool-call name="read_order" summary="Order 1042" status="running" />
+                <x-ds::tool-call name="fetch_tracking" status="failed" :duration="30" :copy="false" error="The carrier did not answer within 30 seconds." :open="true" />
+                <x-ds::tool-call name="send_email" status="waiting" summary="to maya@example.com" :copy="false" :arguments="['to' => 'maya@example.com', 'subject' => 'Your refund']">
+                    <x-slot:actions>
+                        <x-ds::button size="sm">Approve</x-ds::button>
+                        <x-ds::button size="sm" variant="secondary">Deny</x-ds::button>
+                    </x-slot:actions>
+                </x-ds::tool-call>
+                <x-ds::tool-call-group>
+                    <x-ds::tool-call name="list_files" />
+                    <x-ds::tool-call name="read_file" />
+                    <x-ds::tool-call name="read_file" />
+                    <x-ds::tool-call name="grep" />
+                </x-ds::tool-call-group>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="agent-plan" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col items-stretch gap-3">
+                <x-ds::agent-plan title="Answer the refund question">
+                    <x-ds::agent-plan-step label="Read the refund policy" status="done" />
+                    <x-ds::agent-plan-step label="Find the order" status="done" />
+                    <x-ds::agent-plan-step label="Check the delivery date" status="running" detail="Asking the carrier">
+                        <x-ds::agent-plan-step label="Look up the tracking number" status="done" />
+                        <x-ds::agent-plan-step label="Fetch the delivery event" status="running" />
+                    </x-ds::agent-plan-step>
+                    <x-ds::agent-plan-step label="Check whether the item was opened" status="failed" detail="No photo was attached to the return." />
+                    <x-ds::agent-plan-step label="Draft the reply" />
+                </x-ds::agent-plan>
+                <x-ds::agent-plan title="Tidy the inbox" :collapsible="true" :open="false" :steps="[['label' => 'Archive newsletters', 'status' => 'done'], ['label' => 'Label receipts', 'status' => 'done'], ['label' => 'Flag replies', 'status' => 'running'], ['label' => 'Summarise', 'status' => 'pending']]" />
+                <div><x-ds::agent-plan title="Answer the refund question" variant="compact" :steps="[['label' => 'Read the policy', 'status' => 'done'], ['label' => 'Find the order', 'status' => 'done'], ['label' => 'Check the delivery date', 'status' => 'running'], ['label' => 'Draft the reply', 'status' => 'pending']]" /></div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="agent-timeline" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="rounded-panel border border-border bg-surface p-4">
+                <x-ds::agent-timeline label="Refund question" :fold="5">
+                    <x-ds::agent-timeline-item type="note" title="Run started" time="10:00:02" datetime="2026-12-01T10:00:02Z" />
+                    <x-ds::agent-timeline-item type="message" title="Asked about a refund" actor="Maya Patel" time="10:00:04" datetime="2026-12-01T10:00:04Z">Can I still return the headphones from order 1042?</x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="reasoning" title="Thought for 12 seconds" :collapsed="true" time="10:00:16" datetime="2026-12-01T10:00:16Z">The policy gives 30 days from delivery.</x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="tool" title="search_docs" :duration="1.24" time="10:00:18" datetime="2026-12-01T10:00:18Z">
+                        <x-ds::tool-call name="search_docs" summary="3 results for “refund window”" :duration="1.24" :copy="false" :arguments="['query' => 'refund window']" />
+                    </x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="handoff" title="Handed to the billing agent" :actor="['name' => 'Support agent', 'square' => true]" time="10:00:21" datetime="2026-12-01T10:00:21Z" />
+                    <x-ds::agent-timeline-item type="tool" status="failed" title="fetch_tracking" :duration="30" :actor="['name' => 'Billing agent', 'square' => true]" time="10:00:52" datetime="2026-12-01T10:00:52Z">The carrier did not answer.</x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="tool" status="running" title="read_order" :actor="['name' => 'Billing agent', 'square' => true]" time="10:00:53" datetime="2026-12-01T10:00:53Z" />
+                    <x-ds::agent-timeline-item type="message" status="pending" title="Reply to Maya" />
+                </x-ds::agent-timeline>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- The guide's picture: one run, as a page would show it. --}}
+<div data-shot="agent-activity" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-5">
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-section font-semibold text-fg">Refund question</p>
+                    <x-ds::agent-status label="Asking the carrier" :elapsed="53" cancelHref="#" />
+                </div>
+                <x-ds::agent-plan title="Plan" variant="compact" :steps="[['label' => 'Read the policy', 'status' => 'done'], ['label' => 'Find the order', 'status' => 'done'], ['label' => 'Check the delivery date', 'status' => 'running'], ['label' => 'Check the item', 'status' => 'pending'], ['label' => 'Reply', 'status' => 'pending']]" />
+                <x-ds::agent-timeline label="Refund question" density="compact">
+                    <x-ds::agent-timeline-item type="message" title="Maya asked about a refund" time="10:00" datetime="2026-12-01T10:00:00Z">Can I still return the headphones from order 1042?</x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="reasoning" title="Thought for 12 seconds" time="10:00" datetime="2026-12-01T10:00:16Z" :collapsed="true">The policy gives 30 days from delivery.</x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="tool" title="Looked up the order" time="10:00" datetime="2026-12-01T10:00:18Z">
+                        <x-ds::tool-call-group :open="true">
+                            <x-ds::tool-call name="search_docs" summary="3 results" :duration="1.2" />
+                            <x-ds::tool-call name="read_order" summary="Order 1042, delivered 6 November" :duration="0.4" />
+                        </x-ds::tool-call-group>
+                    </x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="tool" status="running" title="fetch_tracking" time="10:01" datetime="2026-12-01T10:01:00Z" />
+                </x-ds::agent-timeline>
+            </div>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── In situ --}}

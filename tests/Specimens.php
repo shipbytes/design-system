@@ -1801,6 +1801,102 @@ final class Specimens
                 <x-ds::dictation-button />
                 BLADE,
 
+            'reasoning/all' => <<<'BLADE'
+                <x-ds::reasoning status="running" :maxHeight="6" :duration="4">
+                    <p>The refund policy is in the handbook.</p>
+                    <p>Checking the date the order was placed.</p>
+                </x-ds::reasoning>
+                <x-ds::reasoning status="running" :openWhileRunning="false" label="Considering">Hidden while it runs.</x-ds::reasoning>
+                <x-ds::reasoning :duration="64">Thought text.</x-ds::reasoning>
+                <x-ds::reasoning status="done" :duration="12" :open="true" doneLabel="Reasoned for :duration" :maxHeight="4">Open once done.</x-ds::reasoning>
+                <x-ds::reasoning status="done" :collapseWhenDone="false">Stays as it was while running.</x-ds::reasoning>
+                <x-ds::reasoning status="failed" :duration="0.4">A failed run reads as done.</x-ds::reasoning>
+                <x-ds::reasoning status="nonsense" :maxHeight="'nonsense'">Unknown is pending, so running.</x-ds::reasoning>
+                BLADE,
+
+            'agent-status/all' => <<<'BLADE'
+                <x-ds::agent-status label="Searching the workspace" detail="refund policy" :elapsed="72" :steps="[3, 7]" cancelHref="/runs/1/stop" />
+                <x-ds::agent-status status="waiting" label="Needs your approval" variant="row" detail="Send an email to Maya" :elapsed="3725">
+                    <x-slot:cancel><button type="submit">Stop</button></x-slot:cancel>
+                </x-ds::agent-status>
+                <x-ds::agent-status status="done" label="Answered" variant="inline" :elapsed="12.5" steps="7 of 7" cancelHref="/never-shown" />
+                <x-ds::agent-status status="failed" detail="Rate limited" variant="row" tone="warning" />
+                <x-ds::agent-status status="cancelled" :statusText="['cancelled' => 'Stopped by you']" />
+                <x-ds::agent-status status="pending" variant="nonsense" :elapsed="'nonsense'" :steps="[1]" />
+                BLADE,
+
+            'tool-call/all' => <<<'BLADE'
+                <x-ds::tool-call id="call-1" name="search_docs" icon="magnifying-glass" summary="3 results for “refunds”" :duration="1.24"
+                    :arguments="['query' => 'refunds', 'limit' => 3]" result='{"hits": [{"id": 1}, {"id": 2}, {"id": 3}]}' :open="true" :maxHeight="8" :maxNodes="50" />
+                <x-ds::tool-call name="read_file" status="running" arguments='{"path": "policy.md"}' />
+                <x-ds::tool-call name="fetch" status="failed" :duration="30" error="Timed out after 30 seconds." arguments="https://example.com" />
+                <x-ds::tool-call id="call-4" name="send_email" status="waiting" :arguments="(object) ['to' => 'maya@example.com']">
+                    <x-slot:actions>
+                        <x-ds::button size="sm">Approve</x-ds::button>
+                        <x-ds::button size="sm" variant="secondary">Deny</x-ds::button>
+                    </x-slot:actions>
+                </x-ds::tool-call>
+                <x-ds::tool-call name="export" result="Rows 1 to 500 of 12,000" :truncated="'/exports/7'" :copy="false" />
+                <x-ds::tool-call name="noop" status="cancelled" :truncated="true" result="[not json" />
+                <x-ds::tool-call-group>
+                    <x-ds::tool-call name="a" />
+                    <x-ds::tool-call name="b" status="failed" />
+                </x-ds::tool-call-group>
+                <x-ds::tool-call-group label="Ran :count tool|Ran :count tools" :open="true">
+                    <x-ds::tool-call name="a" status="waiting" />
+                </x-ds::tool-call-group>
+                <x-ds::tool-call-group><x-ds::tool-call name="a" status="running" /></x-ds::tool-call-group>
+                <x-ds::tool-call-group><x-ds::tool-call name="a" status="cancelled" /></x-ds::tool-call-group>
+                BLADE,
+
+            'agent-plan/all' => <<<'BLADE'
+                <x-ds::agent-plan title="Answer the refund question">
+                    <x-ds::agent-plan-step label="Read the policy" status="done" detail="Handbook, section 4" />
+                    <x-ds::agent-plan-step label="Find the order" status="running">
+                        <x-ds::agent-plan-step label="Search by email" status="done" />
+                        <x-ds::agent-plan-step label="Search by number" status="running" />
+                    </x-ds::agent-plan-step>
+                    <x-ds::agent-plan-step label="Check the dates" status="failed" detail="The order has no date." />
+                    <x-ds::agent-plan-step label="Ask a person" status="waiting" />
+                    <x-ds::agent-plan-step label="Reply" />
+                    <x-ds::agent-plan-step label="Close" status="cancelled" />
+                </x-ds::agent-plan>
+                <x-ds::agent-plan title="From rows" :collapsible="true" :open="false" progressText=":done/:total"
+                    :steps="[['label' => 'One', 'status' => 'done'], (object) ['label' => 'Two', 'status' => 'pending', 'detail' => 'Next', 'substeps' => [['label' => 'Two a', 'status' => 'pending']]]]" />
+                <x-ds::agent-plan title="Compact" variant="compact" :steps="[['label' => 'One', 'status' => 'done'], ['label' => 'Two', 'status' => 'pending']]" />
+                <x-ds::agent-plan title="All done" variant="compact">
+                    <x-ds::agent-plan-step label="One" status="done" />
+                </x-ds::agent-plan>
+                <x-ds::agent-plan title="Host picks the current one">
+                    <x-ds::agent-plan-step label="One" status="pending" />
+                    <x-ds::agent-plan-step label="Two" status="pending" :current="true" />
+                </x-ds::agent-plan>
+                <x-ds::agent-plan title="Empty" :steps="[]" />
+                BLADE,
+
+            'agent-timeline/all' => <<<'BLADE'
+                <x-ds::agent-timeline label="Run 42" :fold="2">
+                    <x-ds::agent-timeline-item type="message" title="You asked about a refund" time="2026-12-01T10:00:00Z" actor="Maya Patel">Can I get a refund?</x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="reasoning" :duration="4" :collapsed="true">
+                        <x-ds::reasoning :duration="4">Short.</x-ds::reasoning>
+                    </x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="tool" status="running" title="search_docs" :duration="1.5">
+                        <x-ds::tool-call name="search_docs" status="running" />
+                    </x-ds::agent-timeline-item>
+                    <x-ds::agent-timeline-item type="handoff" status="waiting" title="Handed to Billing" :actor="['name' => 'Billing agent', 'square' => true]" time="Just now" datetime="2026-12-01T10:01:00Z" />
+                    <x-ds::agent-timeline-item type="error" title="Rate limited" time="2026-12-01" />
+                    <x-ds::agent-timeline-item status="pending" />
+                    <x-ds::agent-timeline-item type="nonsense" status="cancelled" title="Stopped" />
+                </x-ds::agent-timeline>
+                <x-ds::agent-timeline label="Follow" density="compact" :follow="true" maxHeight="320" class="h-40">
+                    <x-ds::agent-timeline-item type="message" title="Hello" />
+                    <x-ds::agent-timeline-item type="message" status="failed" title="Not sent" />
+                </x-ds::agent-timeline>
+                <x-ds::agent-timeline label="Default height" :follow="true" :fold="5">
+                    <x-ds::agent-timeline-item title="Only one" />
+                </x-ds::agent-timeline>
+                BLADE,
+
             // Not a visual component, but it renders inside a host's layout and
             // so inside a Livewire render too; this puts it through the markers
             // test with everything else.

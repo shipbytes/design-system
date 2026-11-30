@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-138 Blade components for Laravel, plus two pagination views. Presentation
+146 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -174,6 +174,17 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Audio player](components/audio-player.md) | A recording with its own controls, a waveform and a transcript that follows along — needs Alpine and the script |
 | [Dictation button](components/dictation-button.md) | A microphone that types what is said into a field, where the browser can — needs Alpine and the script |
 
+### AI
+
+| | |
+|---|---|
+| [Showing agent activity](components/agent-activity.md) | How the five fit together on a page where an agent works, with a Livewire recipe |
+| [Reasoning](components/reasoning.md) | "Thinking…" that becomes "Thought for 12 seconds", open while it runs and following the text |
+| [Agent status](components/agent-status.md) | What an agent is doing right now, as a pill, a row or inline, announced once per change; the shared status set |
+| [Tool call](components/tool-call.md) | One tool invocation with its arguments and result, approval, and a group that folds calls into "Used 4 tools" |
+| [Agent plan](components/agent-plan.md) | The agent's plan as a live task list: statuses, the current step, substeps, a compact line |
+| [Agent timeline](components/agent-timeline.md) | A run's trace on the timeline: markers by kind, a dashed rail ahead, earlier steps folded, follow |
+
 ## See everything at once
 
 `dist/gallery.html` is a single self-contained page rendering **every** component
@@ -240,6 +251,8 @@ needed by forty-nine components, and by optional props on others:
 | `checklist` | Only for `collapsible`, and `dismissKey`, which also needs the package's script. Its items open and close natively. |
 | `trial-banner` | Only for `dismissKey`, which also needs the package's script. Without them it shows with no close control. |
 | `upgrade-prompt` `loader` `shimmer` | **Never.** The prompt's close control is a plain handler, as the alert's. |
+| `reasoning` `tool-call` `tool-call-group` `agent-timeline` | **Never.** Each is native `details`. With Alpine and the package's script a re-render keeps what the reader opened or closed; without them a re-render sets it as the server says. A tool call's copy buttons (on by default) need both. |
+| `agent-status` `agent-plan` | **Never.** |
 | `announcement-bar` | Only for `dismissible` and `dismissKey`, which also need the package's script. Without them the bar shows with no close control. |
 | `photo-grid` | Only for `lightbox`, which also needs the package's script. Without them each tile is a link to its photo. |
 | `link-preview` | Only for `dismiss`, which also needs the package's script. Without them the preview shows with no remove button. |
@@ -248,7 +261,7 @@ needed by forty-nine components, and by optional props on others:
 
 The package also ships a small script of its own, the behaviours several
 components share, which goes in the layout as `<x-ds::scripts />` above Alpine.
-The thirty above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, `photo-grid`'s `lightbox`, and the dismissal of
+The thirty above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, the agent components' kept disclosures, `photo-grid`'s `lightbox`, and the dismissal of
 `announcement-bar`, `trial-banner`, `checklist` and `link-preview`, say so at the top of
 their pages. See [Add the script](getting-started.md#3-add-the-script).
 

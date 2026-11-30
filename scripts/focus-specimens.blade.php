@@ -161,6 +161,16 @@
 <section data-focus="audio-player" class="max-w-xl"><x-ds::audio-player :src="\Shipbytes\BladeUi\Tests\Fixtures\Media::audio()" title="Voice note" :duration="90" :download="true" :cues="[['start' => 0, 'end' => 4, 'text' => 'Hello.'], ['start' => 4, 'text' => 'Bye.']]" /></section>
 {{-- Shown: this Chromium has speech recognition, never started here. --}}
 <section data-focus="dictation-button"><x-ds::dictation-button /></section>
+{{-- Batch 23. The summary, then the capped body (a scroll stop). --}}
+<section data-focus="reasoning" class="max-w-md"><x-ds::reasoning :duration="12" :open="true" :maxHeight="3"><p>One.</p><p>Two.</p><p>Three.</p><p>Four.</p></x-ds::reasoning></section>
+{{-- Stop, outside the status region. --}}
+<section data-focus="agent-status"><x-ds::agent-status label="Searching" cancelHref="#f-stop" /></section>
+{{-- The summary only: closed, and without copy buttons. --}}
+<section data-focus="tool-call" class="max-w-md"><x-ds::tool-call name="search_docs" summary="3 results" :copy="false" result="Three." /></section>
+{{-- The collapsible plan's summary. --}}
+<section data-focus="agent-plan" class="max-w-md"><x-ds::agent-plan title="Plan" :collapsible="true" :open="false" :steps="[['label' => 'One', 'status' => 'done']]" /></section>
+{{-- The followed box (a scroll stop), the fold's summary, then a collapsed row's. --}}
+<section data-focus="agent-timeline" class="max-w-md"><x-ds::agent-timeline label="Run" :fold="1" :follow="true" maxHeight="200"><x-ds::agent-timeline-item title="One" /><x-ds::agent-timeline-item title="Two" :collapsed="true">Body.</x-ds::agent-timeline-item></x-ds::agent-timeline></section>
 {{-- The walk stops here. A plain button, so it is not checked. --}}
 <p><button id="f-end" type="button">end</button></p>
 </div>
