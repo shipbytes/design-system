@@ -1245,63 +1245,8 @@ return () => button.removeEventListener('click', onClick);
 }
 return { clear };
 })();
-const __ds_shared_flag = (() => {
-function timedFlag(write, ms) {
-let timer = null;
-return {
-set(on) {
-clearTimeout(timer);
-timer = null;
-write(on);
-if (on && ms > 0) timer = setTimeout(() => write(false), ms);
-},
-stop() {
-clearTimeout(timer);
-},
-};
-}
-return { timedFlag };
-})();
-const __ds_behaviours_clipboard = (() => {
-const { timedFlag } = __ds_shared_flag;
-const COPIED_FOR = 1500;
-function clipboard(Alpine) {
-Alpine.data('dsClipboard', (options = {}) => {
-const fallback = options.text ?? '';
-const target = options.target ?? null;
-const showFor = options.for ?? COPIED_FOR;
-let flag = null;
-return {
-copied: false,
-async copy(value) {
-const text = value !== undefined ? String(value ?? '') : target !== null ? read(target) : fallback;
-const ok = text !== null && (await write(text));
-flag ??= timedFlag((on) => {
-this.copied = on;
-}, showFor);
-flag.set(ok);
-return ok;
-},
-destroy() {
-flag?.stop();
-},
-};
-});
-}
-function read(target) {
-let el = document.getElementById(target);
-if (!el) {
-try {
-el = document.querySelector(target);
-} catch {
-el = null;
-}
-}
-if (!el) return null;
-const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
-return field ? el.value : el.textContent.trim();
-}
-async function write(text) {
+const __ds_shared_copy = (() => {
+async function copyText(text) {
 if (window.isSecureContext && navigator.clipboard?.writeText) {
 try {
 await navigator.clipboard.writeText(text);
@@ -1330,6 +1275,65 @@ ok = false;
 area.remove();
 focused?.focus?.();
 return ok;
+}
+return { copyText };
+})();
+const __ds_shared_flag = (() => {
+function timedFlag(write, ms) {
+let timer = null;
+return {
+set(on) {
+clearTimeout(timer);
+timer = null;
+write(on);
+if (on && ms > 0) timer = setTimeout(() => write(false), ms);
+},
+stop() {
+clearTimeout(timer);
+},
+};
+}
+return { timedFlag };
+})();
+const __ds_behaviours_clipboard = (() => {
+const { copyText } = __ds_shared_copy;
+const { timedFlag } = __ds_shared_flag;
+const COPIED_FOR = 1500;
+function clipboard(Alpine) {
+Alpine.data('dsClipboard', (options = {}) => {
+const fallback = options.text ?? '';
+const target = options.target ?? null;
+const showFor = options.for ?? COPIED_FOR;
+let flag = null;
+return {
+copied: false,
+async copy(value) {
+const text = value !== undefined ? String(value ?? '') : target !== null ? read(target) : fallback;
+const ok = text !== null && (await copyText(text));
+flag ??= timedFlag((on) => {
+this.copied = on;
+}, showFor);
+flag.set(ok);
+return ok;
+},
+destroy() {
+flag?.stop();
+},
+};
+});
+}
+function read(target) {
+let el = document.getElementById(target);
+if (!el) {
+try {
+el = document.querySelector(target);
+} catch {
+el = null;
+}
+}
+if (!el) return null;
+const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+return field ? el.value : el.textContent.trim();
 }
 return { clipboard };
 })();
@@ -2810,6 +2814,255 @@ for (const [type, fn] of listeners) root.removeEventListener(type, fn);
 };
 }
 return { inlineEdit };
+})();
+const __ds_shared_tree_nav = (() => {
+const TYPE_AHEAD_FOR = 500;
+function treeNav(root, m) {
+let stop = null;
+let typed = '';
+let typedAt = 0;
+const shown = () => m.rows().filter(m.showing);
+function settle(preferred = null) {
+const all = m.rows();
+let next = preferred ?? stop;
+if (!next || !all.includes(next)) next = m.initial(all) ?? all.find(m.showing) ?? null;
+while (next && !m.showing(next)) next = m.parentOf(next) ?? all.find(m.showing) ?? null;
+stop = next;
+for (const row of all) {
+const want = row === stop ? '0' : '-1';
+if (row.getAttribute('tabindex') !== want) row.setAttribute('tabindex', want);
+}
+}
+function focus(row) {
+if (!row) return;
+settle(row);
+row.focus();
+}
+function step(row, by) {
+const list = shown();
+return list[list.indexOf(row) + by] ?? null;
+}
+function typeAhead(row, key) {
+const now = Date.now();
+typed = now - typedAt > TYPE_AHEAD_FOR ? key : typed + key;
+typedAt = now;
+const same = [...typed].every((c) => c === typed[0]);
+const wanted = same ? typed[0] : typed;
+const list = shown();
+const at = list.indexOf(row);
+const from = same || typed.length === 1 ? at + 1 : at;
+const order = [...list.slice(from), ...list.slice(0, from)];
+return order.find((r) => m.label(r).startsWith(wanted)) ?? null;
+}
+function onKeyDown(event) {
+const row = m.rowOf(event.target);
+if (!row || event.target !== row || event.defaultPrevented) return;
+if (event.altKey || event.ctrlKey || event.metaKey) return;
+const rtl = getComputedStyle(root).direction === 'rtl';
+const key = event.key;
+let used = true;
+if (key === 'ArrowDown' || key === 'ArrowUp') {
+focus(step(row, key === 'ArrowDown' ? 1 : -1) ?? row);
+} else if (key === 'Home' || key === 'End') {
+const list = shown();
+focus(key === 'Home' ? list[0] : list[list.length - 1]);
+} else if (key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+if (m.isParent(row) && !m.isOpen(row)) m.setOpen(row, true);
+else if (m.isParent(row)) focus(m.childrenOf(row)[0] ?? row);
+} else if (key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
+if (m.isParent(row) && m.isOpen(row)) m.setOpen(row, false);
+else focus(m.parentOf(row) ?? row);
+} else if (key === '*') {
+for (const sibling of m.siblingsOf(row)) if (m.isParent(sibling)) m.setOpen(sibling, true);
+} else if (key === 'Enter' || key === ' ') {
+used = m.activate(row, key);
+} else if (key.length === 1 && key.trim() !== '') {
+const found = typeAhead(row, key.toLowerCase());
+used = Boolean(found);
+if (found) focus(found);
+} else {
+used = false;
+}
+if (used) event.preventDefault();
+}
+function onFocusIn(event) {
+const row = m.rowOf(event.target);
+if (row && row !== stop) settle(row);
+}
+root.addEventListener('keydown', onKeyDown);
+root.addEventListener('focusin', onFocusIn);
+const observer = new MutationObserver(() => settle());
+observer.observe(root, { childList: true, subtree: true });
+settle();
+return {
+settle,
+focus,
+stop: () => stop,
+teardown() {
+observer.disconnect();
+root.removeEventListener('keydown', onKeyDown);
+root.removeEventListener('focusin', onFocusIn);
+},
+};
+}
+return { treeNav };
+})();
+const __ds_behaviours_json_view = (() => {
+const { treeNav } = __ds_shared_tree_nav;
+const { copyText } = __ds_shared_copy;
+const { timedFlag } = __ds_shared_flag;
+const COPIED_FOR = 1500;
+const NAME = /^[A-Za-z_$][\w$]*$/;
+function jsonView(Alpine) {
+Alpine.directive('ds-json', (el, _, { cleanup }) => {
+cleanup(wire(el));
+});
+}
+function wire(root) {
+const mine = (el) => el.closest('[data-ds-json]') === root;
+const rows = () => [...root.querySelectorAll('[data-ds-json-row]')].filter(mine);
+const nodeOf = (row) => row.closest('[data-ds-json-node]');
+const isParent = (row) => row.tagName === 'SUMMARY';
+const isOpen = (row) => isParent(row) && row.parentElement.open;
+const above = (row) => nodeOf(row).parentElement?.closest('details');
+const firstRow = (li) => li.querySelector(':scope > [data-ds-json-row], :scope > details > summary');
+function showing(row) {
+for (let d = above(row); d && root.contains(d); d = d.parentElement?.closest('details')) {
+if (!d.open) return false;
+}
+return true;
+}
+const parentOf = (row) => {
+const d = above(row);
+return d && root.contains(d) ? d.querySelector(':scope > summary') : null;
+};
+const keysOf = (row) => {
+try {
+return JSON.parse((isParent(row) ? row.parentElement : row).dataset.dsJsonPath ?? 'null');
+} catch {
+return null;
+}
+};
+function setOpen(row, open) {
+const details = row.parentElement;
+if (!isParent(row) || details.open === open) return;
+details.open = open;
+if (!open && details.contains(document.activeElement) && document.activeElement !== row) nav.focus(row);
+if (details.matches('[data-ds-json-more], [data-ds-json-rest]')) return;
+const keys = keysOf(row) ?? [];
+row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', {
+bubbles: true,
+detail: { path: pathText(keys), keys, stub: details.hasAttribute('data-ds-json-stub') },
+}));
+}
+const nav = treeNav(root, {
+rowOf: (el) => (el.matches?.('[data-ds-json-row]') && mine(el) ? el : null),
+rows,
+showing,
+isParent,
+isOpen,
+setOpen,
+parentOf,
+childrenOf: (row) => [...(row.parentElement.querySelector(':scope > ul')?.children ?? [])].map(firstRow).filter(Boolean),
+siblingsOf: (row) => [...nodeOf(row).parentElement.children].map(firstRow)
+.filter((r) => r && !r.parentElement.matches('[data-ds-json-more], [data-ds-json-rest]')),
+label: (row) => row.textContent.trim().toLowerCase(),
+initial: () => null,
+activate: (row) => {
+if (!isParent(row)) return false;
+setOpen(row, !isOpen(row));
+return true;
+},
+});
+const rootName = root.dataset.dsJsonRoot ?? '';
+function pathText(keys) {
+let out = rootName;
+for (const key of keys) {
+if (typeof key === 'number') out += `[${key}]`;
+else if (NAME.test(key)) out += (out ? '.' : '') + key;
+else out += `[${JSON.stringify(key)}]`;
+}
+return out;
+}
+let doc;
+function valueAt(keys) {
+const source = root.querySelector('[data-ds-json-source]');
+if (doc === undefined) doc = JSON.parse(source?.textContent ?? 'null');
+let value = doc;
+for (const key of keys) value = value?.[key];
+return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+}
+const actions = root.querySelector('[data-ds-json-actions]');
+const status = root.querySelector('[data-ds-json-status]');
+const flags = new Map();
+let target = null;
+function place(row) {
+if (!actions) return;
+const keys = row ? keysOf(row) : null;
+if (!keys) {
+actions.hidden = true;
+target = null;
+return;
+}
+target = row;
+if (actions.parentElement !== nodeOf(row)) nodeOf(row).append(actions);
+const path = actions.querySelector('[data-ds-json-copy="path"]');
+if (path) path.hidden = pathText(keys) === '';
+actions.hidden = false;
+}
+async function copy(button) {
+const keys = target && keysOf(target);
+if (!keys) return;
+const ok = await copyText(button.dataset.dsJsonCopy === 'path' ? pathText(keys) : valueAt(keys));
+if (!flags.has(button)) {
+flags.set(button, timedFlag((on) => button.toggleAttribute('data-ds-swapped', on), COPIED_FOR));
+}
+flags.get(button).set(ok);
+if (status) status.textContent = ok ? status.dataset.dsJsonCopied ?? '' : '';
+}
+function onClick(event) {
+const button = event.target.closest?.('[data-ds-json-copy]');
+if (button && mine(button)) return copy(button);
+if (event.target.closest?.('[data-ds-json-expand], [data-ds-json-collapse]')) {
+const open = Boolean(event.target.closest('[data-ds-json-expand]'));
+for (const details of root.querySelectorAll('details:not([data-ds-json-stub], [data-ds-json-more], [data-ds-json-rest])')) {
+if (mine(details) && (open || above(details.querySelector(':scope > summary')))) details.open = open;
+}
+return nav.settle();
+}
+const row = event.target.closest?.('summary[data-ds-json-row]');
+if (!row || !mine(row) || event.target.closest('a')) return;
+event.preventDefault();
+nav.settle(row);
+setOpen(row, !isOpen(row));
+}
+function onFocusIn(event) {
+const row = event.target.closest?.('[data-ds-json-row]');
+if (row && mine(row)) place(row);
+}
+function onPointerOver(event) {
+if (actions?.contains(document.activeElement)) return;
+const row = event.target.closest?.('[data-ds-json-row]');
+if (row && mine(row) && row !== target) place(row);
+}
+function onPointerLeave() {
+if (!root.contains(document.activeElement)) place(null);
+}
+for (const button of root.querySelectorAll('[data-ds-json-expand], [data-ds-json-collapse]')) button.hidden = false;
+root.addEventListener('click', onClick);
+root.addEventListener('focusin', onFocusIn);
+root.addEventListener('pointerover', onPointerOver);
+root.addEventListener('pointerleave', onPointerLeave);
+return () => {
+nav.teardown();
+for (const flag of flags.values()) flag.stop();
+root.removeEventListener('click', onClick);
+root.removeEventListener('focusin', onFocusIn);
+root.removeEventListener('pointerover', onPointerOver);
+root.removeEventListener('pointerleave', onPointerLeave);
+};
+}
+return { jsonView };
 })();
 const __ds_behaviours_kbd_shortcut = (() => {
 const { caps, isMac } = __ds_shared_shortcut;
@@ -4630,6 +4883,65 @@ root.removeEventListener('focusout', onFocusOut);
 };
 }
 return { popover };
+})();
+const __ds_behaviours_presence = (() => {
+const LEAVE_FOR = 400;
+function presence(Alpine) {
+Alpine.directive('ds-presence', (el, _, { cleanup }) => {
+const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const names = () => {
+try {
+return JSON.parse(el.dataset.dsPresencePeople || '[]');
+} catch {
+return [];
+}
+};
+let before = names();
+const timers = new Set();
+function announce() {
+const now = names();
+const live = el.querySelector('[data-ds-presence-live]');
+const said = (list, words) => list.map((name) => (words ?? '').replace(':name', name));
+const joined = now.filter((name) => !before.includes(name));
+const left = before.filter((name) => !now.includes(name));
+before = now;
+if (live && (joined.length || left.length)) {
+live.textContent = [...said(joined, live.dataset.dsJoined), ...said(left, live.dataset.dsLeft)].join('. ');
+}
+}
+function ghost(node, next) {
+node.setAttribute('data-ds-ghost', '');
+node.setAttribute('aria-hidden', 'true');
+node.setAttribute('x-ignore', '');
+node.inert = true;
+el.insertBefore(node, next && next.parentNode === el ? next : el.querySelector(':scope > :not([data-ds-presence-person])'));
+void node.offsetWidth;
+node.setAttribute('data-ds-leaving', '');
+const timer = setTimeout(() => {
+timers.delete(timer);
+node.remove();
+}, LEAVE_FOR);
+timers.add(timer);
+}
+const observer = new MutationObserver((records) => {
+for (const record of records) {
+if (record.type === 'attributes') continue;
+for (const node of record.removedNodes) {
+if (node.nodeType !== 1 || !node.hasAttribute('data-ds-presence-person') || node.hasAttribute('data-ds-ghost')) continue;
+if (node.parentNode === el) continue;
+if (!reduced()) ghost(node, record.nextSibling);
+}
+}
+if (records.some((record) => record.type === 'attributes')) announce();
+});
+observer.observe(el, { childList: true, attributes: true, attributeFilter: ['data-ds-presence-people'] });
+cleanup(() => {
+observer.disconnect();
+for (const timer of timers) clearTimeout(timer);
+});
+});
+}
+return { presence };
 })();
 const __ds_shared_drag = (() => {
 const WINDOW = 100;
@@ -7120,7 +7432,7 @@ teardown?.();
 return { toolbar };
 })();
 const __ds_behaviours_tree = (() => {
-const TYPE_AHEAD_FOR = 500;
+const { treeNav } = __ds_shared_tree_nav;
 function tree(Alpine) {
 Alpine.data('dsTree', (options = {}) => {
 let teardown = null;
@@ -7144,7 +7456,6 @@ function wire(root, select, write) {
 const mine = (el) => el.closest('[data-ds-tree]') === root;
 const rows = () => [...root.querySelectorAll('[data-ds-tree-item]')].filter(mine);
 const showing = (row) => !row.closest('[data-ds-tree-group][hidden]') || !root.contains(row.closest('[data-ds-tree-group][hidden]'));
-const shown = () => rows().filter(showing);
 const isParent = (row) => row.hasAttribute('aria-expanded');
 const isOpen = (row) => row.getAttribute('aria-expanded') === 'true';
 const isDisabled = (row) => row.getAttribute('aria-disabled') === 'true';
@@ -7161,37 +7472,13 @@ const childrenOf = (row) => [...(groupOf(row)?.children ?? [])]
 .filter(Boolean);
 const below = (row) => [...(groupOf(row)?.querySelectorAll('[data-ds-tree-item]') ?? [])];
 const labelOf = (row) => (row.querySelector('[data-ds-tree-label]')?.textContent ?? '').trim().toLowerCase();
-let stop = null;
-let typed = '';
-let typedAt = 0;
-function settle(preferred = null) {
-const all = rows();
-const visible = all.filter(showing);
-let next = preferred ?? stop;
-if (!next || !all.includes(next)) {
-next = all.find((r) => r.getAttribute('aria-current') === 'page')
-?? all.find((r) => r.getAttribute('aria-selected') === 'true')
-?? visible[0] ?? null;
-}
-while (next && !showing(next)) next = parentOf(next) ?? visible[0] ?? null;
-stop = next;
-for (const row of all) {
-const want = row === stop ? '0' : '-1';
-if (row.getAttribute('tabindex') !== want) row.setAttribute('tabindex', want);
-}
-}
-function focus(row) {
-if (!row) return;
-settle(row);
-row.focus();
-}
 function setOpen(row, open, { announce = true } = {}) {
 if (!isParent(row) || isOpen(row) === open) return;
 row.setAttribute('aria-expanded', open ? 'true' : 'false');
 const group = groupOf(row);
 if (group) group.hidden = !open;
-if (!open && group?.contains(document.activeElement)) focus(row);
-if (!open && stop && group?.contains(stop)) settle(row);
+if (!open && group?.contains(document.activeElement)) nav.focus(row);
+if (!open && group?.contains(nav.stop())) nav.settle(row);
 if (announce) {
 row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', { bubbles: true, detail: { value: valueOf(row) } }));
 }
@@ -7241,73 +7528,10 @@ if (select === 'single') return selectRow(row);
 if (select === 'multiple') return check(row);
 if (isParent(row)) setOpen(row, !isOpen(row));
 }
-function step(row, by) {
-const list = shown();
-const at = list.indexOf(row);
-return list[at + by] ?? null;
-}
-function typeAhead(row, key) {
-const now = Date.now();
-typed = now - typedAt > TYPE_AHEAD_FOR ? key : typed + key;
-typedAt = now;
-const same = [...typed].every((c) => c === typed[0]);
-const wanted = same ? typed[0] : typed;
-const list = shown();
-const at = list.indexOf(row);
-const from = same || typed.length === 1 ? at + 1 : at;
-const order = [...list.slice(from), ...list.slice(0, from)];
-return order.find((r) => labelOf(r).startsWith(wanted)) ?? null;
-}
-function onKeyDown(event) {
-const row = event.target.closest?.('[data-ds-tree-item]');
-if (!row || !mine(row) || event.target !== row) return;
-if (event.altKey || event.ctrlKey || event.metaKey) return;
-const rtl = getComputedStyle(root).direction === 'rtl';
-const inward = rtl ? 'ArrowLeft' : 'ArrowRight';
-const outward = rtl ? 'ArrowRight' : 'ArrowLeft';
-const key = event.key;
-if (key === 'ArrowDown' || key === 'ArrowUp') {
-event.preventDefault();
-focus(step(row, key === 'ArrowDown' ? 1 : -1) ?? row);
-} else if (key === 'Home' || key === 'End') {
-event.preventDefault();
-const list = shown();
-focus(key === 'Home' ? list[0] : list[list.length - 1]);
-} else if (key === inward) {
-event.preventDefault();
-if (!isParent(row)) return;
-if (!isOpen(row)) setOpen(row, true);
-else focus(childrenOf(row)[0] ?? row);
-} else if (key === outward) {
-event.preventDefault();
-if (isParent(row) && isOpen(row)) setOpen(row, false);
-else focus(parentOf(row) ?? row);
-} else if (key === '*') {
-event.preventDefault();
-const siblings = [...row.parentElement.parentElement.children]
-.map((li) => li.querySelector(':scope > [data-ds-tree-item]'))
-.filter(Boolean);
-for (const sibling of siblings) setOpen(sibling, true);
-} else if (key === 'Enter') {
-if (isLink(row)) return;
-event.preventDefault();
-act(row);
-} else if (key === ' ') {
-if (isLink(row)) return;
-event.preventDefault();
-act(row);
-} else if (key.length === 1 && key.trim() !== '') {
-const found = typeAhead(row, key.toLowerCase());
-if (found) {
-event.preventDefault();
-focus(found);
-}
-}
-}
 function onClick(event) {
 const row = event.target.closest?.('[data-ds-tree-item]');
 if (!row || !mine(row)) return;
-settle(row);
+nav.settle(row);
 if (event.target.closest('[data-ds-tree-toggle]') && isParent(row)) {
 event.preventDefault();
 setOpen(row, !isOpen(row));
@@ -7316,16 +7540,28 @@ return;
 if (isLink(row)) return;
 act(row);
 }
-function onFocusIn(event) {
-const row = event.target.closest?.('[data-ds-tree-item]');
-if (row && mine(row) && row !== stop) settle(row);
-}
-root.addEventListener('keydown', onKeyDown);
+const nav = treeNav(root, {
+rowOf: (el) => (el.matches?.('[data-ds-tree-item]') && mine(el) ? el : null),
+rows,
+showing,
+isParent,
+isOpen,
+setOpen,
+parentOf,
+childrenOf,
+siblingsOf: (row) => [...row.parentElement.parentElement.children]
+.map((li) => li.querySelector(':scope > [data-ds-tree-item]'))
+.filter(Boolean),
+label: labelOf,
+initial: (all) => all.find((r) => r.getAttribute('aria-current') === 'page')
+?? all.find((r) => r.getAttribute('aria-selected') === 'true'),
+activate: (row) => {
+if (isLink(row)) return false;
+act(row);
+return true;
+},
+});
 root.addEventListener('click', onClick);
-root.addEventListener('focusin', onFocusIn);
-const observer = new MutationObserver(() => settle());
-observer.observe(root, { childList: true, subtree: true });
-settle();
 return {
 value() {
 if (select === 'single') {
@@ -7349,14 +7585,98 @@ derive();
 }
 },
 teardown() {
-observer.disconnect();
-root.removeEventListener('keydown', onKeyDown);
+nav.teardown();
 root.removeEventListener('click', onClick);
-root.removeEventListener('focusin', onFocusIn);
 },
 };
 }
 return { tree };
+})();
+const __ds_behaviours_treegrid = (() => {
+const { treeNav } = __ds_shared_tree_nav;
+function treegrid(Alpine) {
+Alpine.data('dsTreegrid', () => {
+let teardown = null;
+return {
+init() {
+teardown = wire(this.$el);
+},
+destroy() {
+teardown?.();
+},
+};
+});
+}
+function wire(root) {
+const mine = (el) => el.closest('[data-ds-treegrid]') === root;
+const rows = () => [...root.querySelectorAll('tr[data-ds-treegrid-row]')].filter(mine);
+const level = (row) => Number(row.getAttribute('aria-level')) || 1;
+const isParent = (row) => row.hasAttribute('aria-expanded');
+const isOpen = (row) => row.getAttribute('aria-expanded') === 'true';
+function below(row, all = rows()) {
+const out = [];
+for (let i = all.indexOf(row) + 1; i < all.length && level(all[i]) > level(row); i++) out.push(all[i]);
+return out;
+}
+function parentOf(row) {
+const all = rows();
+for (let i = all.indexOf(row) - 1; i >= 0; i--) if (level(all[i]) < level(row)) return all[i];
+return null;
+}
+const childrenOf = (row) => below(row).filter((r) => level(r) === level(row) + 1);
+function setOpen(row, open) {
+if (!isParent(row) || isOpen(row) === open) return;
+row.setAttribute('aria-expanded', open ? 'true' : 'false');
+const closed = open ? [] : [level(row)];
+const under = below(row);
+for (const r of under) {
+while (closed.length && closed[closed.length - 1] >= level(r)) closed.pop();
+r.toggleAttribute('data-ds-row-hidden', closed.length > 0);
+if (isParent(r) && !isOpen(r)) closed.push(level(r));
+}
+if (!open && under.some((r) => r.contains(document.activeElement))) nav.focus(row);
+if (!open && under.includes(nav.stop())) nav.settle(row);
+row.dispatchEvent(new CustomEvent(open ? 'expand' : 'collapse', { bubbles: true, detail: { id: row.id || null } }));
+}
+function onClick(event) {
+const row = event.target.closest?.('tr[data-ds-treegrid-row]');
+if (!row || !mine(row)) return;
+nav.settle(row);
+if (event.target.closest('[data-ds-treegrid-toggle]')) setOpen(row, !isOpen(row));
+}
+const nav = treeNav(root, {
+rowOf: (el) => {
+const row = el.closest?.('tr[data-ds-treegrid-row]');
+return row && mine(row) ? row : null;
+},
+rows,
+showing: (row) => !row.hasAttribute('data-ds-row-hidden'),
+isParent,
+isOpen,
+setOpen,
+parentOf,
+childrenOf,
+siblingsOf: (row) => {
+const parent = parentOf(row);
+return parent ? childrenOf(parent) : rows().filter((r) => level(r) === 1);
+},
+label: (row) => (row.cells[0]?.textContent ?? '').trim().toLowerCase(),
+initial: () => null,
+activate: (row, key) => {
+if (key !== 'Enter') return false;
+const link = row.querySelector('a[href]');
+if (link) link.click();
+else if (isParent(row)) setOpen(row, !isOpen(row));
+return Boolean(link) || isParent(row);
+},
+});
+root.addEventListener('click', onClick);
+return () => {
+nav.teardown();
+root.removeEventListener('click', onClick);
+};
+}
+return { treegrid };
 })();
 const __ds_blade_ui = (() => {
 const { anchorDirective } = __ds_behaviours_anchor;
@@ -7374,6 +7694,7 @@ const { dismiss } = __ds_behaviours_dismiss;
 const { hold } = __ds_behaviours_hold;
 const { inlineConfirm } = __ds_behaviours_confirm;
 const { inlineEdit } = __ds_behaviours_inline_edit;
+const { jsonView } = __ds_behaviours_json_view;
 const { kbdShortcut } = __ds_behaviours_kbd_shortcut;
 const { glide } = __ds_behaviours_glide;
 const { hoverCard } = __ds_behaviours_hover_card;
@@ -7384,6 +7705,7 @@ const { otp } = __ds_behaviours_otp;
 const { password } = __ds_behaviours_password;
 const { phoneInput } = __ds_behaviours_phone_input;
 const { popover } = __ds_behaviours_popover;
+const { presence } = __ds_behaviours_presence;
 const { pullRefresh } = __ds_behaviours_pull_refresh;
 const { roll } = __ds_behaviours_roll;
 const { scrollShadows } = __ds_behaviours_scroll_shadows;
@@ -7402,7 +7724,8 @@ const { timePicker } = __ds_behaviours_time_picker;
 const { toggleGroup } = __ds_behaviours_toggle_group;
 const { toolbar } = __ds_behaviours_toolbar;
 const { tree } = __ds_behaviours_tree;
-const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh];
+const { treegrid } = __ds_behaviours_treegrid;
+const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence];
 const REGISTERED = Symbol.for('shipbytes.blade-ui');
 function bladeUi(Alpine) {
 if (!Alpine || Alpine[REGISTERED]) return;

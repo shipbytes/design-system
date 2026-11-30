@@ -139,6 +139,41 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── presence-stack
+     On the panel, where a stack nearly always sits, and on the sunken
+     ground; rings for two people whose cursors are on the page. --}}
+@php
+    $here = [
+        ['name' => 'Maya Patel', 'status' => 'online', 'activity' => 'typing…', 'tone' => 1],
+        ['name' => 'Sam Lee', 'status' => 'away'],
+        ['name' => 'Ola Nordmann', 'status' => 'busy', 'tone' => 3],
+        ['name' => 'Kim Ito', 'status' => 'offline'],
+        ['name' => 'Ana Silva', 'status' => 'online'],
+        ['name' => 'Raj Mehta', 'status' => 'online'],
+    ];
+@endphp
+<div data-shot="presence-stack" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="rounded-panel border border-border bg-surface p-4">
+                <div class="flex flex-wrap items-center gap-6">
+                    <x-ds::presence-stack :people="$here" :max="4" label="On this page" />
+                    <x-ds::presence-stack :people="array_slice($here, 0, 3)" size="md" />
+                </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center gap-6 px-4">
+                <x-ds::presence-stack :people="$here" :max="3" size="xs" :total="14" />
+                <div class="flex items-center gap-3">
+                    <x-ds::avatar name="Maya Patel" status="online" />
+                    <x-ds::avatar name="Sam Lee" status="away" />
+                    <x-ds::avatar name="Ola Nordmann" status="busy" />
+                    <x-ds::avatar name="Kim Ito" status="offline" />
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── alert --}}
 <div data-shot="alert" class="shot">
     @foreach ($themes as $t)
@@ -620,6 +655,55 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── metric-ticker
+     Wrapping and scrolling; the marquee moves, so a still of it would be a
+     different frame every build. --}}
+@php
+    $figures = [
+        ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [31, 34, 33, 38, 41, 44, 48], 'tone' => 'success'],
+        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'trend' => [0.6, 0.55, 0.5, 0.48, 0.42], 'tone' => 'danger'],
+        ['label' => 'Queue', 'value' => 1204, 'delta' => 0],
+        ['label' => 'p95', 'value' => 182, 'format' => ['suffix' => ' ms']],
+    ];
+@endphp
+<div data-shot="metric-ticker" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4">
+                <x-ds::metric-ticker :items="$figures" label="Live metrics" />
+                <x-ds::metric-ticker :items="$figures" size="sm" scroll="scroll" class="max-w-md" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── json-viewer
+     A webhook payload: the top open, one array opened, a long string cut,
+     an array past maxItems. --}}
+@php
+    $payload = [
+        'id' => 'evt_1Nx42',
+        'type' => 'invoice.paid',
+        'livemode' => false,
+        'created' => 1733011200,
+        'data' => [
+            'amount' => 4900,
+            'currency' => 'gbp',
+            'customer' => null,
+            'lines' => [['id' => 'il_1', 'amount' => 2900], ['id' => 'il_2', 'amount' => 2000]],
+            'description' => 'Pro plan, monthly, billed on the first of every month until cancelled',
+        ],
+        'request' => ['id' => 'req_9', 'idempotency_key' => '7c1a…'],
+    ];
+@endphp
+<div data-shot="json-viewer" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::json-viewer :data="$payload" label="invoice.paid" rootName="event" :expand="2" :truncate="40" />
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── table --}}
 <div data-shot="table" class="shot shot-wide">
     @foreach ($themes as $t)
@@ -665,6 +749,52 @@
                     <x-ds::table-cell>Churn by cohort</x-ds::table-cell>
                     <x-ds::table-cell :nowrap="true"><x-ds::badge tone="warning">Running</x-ds::badge></x-ds::table-cell>
                     <x-ds::table-cell align="right" class="tabular-nums">£3,150</x-ds::table-cell>
+                </x-ds::table-row>
+            </x-ds::table>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── table-tree
+     Accounts and sub-accounts: one parent open, one closed, a leaf in each
+     level, a link in the first cell. --}}
+<div data-shot="table-tree" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::table tree label="Accounts" :columns="[
+                'Account',
+                ['label' => 'Owner', 'width' => 'w-32'],
+                ['label' => 'Balance', 'align' => 'right'],
+            ]">
+                <x-ds::table-row :level="1" :open="true">
+                    <x-ds::table-cell><a href="#acme" class="font-medium text-fg hover:underline">Acme Corp</a></x-ds::table-cell>
+                    <x-ds::table-cell>Maya</x-ds::table-cell>
+                    <x-ds::table-cell align="right" class="tabular-nums">£12,400</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="2" :open="true">
+                    <x-ds::table-cell>Acme UK</x-ds::table-cell>
+                    <x-ds::table-cell>Sam</x-ds::table-cell>
+                    <x-ds::table-cell align="right" class="tabular-nums">£8,000</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="3">
+                    <x-ds::table-cell>London office</x-ds::table-cell>
+                    <x-ds::table-cell>Sam</x-ds::table-cell>
+                    <x-ds::table-cell align="right" class="tabular-nums">£8,000</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="2" :expandable="true">
+                    <x-ds::table-cell>Acme DE</x-ds::table-cell>
+                    <x-ds::table-cell>Ola</x-ds::table-cell>
+                    <x-ds::table-cell align="right" class="tabular-nums">£4,400</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="3">
+                    <x-ds::table-cell>Berlin office</x-ds::table-cell>
+                    <x-ds::table-cell>Ola</x-ds::table-cell>
+                    <x-ds::table-cell align="right" class="tabular-nums">£4,400</x-ds::table-cell>
+                </x-ds::table-row>
+                <x-ds::table-row :level="1" :expandable="true">
+                    <x-ds::table-cell><a href="#globex" class="font-medium text-fg hover:underline">Globex</a></x-ds::table-cell>
+                    <x-ds::table-cell>Kim</x-ds::table-cell>
+                    <x-ds::table-cell align="right" class="tabular-nums">£900</x-ds::table-cell>
                 </x-ds::table-row>
             </x-ds::table>
         </div>
