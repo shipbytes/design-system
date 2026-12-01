@@ -27,8 +27,9 @@ end of its period as well as the plain monthly case.
   when it renews. Change plan goes to your plans page; Cancel plan asks
   first, in a [modal](modal.md).
 - **Usage** against each limit as a [usage meter](usage-meter.md): seats,
-  file storage and API calls. A limit at 80% or more becomes an
-  [upgrade prompt](upgrade-prompt.md) with what the next plan adds.
+  file storage and API calls. At 80% a meter turns amber; at 90% or more
+  it becomes an [upgrade prompt](upgrade-prompt.md) that says what stops
+  working at the limit (each limit's `full`) and what the next plan adds.
 - **The payment method**, as words: "Card ending 4242" and its expiry, with
   Update card. No brand's logo: the last four digits and the date are what
   a reader checks.
@@ -314,4 +315,154 @@ end of its period as well as the plain monthly case.
 
 ## Wire it up
 
+### The routes
+
+```php
+use App\Http\Controllers\BillingController;
+
+Route::middleware(['auth', 'can:manage-billing'])->prefix('settings/billing')->name('billing.')->group(function () {
+    Route::get('plans', [BillingController::class, 'plans'])->name('plans');
+    Route::get('cancel', [BillingController::class, 'confirmCancel'])->name('cancel');
+    Route::delete('subscription', [BillingController::class, 'cancel'])->name('subscription.destroy');
+    Route::post('subscription/resume', [BillingController::class, 'resume'])->name('subscription.resume');
+    Route::get('portal', [BillingController::class, 'portal'])->name('portal');
+    Route::put('card', [BillingController::class, 'updateCard'])->name('card.update');
+    Route::get('details', [BillingController::class, 'editDetails'])->name('details.edit');
+    Route::get('invoices/{invoice}', [BillingController::class, 'invoice'])->name('invoices.show');
+});
+
+Route::get('settings/billing', [BillingController::class, 'show'])->middleware('auth')->name('settings.billing');
+```
+
+`billing.cancel` is the no-script way to cancel: a page of your own with
+the modal's words and its DELETE form. `billing.portal` is the no-script
+way to change the card: a redirect to your provider's hosted billing page.
+With the script, both are taken over by the dialogs on this page.
+
+### The page
+
+The view takes plain arrays, so it does not care which provider is behind
+them. With [Laravel Cashier](https://laravel.com/docs/billing) on the
+workspace (the billable model), the controller is about this; check the
+method names against the Cashier version you run:
+
+```php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+class BillingController
+{
+    public function show(Request $request)
+    {
+        $workspace = $request->user()->currentWorkspace;
+        $subscription = $workspace->subscription('default');
+        $card = $workspace->defaultPaymentMethod();
+        $all = $workspace->invoicesIncludingPending();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+
+        return view('settings.billing', [
+            'subscription' => [
+                'plan' => config("plans.{$subscription->stripe_price}.name"),
+                'status' => $subscription->onTrial() ? 'trialing' : ($subscription->pastDue() ? 'past_due' : 'active'),
+                'price' => config("plans.{$subscription->stripe_price}.price"),   // minor units, per seat
+                'currency' => 'GBP',
+                'seats' => $subscription->quantity,
+                'renews' => $subscription->ended() || $subscription->onGracePeriod() ? null : $subscription->asStripeSubscription()->current_period_end,
+                'ends' => $subscription->onGracePeriod() ? $subscription->ends_at->toDateString() : null,
+                'trialDaysLeft' => $subscription->onTrial() ? (int) now()->diffInDays($subscription->trial_ends_at) : null,
+                'trialEnds' => $subscription->trial_ends_at?->toDateString(),
+                'retryBy' => $workspace->nextPaymentRetry(),   // your own: from the provider's dunning settings
+            ],
+            'usage' => $workspace->usageAgainstLimits(),     // your own: label, used, limit, unit, full
+            'card' => $card ? ['last4' => $card->card->last4, 'expires' => sprintf('%02d/%d', $card->card->exp_month, $card->card->exp_year)] : null,
+            'details' => $workspace->billingDetails(),       // name, address lines, email, tax
+            'invoices' => new LengthAwarePaginator(
+                $all->forPage($page, 10)->map(fn ($invoice) => [
+                    'id' => $invoice->id,
+                    'number' => $invoice->number,
+                    'date' => $invoice->date()->toDateString(),
+                    'total' => $invoice->rawTotal(),
+                    'status' => $invoice->status === 'open' && $invoice->attempt_count > 0 ? 'failed' : $invoice->status,
+                ])->values(),
+                $all->count(), 10, $page, ['path' => $request->url()],
+            ),
+        ]);
+    }
+
+    public function cancel(Request $request)
+    {
+        $request->user()->currentWorkspace->subscription('default')->cancel();
+
+        return to_route('settings.billing')->with('status', 'The Team plan ends at the end of this period.');
+    }
+
+    public function resume(Request $request)
+    {
+        $request->user()->currentWorkspace->subscription('default')->resume();
+
+        return to_route('settings.billing')->with('status', 'The Team plan carries on.');
+    }
+
+    public function portal(Request $request)
+    {
+        return $request->user()->currentWorkspace->redirectToBillingPortal(route('settings.billing'));
+    }
+
+    public function updateCard(Request $request)
+    {
+        $request->validate(['payment_method' => ['required', 'string']]);
+        $request->user()->currentWorkspace->updateDefaultPaymentMethod($request->input('payment_method'));
+
+        return to_route('settings.billing')->with('status', 'Card saved.');
+    }
+
+    public function invoice(Request $request, string $invoice)
+    {
+        return $request->user()->currentWorkspace->downloadInvoice($invoice);
+    }
+}
+```
+
+Cashier's invoices are not a query, so the paginator is built by hand
+from the collection; past a few dozen invoices, page through the
+provider's list instead. The mapping of a provider's invoice states onto
+the four the view knows (paid, open, failed, void) is yours to decide.
+
+### The card dialog
+
+The dialog's form holds an empty `#payment-element` with a skeleton and a
+hidden `payment_method`. Your provider's script mounts its card fields
+there when the dialog first opens, and on submit swaps the card for a
+payment method id, sets the hidden field and lets the form post:
+
+```js
+document.getElementById('card-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const id = await provider.confirmCardSetup(/* your provider's call */);
+    event.target.elements.payment_method.value = id;
+    event.target.submit();
+});
+```
+
+Nothing of the package's runs here; the provider's own script loads only
+on this page.
+
 ## Phone, keyboard, no script
+
+- **Phone**: one column. Plan's buttons go under its price, Payment
+  method and Billing details stack, and the invoices table keeps its five
+  columns in a box that scrolls sideways (the number and date come first).
+  The dialogs fill the width.
+- **Keyboard**: the settings nav, then each panel's actions in reading
+  order: Change plan, Cancel plan, the upgrade prompts' links, Update
+  card, Edit, then each invoice's download, then the pages. Cancel plan
+  and Update card open their dialogs with focus inside; Escape closes them
+  and gives focus back to the button.
+- **No script**: Cancel plan is a link to your own confirmation page and
+  Update card a link to the provider's billing portal; the dialogs only
+  take them over when the script runs. Keep the plan, the downloads,
+  Change plan, Edit and the pages are plain forms and links. The card
+  fields are the provider's own and need its script, which is why Update
+  card falls back to the portal.
