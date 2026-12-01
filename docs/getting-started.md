@@ -355,7 +355,7 @@ lets them choose light, dark or system, and remembers it:
 `illuminate/view` and `blade-heroicons`, and nothing else. Every component works
 in a plain Blade view.
 
-Forty-five need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
+Fifty-one need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
 framework: **modal, drawer, sheet, dropdown, select, combobox, date-picker,
 accordion, file-upload, tooltip, sub-nav, user-menu, otp-input, tag-input, number-field,
 password-strength, copy-button, toolbar, toggle-group, popover, hover-card,
@@ -363,7 +363,8 @@ context-menu, theme-switcher, confirm-button, hold-button, confirm-popover,
 tree, expandable-text, slider, time-picker, inline-edit, command-palette,
 sortable-list, split, swap-button, team-switcher, money-input, phone-input,
 shortcut-input, mention-input, color-picker, calendar, avatar-upload,
-save-bar, selection-bar**. `save-bar` without them is a row of Save and
+swipe-actions, pull-refresh, presence-stack, lightbox, audio-player,
+dictation-button, save-bar, selection-bar**. `save-bar` without them is a row of Save and
 Discard at the end of its form, and `selection-bar` a row of actions that
 post the rows checked in the table. `top-nav` uses Alpine to fold into its
 drawer and to close a link group on Escape; without it the links wrap and a

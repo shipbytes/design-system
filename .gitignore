@@ -10,3 +10,4 @@ vendor/
 
 # A library does not pin its own dependencies — consumers resolve their own.
 composer.lock
+.browser-tmp/

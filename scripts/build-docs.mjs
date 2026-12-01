@@ -23,7 +23,7 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { findChromium, NO_BROWSER } from './chromium.mjs';
+import { findChromium, NO_BROWSER, useDiskTmp } from './chromium.mjs';
 
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -228,6 +228,7 @@ await writeFile(join(TMP, 'page.html'), page);
 
 console.log(`photographing with ${CHROME}…\n`);
 
+const dropTmp = await useDiskTmp(ROOT);
 const browser = await chromium.launch({ executablePath: CHROME });
 const tab = await browser.newPage({
     viewport: { width: 1000, height: 900 },
@@ -917,6 +918,7 @@ if (!seen.size) {
 }
 
 await browser.close();
+await dropTmp();
 
 // DS_KEEP_PAGE leaves the assembled page behind, for probing computed styles —
 // which is how the panel's invisible text was found.
