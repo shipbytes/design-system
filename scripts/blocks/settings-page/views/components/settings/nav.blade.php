@@ -10,6 +10,7 @@
         'settings.members' => 'Members',
         'settings.roles' => 'Roles and permissions',
         'settings.api-keys' => 'API keys',
+        'settings.billing' => 'Billing',
     ];
 @endphp
 

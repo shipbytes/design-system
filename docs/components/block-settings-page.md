@@ -6,8 +6,9 @@ and how, as a grid of events and channels; and, apart from the rest, the
 way to delete it. Each section saves on its own, with a save bar that comes
 up when it has changes, and a toast says when it has. The settings pages
 sit beside each other in a nav of their own, which the
-[team members](block-team-members.md), [roles](block-roles-permissions.md)
-and [API keys](block-api-keys.md) blocks share.
+[team members](block-team-members.md), [roles](block-roles-permissions.md),
+[API keys](block-api-keys.md) and [billing](block-billing-overview.md) blocks
+share.
 
 ![The workspace settings, light and dark](../images/block-settings-page.png)
 
@@ -20,9 +21,9 @@ and [API keys](block-api-keys.md) blocks share.
 ## What it shows
 
 - **The settings nav**, beside the page from `lg` and a row of navigation
-  [tabs](tabs.md) above it on a phone: four links, the current page marked
+  [tabs](tabs.md) above it on a phone: five links, the current page marked
   from the route. It is its own view, `components/settings/nav`, which the
-  other three settings blocks draw too.
+  other four settings blocks draw too.
 - **One form per section**, each in a [panel](panel.md), each posting to
   its own route through its own Form Request into its own error bag. A
   mistake in General leaves Preferences as it was, and two sections never
@@ -285,6 +286,7 @@ and [API keys](block-api-keys.md) blocks share.
         'settings.members' => 'Members',
         'settings.roles' => 'Roles and permissions',
         'settings.api-keys' => 'API keys',
+        'settings.billing' => 'Billing',
     ];
 @endphp
 
@@ -307,9 +309,9 @@ and [API keys](block-api-keys.md) blocks share.
 
 ### The routes
 
-The settings nav links four pages; the other three are the
-[team members](block-team-members.md), [roles](block-roles-permissions.md)
-and [API keys](block-api-keys.md) blocks.
+The settings nav links five pages; the other four are the
+[team members](block-team-members.md), [roles](block-roles-permissions.md),
+[API keys](block-api-keys.md) and [billing](block-billing-overview.md) blocks.
 
 ```php
 use App\Http\Controllers\WorkspaceSettingsController;
