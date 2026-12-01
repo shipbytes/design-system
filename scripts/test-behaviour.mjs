@@ -298,6 +298,29 @@ await writeFile(join(TMP, 'b19-missing.blade.php'), `<div x-data="{ open: false 
 </div>`);
 const b19MissingMarkup = await render(join(TMP, 'b19-missing.blade.php'));
 
+/*
+  The blocks (tests/Blocks.php), every state, for the few checks of how a
+  block's components work together that no component's own check covers.
+  Each state is a host page of its own (block-<slug>-<state>.html at ORIGIN,
+  below), so its ids only have to be unique in its own document, as in an app.
+*/
+const BLOCK_BODY = 'min-h-dvh bg-surface-sunken font-sans text-fg-body antialiased';
+let blocks;
+try {
+    blocks = JSON.parse((await run('php', [join(ROOT, 'scripts/blocks.php'), 'render'], {
+        cwd: ROOT,
+        maxBuffer: 64 * 1024 * 1024,
+    })).stdout);
+} catch (err) {
+    console.error('\nthe blocks did not render:\n');
+    console.error(String(err.stderr || err).slice(0, 800));
+    process.exit(1);
+}
+await writeFile(
+    join(TMP, 'blocks.html'),
+    `<body class="${BLOCK_BODY}">\n` + Object.values(blocks).flatMap((b) => Object.values(b.states)).join('\n'),
+);
+
 await writeFile(
     join(TMP, 'in.css'),
     `@import "tailwindcss";
@@ -311,6 +334,7 @@ await writeFile(
 @source "${join(TMP, 'roll.html')}";
 @source "${join(TMP, 'c-morph.html')}";
 @source "${join(TMP, 'b21-morph.html')}";
+@source "${join(TMP, 'blocks.html')}";
 `,
 );
 
@@ -368,6 +392,20 @@ ${include}
 <script defer src="alpine.js"></script>
 </head><body class="bg-surface">${focusMarkup}</body></html>`,
 );
+
+for (const [slug, block] of Object.entries(blocks)) {
+    for (const [state, html] of Object.entries(block.states)) {
+        await writeFile(
+            join(TMP, `block-${slug}-${state}.html`),
+            `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>${css}</style>
+${include}
+<script defer src="/alpine.js"></script>
+</head><body class="${BLOCK_BODY}">${html}</body></html>`,
+        );
+    }
+}
 
 // ------------------------------------------------------------ 2. drive it
 

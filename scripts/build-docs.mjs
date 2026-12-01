@@ -87,6 +87,33 @@ if (/<x-ds::|<x-dynamic-component/.test(specimens)) {
 await writeFile(join(TMP, 'specimens.html'), specimens);
 console.log(`  ${(specimens.length / 1024).toFixed(1)} kB of specimen markup`);
 
+/*
+  The blocks (see tests/Blocks.php): each docs page's markup section is
+  rewritten from the block's views first, so the code a reader copies and the
+  picture above it come from the same files; then every state is rendered, so
+  the CSS compiled below covers all of them, not just the one photographed.
+*/
+console.log('rendering the blocks…');
+const { stdout: synced } = await run('php', [join(ROOT, 'scripts/blocks.php'), 'sync'], { cwd: ROOT });
+process.stdout.write(synced);
+const blocks = JSON.parse((await run('php', [join(ROOT, 'scripts/blocks.php'), 'render'], {
+    cwd: ROOT,
+    maxBuffer: 64 * 1024 * 1024,
+})).stdout);
+
+// A block's document is the host's base layout (docs/README.md, Blocks):
+// this body, the include in the head, Alpine after everything.
+const BLOCK_BODY = 'min-h-dvh bg-surface-sunken font-sans text-fg-body antialiased';
+await writeFile(join(TMP, 'include.blade.php'), '<x-ds::scripts inline />');
+const blockInclude = (await run('php', [join(ROOT, 'scripts/render.php'), join(TMP, 'include.blade.php')], {
+    cwd: ROOT,
+    maxBuffer: 32 * 1024 * 1024,
+})).stdout.replace('<!--ds-canary [...ok]-->', '');
+await writeFile(
+    join(TMP, 'blocks.html'),
+    `<body class="${BLOCK_BODY}">\n` + Object.values(blocks).flatMap((b) => Object.values(b.states)).join('\n'),
+);
+
 // ---------------------------------------------------------------- 2. css
 
 console.log('compiling the CSS that markup needs…');
@@ -97,6 +124,7 @@ await writeFile(
 @import "${join(ROOT, 'dist/tokens.css')}";
 @import "${join(ROOT, 'dist/theme.css')}";
 @source "${join(TMP, 'specimens.html')}";
+@source "${join(TMP, 'blocks.html')}";
 `,
 );
 
@@ -492,7 +520,10 @@ const OPERATE = {
   being touched are already safely captured. The failure this guards against
   costs a blank image and reports nothing.
 */
-const order = [...names].sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
+// DS_SHOTS=<prefix> photographs only the shots whose name starts with it
+// (`DS_SHOTS=block-` for the blocks alone), for a quick look while working.
+const ONLY = process.env.DS_SHOTS ?? '';
+const order = [...names].filter((n) => n.startsWith(ONLY)).sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
 
 let total = 0;
 for (const name of order) {
@@ -580,7 +611,12 @@ await tab.evaluate(() => {
 
 console.log('\nchecking what the text actually resolves to…');
 
-const lowContrast = await tab.evaluate(() => {
+/*
+  Run inside the page, or inside a block's frame: `scope` selects the text to
+  read, and a block's frame names its shot and theme, which the specimen page
+  reads from each element's shot and pane instead.
+*/
+const auditText = ({ scope, shot, theme }) => {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 1;
     const cx = cv.getContext('2d', { willReadFrequently: true });
@@ -641,7 +677,7 @@ const lowContrast = await tab.evaluate(() => {
 
     const found = [];
 
-    for (const el of document.querySelectorAll('[data-shot] .pane *')) {
+    for (const el of document.querySelectorAll(scope)) {
         const hasOwnText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         if (!hasOwnText) continue;
 
@@ -690,8 +726,8 @@ const lowContrast = await tab.evaluate(() => {
 
         if (ratio < (large ? 3 : 4.5)) {
             found.push({
-                shot: el.closest('[data-shot]').dataset.shot,
-                theme: el.closest('.pane').classList.contains('dark') ? 'dark' : 'light',
+                shot: shot ?? el.closest('[data-shot]').dataset.shot,
+                theme: theme ?? (el.closest('.pane').classList.contains('dark') ? 'dark' : 'light'),
                 text: el.textContent.trim().slice(0, 40),
                 color: style.color,
                 ratio: Math.round(ratio * 100) / 100,
@@ -701,7 +737,106 @@ const lowContrast = await tab.evaluate(() => {
     }
 
     return found;
-});
+};
+
+const lowContrast = await tab.evaluate(auditText, { scope: '[data-shot] .pane *' });
+
+// ---------------------------------------------------------------- 6. blocks
+
+/*
+  A block is a whole screen, so it is photographed as one: its own document
+  in an iframe at a real viewport width, light and dark side by side. A frame
+  gives it what the specimen page cannot: media and container queries that
+  read 1024px (or 390px), and ids that only have to be unique in their own
+  document. Each frame starts as tall as a laptop's (or a phone's) window, so
+  a short screen keeps its `min-h-dvh` ground, and grows to a long one.
+
+  Desktop at 1x, because 2 × 1024px is already twice what the docs column
+  shows; the phone at 2x, as a phone draws it.
+*/
+const BLOCK_VIEW = {
+    desktop: { width: 1024, height: 800, scale: 1 },
+    phone: { width: 390, height: 844, scale: 2 },
+};
+
+const blockPage = (html) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.hash === '#dark') document.documentElement.classList.add('dark');</script>
+<style>
+${fontCss}
+</style>
+<style>
+${css}
+</style>
+<style>*:not([data-ds-scroll-edge]), *::before, *::after { animation: none !important; }</style>
+${blockInclude}
+</head><body class="${BLOCK_BODY}">
+${html}
+<script>${alpine}</script>
+</body></html>`;
+
+const missingInter = async () => {
+    const weights = [400, 500, 600, 700];
+    await Promise.all(weights.map((w) => document.fonts.load(`${w} 14px Inter`)));
+    await document.fonts.ready;
+    return weights.filter((w) => !document.fonts.check(`${w} 14px Inter`));
+};
+
+console.log('\nphotographing the blocks…');
+
+for (const [slug, block] of Object.entries(blocks)) {
+    await writeFile(join(TMP, `block-${slug}.html`), blockPage(block.states[block.shot]));
+
+    for (const view of block.phone ? ['desktop', 'phone'] : ['desktop']) {
+        const name = view === 'phone' ? `block-${slug}-phone` : `block-${slug}`;
+        if (!name.startsWith(ONLY)) continue;
+        const { width, height, scale } = BLOCK_VIEW[view];
+
+        await writeFile(join(TMP, `${name}.frames.html`), `<!doctype html><meta charset="utf-8">
+<style>
+  body { margin: 0; background: #fff; }
+  #shot { display: flex; gap: 1px; width: max-content; background: rgb(128 128 128 / 0.35); }
+  iframe { display: block; border: 0; width: ${width}px; height: ${height}px; }
+</style>
+<div id="shot"><iframe src="block-${slug}.html" title="light"></iframe><iframe src="block-${slug}.html#dark" title="dark"></iframe></div>`);
+
+        const shotTab = await browser.newPage({ viewport: { width: width * 2 + 1, height }, deviceScaleFactor: scale });
+        shotTab.on('pageerror', (e) => problems.push(`${name}: ${e}`));
+        // A frame is cross-origin to the page around it (file://), so the
+        // browser refuses autofocus there and says so; that is the harness,
+        // not the block.
+        shotTab.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Blocked autofocusing') && problems.push(`${name}: ${m.text()}`));
+        await shotTab.goto('file://' + join(TMP, `${name}.frames.html`), { waitUntil: 'networkidle' });
+        await shotTab.waitForTimeout(600);
+
+        const frames = shotTab.frames().filter((f) => f !== shotTab.mainFrame());
+        let tallest = height;
+        for (const frame of frames) {
+            const missing = await frame.evaluate(missingInter);
+            if (missing.length) problems.push(`${name}: Inter did not load (weights ${missing.join(', ')})`);
+            // Autofocus lands in one frame and not the other; neither pane
+            // should draw a ring the reader did not put there.
+            await frame.evaluate(() => document.activeElement?.blur());
+            tallest = Math.max(tallest, await frame.evaluate(() => document.documentElement.scrollHeight));
+        }
+        await shotTab.evaluate((px) => {
+            for (const frame of document.querySelectorAll('iframe')) frame.style.height = `${px}px`;
+        }, tallest);
+        await shotTab.waitForTimeout(300);
+
+        for (const frame of frames) {
+            const theme = frame.url().endsWith('#dark') ? 'dark' : 'light';
+            lowContrast.push(...(await frame.evaluate(auditText, { scope: 'body *', shot: name, theme })));
+        }
+
+        await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`) });
+        const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
+        total += size;
+        console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${scale}x  ${(size / 1024).toFixed(0)} kB`);
+        names.push(name);
+        await shotTab.close();
+    }
+}
 
 /*
   Under 3:1 FAILS the build; 3:1 to AA is reported and allowed through.
