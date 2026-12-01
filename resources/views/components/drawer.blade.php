@@ -18,6 +18,13 @@
     'open',
     /** Heading. Also becomes the dialog's accessible name. */
     'title' => null,
+    /**
+     * The dialog's name when there is no visible `title` (an `aria-label`
+     * attribute is read as this). One of the two is required: a dialog with
+     * no name is announced as "dialog" and nothing else. Without a title
+     * there is no header bar, only the Close button in the corner.
+     */
+    'label' => null,
     /** right | left */
     'side' => 'right',
     /** sm | md | lg | xl | 2xl | full */
@@ -66,6 +73,15 @@
     $id = 'ds-drawer-'.substr(md5($title.$open.$side), 0, 8);
     $labelledBy = $title ? "{$id}-title" : null;
 
+    $label ??= $attributes->get('aria-label');
+    if (blank($title) && blank($label) && ! $attributes->has('aria-labelledby')) {
+        throw new \InvalidArgumentException(
+            "ds::drawer needs a name: a `title`, or a `label` when it has no visible heading.\n\n"
+            ."  <x-ds::drawer open=\"{$open}\" label=\"Notifications\">\n"
+        );
+    }
+    $named = ! $title && filled($label) ? ' aria-label="'.e($label).'"' : '';
+
     // The modal's layer (partials/modal.php): the same trap, focus in and
     // back out and scroll lock, and its place in the overlay stack. It was
     // a copy until the stack, which only works if every overlay keeps it
@@ -110,15 +126,15 @@
         @keydown.tab.prevent="{{ $focusTrap }}"
         data-ds-drawer-panel
         tabindex="-1"
-        {{ $attributes->merge([
+        {{ $attributes->except('aria-label')->merge([
             'class' => "absolute inset-y-0 {$s['position']} flex w-full {$width} flex-col "
                 .'border-border bg-surface shadow-overlay outline-hidden '.$layer['covered'],
         ]) }}
         role="dialog"
         aria-modal="true"
-        @if ($labelledBy) aria-labelledby="{{ $labelledBy }}" @endif
+        {!! $named !!}@if ($labelledBy) aria-labelledby="{{ $labelledBy }}" @endif
     >
-        @if ($title || $dismissible)
+        @if ($title)
             <div class="flex shrink-0 items-start justify-between gap-4 border-b border-divider px-5 py-4">
                 @if ($title)
                     <h2 id="{{ $id }}-title" class="text-title text-fg">{{ $title }}</h2>
@@ -135,6 +151,16 @@
                     </button>
                 @endif
             </div>
+        @elseif ($dismissible)
+            {{-- No title, no bar: the Close button sits in the corner, over the body's padding. --}}
+            <button
+                type="button"
+                @click="{{ $open }} = false"
+                class="absolute end-3 top-3 z-10 rounded-control p-2 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                aria-label="Close"
+            >
+                <x-ds::icon name="x-mark" size="5" />
+            </button>
         @endif
 
         {{-- The body scrolls; the header and footer stay. A drawer is usually a

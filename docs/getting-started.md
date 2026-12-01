@@ -799,6 +799,12 @@ composer update shipbytes/blade-ui
 - **`ds::bottom-nav` takes `label`**, still "Primary" by default. An
   `aria-label` you passed used to print a second attribute, which the browser
   ignored; it now names the bar.
+- **`ds::drawer` needs a name.** Without a `title` it takes `label` (an
+  `aria-label` attribute still works, and is read as it), and with none of
+  `title`, `label` or `aria-labelledby` it throws: 1.x drew a dialog
+  announced only as "dialog". Without a title there is no longer an empty
+  header bar with a Close button in it: the button sits in the top corner,
+  so leave the first row room for it.
 
 ## Troubleshooting
 
