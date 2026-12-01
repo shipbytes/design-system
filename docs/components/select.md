@@ -93,6 +93,21 @@ state. A bound select keeps its own state under `ds`-prefixed names, so your
 property can be called `value`, `label` or `open` without shadowing it.
 Before 2.0 this example did nothing: the binding was dropped.
 
+## Listening for a pick
+
+Choosing a different option fires `change` from the hidden input, bubbling,
+as a native select does, once the new value is in the input. Its `detail`
+is the value, so `x-on:change="filter($event.detail)"` works on the select
+or on any element around it, and a form listening for `change` (a
+[save bar](save-bar.md), an auto-submitting filter row) sees the pick.
+Choosing the option already chosen fires nothing.
+
+```blade
+<form x-data x-on:change="$el.requestSubmit()">
+    <x-ds::select name="status" label="Status" :options="$statuses" :value="request('status')" />
+</form>
+```
+
 ## Where the list opens
 
 Below the field, at its width. With the package's

@@ -808,6 +808,10 @@ composer update shipbytes/blade-ui
 - **`ds::panel`'s subtitle wraps** (`text-pretty`) where it was cut with an
   ellipsis, in a feature panel and a collapsible one; a long one is a line
   taller. New: `titleId`.
+- **`ds::select` fires `change`** when a different option is picked: a
+  bubbling CustomEvent from its hidden input, `detail` the value. A listener
+  for `change` around a select (a form that submits on change) now hears it;
+  1.x fired nothing.
 
 ## Troubleshooting
 

@@ -775,6 +775,25 @@ await check('Enter chooses, and the form posts the new value', async () => {
     return (await posted()).plan?.[0] === 'team' || `posted ${JSON.stringify((await posted()).plan)}`;
 });
 
+await check('a pick fires a bubbling change from the hidden input, detail the value; the same pick again fires none', async () => {
+    await page.evaluate(() => {
+        window.__selectChanges = [];
+        document.addEventListener('change', (e) => {
+            if (e.target.name === 'plan') window.__selectChanges.push({ detail: e.detail, value: e.target.value, custom: e instanceof CustomEvent });
+        });
+    });
+    await page.locator('#plan').click();
+    await settle();
+    await page.locator('#plan-listbox [data-value="pro"]').click();
+    await settle();
+    await page.locator('#plan').click();
+    await settle();
+    await page.locator('#plan-listbox [data-value="pro"]').click();
+    await settle();
+    const seen = await page.evaluate(() => window.__selectChanges);
+    return (seen.length === 1 && seen[0].detail === 'pro' && seen[0].value === 'pro' && seen[0].custom) || JSON.stringify(seen);
+});
+
 // ---------------------------------------------------------------- combobox
 
 group('combobox');

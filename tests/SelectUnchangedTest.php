@@ -45,6 +45,15 @@ final class SelectUnchangedTest extends TestCase
     #[Test]
     public function every_select_without_the_new_attributes_renders_exactly_as_before(): void
     {
-        $this->assertSame(file_get_contents(__DIR__.'/Fixtures/select-1x.html'), self::rendered());
+        // One deliberate change since (batch 30C): choosing a different
+        // option fires a bubbling `change` from the hidden input. Applied to
+        // the fixture's option clicks, so everything else is held byte for byte.
+        $before = preg_replace_callback(
+            '/@click="value = (&quot;.*?&quot;|[^;]+); label = (&quot;.*?&quot;); open = false"/',
+            fn ($m) => '@click="if (value !== '.$m[1].') { value = '.$m[1].'; label = '.$m[2].'; $nextTick(() => $root.querySelector(\':scope > input[type=hidden]\').dispatchEvent(new CustomEvent(\'change\', { bubbles: true, detail: '.$m[1].' }))) } open = false"',
+            file_get_contents(__DIR__.'/Fixtures/select-1x.html'),
+        );
+
+        $this->assertSame($before, self::rendered());
     }
 }
