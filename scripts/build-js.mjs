@@ -46,7 +46,7 @@ const EXPORT_FN = /^export\s+(default\s+)?(async\s+)?function\s+([A-Za-z_$][\w$]
 const EXPORT_CONST = /^export\s+const\s+([A-Za-z_$][\w$]*)/;
 
 /** Read one module and everything it imports, dependencies first. */
-async function collect(file, seen = new Map()) {
+export async function collect(file, seen = new Map()) {
     if (seen.has(file)) return seen;
 
     const source = await readFile(file, 'utf8');
@@ -114,11 +114,11 @@ async function collect(file, seen = new Map()) {
     return seen;
 }
 
-function moduleId(file) {
+export function moduleId(file) {
     return '__ds_' + relative(SRC, file).replace(/\.js$/, '').replace(/[^\w]/g, '_');
 }
 
-function wrap(mod) {
+export function wrap(mod) {
     const body = mod.body.split('\n').map((l) => (l ? `    ${l}` : l)).join('\n');
     return `// ${mod.name}\nconst ${mod.id} = (() => {\n${body}\n\n    ${mod.returns}\n})();`;
 }
@@ -134,7 +134,7 @@ function wrap(mod) {
  * quarter of the file once the batch-02 behaviours arrived, and this is the
  * file every page downloads.
  */
-function stripComments(code) {
+export function stripComments(code) {
     const out = [];
     let inBlock = false;
     for (const line of code.split('\n')) {
