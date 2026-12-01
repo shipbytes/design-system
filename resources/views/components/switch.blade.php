@@ -1,8 +1,10 @@
 @props([
     /** What the setting is. Always required. */
     'label',
-    /** Guidance under the label. */
+    /** Guidance under the label. Replaced by `error`, never stacked with it. */
     'help' => null,
+    /** Validation message, under the label in help's place. Sets aria-invalid. */
+    'error' => null,
     /** Submitted field name. */
     'name' => null,
     'checked' => false,
@@ -21,7 +23,7 @@
 @php
     // Stable under wire:model, random otherwise: see Support\ControlId.
     $id = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name);
-    $describedBy = $help ? "{$id}-help" : null;
+    $describedBy = \Shipbytes\BladeUi\Support\Field::describedBy($id, $error, $help);
 
     /*
      * The real input IS the track — appearance-none, not a hidden input beside a
@@ -30,7 +32,7 @@
      * support, and both failures are invisible in a normal browser.
      */
     $track = implode(' ', [
-        'peer relative h-5 w-9 shrink-0 appearance-none rounded-full transition-colors',
+        'peer relative h-5 w-9 shrink-0 appearance-none rounded-full motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter',
         'bg-fg/20 checked:bg-accent',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
         $disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
@@ -53,7 +55,9 @@
             ])
         >{{ $label }}</label>
 
-        @if ($help)
+        @if ($error)
+            @include('ds::partials.field-message', ['id' => $id, 'error' => $error, 'tight' => true])
+        @elseif ($help)
             <p id="{{ $id }}-help" class="mt-0.5 text-meta text-fg-muted">{{ $help }}</p>
         @endif
     </div>
@@ -75,14 +79,14 @@
             {{ $attributes->except(['class', 'id'])->merge(['class' => $track, 'name' => $name]) }}
             @checked($checked)
             @disabled($disabled)
-            @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+            @if ($describedBy) aria-describedby="{{ $describedBy }}"@if ($error) aria-invalid="true"@endif @endif
         />
 
         {{-- The knob is a sibling rather than a pseudo-element: ::before does not
              render on an `input` in every browser, and finding that out means
              finding it in the one browser that does not. --}}
         <span
-            class="pointer-events-none absolute top-1 left-0.5 size-4 rounded-full bg-white shadow-raised transition-transform peer-checked:translate-x-4"
+            class="pointer-events-none absolute top-1 left-0.5 size-4 rounded-full bg-white shadow-raised motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter peer-checked:translate-x-4"
             aria-hidden="true"
         ></span>
     </span>

@@ -1,0 +1,188 @@
+<!-- specimen -->
+<div
+    class="pointer-events-none fixed z-50 flex max-h-screen w-full max-w-sm flex-col gap-2 p-4 bottom-0 right-0 items-end"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-relevant="additions"
+>
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <p class="text-body font-semibold text-fg">Report exported</p>
+            <div class="mt-0.5 text-body text-fg-muted">The CSV is in your downloads.</div>
+        
+            </div>
+
+            <button
+            type="button"
+            @click="show = false"
+            class="-m-1 shrink-0 rounded-chip p-1 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            aria-label="Dismiss"
+        >
+            <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>        </button>
+    </div>
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-danger" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <p class="text-body font-semibold text-fg">Export failed</p>
+            <div class="mt-0.5 text-body text-fg-muted">Try a smaller range.</div>
+        
+            </div>
+
+    </div>
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-warning" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <p class="text-body font-semibold text-fg">Nearly full</p>
+            <div class="mt-0.5 text-body text-fg-muted">92% of your quota.</div>
+        
+            </div>
+
+    </div>
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <p class="text-body font-semibold text-fg">New version</p>
+            <div class="mt-0.5 text-body text-fg-muted">Reload to update.</div>
+        
+            </div>
+
+    </div>
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <div class="text-body text-fg-body">Saved.</div>
+        
+            </div>
+
+    </div>
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <p class="text-body font-semibold text-fg">With an action</p>
+            <div class="mt-0.5 text-body text-fg-muted">Report archived.</div>
+        
+                    <div class="mt-2 flex items-center gap-2"><button
+    class="relative isolate inline-flex items-center justify-center gap-2 rounded-control border font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50 disabled:cursor-not-allowed h-control-sm px-[calc(--spacing(2.5)-1px)] text-meta border-transparent bg-transparent text-fg-body hover:bg-fg/5 hover:text-fg" type="button"
+        >
+        Undo
+</button></div>
+            </div>
+
+    </div>
+</div>
+<div
+    class="pointer-events-none fixed z-50 flex max-h-screen w-full max-w-sm flex-col gap-2 p-4 top-0 right-0 items-end"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-relevant="additions"
+>
+    
+</div>
+<div
+    class="pointer-events-none fixed z-50 flex max-h-screen w-full max-w-sm flex-col gap-2 p-4 top-0 left-1/2 -translate-x-1/2 items-center"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-relevant="additions"
+>
+    
+</div>
+<div
+    class="pointer-events-none fixed z-50 flex max-h-screen w-full max-w-sm flex-col gap-2 p-4 bottom-0 left-1/2 -translate-x-1/2 items-center"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-relevant="additions"
+>
+    
+</div>
+
+<!-- client-side list -->
+<template x-for="item in toasts.filter(t => t.tone === 'success')" :key="item.id">
+    <div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float" :title="item.title"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <div class="text-body text-fg-body"></div>
+        
+            </div>
+
+            <button
+            type="button"
+            @click="toasts = toasts.filter(t =&gt; t.id !== item.id)"
+            class="-m-1 shrink-0 rounded-chip p-1 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            aria-label="Dismiss"
+        >
+            <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>        </button>
+    </div>
+</template>
+<!-- action and dismiss -->
+<div
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-control border border-border bg-surface p-3.5 shadow-float max-w-sm"
+    role="status"
+>
+    <svg aria-hidden="true" class="size-5 shrink-0 mt-px shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/>
+</svg>
+    <div class="min-w-0 flex-1">
+                    <div class="text-body text-fg-body">Message archived.</div>
+        
+                    <div class="mt-2 flex items-center gap-2"><button
+    class="relative isolate inline-flex items-center justify-center gap-2 rounded-control border font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50 disabled:cursor-not-allowed h-control-sm px-[calc(--spacing(2.5)-1px)] text-meta border-transparent bg-transparent text-fg-body hover:bg-fg/5 hover:text-fg" type="button" @click="undo()"
+        >
+        Undo
+</button></div>
+            </div>
+
+            <button
+            type="button"
+            @click="open = false"
+            class="-m-1 shrink-0 rounded-chip p-1 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            aria-label="Dismiss"
+        >
+            <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>        </button>
+    </div>
+

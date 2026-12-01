@@ -1,0 +1,548 @@
+<!-- image, max size -->
+<div x-data="{&quot;files&quot;:[],&quot;rejected&quot;:[],&quot;dragging&quot;:0,&quot;maxSize&quot;:2097152,&quot;preview&quot;:true}" class="block w-full">
+            <label for="fu-a" class="mb-1.5 block text-body font-medium text-fg">Profile photo</label>
+    
+    <div
+        class="relative flex flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter border-border-strong cursor-pointer bg-surface hover:border-accent hover:bg-accent-wash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+        :class="dragging > 0 && 'border-accent bg-accent-wash'"
+        @dragenter.prevent="dragging++"
+        @dragleave.prevent="dragging--"
+        @dragover.prevent
+        @drop.prevent="dragging = 0; $refs.input.files = $event.dataTransfer.files; $refs.input.dispatchEvent(new Event('change', { bubbles: true }))"
+    >
+        
+        <input
+            type="file"
+            id="fu-a"
+            x-ref="input"
+            @change="    rejected = [];
+    files = [...$event.target.files].filter((file) =&gt; {
+        if (maxSize &amp;&amp; file.size &gt; maxSize) { rejected.push(file.name); return false; }
+        return true;
+    }).map((file) =&gt; ({
+        name: file.name,
+        size: file.size,
+        url: preview &amp;&amp; file.type.startsWith(&#039;image/&#039;) ? URL.createObjectURL(file) : null,
+    }));"
+            name="avatar" accept="image/*"
+                                                            class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+
+        <svg aria-hidden="true" class="size-6 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+</svg>
+        <p class="text-body text-fg-body">
+            <span class="font-medium text-fg">Choose a file</span>
+            or drag it here
+        </p>
+
+                    <p class="text-meta text-fg-muted">images · up to 2 MB</p>
+            </div>
+
+    
+    <ul x-show="files.length" x-cloak class="mt-2 flex flex-col gap-1.5" aria-live="polite">
+        <template x-for="file in files" :key="file.name">
+            <li class="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2">
+                <template x-if="file.url">
+                    <img :src="file.url" alt="" class="size-9 shrink-0 rounded-chip object-cover" />
+                </template>
+                <template x-if="! file.url">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-chip bg-neutral-tint text-on-neutral-tint">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+</svg>                    </span>
+                </template>
+
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body text-fg" x-text="file.name"></span>
+                    <span
+                        class="block text-meta text-fg-muted tabular-nums"
+                        x-text="file.size < 1024 * 1024
+                            ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                            : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
+                    ></span>
+                </span>
+
+                <button
+                    type="button"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    :aria-label="'Remove ' + file.name"
+                    @click="const name = file.name;     const transfer = new DataTransfer();
+    [...$refs.input.files]
+        .filter((file) =&gt; file.name !== name)
+        .forEach((file) =&gt; transfer.items.add(file));
+    $refs.input.files = transfer.files;
+    $refs.input.dispatchEvent(new Event(&#039;change&#039;, { bubbles: true }));"
+                >
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>                </button>
+            </li>
+        </template>
+    </ul>
+
+    
+    <p x-show="rejected.length" x-cloak class="mt-1.5 text-meta text-danger" role="alert">
+        <span x-text="rejected.join(', ')"></span>
+        <span>is over 2 MB and was not added.</span>
+    </p>
+
+    </div>
+
+<!-- multiple, help -->
+<div x-data="{&quot;files&quot;:[],&quot;rejected&quot;:[],&quot;dragging&quot;:0,&quot;maxSize&quot;:null,&quot;preview&quot;:true}" class="block w-full">
+            <label for="fu-b" class="mb-1.5 block text-body font-medium text-fg">Attachments</label>
+    
+    <div
+        class="relative flex flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter border-border-strong cursor-pointer bg-surface hover:border-accent hover:bg-accent-wash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+        :class="dragging > 0 && 'border-accent bg-accent-wash'"
+        @dragenter.prevent="dragging++"
+        @dragleave.prevent="dragging--"
+        @dragover.prevent
+        @drop.prevent="dragging = 0; $refs.input.files = $event.dataTransfer.files; $refs.input.dispatchEvent(new Event('change', { bubbles: true }))"
+    >
+        
+        <input
+            type="file"
+            id="fu-b"
+            x-ref="input"
+            @change="    rejected = [];
+    files = [...$event.target.files].filter((file) =&gt; {
+        if (maxSize &amp;&amp; file.size &gt; maxSize) { rejected.push(file.name); return false; }
+        return true;
+    }).map((file) =&gt; ({
+        name: file.name,
+        size: file.size,
+        url: preview &amp;&amp; file.type.startsWith(&#039;image/&#039;) ? URL.createObjectURL(file) : null,
+    }));"
+            name="attachments[]"
+             multiple                                      aria-describedby="fu-b-help"             class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+
+        <svg aria-hidden="true" class="size-6 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+</svg>
+        <p class="text-body text-fg-body">
+            <span class="font-medium text-fg">Choose files</span>
+            or drag them here
+        </p>
+
+            </div>
+
+    
+    <ul x-show="files.length" x-cloak class="mt-2 flex flex-col gap-1.5" aria-live="polite">
+        <template x-for="file in files" :key="file.name">
+            <li class="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2">
+                <template x-if="file.url">
+                    <img :src="file.url" alt="" class="size-9 shrink-0 rounded-chip object-cover" />
+                </template>
+                <template x-if="! file.url">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-chip bg-neutral-tint text-on-neutral-tint">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+</svg>                    </span>
+                </template>
+
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body text-fg" x-text="file.name"></span>
+                    <span
+                        class="block text-meta text-fg-muted tabular-nums"
+                        x-text="file.size < 1024 * 1024
+                            ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                            : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
+                    ></span>
+                </span>
+
+                <button
+                    type="button"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    :aria-label="'Remove ' + file.name"
+                    @click="const name = file.name;     const transfer = new DataTransfer();
+    [...$refs.input.files]
+        .filter((file) =&gt; file.name !== name)
+        .forEach((file) =&gt; transfer.items.add(file));
+    $refs.input.files = transfer.files;
+    $refs.input.dispatchEvent(new Event(&#039;change&#039;, { bubbles: true }));"
+                >
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>                </button>
+            </li>
+        </template>
+    </ul>
+
+    
+    <p x-show="rejected.length" x-cloak class="mt-1.5 text-meta text-danger" role="alert">
+        <span x-text="rejected.join(', ')"></span>
+        <span>was not added.</span>
+    </p>
+
+            <p id="fu-b-help" class="mt-1.5 text-meta text-fg-muted">Anything the reviewer should see.</p>
+    </div>
+
+<!-- error -->
+<div x-data="{&quot;files&quot;:[],&quot;rejected&quot;:[],&quot;dragging&quot;:0,&quot;maxSize&quot;:null,&quot;preview&quot;:true}" class="block w-full">
+            <label for="fu-c" class="mb-1.5 block text-body font-medium text-fg">Contract</label>
+    
+    <div
+        class="relative flex flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter border-danger cursor-pointer bg-surface hover:border-accent hover:bg-accent-wash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+        :class="dragging > 0 && 'border-accent bg-accent-wash'"
+        @dragenter.prevent="dragging++"
+        @dragleave.prevent="dragging--"
+        @dragover.prevent
+        @drop.prevent="dragging = 0; $refs.input.files = $event.dataTransfer.files; $refs.input.dispatchEvent(new Event('change', { bubbles: true }))"
+    >
+        
+        <input
+            type="file"
+            id="fu-c"
+            x-ref="input"
+            @change="    rejected = [];
+    files = [...$event.target.files].filter((file) =&gt; {
+        if (maxSize &amp;&amp; file.size &gt; maxSize) { rejected.push(file.name); return false; }
+        return true;
+    }).map((file) =&gt; ({
+        name: file.name,
+        size: file.size,
+        url: preview &amp;&amp; file.type.startsWith(&#039;image/&#039;) ? URL.createObjectURL(file) : null,
+    }));"
+            name="bad"
+                                     aria-invalid="true"              aria-describedby="fu-c-error"             class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+
+        <svg aria-hidden="true" class="size-6 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+</svg>
+        <p class="text-body text-fg-body">
+            <span class="font-medium text-fg">Choose a file</span>
+            or drag it here
+        </p>
+
+            </div>
+
+    
+    <ul x-show="files.length" x-cloak class="mt-2 flex flex-col gap-1.5" aria-live="polite">
+        <template x-for="file in files" :key="file.name">
+            <li class="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2">
+                <template x-if="file.url">
+                    <img :src="file.url" alt="" class="size-9 shrink-0 rounded-chip object-cover" />
+                </template>
+                <template x-if="! file.url">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-chip bg-neutral-tint text-on-neutral-tint">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+</svg>                    </span>
+                </template>
+
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body text-fg" x-text="file.name"></span>
+                    <span
+                        class="block text-meta text-fg-muted tabular-nums"
+                        x-text="file.size < 1024 * 1024
+                            ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                            : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
+                    ></span>
+                </span>
+
+                <button
+                    type="button"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    :aria-label="'Remove ' + file.name"
+                    @click="const name = file.name;     const transfer = new DataTransfer();
+    [...$refs.input.files]
+        .filter((file) =&gt; file.name !== name)
+        .forEach((file) =&gt; transfer.items.add(file));
+    $refs.input.files = transfer.files;
+    $refs.input.dispatchEvent(new Event(&#039;change&#039;, { bubbles: true }));"
+                >
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>                </button>
+            </li>
+        </template>
+    </ul>
+
+    
+    <p x-show="rejected.length" x-cloak class="mt-1.5 text-meta text-danger" role="alert">
+        <span x-text="rejected.join(', ')"></span>
+        <span>was not added.</span>
+    </p>
+
+            <p id="fu-c-error" class="mt-1.5 flex items-start gap-1.5 text-meta text-danger">
+            <svg aria-hidden="true" class="size-3.5 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+</svg>            <span>A contract is required.</span>
+        </p>
+    </div>
+
+<!-- disabled -->
+<div x-data="{&quot;files&quot;:[],&quot;rejected&quot;:[],&quot;dragging&quot;:0,&quot;maxSize&quot;:null,&quot;preview&quot;:true}" class="block w-full">
+            <label for="fu-d" class="mb-1.5 block text-body font-medium text-fg">Locked</label>
+    
+    <div
+        class="relative flex flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter border-border-strong cursor-not-allowed bg-surface-subtle has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+        :class="dragging > 0 && 'border-accent bg-accent-wash'"
+        @dragenter.prevent="dragging++"
+        @dragleave.prevent="dragging--"
+        @dragover.prevent
+        @drop.prevent="dragging = 0; $refs.input.files = $event.dataTransfer.files; $refs.input.dispatchEvent(new Event('change', { bubbles: true }))"
+    >
+        
+        <input
+            type="file"
+            id="fu-d"
+            x-ref="input"
+            @change="    rejected = [];
+    files = [...$event.target.files].filter((file) =&gt; {
+        if (maxSize &amp;&amp; file.size &gt; maxSize) { rejected.push(file.name); return false; }
+        return true;
+    }).map((file) =&gt; ({
+        name: file.name,
+        size: file.size,
+        url: preview &amp;&amp; file.type.startsWith(&#039;image/&#039;) ? URL.createObjectURL(file) : null,
+    }));"
+            name="off"
+                        disabled                                    class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+
+        <svg aria-hidden="true" class="size-6 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+</svg>
+        <p class="text-body text-fg-body">
+            <span class="font-medium text-fg">Choose a file</span>
+            or drag it here
+        </p>
+
+            </div>
+
+    
+    <ul x-show="files.length" x-cloak class="mt-2 flex flex-col gap-1.5" aria-live="polite">
+        <template x-for="file in files" :key="file.name">
+            <li class="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2">
+                <template x-if="file.url">
+                    <img :src="file.url" alt="" class="size-9 shrink-0 rounded-chip object-cover" />
+                </template>
+                <template x-if="! file.url">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-chip bg-neutral-tint text-on-neutral-tint">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+</svg>                    </span>
+                </template>
+
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body text-fg" x-text="file.name"></span>
+                    <span
+                        class="block text-meta text-fg-muted tabular-nums"
+                        x-text="file.size < 1024 * 1024
+                            ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                            : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
+                    ></span>
+                </span>
+
+                <button
+                    type="button"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    :aria-label="'Remove ' + file.name"
+                    @click="const name = file.name;     const transfer = new DataTransfer();
+    [...$refs.input.files]
+        .filter((file) =&gt; file.name !== name)
+        .forEach((file) =&gt; transfer.items.add(file));
+    $refs.input.files = transfer.files;
+    $refs.input.dispatchEvent(new Event(&#039;change&#039;, { bubbles: true }));"
+                >
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>                </button>
+            </li>
+        </template>
+    </ul>
+
+    
+    <p x-show="rejected.length" x-cloak class="mt-1.5 text-meta text-danger" role="alert">
+        <span x-text="rejected.join(', ')"></span>
+        <span>was not added.</span>
+    </p>
+
+    </div>
+
+<!-- no previews -->
+<div x-data="{&quot;files&quot;:[],&quot;rejected&quot;:[],&quot;dragging&quot;:0,&quot;maxSize&quot;:null,&quot;preview&quot;:false}" class="block w-full">
+            <label for="fu-e" class="mb-1.5 block text-body font-medium text-fg">No previews</label>
+    
+    <div
+        class="relative flex flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter border-border-strong cursor-pointer bg-surface hover:border-accent hover:bg-accent-wash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+        :class="dragging > 0 && 'border-accent bg-accent-wash'"
+        @dragenter.prevent="dragging++"
+        @dragleave.prevent="dragging--"
+        @dragover.prevent
+        @drop.prevent="dragging = 0; $refs.input.files = $event.dataTransfer.files; $refs.input.dispatchEvent(new Event('change', { bubbles: true }))"
+    >
+        
+        <input
+            type="file"
+            id="fu-e"
+            x-ref="input"
+            @change="    rejected = [];
+    files = [...$event.target.files].filter((file) =&gt; {
+        if (maxSize &amp;&amp; file.size &gt; maxSize) { rejected.push(file.name); return false; }
+        return true;
+    }).map((file) =&gt; ({
+        name: file.name,
+        size: file.size,
+        url: preview &amp;&amp; file.type.startsWith(&#039;image/&#039;) ? URL.createObjectURL(file) : null,
+    }));"
+            name="plain"
+                                                            class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+
+        <svg aria-hidden="true" class="size-6 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+</svg>
+        <p class="text-body text-fg-body">
+            <span class="font-medium text-fg">Choose a file</span>
+            or drag it here
+        </p>
+
+            </div>
+
+    
+    <ul x-show="files.length" x-cloak class="mt-2 flex flex-col gap-1.5" aria-live="polite">
+        <template x-for="file in files" :key="file.name">
+            <li class="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2">
+                <template x-if="file.url">
+                    <img :src="file.url" alt="" class="size-9 shrink-0 rounded-chip object-cover" />
+                </template>
+                <template x-if="! file.url">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-chip bg-neutral-tint text-on-neutral-tint">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+</svg>                    </span>
+                </template>
+
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body text-fg" x-text="file.name"></span>
+                    <span
+                        class="block text-meta text-fg-muted tabular-nums"
+                        x-text="file.size < 1024 * 1024
+                            ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                            : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
+                    ></span>
+                </span>
+
+                <button
+                    type="button"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    :aria-label="'Remove ' + file.name"
+                    @click="const name = file.name;     const transfer = new DataTransfer();
+    [...$refs.input.files]
+        .filter((file) =&gt; file.name !== name)
+        .forEach((file) =&gt; transfer.items.add(file));
+    $refs.input.files = transfer.files;
+    $refs.input.dispatchEvent(new Event(&#039;change&#039;, { bubbles: true }));"
+                >
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>                </button>
+            </li>
+        </template>
+    </ul>
+
+    
+    <p x-show="rejected.length" x-cloak class="mt-1.5 text-meta text-danger" role="alert">
+        <span x-text="rejected.join(', ')"></span>
+        <span>was not added.</span>
+    </p>
+
+    </div>
+
+<!-- wire:model -->
+<div x-data="{&quot;files&quot;:[],&quot;rejected&quot;:[],&quot;dragging&quot;:0,&quot;maxSize&quot;:null,&quot;preview&quot;:true}" class="block w-full mt-4">
+            <label for="ds-7dd4f514" class="mb-1.5 block text-body font-medium text-fg">Photo</label>
+    
+    <div
+        class="relative flex flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter border-border-strong cursor-pointer bg-surface hover:border-accent hover:bg-accent-wash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+        :class="dragging > 0 && 'border-accent bg-accent-wash'"
+        @dragenter.prevent="dragging++"
+        @dragleave.prevent="dragging--"
+        @dragover.prevent
+        @drop.prevent="dragging = 0; $refs.input.files = $event.dataTransfer.files; $refs.input.dispatchEvent(new Event('change', { bubbles: true }))"
+    >
+        
+        <input
+            type="file"
+            id="ds-7dd4f514"
+            x-ref="input"
+            @change="    rejected = [];
+    files = [...$event.target.files].filter((file) =&gt; {
+        if (maxSize &amp;&amp; file.size &gt; maxSize) { rejected.push(file.name); return false; }
+        return true;
+    }).map((file) =&gt; ({
+        name: file.name,
+        size: file.size,
+        url: preview &amp;&amp; file.type.startsWith(&#039;image/&#039;) ? URL.createObjectURL(file) : null,
+    }));"
+            name="photo" accept=".pdf,.csv" wire:model="photo"
+                                                            class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+
+        <svg aria-hidden="true" class="size-6 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+</svg>
+        <p class="text-body text-fg-body">
+            <span class="font-medium text-fg">Choose a file</span>
+            or drag it here
+        </p>
+
+                    <p class="text-meta text-fg-muted">PDF, CSV</p>
+            </div>
+
+    
+    <ul x-show="files.length" x-cloak class="mt-2 flex flex-col gap-1.5" aria-live="polite">
+        <template x-for="file in files" :key="file.name">
+            <li class="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2">
+                <template x-if="file.url">
+                    <img :src="file.url" alt="" class="size-9 shrink-0 rounded-chip object-cover" />
+                </template>
+                <template x-if="! file.url">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-chip bg-neutral-tint text-on-neutral-tint">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+</svg>                    </span>
+                </template>
+
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body text-fg" x-text="file.name"></span>
+                    <span
+                        class="block text-meta text-fg-muted tabular-nums"
+                        x-text="file.size < 1024 * 1024
+                            ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                            : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
+                    ></span>
+                </span>
+
+                <button
+                    type="button"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    :aria-label="'Remove ' + file.name"
+                    @click="const name = file.name;     const transfer = new DataTransfer();
+    [...$refs.input.files]
+        .filter((file) =&gt; file.name !== name)
+        .forEach((file) =&gt; transfer.items.add(file));
+    $refs.input.files = transfer.files;
+    $refs.input.dispatchEvent(new Event(&#039;change&#039;, { bubbles: true }));"
+                >
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+</svg>                </button>
+            </li>
+        </template>
+    </ul>
+
+    
+    <p x-show="rejected.length" x-cloak class="mt-1.5 text-meta text-danger" role="alert">
+        <span x-text="rejected.join(', ')"></span>
+        <span>was not added.</span>
+    </p>
+
+    </div>
+

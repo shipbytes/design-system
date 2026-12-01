@@ -111,27 +111,9 @@ final class RendersComponentsTest extends TestCase
             $component = basename($path, '.blade.php');
             $page = __DIR__."/../docs/components/{$component}.md";
 
-            /*
-             * Sub-components are covered by their parent's page, the same way
-             * they are covered by their parent's spec. Written out rather than
-             * derived from the name: `tab` belongs to `tabs` and `radio-group`
-             * belongs to `radio`, neither of which any suffix rule gets right.
-             * A new sub-component with no entry here fails, which is the point.
-             */
-            $parents = [
-                'accordion-item' => 'accordion',
-                'bottom-nav-item' => 'bottom-nav',
-                'breadcrumb-item' => 'breadcrumb',
-                'dropdown-item' => 'dropdown',
-                'panel-row' => 'panel',
-                'radio-group' => 'radio',
-                'sheet-item' => 'sheet',
-                'tab' => 'tabs',
-                'tab-panel' => 'tabs',
-                'table-cell' => 'table',
-                'table-row' => 'table',
-                'toast-region' => 'toast',
-            ];
+            // Sub-components are covered by their parent's page, the same way
+            // they are covered by their parent's spec: see Components::PARENTS.
+            $parents = Components::PARENTS;
 
             if (isset($parents[$component])) {
                 $this->assertFileExists(
@@ -249,14 +231,29 @@ final class RendersComponentsTest extends TestCase
 
             preg_match('/@props\(\[(.*?)^\]\)/ms', $source, $block);
             preg_match_all("/'([a-zA-Z][\w-]*)'\s*(?:=>|,)/", $block[1] ?? '', $declared);
+
+            // A view with a class behind it (button-group) declares its props
+            // as the class's constructor rather than in @props.
+            $class = 'Shipbytes\\BladeUi\\View\\Components\\'.str_replace('-', '', ucwords($name, '-'));
+            if (class_exists($class)) {
+                foreach ((new \ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
+                    $declared[1][] = $parameter->getName();
+                }
+            }
+
             $propsOf[$name] = $declared[1];
 
             // Variables the template renders that are not props, minus Blade's
-            // own. Those are the slots.
+            // own and the ones it assigns itself. Those are the slots. A local
+            // is not a slot even when it shares an attribute's name: the input
+            // computes `$id`, and `id="…"` on it is the plainest attribute there
+            // is.
             preg_match_all('/\$([a-zA-Z][a-zA-Z0-9]*)/', $source, $used);
+            preg_match_all('/\$([a-zA-Z][a-zA-Z0-9]*)\s*=(?![=>])/', $source, $assigned);
             $slotsOf[$name] = array_values(array_diff(
                 array_unique($used[1]),
                 $declared[1],
+                $assigned[1],
                 ['attributes', 'slot', 'loop', 'errors', 'component', 'el', 'event', 'nextTick'],
             ));
         }

@@ -21,9 +21,11 @@ Does something, or goes somewhere.
 | `size` | `sm` `md` `lg` `fab` | `md` | See sizes below. |
 | `href` | string | — | Renders an `<a>` instead of a `<button>`. |
 | `iconOnly` | bool | `false` | Square, no label. Needs `aria-label`. |
+| `icon` | string | — | An [icon](icon.md) name, drawn before the label. Required in an [expanding button group](button-group.md#expanding), where the label folds away beside it. |
 | `loading` | bool | `false` | Spinner, and blocks re-clicks. |
 | `disabled` | bool | `false` | |
 | `pill` | bool | `false` | Fully rounded. |
+| `badge` | string, int or `true` | — | A count on the corner ("99+" past 99), or `true` for a dot. See [Badge](#badge). |
 
 Anything else you pass — `type`, `wire:click`, `@click`, `class` — goes straight
 through to the element.
@@ -102,6 +104,19 @@ a refusal.
     Export
 </x-ds::button>
 ```
+
+## Badge
+
+A count or a dot on the button's corner: the bell that opens a
+[notification list](notification-list.md).
+
+```blade
+<x-ds::button variant="ghost" icon="bell" iconOnly :badge="$unread ?: null"
+              :aria-label="$unread ? 'Notifications, '.$unread.' unread' : 'Notifications'" />
+```
+
+The mark is drawn only, hidden from assistive technology: **put the count in
+the button's name too**, as above. `null`, `false` and `''` draw nothing.
 
 ## Accessibility
 

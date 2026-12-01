@@ -1,7 +1,7 @@
 {
   "name": "@shipbytes/design-tokens",
   "version": "0.1.0",
-  "description": "Design tokens for the Shipbytes dashboard system — CSS custom properties, a Tailwind v4 theme, and JS values. Framework-agnostic: Blade, React, Vue and plain HTML all consume the same files.",
+  "description": "Design tokens for the Shipbytes dashboard system — CSS custom properties, a Tailwind v4 theme, and JS values, for projects that are not on Blade: any stack consumes the same files the Blade package ships.",
   "homepage": "https://shipbytes.dev/docs/design-system",
   "license": "MIT",
   "type": "module",
@@ -18,19 +18,27 @@
     "./icons.json": "./icons/icons.json"
   },
   "scripts": {
-    "build": "node scripts/build-tokens.mjs",
+    "build": "node scripts/build-tokens.mjs && node scripts/build-js.mjs",
     "build:tokens": "node scripts/build-tokens.mjs",
+    "build:js": "node scripts/build-js.mjs",
     "build:icons": "node scripts/build-icons.mjs",
-    "test": "node scripts/test-tokens.mjs && node scripts/test-render.mjs && node scripts/test-behaviour.mjs",
+    "test": "node scripts/test-tokens.mjs && node scripts/test-js.mjs && node scripts/test-render.mjs && node scripts/test-behaviour.mjs",
+    "test:quick": "node scripts/test-tokens.mjs && node scripts/test-js.mjs && node scripts/test-render.mjs",
     "build:gallery": "node scripts/build-gallery.mjs",
     "test:tokens": "node scripts/test-tokens.mjs",
+    "test:js": "node scripts/test-js.mjs",
     "test:render": "node scripts/test-render.mjs",
     "build:docs": "node scripts/build-docs.mjs",
-    "test:behaviour": "node scripts/test-behaviour.mjs"
+    "check:docs-stable": "node scripts/check-docs-stable.mjs",
+    "build:blocks": "php scripts/blocks.php sync",
+    "test:behaviour": "node scripts/test-behaviour.mjs",
+    "size:js": "node scripts/size-js.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
     "@tailwindcss/cli": "^4.3.3",
     "alpinejs": "^3.16.3",
+    "esbuild": "0.28.2",
     "heroicons": "^2.2.0",
     "heroicons-v1": "npm:heroicons@^1.0.6",
     "playwright-core": "^1.62.1",

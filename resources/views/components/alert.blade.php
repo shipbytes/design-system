@@ -45,20 +45,20 @@
         @else
             <div class="text-body">{{ $slot }}</div>
         @endif
-    </div>
+{!! isset($actions) ? '        <div class="mt-3 flex flex-wrap items-center gap-2">'.$actions.'</div>'."\n" : '' !!}    </div>
 
     @if ($dismissible)
         <button
             type="button"
-            class="-m-1 shrink-0 rounded-chip p-1 opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            class="-m-1 shrink-0 rounded-chip p-1 opacity-60 motion-safe:transition-opacity motion-safe:duration-popover-enter motion-safe:ease-enter hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             aria-label="Dismiss"
-            {{-- A plain handler, not Alpine's @click.
-                 Nothing else in this component needs JavaScript, and an alert is
-                 the kind of thing that lands in a page that has none. With
-                 `@click` the ✕ rendered, looked pressable, and did nothing at
-                 all — no error, no clue. Removing the element is self-contained
-                 enough not to be worth a dependency. --}}
-            onclick="this.closest('[role]').remove()"
+            {{-- Not Alpine's @click: with `@click` the ✕ rendered, looked
+                 pressable, and did nothing at all on a page without Alpine.
+                 Until 2.0 a plain inline onclick, which a Content Security
+                 Policy without 'unsafe-inline' refuses; now the include's one
+                 document listener (press.js) removes the nearest [role], with
+                 or without Alpine. --}}
+            data-ds-remove="[role]"
         >
             <x-ds::icon name="x-mark" />
         </button>

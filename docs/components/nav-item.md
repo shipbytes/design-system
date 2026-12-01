@@ -36,10 +36,10 @@ page usually has more than one navigation landmark.
 | `href` | string | *required* | |
 | `label` | string | *required* | |
 | `active` | bool | `false` | Sets `aria-current="page"`. |
-
 | `badge` | string\|int | — | Trailing count. Hidden with the label when collapsed. |
 | `chip` | bool | `false` | Wraps the icon in a tinted chip. |
-| `collapsedWhen` | Alpine expression | — | True when the rail is collapsed to icons. |
+| `collapsedWhen` | Alpine expression | — | True when the rail is collapsed to icons. Inside a collapsible [sidebar](sidebar.md), the sidebar's `collapsed`. |
+| `collapsed` | bool | `false` | The state the rail **starts** in: the icon-only classes and the hidden label are drawn by the server, so a rail restored from a cookie is right on the first paint. Inside a sidebar, the sidebar's. |
 
 The icon is a **slot**, not a prop — `<x-slot:icon>`. Passing `icon="home"` as an
 attribute renders no icon at all and reports nothing.
@@ -66,6 +66,13 @@ preference, a keyboard shortcut. The component does not need to know which:
 
 Omit it for a permanently expanded rail — no Alpine needed.
 
+The server draws the item for the state it starts in, `collapsed` (false by
+default), padding, hidden label and all, so there is no unpadded flash before
+Alpine starts; the expression then swaps the two looks. A rail whose width you
+keep in a cookie passes the cookie's answer as `collapsed`. Inside a
+collapsible [sidebar](sidebar.md) you write neither: the items take both from
+it.
+
 Every item carries a `title` attribute, so a collapsed icon still has a name on
 hover.
 
@@ -74,5 +81,7 @@ hover.
 - **Don't use it for a page's own tabs.** That is [tabs](tabs.md).
 - **Don't hide primary navigation in a [dropdown](dropdown.md).**
 - **Don't set `active` on more than one item.**
+- **Don't mark a section as active because the page is inside it.** A section
+  with pages of its own is a [sub-nav](sub-nav.md), which shows that itself.
 
 More in [specs/nav-item.md](../../specs/nav-item.md).

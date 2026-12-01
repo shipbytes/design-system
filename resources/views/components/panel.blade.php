@@ -3,6 +3,11 @@
     'title' => null,
     /** Second line under the title. Only meaningful with an icon — see `variant`. */
     'subtitle' => null,
+    /**
+     * An id for the title's heading, so something else can be named by it:
+     * `aria-labelledby` on a region, a form or a table inside the panel.
+     */
+    'titleId' => null,
     /** Heroicon name for the leading tile. Presence of this switches to the feature look. */
     'icon' => null,
     /** Tone of the icon tile: accent | success | warning | danger | neutral. */
@@ -16,6 +21,19 @@
      *   plain — a single padded region, for free-form content
      */
     'body' => 'rows',
+    /**
+     * The header becomes a button that shows and hides the body. Needs a
+     * `title`, and Alpine to toggle; the state below is rendered by PHP.
+     */
+    'collapsible' => false,
+    /** With `collapsible`: whether the body starts shown. */
+    'open' => true,
+    /**
+     * With `collapsible`: a stable key for this panel, sent with the
+     * `expand` and `collapse` events so the host can remember the choice and
+     * render `open` from it next time. Also names the button and body ids.
+     */
+    'name' => null,
 ])
 
 @php
@@ -49,6 +67,9 @@
         : 'rounded-control border border-border bg-surface text-fg-body';
 @endphp
 
+@if ($collapsible)
+    @include('ds::partials.panel-collapsible')
+@else
 <div {{ $attributes->merge(['class' => $shell]) }}>
     @if ($title || $action || isset($header))
         <div @class([
@@ -70,7 +91,7 @@
                              `balance` keeps a two-line wrap from leaving one orphan
                              word, which is what made the hand-written version look
                              ragged in a narrow column. --}}
-                        <h2 class="text-section text-balance text-fg">{{ $title }}</h2>
+                        <h2{!! filled($titleId) ? ' id="'.e($titleId).'"' : '' !!} class="text-section text-balance text-fg">{{ $title }}</h2>
                         @if ($subtitle)
                             {{-- fg-MUTED, not fg-subtle. The system allows subtle
                                  only where the same information is also written
@@ -80,7 +101,7 @@
                                  subtle is 3.67:1 against the panel. Same
                                  correction color.md already applies to
                                  timestamps. --}}
-                            <p class="truncate text-meta text-fg-muted">{{ $subtitle }}</p>
+                            <p class="text-meta text-pretty text-fg-muted">{{ $subtitle }}</p>
                         @endif
                     </div>
                 </div>
@@ -92,7 +113,7 @@
                 <a
                     @if ($actionHref) href="{{ $actionHref }}" @endif
                     {{ $attributes->only('wire:navigate') }}
-                    class="shrink-0 whitespace-nowrap text-meta font-medium text-fg-muted transition-colors hover:text-fg"
+                    class="shrink-0 whitespace-nowrap text-meta font-medium text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:text-fg rounded-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >{{ $action }}</a>
             @endif
         </div>
@@ -106,3 +127,4 @@
         {{ $slot }}
     </div>
 </div>
+@endif

@@ -1,0 +1,1024 @@
+<!-- specimen -->
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:&quot;pro&quot;,&quot;label&quot;:&quot;Pro&quot;}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+            <label id="ds-ID-label" for="ds-ID" class="block text-body font-medium text-fg">Plan</label>
+    
+    
+    <input type="hidden" name="plan" :value="value"  value="pro"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-pointer hover:border-fg/20 mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+         aria-labelledby="ds-ID-label ds-ID"                  aria-describedby="ds-ID-help"     >
+        
+        <span
+            class="truncate text-fg"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">Pro</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+         aria-labelledby="ds-ID-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="free"
+                :aria-selected="value === &quot;free&quot;"
+                aria-selected="false"
+                @click="value = &quot;free&quot;; label = &quot;Free&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">Free</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;free&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="pro"
+                :aria-selected="value === &quot;pro&quot;"
+                aria-selected="true"
+                @click="value = &quot;pro&quot;; label = &quot;Pro&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">Pro</span>
+
+                
+                
+                <svg style=";" aria-hidden="true" x-show="value === &quot;pro&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="team"
+                :aria-selected="value === &quot;team&quot;"
+                aria-selected="false"
+                @click="value = &quot;team&quot;; label = &quot;Team&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">Team</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;team&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+            <p id="ds-ID-help" class="mt-1.5 text-meta text-fg-muted">You can change this later.</p>
+    </div>
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:null,&quot;label&quot;:null}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+            <label id="ds-ID-label" for="ds-ID" class="block text-body font-medium text-fg">Region</label>
+    
+    
+    <input type="hidden" name="empty" :value="value"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-pointer hover:border-fg/20 mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+         aria-labelledby="ds-ID-label ds-ID"                     >
+        
+        <span
+            class="truncate text-fg-muted"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Choose a region\u2026&quot;">Choose a region…</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+         aria-labelledby="ds-ID-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="eu"
+                :aria-selected="value === &quot;eu&quot;"
+                aria-selected="false"
+                @click="value = &quot;eu&quot;; label = &quot;Europe&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">Europe</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;eu&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+    </div>
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:null,&quot;label&quot;:null}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+            <label id="ds-ID-label" for="ds-ID" class="block text-body font-medium text-fg">Currency</label>
+    
+    
+    <input type="hidden" name="bad" :value="value"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-danger cursor-pointer hover:border-fg/20 mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+         aria-labelledby="ds-ID-label ds-ID"          aria-invalid="true"          aria-describedby="ds-ID-error"     >
+        
+        <span
+            class="truncate text-fg-muted"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">Select…</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+         aria-labelledby="ds-ID-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="gbp"
+                :aria-selected="value === &quot;gbp&quot;"
+                aria-selected="false"
+                @click="value = &quot;gbp&quot;; label = &quot;GBP&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">GBP</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;gbp&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+            <p id="ds-ID-error" class="mt-1.5 flex items-start gap-1.5 text-meta text-danger">
+            <svg aria-hidden="true" class="size-3.5 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+</svg>            <span>Pick a currency.</span>
+        </p>
+    </div>
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:&quot;a&quot;,&quot;label&quot;:&quot;A&quot;}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+            <label id="ds-ID-label" for="ds-ID" class="block text-body font-medium text-fg">Locked</label>
+    
+    
+    <input type="hidden" name="off" :value="value"  value="a"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-not-allowed bg-surface-subtle text-fg-subtle mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+        disabled        role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+         aria-labelledby="ds-ID-label ds-ID"                     >
+        
+        <span
+            class="truncate text-fg"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">A</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+         aria-labelledby="ds-ID-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="a"
+                :aria-selected="value === &quot;a&quot;"
+                aria-selected="true"
+                @click="value = &quot;a&quot;; label = &quot;A&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">A</span>
+
+                
+                
+                <svg style=";" aria-hidden="true" x-show="value === &quot;a&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+    </div>
+
+<!-- no label -->
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:&quot;25&quot;,&quot;label&quot;:&quot;25&quot;}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+    
+    
+    <input type="hidden" name="per_page" :value="value"  value="25"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-pointer hover:border-fg/20"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+                            >
+        
+        <span
+            class="truncate text-fg"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">25</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+                
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="10"
+                :aria-selected="value === &quot;10&quot;"
+                aria-selected="false"
+                @click="value = &quot;10&quot;; label = &quot;10&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">10</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;10&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="25"
+                :aria-selected="value === &quot;25&quot;"
+                aria-selected="true"
+                @click="value = &quot;25&quot;; label = &quot;25&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">25</span>
+
+                
+                
+                <svg style=";" aria-hidden="true" x-show="value === &quot;25&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+    </div>
+
+<!-- class -->
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:null,&quot;label&quot;:null}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full w-48"
+>
+            <label id="ds-ID-label" for="ds-ID" class="block text-body font-medium text-fg">Time zone</label>
+    
+    
+    <input type="hidden" name="tz" :value="value"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-pointer hover:border-fg/20 mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+         aria-labelledby="ds-ID-label ds-ID"                     >
+        
+        <span
+            class="truncate text-fg-muted"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">Select…</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+         aria-labelledby="ds-ID-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="utc"
+                :aria-selected="value === &quot;utc&quot;"
+                aria-selected="false"
+                @click="value = &quot;utc&quot;; label = &quot;UTC&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">UTC</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;utc&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+    </div>
+
+<!-- explicit id -->
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:null,&quot;label&quot;:null}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+            <label id="country-label" for="country" class="block text-body font-medium text-fg">Country</label>
+    
+    
+    <input type="hidden" name="country" :value="value"  />
+
+    <button
+        type="button"
+        id="country"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-pointer hover:border-fg/20 mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="country-listbox"
+         aria-labelledby="country-label country"                     >
+        
+        <span
+            class="truncate text-fg-muted"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">Select…</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="country-listbox"
+        role="listbox"
+         aria-labelledby="country-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="gb"
+                :aria-selected="value === &quot;gb&quot;"
+                aria-selected="false"
+                @click="value = &quot;gb&quot;; label = &quot;United Kingdom&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">United Kingdom</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;gb&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+    </div>
+
+<!-- hideLabel passed as false -->
+<div
+    x-data="{&quot;open&quot;:false,&quot;value&quot;:null,&quot;label&quot;:null}"
+    x-effect="    if (open) {
+        $nextTick(() =&gt; {
+            const list = $el.querySelector(&#039;[role=&quot;listbox&quot;]&#039;);
+            (list.querySelector(&#039;[aria-selected=&quot;true&quot;]&#039;)
+                ?? list.querySelector(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;))?.focus();
+        });
+    } else if ($el.contains(document.activeElement)) {
+        $el.querySelector(&#039;[data-ds-select-trigger]&#039;)?.focus();
+    }"
+    class="relative block w-full"
+>
+            <label id="ds-ID-label" for="ds-ID" class="block text-body font-medium text-fg">Time zone</label>
+    
+    
+    <input type="hidden" name="tz" :value="value"  />
+
+    <button
+        type="button"
+        id="ds-ID"
+        data-ds-select-trigger
+        class="relative flex w-full items-center justify-between gap-2 rounded-control border bg-surface px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-left sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch sm:text-body shadow-raised motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border cursor-pointer hover:border-fg/20 mt-1.5"
+        @click="open = ! open"
+        
+        @keydown.escape="if (open) { $event.stopPropagation(); open = false }"
+        
+        @keydown.arrow-down.prevent="open = true"
+                role="combobox"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        aria-controls="ds-ID-listbox"
+         aria-labelledby="ds-ID-label ds-ID"                     >
+        
+        <span
+            class="truncate text-fg-muted"
+            :class="label ? 'text-fg' : 'text-fg-muted'"
+        >
+            <span x-text="label ?? &quot;Select\u2026&quot;">Select…</span>
+        </span>
+
+        <svg aria-hidden="true" :class="open && 'rotate-180'" class="size-5 shrink-0 shrink-0 text-fg-muted motion-safe:transition-transform motion-safe:duration-popover-enter motion-safe:ease-enter sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>    </button>
+
+    
+    <ul
+        x-show="open"
+        x-cloak
+        x-ds-anchor="{ open: open, reference: $el.previousElementSibling, placement: 'bottom-start', offset: 4, width: 'reference' }"
+        @click.outside="open = false"
+        
+        @keydown.escape.stop="open = false"
+        @keydown.tab="open = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role=&quot;option&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        id="ds-ID-listbox"
+        role="listbox"
+         aria-labelledby="ds-ID-label"         
+        class="absolute z-50 mt-1 max-h-60 w-full origin-top data-[side=top]:origin-bottom overflow-y-auto rounded-control border border-border bg-surface py-1 shadow-float"
+    >
+                    
+            <li
+                role="option"
+                tabindex="-1"
+                data-value="utc"
+                :aria-selected="value === &quot;utc&quot;"
+                aria-selected="false"
+                @click="value = &quot;utc&quot;; label = &quot;UTC&quot;; open = false"
+                @keydown.enter.prevent="$el.click()"
+                @keydown.space.prevent="$el.click()"
+                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+            >
+                <span class="truncate">UTC</span>
+
+                
+                
+                <svg style="display: none;" aria-hidden="true" x-show="value === &quot;utc&quot;" class="size-4 shrink-0 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>            </li>
+            </ul>
+
+    </div>
+

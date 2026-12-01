@@ -105,9 +105,12 @@ Same family as the icon-size bug: correct-looking markup, no error, wrong pixels
 
 ## Accessibility
 
-- The bar is `<nav aria-label="Primary">`. A page usually has more than one
-  navigation landmark — this one and the sidebar — and unlabelled ones are
-  indistinguishable in a landmark list.
+- The bar is a `nav` named by `label` ("Primary" by default). A page usually
+  has more than one navigation landmark — this one and the sidebar — and
+  unlabelled or same-named ones are indistinguishable in a landmark list, so
+  beside a sidebar it takes another name. Until 2.0 the name was fixed, and an
+  `aria-label` passed in printed a second attribute (the browser kept the
+  first, "Primary"); it is now read as `label`.
 - The active item carries **`aria-current="page"`**. Colour alone does not tell a
   screen reader which tab you are on.
 - An item renders `<a>` when it has `href`, `<button>` otherwise. The "More" tab

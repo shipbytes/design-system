@@ -1,7 +1,17 @@
 @props([
     /** Hide the bar entirely — the studio supplies its own action bar. */
     'hidden' => false,
+    /**
+     * The nav landmark's name. Two navs on a page need two names: beside a
+     * sidebar (whose nav is "Primary"), call this one "Shortcuts". An
+     * `aria-label` attribute is read as this, never printed twice.
+     */
+    'label' => 'Primary',
 ])
+
+@php
+    $label = $attributes->get('aria-label', $label);
+@endphp
 
 {{--
     Fixed to the bottom below the lg breakpoint. `safe-area-bottom` is not
@@ -12,11 +22,11 @@
     cannot push content, so the shell pads its content area instead.
 --}}
 <nav
-    {{ $attributes->class([
+    {{ $attributes->except('aria-label')->class([
         'fixed inset-x-0 bottom-0 z-40 border-t border-border-strong bg-surface lg:hidden safe-area-bottom',
         'hidden' => $hidden,
     ]) }}
-    aria-label="Primary"
+    aria-label="{{ $label }}"
 >
     <div class="flex h-16 items-center justify-around px-2">
         {{ $slot }}

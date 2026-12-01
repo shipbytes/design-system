@@ -77,11 +77,25 @@ numbers look odd. Keep it — it is what makes `primary` and `secondary` line up
   reads as "refused" rather than "working", and those mean opposite things. It
   does not replace the label with "Loading…", which makes the button jump.
 
+## Icon
+
+`icon` names a ds::icon drawn before the label (after the loading spinner, which
+replaces it while `loading`). It is what an expanding button group needs: the
+icon that stays, and the slot that folds (see button-group.md).
+
 ## Icon-only
 
 Square: width equals the size's height. Always needs an accessible name —
 `aria-label`, or visible text in a tooltip. The mobile FAB is this component at
 `radius-full`, not a separate thing.
+
+## Badge
+
+`badge` (batch 25): a count (`99+` past 99) or, with `true`, a dot, absolute
+on the top end corner, `bg-danger` / `text-on-danger`, ringed in `surface`
+so it separates from the button. `aria-hidden`: the count belongs in the
+button's name. Echoed after the label, empty without one, so every other
+button is byte for byte as before.
 
 ## Accessibility
 

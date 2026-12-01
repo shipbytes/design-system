@@ -36,6 +36,7 @@ Fixed to the bottom **below the `lg` breakpoint**, hidden above it — where the
 | Component | Prop | Default | What it does |
 |---|---|---|---|
 | `bottom-nav` | `hidden` | `false` | Hides the bar entirely. |
+| `bottom-nav` | `label` | `"Primary"` | The nav landmark's name. Beside a [sidebar](sidebar.md), whose nav is "Primary", give this one another ("Shortcuts"): two navs on a page need two names. An `aria-label` attribute is read as this. |
 | `bottom-nav-item` | `label` | *required* | Always visible. |
 | `bottom-nav-item` | `href` | — | Renders `<a>`; without it, `<button>`. |
 | `bottom-nav-item` | `active` | `false` | Sets `aria-current="page"`. |

@@ -18,6 +18,13 @@
     'open',
     /** Heading. Also becomes the dialog's accessible name. */
     'title' => null,
+    /**
+     * The dialog's name when there is no visible `title` (an `aria-label`
+     * attribute is read as this). One of the two is required: a dialog with
+     * no name is announced as "dialog" and nothing else. Without a title
+     * there is no header bar, only the Close button in the corner.
+     */
+    'label' => null,
     /** right | left */
     'side' => 'right',
     /** sm | md | lg | xl | 2xl | full */
@@ -36,11 +43,11 @@
     // than being assembled from a `side` string at three separate points.
     $sides = [
         'right' => [
-            'position' => 'right-0 border-l',
+            'position' => 'right-0 origin-right border-l',
             'from' => 'translate-x-full',
         ],
         'left' => [
-            'position' => 'left-0 border-r',
+            'position' => 'left-0 origin-left border-r',
             'from' => '-translate-x-full',
         ],
     ];
@@ -66,30 +73,23 @@
     $id = 'ds-drawer-'.substr(md5($title.$open.$side), 0, 8);
     $labelledBy = $title ? "{$id}-title" : null;
 
-    // Identical to the modal's, and deliberately not shared: see specs/drawer.md.
-    $focusTrap = <<<'JS'
-        const focusable = [...$el.querySelectorAll(
-            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )].filter((node) => node.offsetParent !== null);
-        if (!focusable.length) return;
-        const at = focusable.indexOf(document.activeElement);
-        const step = $event.shiftKey ? -1 : 1;
-        focusable[(at + step + focusable.length) % focusable.length].focus();
-    JS;
+    $label ??= $attributes->get('aria-label');
+    if (blank($title) && blank($label) && ! $attributes->has('aria-labelledby')) {
+        throw new \InvalidArgumentException(
+            "ds::drawer needs a name: a `title`, or a `label` when it has no visible heading.\n\n"
+            ."  <x-ds::drawer open=\"{$open}\" label=\"Notifications\">\n"
+        );
+    }
+    $named = ! $title && filled($label) ? ' aria-label="'.e($label).'"' : '';
 
-    $focusManagement = <<<JS
-        if ({$open}) {
-            \$el._returnFocusTo = document.activeElement;
-            document.body.classList.add('overflow-hidden');
-            \$nextTick(() => {
-                const panel = \$el.querySelector('[data-ds-drawer-panel]');
-                (panel.querySelector('[autofocus]') ?? panel).focus();
-            });
-        } else {
-            document.body.classList.remove('overflow-hidden');
-            \$el._returnFocusTo?.focus();
-        }
-    JS;
+    // The modal's layer (partials/modal.php): the same trap, focus in and
+    // back out and scroll lock, and its place in the overlay stack. It was
+    // a copy until the stack, which only works if every overlay keeps it
+    // the same way: see specs/drawer.md.
+    $layer = \Shipbytes\BladeUi\Support\Modal::recipe();
+    $focusTrap = $layer['trap'];
+    $focusManagement = $layer['focus']($open, '[data-ds-drawer-panel]');
+    $escape = $layer['escape']($open);
 @endphp
 
 <div
@@ -97,44 +97,44 @@
     x-cloak
     x-effect="{{ $focusManagement }}"
     @if ($dismissible)
-        @keydown.escape.window="if ({{ $open }}) {{ $open }} = false"
+        @keydown.escape.window="{{ $escape }}"
     @endif
     class="fixed inset-0 z-50"
 >
     <div
         x-show="{{ $open }}"
         @if ($dismissible) @click="{{ $open }} = false" @endif
-        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter="motion-safe:transition motion-safe:duration-slide-enter motion-safe:ease-enter"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave="motion-safe:transition motion-safe:duration-slide-leave motion-safe:ease-leave"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="absolute inset-0 bg-scrim"
+        class="{{ $layer['backdrop'] }}"
     ></div>
 
     <div
         x-show="{{ $open }}"
         {{-- Slower out than in, and slower than the modal: a panel travelling the
              full height of the screen at the modal's 200ms reads as a flinch. --}}
-        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter="motion-safe:transition motion-safe:duration-slide-enter motion-safe:ease-enter"
         x-transition:enter-start="{{ $s['from'] }}"
         x-transition:enter-end="translate-x-0"
-        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave="motion-safe:transition motion-safe:duration-slide-leave motion-safe:ease-leave"
         x-transition:leave-start="translate-x-0"
         x-transition:leave-end="{{ $s['from'] }}"
         @keydown.tab.prevent="{{ $focusTrap }}"
         data-ds-drawer-panel
         tabindex="-1"
-        {{ $attributes->merge([
+        {{ $attributes->except('aria-label')->merge([
             'class' => "absolute inset-y-0 {$s['position']} flex w-full {$width} flex-col "
-                .'border-border bg-surface shadow-overlay outline-hidden',
+                .'border-border bg-surface shadow-overlay outline-hidden '.$layer['covered'],
         ]) }}
         role="dialog"
         aria-modal="true"
-        @if ($labelledBy) aria-labelledby="{{ $labelledBy }}" @endif
+        {!! $named !!}@if ($labelledBy) aria-labelledby="{{ $labelledBy }}" @endif
     >
-        @if ($title || $dismissible)
+        @if ($title)
             <div class="flex shrink-0 items-start justify-between gap-4 border-b border-divider px-5 py-4">
                 @if ($title)
                     <h2 id="{{ $id }}-title" class="text-title text-fg">{{ $title }}</h2>
@@ -144,13 +144,23 @@
                     <button
                         type="button"
                         @click="{{ $open }} = false"
-                        class="-my-1 -mr-2 ml-auto shrink-0 rounded-control p-2 text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        class="-my-1 -mr-2 ml-auto shrink-0 rounded-control p-2 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         aria-label="Close"
                     >
                         <x-ds::icon name="x-mark" size="5" />
                     </button>
                 @endif
             </div>
+        @elseif ($dismissible)
+            {{-- No title, no bar: the Close button sits in the corner, over the body's padding. --}}
+            <button
+                type="button"
+                @click="{{ $open }} = false"
+                class="absolute end-3 top-3 z-10 rounded-control p-2 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                aria-label="Close"
+            >
+                <x-ds::icon name="x-mark" size="5" />
+            </button>
         @endif
 
         {{-- The body scrolls; the header and footer stay. A drawer is usually a

@@ -16,6 +16,15 @@ reader *must* know cannot live only here.
 The common mistake is an icon-only button whose only label is its tooltip. Give
 the button an `aria-label` and let the tip add to it.
 
+The `aria-describedby` goes on **the element that takes focus**, found in the
+slot's markup on the server (the first link, button, field, `summary` or
+non-negative `tabindex`), joined to any ids it already names. 1.x wrote it on
+the component's own `display: contents` wrapper, which is never focused, so a
+screen reader described nothing. A tip that repeats the trigger's name (its
+`aria-label`, or `describe` false, as a toolbar's icon-only buttons pass when
+the tip is their label) describes nothing, since the same words would be read
+twice.
+
 ## Anatomy
 
 ```
@@ -34,6 +43,15 @@ the button an `aria-label` and let the tip add to it.
 `placement`: `top` (default) | `bottom` | `left` | `right`. Position and centring
 transform come from one map — split apart, a placement change keeps the previous
 offset and the tip sits off-centre.
+
+That map is the no-script placement. `x-ds-anchor` (the package's script)
+places the tip over it with `position: fixed`, 8px off the trigger and centred
+on it: it flips to the opposite side when the preferred one has no room, shifts
+along the edge to stay 8px inside the viewport, and is not clipped by an
+`overflow` ancestor. With room it lands where the classes put it; the behaviour
+suite measures both. The anchor is an **enhancement**, which is why the tip
+keeps its two-key inline Alpine: where the script is missing, Alpine skips the
+directive in silence and the tip behaves as in 1.x.
 
 ## Hover *and* focus, always both
 

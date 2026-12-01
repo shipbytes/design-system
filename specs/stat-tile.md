@@ -10,6 +10,7 @@ animation duplicated verbatim five times in one file.
 │ My Resumes                 │  label   · body, medium, fg-muted
 │ 12                         │  value   · display, tabular-nums
 │ [+18%] from last week      │  delta   · chip + caption, body
+│ ╱╲_╱‾                      │  trend   · optional slot, mt-3
 └────────────────────────────┘
    radius-control · border-strong · surface · p-4
 ```
@@ -32,7 +33,20 @@ the tile is still correct — the animation is an enhancement, not the source.
 |---|---|
 | positive | `success-tint` chip, `+N%` |
 | negative | `danger-tint` chip, `−N%` |
+| zero | `neutral-tint` chip, `0%`, no sign |
 | none | no chip — the caption takes the line instead |
+
+`rising="bad"` swaps `success` and `danger` for a metric where less is better
+(time to close, errors). The sign never changes: it is arithmetic, the tone is
+the judgement. The vocabulary is shared with slope-chart's `rising` and a
+metric-ticker item's `rising`, so one word means one thing across the system.
+
+## Trend
+
+An optional `trend` slot under the delta line, for a sparkline. It is drawn
+only when given, flush with the template's left edge so that a tile without it
+renders byte for byte as in 1.x (`StatTileUnchangedTest`). The slot's
+attributes land on its box.
 
 **A missing comparison is not a zero.** "No change since last week" and "nothing
 to compare against yet" are different statements, and a `0%` chip asserts the
@@ -51,8 +65,18 @@ indefinitely because it only affects people who are not in the room.
 
 Implemented as one vanilla script pushed once per page, not per tile, and not in
 Alpine — the component is presentation only, and a count-up should not decide
-which JavaScript framework the host application runs. React and Vue
-implementations do this their own way; the contract is only *what* happens.
+which JavaScript framework the host application runs. The contract is only
+*what* happens.
+
+## Roll
+
+`roll` draws the value as `ds::counter` (format: the tile's decimals), whose
+digits roll to a new value when a re-render changes it: a tile kept current by
+a poll. With `countUp` too, the counter's `animateIn` replaces the stacked
+count-up script, so one number never has two animations. The roll is the
+counter's enhancement (`x-ds-roll`): without the script the new number simply
+arrives. Without `roll` the markup is byte-for-byte as before
+(tests/StatTileUnchangedTest.php).
 
 ## Interactive tiles
 

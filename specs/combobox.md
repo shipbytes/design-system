@@ -3,6 +3,8 @@
 A select with a text filter. `multiple` is a **mode of it**, not a second
 component.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Why one component
 
 The keyboard handling, the popover, the option list and the aria wiring are
@@ -47,6 +49,21 @@ Clicking anywhere in the field focuses the text input. A combobox whose chips
 take the click and leave the caret elsewhere feels broken in a way nobody can
 articulate.
 
+## Where the list opens
+
+Below the field, 4px off it and at its width. `x-ds-anchor` (the package's
+script) places it there with `position: fixed`: it flips above when there is no
+room below, caps its height at the room there is when neither side has it, and
+is not clipped by an `overflow` ancestor. The case that made this worth doing
+is a combobox in a modal, whose body is `overflow-y-auto`: a field near the
+bottom of the body opened a list the body cut off, under the footer. The
+behaviour suite now opens one there and checks the list is painted, on screen,
+and follows the field as the body scrolls.
+
+The anchor is an **enhancement**: the absolute classes are the no-script
+placement, as in 1.x, and Alpine skips the directive in silence where the
+script is missing. With room, the anchor lands where those classes put it.
+
 ## Filtering is client-side
 
 The whole option list is passed in and filtered in the browser. That is the
@@ -76,6 +93,7 @@ Alpine component either way, and the single case costs nothing to make correct.
   undo a selection is to aim at a 12px ✕, which on a touch screen is not a
   target at all.
 - Escape closes and returns focus to the field.
+- A focused option draws the focus ring inside itself, as the select's do.
 
 ## Accessibility
 
@@ -86,6 +104,19 @@ Alpine component either way, and the single case costs nothing to make correct.
   half a dozen buttons all announcing "Remove" are indistinguishable.
 - **An empty result shows a message.** A listbox that renders nothing reads as a
   broken control rather than as no matches.
+
+## Without Alpine
+
+Since 30B a native `select` of the same options (a list box with `multiple`)
+posts the same name, so the reader's choice posts. Alpine disables and hides it
+(`x-bind:disabled`, `x-bind:hidden`) and shows the filter field, which is drawn
+`hidden`; the single case's hidden input is drawn `disabled` and enabled by
+Alpine. Until 30B a page without Alpine posted the initial value.
+
+`wire:model` and `x-model` go on the root with `x-modelable="dsValue"`; while
+bound, `dsValue` follows `selected` both ways (a string, or a list with
+`multiple`), each side written only when it differs. The host's value wins at
+start.
 
 ## Do not
 

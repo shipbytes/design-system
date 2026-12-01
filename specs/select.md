@@ -2,6 +2,8 @@
 
 A styled single-choice field. A listbox, not a `<select>`.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## When to use the native one instead
 
 There are **two** selects in this system, and the native one is still there:
@@ -46,6 +48,14 @@ row line up exactly.
 The listbox is `shadow-float` and `max-h-60`: it hovers, it does not block, and a
 long list scrolls inside itself rather than running off the page.
 
+It opens below the trigger, 4px off it and at its width. `x-ds-anchor` (the
+package's script) places it there with `position: fixed`, flips it above when
+there is no room below, and, when neither side has 240px, caps its height at
+the room there is. With room it lands exactly where `absolute mt-1 w-full` puts
+it; the behaviour suite measures both. The anchor is an **enhancement**: the
+absolute classes are the no-script placement, as in 1.x, and Alpine skips the
+directive in silence where the script is missing.
+
 ## `options` is an array, not a slot
 
 ```blade
@@ -67,7 +77,31 @@ being exact.
   `<select>`, with nothing needed on the receiving end.
 - **Alpine holds the mirror** the trigger reads, and the open flag. UI state.
 
-A Livewire host binds the hidden input and never touches the rest.
+A host binds with `wire:model*` or `x-model*`, which go on the root beside
+`x-modelable="dsValue"`; the state is then named `dsOpen`, `dsValue` and
+`dsLabel`, because x-model's expression on the root is evaluated in this scope
+and an unprefixed `value` would shadow a host property of that name. A
+`$watch` on `dsValue` looks the label up when the host sets it. Unbound, the
+names stay `open`, `value`, `label` and the output is byte for byte 1.x
+(`SelectUnchangedTest`). Until 2.0 the binding was dropped: only `class`
+reached any element.
+
+**Where attributes go.** Root: `class`, the binding, and anything unnamed.
+Trigger: `aria-*` (the host's `aria-describedby` joins the select's own),
+`autofocus`, `title`; `aria-label` also names the listbox. What posts: `form`.
+`required` adds an unnamed, transparent text field under the trigger (a hidden
+input is barred from constraint validation) whose focus is passed on to the
+trigger, and `aria-required` on the trigger. `hideLabel` makes the label
+`sr-only` and drops the trigger's top margin.
+
+## Events
+
+A pick of a different option sets the value, label and open state, then on
+the next tick dispatches `new CustomEvent('change', { bubbles: true, detail:
+value })` from the hidden input. A CustomEvent whose `detail` is the value is
+what Alpine's `x-model` reads (so an `x-model.change` or `wire:model.change`
+on the root takes the value, not an object). Re-picking the chosen option
+dispatches nothing.
 
 ## Keyboard
 
@@ -85,6 +119,8 @@ A Livewire host binds the hidden input and never touches the rest.
 - Focus returns to the trigger on close.
 
 Roving `tabindex`: every option is `-1` and the listbox moves focus itself.
+The focused option draws the focus ring inside itself, as the dropdown's items
+do; the fill it also takes is not enough to see on its own.
 
 ## Accessibility
 

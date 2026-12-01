@@ -159,7 +159,22 @@ const typeRows = TYPE_ORDER.map((name) => {
 
 // ---------------------------------------------------------------- 4. page
 
-const page = `<title>Shipbytes Component Gallery</title>
+// Opened from disk, a page without a charset is read as windows-1252 and every
+// £, – or … in a plate shows as two or three wrong characters.
+/*
+  Alpine, from the copy in node_modules, written into the page last: the
+  gallery is a file opened from disk, so it fetches nothing, and a classic
+  script at the end of the body starts Alpine once every specimen is in the
+  document, after the package's script (inline, in the specimens) has
+  listened for alpine:init. So the overlays open, the menus and lists can be
+  reviewed open, and what the gallery shows is what a host's page does.
+*/
+const alpineSource = await readFile(join(ROOT, 'node_modules/alpinejs/dist/cdn.min.js'), 'utf8');
+if (/<\/script|<!--/i.test(alpineSource)) throw new Error('Alpine\'s file cannot be written into a script element as it is');
+const alpine = `<script>\n${alpineSource}</script>`;
+
+const page = `<meta charset="utf-8">
+<title>Shipbytes Component Gallery</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -349,22 +364,88 @@ table.ref .samp { color: var(--g-ink); font-family: Inter, ui-sans-serif, system
       <a href="#badge">Badge</a>
       <a href="#icon">Icon</a>
       <a href="#input">Input</a>
+      <a href="#otp-input">OTP</a>
+      <a href="#copy-button">Copy</a>
+      <a href="#swap-button">Swap</a>
+      <a href="#rating">Rating</a>
+      <a href="#chip-group">Chips</a>
+      <a href="#segmented-control">Segmented</a>
+      <a href="#button-group">Button group</a>
+      <a href="#icon-swap">Icon swap</a>
+      <a href="#toolbar">Toolbar</a>
+      <a href="#toggle-group">Toggles</a>
+      <a href="#radio-cards">Cards</a>
+      <a href="#tag-input">Tags</a>
+      <a href="#number-field">Number</a>
+      <a href="#password-strength">Password</a>
       <a href="#alert">Alert</a>
       <a href="#modal">Modal</a>
       <a href="#dropdown">Dropdown</a>
+      <a href="#user-menu">User menu</a>
+      <a href="#team-switcher">Team switcher</a>
+      <a href="#popover">Popover</a>
+      <a href="#hover-card">Hover card</a>
       <a href="#drawer">Drawer</a>
       <a href="#select">Select</a>
       <a href="#choice">Choice</a>
       <a href="#switch">Switch</a>
       <a href="#combobox">Combobox</a>
       <a href="#date-picker">Date</a>
+      <a href="#calendar">Calendar</a>
       <a href="#file-upload">Upload</a>
+      <a href="#avatar-upload">Avatar upload</a>
+      <a href="#share-sheet">Share sheet</a>
+      <a href="#swipe-actions">Swipe</a>
+      <a href="#pull-refresh">Pull to refresh</a>
+      <a href="#slider">Slider</a>
+      <a href="#time-picker">Time</a>
+      <a href="#money-input">Money</a>
+      <a href="#phone-input">Phone</a>
+      <a href="#shortcut-input">Shortcut</a>
+      <a href="#mention-input">Mention</a>
+      <a href="#color-picker">Colour</a>
+      <a href="#input-expanding">Expanding search</a>
+      <a href="#inline-edit">Inline edit</a>
+      <a href="#scroll-area">Scroll area</a>
+      <a href="#command-palette">Command palette</a>
+      <a href="#sortable-list">Sortable</a>
+      <a href="#split">Split</a>
       <a href="#accordion">Accordion</a>
+      <a href="#tree">Tree</a>
+      <a href="#filter-bar">Filter bar</a>
+      <a href="#code-block">Code</a>
+      <a href="#kbd">Kbd</a>
+      <a href="#expandable-text">Expandable</a>
+      <a href="#panel-collapsible">Panel, collapsible</a>
       <a href="#tabs">Tabs</a>
       <a href="#tooltip">Tooltip</a>
       <a href="#toast">Toast</a>
       <a href="#avatar">Avatar</a>
+      <a href="#avatar-group">Avatar group</a>
+      <a href="#progress">Progress</a>
+      <a href="#usage-meter">Usage</a>
+      <a href="#gauge">Gauge</a>
+      <a href="#counter">Counter</a>
+      <a href="#sparkline">Sparkline</a>
+      <a href="#activity-heatmap">Heatmap</a>
+      <a href="#bar-chart">Bar chart</a>
+      <a href="#line-chart">Line chart</a>
+      <a href="#donut-chart">Donut</a>
+      <a href="#split-bar">Split bar</a>
+      <a href="#waffle-chart">Waffle</a>
+      <a href="#activity-rings">Rings</a>
+      <a href="#slope-chart">Slope</a>
+      <a href="#funnel-chart">Funnel</a>
+      <a href="#radar-chart">Radar</a>
+      <a href="#treemap">Treemap</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#stepper">Stepper</a>
       <a href="#breadcrumb">Breadcrumb</a>
+      <a href="#top-nav">Top nav</a>
+      <a href="#page-header">Page header</a>
+      <a href="#save-bar">Save bar</a>
+      <a href="#selection-bar">Selection bar</a>
+      <a href="#notification-list">Notifications</a>
       <a href="#empty-state">Empty</a>
       <a href="#skeleton">Skeleton</a>
       <a href="#sheet">Sheet</a>
@@ -373,6 +454,8 @@ table.ref .samp { color: var(--g-ink); font-family: Inter, ui-sans-serif, system
       <a href="#table">Table</a>
       <a href="#pagination">Pagination</a>
       <a href="#nav-item">Nav item</a>
+      <a href="#sub-nav">Sub-nav</a>
+      <a href="#bottom-nav-item">Bottom nav</a>
       <a href="#in-situ">Together</a>
       <a href="#tokens">Tokens</a>
     </nav>
@@ -445,6 +528,7 @@ ${typeRows}
   apply(saved === 'dark' ? 'dark' : 'light');
 })();
 </script>
+${alpine}
 `;
 
 await mkdir(join(ROOT, 'dist'), { recursive: true });

@@ -29,6 +29,7 @@ A surface that blocks the page until the reader deals with it.
 |---|---|---|---|
 | `open` | Alpine **reference** | *required* | The boolean **you** declare. Must be assignable — see below. |
 | `title` | string | — | Heading, and the dialog's accessible name. |
+| `id` | string | — | The panel's id, and the base of its title and description ids. Without it they are hashed from what the modal says, so give one where two modals say the same (`avatar-upload` gives its crop dialog `{id}-crop`). |
 | `description` | string | — | Second line, for the "are you sure" sentence. |
 | `size` | `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` `full` | `md` | Max width. Full width less a gutter on a phone, at every size. |
 | `dismissible` | bool | `true` | Backdrop click, Escape, and a close button. |
@@ -87,6 +88,10 @@ All three block the page:
 A confirmation is a modal at every width. A list of choices below `lg` is a
 sheet.
 
+Not every confirmation needs to stop the page. A row action or a setting can
+ask in place, beside its button, or by being held: see
+[which confirmation do I use?](confirm-button.md#which-confirmation-do-i-use)
+
 ## What you get for free
 
 - Focus moves into the panel on open and **returns to the trigger** on close.
@@ -98,6 +103,10 @@ sheet.
   the footer keeps its actions reachable.
 
 Give a field `autofocus` and focus lands there instead of the panel.
+
+Opened over another overlay, it stacks: the one below scales back and dims,
+Escape closes only the top one, and the page stays locked until the last one
+closes. See [Stacking overlays](../getting-started.md#stacking-overlays).
 
 ## Sizes
 
@@ -127,9 +136,9 @@ better one.
 
 - **Don't give `open` a comparison.** `open="mode === 'confirm'"` opens and then
   ignores every way of closing. See above.
-- **Don't nest a modal in a modal.** Two blocking layers give the reader no way to
-  know what Escape means.
-- **Don't open a modal and a sheet together.** They share `z-50`.
+- **Don't stack more than two.** A modal over a modal, a drawer or a sheet
+  works (see [Stacking overlays](../getting-started.md#stacking-overlays)); a
+  third layer is a page.
 - **Don't hold a workflow in one.** More than one decision belongs on a page.
 - **Don't put a form's only validation errors in a modal that closes on submit.**
 

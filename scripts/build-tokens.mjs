@@ -3,8 +3,8 @@
  *
  * Reads the DTCG token files in tokens/ and emits everything a consumer needs:
  *
- *   dist/tokens.css   CSS custom properties, :root + .dark. Framework-agnostic —
- *                     Blade, React, Vue and plain HTML all consume this one file.
+ *   dist/tokens.css   CSS custom properties, :root + .dark. Stack-agnostic —
+ *                     the Blade package and any other stack consume this one file.
  *   dist/theme.css    A Tailwind v4 @theme block mapping the same values onto
  *                     utility names, for projects using Tailwind.
  *   dist/tokens.js    ESM export, for anything that needs values in JS —
@@ -102,6 +102,21 @@ function varName(path) {
     return `--ds-${p.join('-')}`;
 }
 
+/**
+ * A token's value as CSS. Only a cubicBezier needs it: DTCG writes the curve as
+ * four numbers, and an array interpolated into a string becomes "0,0,0.2,1",
+ * which no property accepts and nothing reports.
+ */
+function cssValue(token) {
+    if (token.$type === 'cubicBezier' && Array.isArray(token.$value)) {
+        if (token.$value.length !== 4 || !token.$value.every((n) => typeof n === 'number')) {
+            throw new Error(`a cubicBezier needs four numbers, got ${JSON.stringify(token.$value)}`);
+        }
+        return `cubic-bezier(${token.$value.join(', ')})`;
+    }
+    return resolve(token.$value);
+}
+
 // ---------------------------------------------------------------- emit
 
 const banner = (what) =>
@@ -122,7 +137,7 @@ for (const { path, token } of tokens) {
         continue;
     }
 
-    lightLines.push(`  ${varName(path)}: ${resolve(token.$value)};`);
+    lightLines.push(`  ${varName(path)}: ${cssValue(token)};`);
 
     const dark = token.$extensions?.[DARK_KEY];
     if (dark !== undefined) darkLines.push(`  ${varName(path)}: ${resolve(dark)};`);
@@ -191,6 +206,36 @@ for (const file of await bladeFiles(VIEWS)) {
 }
 const iconSizeList = [...iconSizes].sort((a, b) => Number(a) - Number(b));
 
+// --- the heatmap's five steps --------------------------------------
+//
+// One utility per step, heat-0 to heat-4, each a mix in OKLab of the hue the
+// heatmap sets as --ds-heat with fg and the surface, in the shares
+// tokens/chart.json gives. Built here rather than written by hand so the
+// shares test-tokens.mjs measures are the shares that ship. The mix reads
+// --color-fg and --color-surface where the CELL is, so a .dark ancestor
+// re-points it with no second set of rules.
+const heatSteps = Object.entries(byPath.has('chart.heat.0.hue') ? tree.chart.heat : {})
+    .filter(([step]) => /^\d+$/.test(step))
+    .map(([step, shares]) => ({ step, hue: Number(shares.hue.$value), fg: Number(shares.fg.$value) }));
+
+const pct = (n) => `${Math.round(n * 1000) / 10}%`;
+function heatColour({ hue, fg }) {
+    const HUE = 'var(--ds-heat, var(--color-accent))';
+    if (hue + fg > 1 + 1e-9) throw new Error(`chart.heat: hue ${hue} + fg ${fg} is more than the whole`);
+    if (fg === 0) return `color-mix(in oklab, ${HUE} ${pct(hue)}, var(--color-surface))`;
+    if (hue === 0) return `color-mix(in oklab, var(--color-fg) ${pct(fg)}, var(--color-surface))`;
+    const inner = `color-mix(in oklab, ${HUE} ${pct(hue / (hue + fg))}, var(--color-fg))`;
+    return Math.abs(hue + fg - 1) < 1e-9 ? inner : `color-mix(in oklab, ${inner} ${pct(hue + fg)}, var(--color-surface))`;
+}
+// The same steps as `fill`, for a mark drawn in SVG (a treemap tile, a
+// funnel's stage): one mix, two properties, so the two can never drift.
+const heatUtilities = heatSteps
+    .flatMap((s) => [
+        `@utility heat-${s.step} {\n  background-color: ${heatColour(s)};\n}`,
+        `@utility fill-heat-${s.step} {\n  fill: ${heatColour(s)};\n}`,
+    ])
+    .join('\n\n');
+
 // --- theme.css (Tailwind v4) --------------------------------------
 
 const themeLines = [];
@@ -219,6 +264,14 @@ for (const { path, token } of tokens) {
         themeLines.push(`  --spacing-${path[1]}: var(${varName(path)});`);
     } else if (group === 'control') {
         themeLines.push(`  --spacing-control-${path[1]}: var(${varName(path)});`);
+    } else if (group === 'motion' && path[1] === 'duration') {
+        // Tailwind's `duration-*` reads the --transition-duration namespace, so
+        // `motion.duration.popover.enter` becomes `duration-popover-enter`.
+        themeLines.push(`  --transition-duration-${path.slice(2).join('-')}: var(${varName(path)});`);
+    } else if (group === 'motion' && path[1] === 'ease') {
+        // `ease-enter` / `ease-leave`. Not `ease-out` / `ease-in`: those keys
+        // are Tailwind's, and an @theme entry overwrites rather than adds.
+        themeLines.push(`  --ease-${path.slice(2).join('-')}: var(${varName(path)});`);
     } else if (group === 'text' && token.$type === 'typography') {
         themeLines.push(`  --text-${path[1]}: var(${varName([...path, 'font-size'])});`);
         themeLines.push(
@@ -321,11 +374,220 @@ const themeCss = `${banner('Tailwind CSS v4 theme, mapping the tokens onto utili
 }
 
 /*
+  The sweep an indeterminate progress bar makes: a segment two fifths of the
+  track wide, travelling from fully off the left edge to fully off the right
+  (250% of its own width is the whole track). The component applies it as
+  \`motion-safe:progress-indeterminate\` and draws a static striped bar instead
+  under reduced motion.
+
+  The period is a literal, not a motion token. The tokens are transition
+  ceilings, none past 300ms; this is the length of a loop, the same kind of
+  number as Tailwind's own spin (1s) and pulse (2s) that the button spinner and
+  the skeleton already use. ease-in-out because a loop that only decelerates
+  visibly jumps at the seam.
+*/
+@utility progress-indeterminate {
+  animation: ds-progress-indeterminate 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes ds-progress-indeterminate {
+  from { translate: -100% 0; }
+  to { translate: 250% 0; }
+}
+
+/*
+  A light band sweeping across text, for a "Thinking…" label: ds::shimmer, or
+  \`motion-safe:shimmer\` on any element of your own. The text is painted by its
+  background, clipped to the glyphs, so the band is the foreground colour
+  passing over the muted one. Write it as \`text-fg-muted motion-safe:shimmer\`:
+  under reduced motion the utility does not apply and the text is the muted
+  colour, still. The gradient is 2.5 times the box, so at 100% its left muted
+  part fills the box and at 0% its right one does, and the band crosses in
+  between. Periods here are loop lengths, as the progress sweep's is.
+*/
+@utility shimmer {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--ds-fg-muted) 0 40%, var(--ds-fg) 50%, var(--ds-fg-muted) 60% 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ds-shimmer-text 2s linear infinite;
+
+  &:dir(rtl) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes ds-shimmer-text {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/*
+  ds::skeleton's \`shimmer\`: the same idea on a filled block, a band laid over
+  the skeleton's fg/10 background colour, travelling from off its left edge
+  to off its right. Lighter than the block in light, as a highlight is; in
+  dark the surface is the darker colour, so the band is the foreground thinned
+  instead, which is lighter there.
+*/
+@utility skeleton-shimmer {
+  --ds-shimmer-band: color-mix(in oklab, var(--ds-surface) 70%, transparent);
+  background-image: linear-gradient(90deg, transparent 25%, var(--ds-shimmer-band) 50%, transparent 75%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: ds-shimmer-fill 1.6s linear infinite;
+
+  &:where(.dark, .dark *) {
+    --ds-shimmer-band: color-mix(in oklab, var(--ds-fg) 10%, transparent);
+  }
+
+  &:dir(rtl) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes ds-shimmer-fill {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/*
+  ds::loader's four drawn indicators. Each is applied behind motion-safe: on
+  the loader's root, and each part already has a static look of its own
+  (dots at three strengths, bars at three heights, a faint ring round the
+  pulse's dot), so with reduced motion the loader is a still picture of
+  "busy" rather than a frame stopped halfway. Negative delays start every
+  part mid-cycle, so the first frame is not all of them in step.
+*/
+@utility loader-dots {
+  & > * {
+    animation: ds-loader-dot 1.2s ease-in-out infinite;
+  }
+
+  & > :nth-child(1) { animation-delay: -0.32s; }
+  & > :nth-child(2) { animation-delay: -0.16s; }
+}
+
+@keyframes ds-loader-dot {
+  0%, 80%, 100% { opacity: 0.3; translate: 0 0; }
+  40% { opacity: 1; translate: 0 -30%; }
+}
+
+@utility loader-bars {
+  & > * {
+    animation: ds-loader-bar 1s ease-in-out infinite;
+  }
+
+  & > :nth-child(1) { animation-delay: -0.4s; }
+  & > :nth-child(2) { animation-delay: -0.2s; }
+}
+
+@keyframes ds-loader-bar {
+  0%, 100% { scale: 1 0.35; }
+  50% { scale: 1 1; }
+}
+
+@utility loader-pulse {
+  & > [data-ds-loader-ring] {
+    animation: ds-loader-pulse 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes ds-loader-pulse {
+  from { scale: 0.4; opacity: 0.8; }
+  to { scale: 1; opacity: 0; }
+}
+
+/* Square, circle, rounded square, square again, turning a third each time. */
+@utility loader-morph {
+  animation: ds-loader-morph 2.4s ease-in-out infinite;
+}
+
+@keyframes ds-loader-morph {
+  0%, 100% { border-radius: 8%; rotate: 0deg; }
+  33% { border-radius: 50%; rotate: 120deg; }
+  66% { border-radius: 28%; rotate: 240deg; }
+}
+
+/*
+  ds::toast's countdown, for \`duration\`: a hairline that empties over the
+  toast's time. The animation IS the timer: the toast dismisses on its
+  animationend, so the two can never disagree, and pausing the animation
+  pauses the time. Paused while the pointer is over the toast, while focus is
+  in it, and while the page is hidden (the toast sets data-ds-paused from
+  visibilitychange: a hidden tab's animations keep their clock running).
+
+  It runs under reduced motion too, deliberately: the bar is \`invisible\`
+  there (motion-reduce: in the view), so nothing moves on screen and the
+  toast keeps the same time. Not a motion-safe utility for that reason.
+*/
+[data-ds-countdown] {
+  transform-origin: left center;
+  animation: ds-countdown var(--ds-countdown-duration, 5000ms) linear forwards;
+}
+
+[data-ds-countdown]:dir(rtl) {
+  transform-origin: right center;
+}
+
+[data-ds-countdown-scope]:is(:hover, :focus-within, [data-ds-paused]) [data-ds-countdown] {
+  animation-play-state: paused;
+}
+
+@keyframes ds-countdown {
+  from { scale: 1 1; }
+  to { scale: 0 1; }
+}
+
+/*
+  ds::metric-ticker's \`marquee\`: a track holding the items twice, moved
+  half its width, so the copy lands exactly where the original started and
+  the loop has no seam. Toward the start of the line, so the right on a
+  right-to-left page. Its period grows with the items (--ds-marquee-items,
+  set by the view), so it reads at the same pace however many there are.
+  Written behind motion-safe: in the view, which also swaps the whole thing
+  for a plain scrolling row under reduced motion (WCAG 2.2.2), and pauses it
+  on hover, on focus and from its pause button.
+*/
+@utility marquee {
+  --ds-marquee-to: -50%;
+  animation: ds-marquee calc(var(--ds-marquee-items, 4) * 5s) linear infinite;
+
+  &:dir(rtl) {
+    --ds-marquee-to: 50%;
+  }
+}
+
+@keyframes ds-marquee {
+  from { translate: 0 0; }
+  to { translate: var(--ds-marquee-to) 0; }
+}
+
+/*
+  ds::checklist-item's summary draws its own chevron. list-none removes the
+  browser's triangle everywhere but Safari, which keeps it as a
+  pseudo-element that no utility reaches.
+*/
+[data-ds-checklist-summary]::-webkit-details-marker {
+  display: none;
+}
+
+/*
+  The activity heatmap's five steps, from ONE hue the heatmap sets as
+  --ds-heat (its tone or series slot): heat-0 is a day with nothing, heat-4
+  the busiest; fill-heat-0 to fill-heat-4 are the same mixes as an SVG
+  fill. GENERATED from tokens/chart.json, whose description says why the
+  recipe is what it is; test-tokens.mjs measures it for every hue.
+*/
+${heatUtilities}
+
+/*
   The rule Alpine depends on and does not ship.
 
-  Nine components mark their overlay root \`x-cloak\`: modal, drawer, sheet,
-  dropdown, tooltip, select, combobox, date-picker and file-upload. Alpine
-  removes the attribute once it boots, and \`x-show\` takes over from there — but
+  Fourteen components mark an overlay \`x-cloak\`: modal, drawer, sheet, dropdown,
+  tooltip, select, combobox, date-picker, time-picker, file-upload, popover,
+  hover-card, context-menu, and sub-nav's link for the collapsed rail. Alpine removes the attribute once it
+  boots, and \`x-show\` takes over from there — but
   until that moment the attribute is the ONLY thing hiding them. With no rule
   behind it, every dialog on the page renders open, backdrop and all, from first
   paint until Alpine runs. On a slow connection that is the whole page load.
@@ -341,6 +603,428 @@ const themeCss = `${banner('Tailwind CSS v4 theme, mapping the tokens onto utili
 */
 [x-cloak] {
   display: none !important;
+}
+
+/*
+  ds::theme-switcher changes the theme inside a view transition where the
+  browser has one and motion is allowed: the browser's own crossfade of the
+  page, at the dialog's timing instead of its 250ms default. Scoped to the
+  attribute the switcher sets for the length of the change, so a host's own
+  view transitions keep theirs. The switcher already skips the transition
+  under reduced motion; the media block is for a host that calls it anyway.
+*/
+:root[data-ds-theme-changing]::view-transition-old(root),
+:root[data-ds-theme-changing]::view-transition-new(root) {
+  animation-duration: var(--ds-motion-duration-dialog-enter);
+  animation-timing-function: var(--ds-motion-ease-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ds-theme-changing]::view-transition-old(root),
+  :root[data-ds-theme-changing]::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/*
+  ds::code-block's colours, as variables a host's highlighter can be pointed
+  at: the package highlights nothing itself. Each is an existing text token,
+  so each is already held to AA on the code's ground (surface-subtle) in both
+  themes by test-tokens.mjs. The names follow the token classes highlighters
+  have in common; a highlighter theme written in CSS variables (Shiki's and
+  Phiki's css-variables theme) maps one line each, see docs/components/
+  code-block.md. :where() so a host's own rule of any weight replaces one.
+*/
+:where([data-ds-code]) {
+  --ds-code-fg: var(--ds-fg);
+  --ds-code-bg: var(--ds-surface-subtle);
+  --ds-code-comment: var(--ds-fg-muted);
+  --ds-code-keyword: var(--ds-on-danger-tint);
+  --ds-code-string: var(--ds-on-success-tint);
+  --ds-code-constant: var(--ds-on-accent-tint);
+  --ds-code-function: var(--ds-on-warning-tint);
+  --ds-code-parameter: var(--ds-fg-body);
+  --ds-code-punctuation: var(--ds-fg-muted);
+  --ds-code-link: var(--ds-accent);
+  --ds-code-highlight: var(--ds-accent-wash);
+  --ds-code-highlight-edge: var(--ds-accent);
+}
+
+/*
+  ds::input's \`clearable\` draws its own ✕, so the browser's on a
+  type=search field would be a second one. It survives appearance: none on
+  the field, so it is turned off by name.
+*/
+[data-ds-clearable]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/*
+  ds::slider is a native range input, or two sharing one track, so the arrow
+  keys, Home and End, PageUp and PageDown, touch and what the form posts are
+  the browser's. Only the thumb is drawn here: a thumb is a pseudo-element,
+  which no utility class reaches. The track and the fill are the view's own
+  elements, under a transparent input.
+
+  The thumb is 24px square, the smallest target WCAG 2.5.8 allows, at every
+  size; --ds-slider-inset (the view's) is how much of that is a transparent
+  border around the visible disc, whose edge is an inset shadow so it lands
+  on the disc and not on the target. The focus ring is a second shadow on
+  the target's edge: a ring with a gap, as outline-offset-2 draws elsewhere.
+
+  Two thumbs on one track are two inputs stacked: the inputs let the pointer
+  through and only their thumbs take it, so each thumb can be grabbed.
+*/
+[data-ds-slider-input] {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  background: transparent;
+  outline: none;
+}
+
+[data-ds-slider-input]::-webkit-slider-runnable-track {
+  height: 1.5rem;
+  background: transparent;
+}
+
+[data-ds-slider-input]::-moz-range-track {
+  height: 1.5rem;
+  background: transparent;
+}
+
+[data-ds-slider-input]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: var(--ds-slider-inset, 2px) solid transparent;
+  border-radius: 9999px;
+  background: var(--ds-surface) padding-box;
+  box-shadow: inset 0 0 0 1.5px var(--ds-fg-muted);
+  cursor: grab;
+}
+
+[data-ds-slider-input]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: var(--ds-slider-inset, 2px) solid transparent;
+  border-radius: 9999px;
+  background: var(--ds-surface) padding-box;
+  box-shadow: inset 0 0 0 1.5px var(--ds-fg-muted);
+  cursor: grab;
+}
+
+[data-ds-slider-input]:hover::-webkit-slider-thumb {
+  box-shadow: inset 0 0 0 1.5px var(--ds-fg);
+}
+
+[data-ds-slider-input]:hover::-moz-range-thumb {
+  box-shadow: inset 0 0 0 1.5px var(--ds-fg);
+}
+
+[data-ds-slider-input]:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+[data-ds-slider-input]:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+
+[data-ds-slider-input]:focus-visible::-webkit-slider-thumb {
+  box-shadow: inset 0 0 0 1.5px var(--ds-fg), 0 0 0 2px var(--ds-focus-ring);
+}
+
+[data-ds-slider-input]:focus-visible::-moz-range-thumb {
+  box-shadow: inset 0 0 0 1.5px var(--ds-fg), 0 0 0 2px var(--ds-focus-ring);
+}
+
+[data-ds-slider-input]:disabled::-webkit-slider-thumb {
+  background-color: var(--ds-surface-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--ds-border-strong);
+  cursor: not-allowed;
+}
+
+[data-ds-slider-input]:disabled::-moz-range-thumb {
+  background-color: var(--ds-surface-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--ds-border-strong);
+  cursor: not-allowed;
+}
+
+[data-ds-slider="range"] [data-ds-slider-input] {
+  pointer-events: none;
+}
+
+[data-ds-slider="range"] [data-ds-slider-input]::-webkit-slider-thumb {
+  pointer-events: auto;
+}
+
+[data-ds-slider="range"] [data-ds-slider-input]::-moz-range-thumb {
+  pointer-events: auto;
+}
+
+/*
+  Forced colours drop every shadow and repaint every background, which
+  leaves a thumb with no edge and a fill the colour of the page. System
+  colours instead: the thumb and the fill in Highlight, the track outlined.
+*/
+@media (forced-colors: active) {
+  [data-ds-slider-input]::-webkit-slider-thumb {
+    forced-color-adjust: none;
+    background: Highlight padding-box;
+    box-shadow: none;
+  }
+
+  [data-ds-slider-input]::-moz-range-thumb {
+    forced-color-adjust: none;
+    background: Highlight padding-box;
+    box-shadow: none;
+  }
+
+  [data-ds-slider-input]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 2px CanvasText;
+  }
+
+  [data-ds-slider-input]:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 2px CanvasText;
+  }
+
+  [data-ds-slider-fill] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  [data-ds-slider-track] {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/*
+  ds::scroll-area scrolls natively: overflow auto, with the browser's own
+  scrollbar styled through the standard properties, never a scrollbar drawn
+  by script. thin and hidden-until-hover narrow it; every value colours it
+  from the tokens. hidden-until-hover clears the colour until the pointer is
+  over the box or it holds keyboard focus, and NEVER under prefers-contrast:
+  more or forced colours, where a scrollbar that is not there is a box that
+  does not look scrollable.
+*/
+[data-ds-scroll-viewport] {
+  scrollbar-color: var(--ds-border-strong) transparent;
+}
+
+[data-ds-scrollbar="thin"] > [data-ds-scroll-viewport],
+[data-ds-scrollbar="hidden-until-hover"] > [data-ds-scroll-viewport] {
+  scrollbar-width: thin;
+}
+
+@media (forced-colors: none) {
+  @media not (prefers-contrast: more) {
+    [data-ds-scrollbar="hidden-until-hover"] > [data-ds-scroll-viewport]:not(:hover, :focus-visible, :focus-within) {
+      scrollbar-color: transparent transparent;
+    }
+  }
+}
+
+/*
+  Its edge shadows: one at each edge with more content past it. Pure CSS
+  where the browser has scroll-driven animations: the viewport names its
+  scroll timelines, the area lifts them to its own scope so the edges (its
+  siblings) can follow them, and each edge's opacity runs over the first or
+  last 1rem of the scroll. A box that does not overflow has an inactive
+  timeline, and its edges stay at opacity 0. x-ds-scroll-shadows does the
+  same from scroll events where there is no support, through data-ds-shown;
+  with neither, there are no shadows, and the content still scrolls.
+
+  The shadow is the scrim, thinned: black in both themes, and stronger in
+  dark, where a light one would be invisible on the darker ground.
+
+  This is not motion in the reduced-motion sense: nothing moves on its own,
+  the opacity follows the reader's own scrolling. Under reduced motion the
+  shadow still switches on and off, without the fade.
+*/
+[data-ds-scroll-edge] {
+  opacity: 0;
+  --ds-scroll-shadow: color-mix(in oklab, var(--ds-scrim) 30%, transparent);
+}
+
+[data-ds-scroll-edge]:where(.dark, .dark *) {
+  --ds-scroll-shadow: color-mix(in oklab, var(--ds-scrim) 80%, transparent);
+}
+
+[data-ds-scroll-edge="top"] { background: linear-gradient(to bottom, var(--ds-scroll-shadow), transparent); }
+[data-ds-scroll-edge="bottom"] { background: linear-gradient(to top, var(--ds-scroll-shadow), transparent); }
+[data-ds-scroll-edge="start"] { background: linear-gradient(to right, var(--ds-scroll-shadow), transparent); }
+[data-ds-scroll-edge="end"] { background: linear-gradient(to left, var(--ds-scroll-shadow), transparent); }
+[dir="rtl"] [data-ds-scroll-edge="start"], [data-ds-scroll-edge="start"]:dir(rtl) { background: linear-gradient(to left, var(--ds-scroll-shadow), transparent); }
+[dir="rtl"] [data-ds-scroll-edge="end"], [data-ds-scroll-edge="end"]:dir(rtl) { background: linear-gradient(to right, var(--ds-scroll-shadow), transparent); }
+
+[data-ds-scroll-edge][data-ds-shown] {
+  opacity: 1;
+}
+
+@keyframes ds-scroll-edge-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ds-scroll-edge-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@supports (animation-timeline: scroll()) {
+  [data-ds-scroll-area] {
+    timeline-scope: --ds-scroll-block, --ds-scroll-inline;
+  }
+
+  [data-ds-scroll-area] > [data-ds-scroll-viewport] {
+    scroll-timeline: --ds-scroll-block block, --ds-scroll-inline inline;
+  }
+
+  [data-ds-scroll-edge="top"],
+  [data-ds-scroll-edge="start"] {
+    animation: ds-scroll-edge-in linear both;
+    animation-range: 0 1rem;
+  }
+
+  [data-ds-scroll-edge="bottom"],
+  [data-ds-scroll-edge="end"] {
+    animation: ds-scroll-edge-out linear both;
+    animation-range: calc(100% - 1rem) 100%;
+  }
+
+  [data-ds-scroll-edge="top"],
+  [data-ds-scroll-edge="bottom"] {
+    animation-timeline: --ds-scroll-block;
+  }
+
+  [data-ds-scroll-edge="start"],
+  [data-ds-scroll-edge="end"] {
+    animation-timeline: --ds-scroll-inline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ds-scroll-edge="top"],
+    [data-ds-scroll-edge="start"] {
+      animation-timing-function: steps(1, jump-start);
+    }
+
+    [data-ds-scroll-edge="bottom"],
+    [data-ds-scroll-edge="end"] {
+      animation-timing-function: steps(1, jump-end);
+    }
+  }
+}
+
+/*
+  ds::table's stickyHead and stickyFirst. In the components layer, so a
+  cell's own background class (an area row's) wins over the sticky one; the
+  rules key on the wrapper's data attributes, which only those props print.
+
+  The wrapper is the scroll container (overflow-x-auto, and a height the host
+  gives it for stickyHead), so the cells stick inside it, not to the page.
+  A sticky cell needs a background of its own, or the rows show through:
+  the card's, the row's hover, and a selected row's wash laid over the card
+  (the wash is translucent in dark).
+
+  The shadows are pseudo-elements on the stuck cells, shown by the wrapper's
+  own scroll (the scroll area's keyframes): under the head once the rows have
+  moved, beside the first column once the columns have. Without
+  scroll-driven animations there are none; the cells still stick.
+*/
+@layer components {
+  [data-ds-table-sticky-head] > table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-surface-subtle);
+  }
+
+  [data-ds-table-sticky-first] > table > * > tr > :first-child,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--color-surface);
+  }
+
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2) {
+    inset-inline-start: 3rem;
+  }
+
+  [data-ds-table-sticky-first] > table > thead > tr > :first-child,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > thead > tr > :nth-child(2) {
+    z-index: 3;
+    background-color: var(--color-surface-subtle);
+  }
+
+  [data-ds-table-sticky-first] > table > tbody > tr:hover:where([class~="hover:bg-surface-subtle"]) > :first-child,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > tbody > tr:hover:where([class~="hover:bg-surface-subtle"]) > :nth-child(2) {
+    background-color: var(--color-surface-subtle);
+  }
+
+  [data-ds-table-sticky-first] > table > tbody > tr:has([data-ds-select-row]:checked) > :is(:first-child, :nth-child(2)) {
+    background-image: linear-gradient(var(--color-accent-wash), var(--color-accent-wash));
+  }
+
+  [data-ds-table-sticky-head] > table > thead > tr > th::after,
+  [data-ds-table-sticky-first] > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  [data-ds-table-sticky-head],
+  [data-ds-table-sticky-first] {
+    --ds-table-shadow: color-mix(in oklab, var(--ds-scrim) 30%, transparent);
+  }
+
+  [data-ds-table-sticky-head]:where(.dark, .dark *),
+  [data-ds-table-sticky-first]:where(.dark, .dark *) {
+    --ds-table-shadow: color-mix(in oklab, var(--ds-scrim) 80%, transparent);
+  }
+
+  [data-ds-table-sticky-head] > table > thead > tr > th::after {
+    inset-inline: 0;
+    top: 100%;
+    height: 0.5rem;
+    background: linear-gradient(to bottom, var(--ds-table-shadow), transparent);
+  }
+
+  [data-ds-table-sticky-first] > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+    inset-block: 0;
+    left: 100%;
+    width: 0.5rem;
+    background: linear-gradient(to right, var(--ds-table-shadow), transparent);
+  }
+
+  [data-ds-table-sticky-first]:dir(rtl) > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+  [data-ds-table-sticky-first]:dir(rtl) > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+    left: auto;
+    right: 100%;
+    background: linear-gradient(to left, var(--ds-table-shadow), transparent);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-ds-table-sticky-head] > table > thead > tr > th::after {
+      animation: ds-scroll-edge-in linear both;
+      animation-range: 0 1rem;
+      animation-timeline: scroll(nearest block);
+    }
+
+    [data-ds-table-sticky-first] > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+    [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+      animation: ds-scroll-edge-in linear both;
+      animation-range: 0 1rem;
+      animation-timeline: scroll(nearest inline);
+    }
+  }
 }
 
 @theme {
@@ -360,7 +1044,7 @@ for (const { path, token } of tokens) {
             ? Object.fromEntries(
                   Object.entries(token.$value).map(([k, v]) => [k, resolve(v)]),
               )
-            : resolve(token.$value);
+            : cssValue(token);
 
     const dark = token.$extensions?.[DARK_KEY];
     node[leaf] = dark !== undefined ? { light: value, dark: resolve(dark) } : value;

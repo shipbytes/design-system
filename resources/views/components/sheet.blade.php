@@ -19,6 +19,31 @@
     'title' => null,
     /** Cap on the panel height. The list inside scrolls; the page behind does not. */
     'maxHeight' => '85vh',
+    /*
+     * The props below are 2.0's. Passing ANY of them draws the sheet from
+     * partials/sheet-layer.blade.php; passing none draws exactly the 1.x
+     * markup below, byte for byte (SheetUnchangedTest).
+     */
+    /**
+     * Snap points, lowest to highest or in any order: percentages of the
+     * window's height ('25%'), pixels (320 or '320px'), and 'full', which is
+     * `maxHeight`. The sheet is drawn at the highest and slid down to show
+     * the others. Null: one point, the sheet's natural height.
+     */
+    'snap' => null,
+    /** Where it opens: an index into `snap`, or one of its values. The first by default. */
+    'initialSnap' => null,
+    /** Drag the handle and header (and, below the top point, the content, by touch). True by default. */
+    'draggable' => null,
+    /** The backdrop, the ✕, Escape and a drag down past the lowest point close it. True by default. */
+    'dismissible' => null,
+    /** Draw the grab handle. True by default; a button when there are points to move between. */
+    'handle' => null,
+    /**
+     * False: the page behind stays usable (a map under a list). No backdrop,
+     * no focus trap, no scroll lock; a region named by `title`, not a dialog.
+     */
+    'modal' => null,
 ])
 
 @php
@@ -26,8 +51,13 @@
     // non-assignable expression opens fine and then ignores every way of
     // closing, which is a console-only failure. Make it a loud one.
     \Shipbytes\BladeUi\Support\OpenState::assertAssignable($open, 'ds::sheet');
+    $layered = $snap !== null || $initialSnap !== null || $draggable !== null
+        || $dismissible !== null || $handle !== null || $modal !== null;
 @endphp
 
+@if ($layered)
+    @include('ds::partials.sheet-layer')
+@else
 {{--
     The mobile form of a modal or a drawer. It stops short of the top on purpose:
     leaving the page visible behind it is what makes a sheet feel dismissible,
@@ -37,10 +67,10 @@
     <div
         @click="{{ $open }} = false"
         x-show="{{ $open }}"
-        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter="motion-safe:transition motion-safe:duration-slide-enter motion-safe:ease-enter"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave="motion-safe:transition motion-safe:duration-slide-leave motion-safe:ease-leave"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         class="fixed inset-0 bg-scrim"
@@ -48,10 +78,10 @@
 
     <div
         x-show="{{ $open }}"
-        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter="motion-safe:transition motion-safe:duration-slide-enter motion-safe:ease-enter"
         x-transition:enter-start="translate-y-full"
         x-transition:enter-end="translate-y-0"
-        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave="motion-safe:transition motion-safe:duration-slide-leave motion-safe:ease-leave"
         x-transition:leave-start="translate-y-0"
         x-transition:leave-end="translate-y-full"
         {{ $attributes->merge(['class' => 'fixed inset-x-0 bottom-0 overflow-hidden rounded-t-sheet bg-surface shadow-overlay']) }}
@@ -72,7 +102,7 @@
                 <button
                     type="button"
                     @click="{{ $open }} = false"
-                    class="-mr-2 rounded-control p-2 text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    class="-mr-2 rounded-control p-2 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                     aria-label="Close"
                 >
                     <x-ds::icon name="x-mark" size="5" />
@@ -85,3 +115,4 @@
         </div>
     </div>
 </div>
+@endif

@@ -1,0 +1,76 @@
+/*
+ * dsClipboard: copy a string, and say so for a moment.
+ *
+ *   x-data="dsClipboard({ text: 'sk_live_42' })"   then   @click="copy()"
+ *   x-data="dsClipboard({ target: 'api-key' })"    then   @click="copy()"
+ *   x-data="dsClipboard"                           then   @click="copy($refs.key.value)"
+ *
+ * `target` is an element id, or a CSS selector, read at the moment of the
+ * press: a field's value, or any other element's text with the whitespace
+ * around it trimmed. So a field the reader has edited copies what it holds
+ * now, not what the page was rendered with. A target that is not on the page
+ * is a failed copy, never an empty one.
+ *
+ * No UI. `copied` is true for COPIED_FOR ms after a successful copy, and the
+ * component that uses this decides what that looks like. `copy()` resolves to
+ * true or false, so a caller can tell a failed copy from a slow one.
+ *
+ * The scope exposes `copied` and `copy` and nothing else. Everything an
+ * Alpine.data object returns is visible to the markup inside it AND shadows the
+ * host's own variables of the same name, so the option and the timer live in
+ * the closure: a host with its own `text` keeps it.
+ */
+
+import { copyText } from '../shared/copy.js';
+import { timedFlag } from '../shared/flag.js';
+
+// Long enough to read "Copied" at a glance, short enough that a second copy a
+// moment later does not look like it is still showing the first one.
+const COPIED_FOR = 1500;
+
+export function clipboard(Alpine) {
+    Alpine.data('dsClipboard', (options = {}) => {
+        const fallback = options.text ?? '';
+        const target = options.target ?? null;
+        const showFor = options.for ?? COPIED_FOR;
+        let flag = null;
+
+        return {
+            copied: false,
+
+            async copy(value) {
+                const text = value !== undefined ? String(value ?? '') : target !== null ? read(target) : fallback;
+                const ok = text !== null && (await copyText(text));
+
+                // Restarted rather than stacked (shared/flag.js): two quick
+                // copies keep the flag up for the full time after the SECOND.
+                flag ??= timedFlag((on) => {
+                    this.copied = on;
+                }, showFor);
+                flag.set(ok);
+
+                return ok;
+            },
+
+            destroy() {
+                flag?.stop();
+            },
+        };
+    });
+}
+
+function read(target) {
+    let el = document.getElementById(target);
+    if (!el) {
+        try {
+            el = document.querySelector(target);
+        } catch {
+            // Not a valid selector either: no such element.
+            el = null;
+        }
+    }
+    if (!el) return null;
+
+    const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+    return field ? el.value : el.textContent.trim();
+}

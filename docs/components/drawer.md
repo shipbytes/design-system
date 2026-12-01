@@ -32,6 +32,7 @@ A panel that slides in from the edge and blocks the page behind it.
 |---|---|---|---|
 | `open` | Alpine **reference** | *required* | The boolean **you** declare. Must be assignable — see below. |
 | `title` | string | — | Heading, and the dialog's accessible name. |
+| `label` | string | — | The dialog's name when it has no `title`. One of the two is required. |
 | `side` | `right` `left` | `right` | Which edge it enters from. |
 | `size` | `sm` `md` `lg` `xl` `2xl` `full` | `md` | Max width. Full width on a phone, at every size. |
 | `dismissible` | bool | `true` | Backdrop click, Escape, close button. |
@@ -84,6 +85,23 @@ wide drawer and a new screen, and it is why `full` stops 3rem short.
 behind it is what keeps it reading as a drawer rather than a new screen — if you
 want the whole viewport, you want a page.
 
+## No title, no bar
+
+When what goes in the drawer brings its own heading (a notification list, a
+filter panel with its own head), leave `title` out and name the dialog with
+`label`. There is no header bar then, only the Close button in the top
+corner, over the body's padding: leave room for it on the first row.
+
+```blade
+<x-ds::drawer open="inboxOpen" label="Notifications">
+    <x-notification-panel class="-mx-5 -my-4 [&>div:first-child]:pe-14" />
+</x-ds::drawer>
+```
+
+A drawer with neither throws: a dialog with no name is announced as
+"dialog", and nothing says what is in it. `aria-labelledby` pointing at a
+heading of your own is a name too.
+
 ## Which side
 
 **Right for filters and detail** — it is where the reader's attention already is
@@ -104,6 +122,9 @@ Same contract as the modal: focus moves in and returns to the trigger, Tab is
 trapped both ways, Escape closes, the page behind does not scroll, and the
 **body** scrolls while the header and footer stay put — which matters most for a
 long filter list, exactly where losing the Apply button off the bottom hurts.
+
+A modal opened from a drawer stacks over it: see
+[Stacking overlays](../getting-started.md#stacking-overlays).
 
 ## Don't
 

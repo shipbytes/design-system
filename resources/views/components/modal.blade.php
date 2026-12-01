@@ -74,53 +74,23 @@
     // The visible heading IS the accessible name. aria-labelledby rather than
     // aria-label so the two cannot drift — an aria-label is a second copy of
     // the title that no one sees, and nobody updates it when the title changes.
-    $id = 'ds-modal-' . substr(md5($title . $description . $open), 0, 8);
+    // Hashed from what it says unless the host gives an `id` (which stays on
+    // the panel, as before): two modals saying the same, such as two avatar
+    // uploads' crop dialogs with the same label, must not share title ids.
+    $id = $attributes->get('id') ?: 'ds-modal-' . substr(md5($title . $description . $open), 0, 8);
 
     $labelledBy = $title ? "{$id}-title" : null;
     $describedBy = $description ? "{$id}-desc" : null;
 
-    /*
-     * Focus trap, written out rather than delegated to @alpinejs/focus.
-     *
-     * The plugin's `x-trap` is the usual answer, but Alpine SKIPS a directive it
-     * has no handler for — so in a host that forgot the plugin the trap silently
-     * does not exist, and `aria-modal="true"` becomes a lie a screen reader
-     * believes. This repo's whole "traps" list is failures that threw nothing;
-     * this would have been the sixth. Ten lines inline depend on nothing.
-     *
-     * Built in @php because a multi-line expression written straight onto the
-     * tag is what makes Blade give up and emit the tag as literal text.
-     */
-    $focusTrap = <<<'JS'
-        const focusable = [...$el.querySelectorAll(
-            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )].filter((node) => node.offsetParent !== null);
-        if (!focusable.length) return;
-        const at = focusable.indexOf(document.activeElement);
-        const step = $event.shiftKey ? -1 : 1;
-        focusable[(at + step + focusable.length) % focusable.length].focus();
-    JS;
-
-    /*
-     * Open: remember what had focus, move focus into the panel, and stop the
-     * page behind from scrolling — a background that scrolls under a modal is
-     * the single most common way one feels broken.
-     * Close: put focus back where it came from, or the reader is returned to
-     * the top of the document with no idea where they were.
-     */
-    $focusManagement = <<<JS
-        if ({$open}) {
-            \$el._returnFocusTo = document.activeElement;
-            document.body.classList.add('overflow-hidden');
-            \$nextTick(() => {
-                const panel = \$el.querySelector('[data-ds-modal-panel]');
-                (panel.querySelector('[autofocus]') ?? panel).focus();
-            });
-        } else {
-            document.body.classList.remove('overflow-hidden');
-            \$el._returnFocusTo?.focus();
-        }
-    JS;
+    // The layer itself, the trap, focus in and back out, the scroll lock and
+    // both transitions, is the modal recipe, which ds::command-palette opens
+    // in too: see resources/views/partials/modal.php.
+    $layer = \Shipbytes\BladeUi\Support\Modal::recipe();
+    $focusTrap = $layer['trap'];
+    $focusManagement = $layer['focus']($open);
+    $escape = $layer['escape']($open);
+    $backdropTransition = new \Illuminate\View\ComponentAttributeBag($layer['backdropTransition']);
+    $panelTransition = new \Illuminate\View\ComponentAttributeBag($layer['panelTransition']);
 @endphp
 
 <div
@@ -128,7 +98,7 @@
     x-cloak
     x-effect="{{ $focusManagement }}"
     @if ($dismissible)
-        @keydown.escape.window="if ({{ $open }}) {{ $open }} = false"
+        @keydown.escape.window="{{ $escape }}"
     @endif
     {{-- Above the bottom nav (z-40) and level with the sheet (z-50): the sheet
          is this component's mobile sibling, and the two never coexist. --}}
@@ -137,25 +107,13 @@
     <div
         x-show="{{ $open }}"
         @if ($dismissible) @click="{{ $open }} = false" @endif
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        {{-- `scrim` stays dark in both themes. Deriving it from `fg` would make
-             it white in dark — lighting the page up instead of pushing it back. --}}
-        class="absolute inset-0 bg-scrim"
+        {{ $backdropTransition }}
+        class="{{ $layer['backdrop'] }}"
     ></div>
 
     <div
         x-show="{{ $open }}"
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0 scale-95"
-        x-transition:enter-end="opacity-100 scale-100"
-        x-transition:leave="transition ease-in duration-150"
-        x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-95"
+        {{ $panelTransition }}
         @keydown.tab.prevent="{{ $focusTrap }}"
         data-ds-modal-panel
         {{-- tabindex so the panel itself can hold focus when it contains no
@@ -164,7 +122,7 @@
         tabindex="-1"
         {{ $attributes->merge([
             'class' => "relative flex w-full {$width} flex-col overflow-hidden rounded-panel "
-                .'bg-surface shadow-overlay outline-hidden '
+                .'bg-surface shadow-overlay outline-hidden '.$layer['covered'].' '
                 // `full`, not a viewport unit. The root is `fixed inset-0 p-4`,
                 // so 100% of it is already "the viewport, less the gutter" —
                 // and it stays correct when the root is NOT the viewport, which
@@ -193,7 +151,7 @@
                     <button
                         type="button"
                         @click="{{ $open }} = false"
-                        class="-mt-1 -mr-2 shrink-0 rounded-control p-2 text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        class="-mt-1 -mr-2 shrink-0 rounded-control p-2 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         aria-label="Close"
                     >
                         <x-ds::icon name="x-mark" size="5" />

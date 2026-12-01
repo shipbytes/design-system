@@ -10,6 +10,30 @@
 // than repeating literals, which is how the six admin chart palettes drifted.
 
 export const tokens = {
+  "chart": {
+    "heat": {
+      "0": {
+        "hue": 0,
+        "fg": 0.06
+      },
+      "1": {
+        "hue": 0.45,
+        "fg": 0
+      },
+      "2": {
+        "hue": 0.75,
+        "fg": 0
+      },
+      "3": {
+        "hue": 1,
+        "fg": 0
+      },
+      "4": {
+        "hue": 0.65,
+        "fg": 0.35
+      }
+    }
+  },
   "color": {
     "white": "#ffffff",
     "black": "#000000",
@@ -129,7 +153,7 @@ export const tokens = {
       "dark": "oklch(87.1% 0.006 286.286)"
     },
     "fg-muted": {
-      "light": "oklch(55.2% 0.016 285.938)",
+      "light": "oklch(54.1% 0.016 285.938)",
       "dark": "oklch(70.5% 0.015 286.067)"
     },
     "fg-subtle": {
@@ -185,7 +209,7 @@ export const tokens = {
       "dark": "oklch(87.9% 0.169 91.605)"
     },
     "danger": {
-      "light": "oklch(57.7% 0.245 27.325)",
+      "light": "oklch(56.1% 0.238 27.4)",
       "dark": "oklch(70.4% 0.191 22.216)"
     },
     "danger-hover": {
@@ -227,6 +251,46 @@ export const tokens = {
     "on-neutral-tint": {
       "light": "oklch(37% 0.013 285.805)",
       "dark": "oklch(87.1% 0.006 286.286)"
+    },
+    "series-1": {
+      "light": "#2a78d6",
+      "dark": "#3987e5"
+    },
+    "series-2": {
+      "light": "#eb6834",
+      "dark": "#d95926"
+    },
+    "series-3": {
+      "light": "#0ba975",
+      "dark": "#199e70"
+    },
+    "series-4": {
+      "light": "#c78702",
+      "dark": "#c98500"
+    },
+    "series-5": {
+      "light": "#dd719a",
+      "dark": "#d55181"
+    },
+    "series-6": {
+      "light": "#008300",
+      "dark": "#008300"
+    },
+    "series-7": {
+      "light": "#4a3aa7",
+      "dark": "#9085e9"
+    },
+    "series-8": {
+      "light": "#e34948",
+      "dark": "#e66767"
+    },
+    "ink-dark": {
+      "light": "oklch(14.1% 0.005 285.823)",
+      "dark": "oklch(14.1% 0.005 285.823)"
+    },
+    "ink-light": {
+      "light": "#ffffff",
+      "dark": "#ffffff"
     }
   },
   "radius": {
@@ -252,6 +316,30 @@ export const tokens = {
     "gutter": "1rem",
     "section": "1.5rem",
     "page": "2.5rem"
+  },
+  "motion": {
+    "duration": {
+      "hint": {
+        "enter": "100ms",
+        "leave": "75ms"
+      },
+      "popover": {
+        "enter": "150ms",
+        "leave": "100ms"
+      },
+      "dialog": {
+        "enter": "200ms",
+        "leave": "150ms"
+      },
+      "slide": {
+        "enter": "300ms",
+        "leave": "200ms"
+      }
+    },
+    "ease": {
+      "enter": "cubic-bezier(0, 0, 0.2, 1)",
+      "leave": "cubic-bezier(0.4, 0, 1, 1)"
+    }
   },
   "font": {
     "sans": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",

@@ -18,6 +18,18 @@
     'disabled' => false,
     /** Show a thumbnail for image files. Read locally; nothing is uploaded. */
     'preview' => true,
+    /**
+     * Files the HOST knows about, each a row: ['id', 'name', 'size',
+     * 'progress', 'status' => queued|uploading|done|failed, 'error', 'href',
+     * 'thumbnail']. Rows can also be ds::file-upload-item in the slot.
+     * Given (even empty), a Livewire upload's progress is drawn on the
+     * files just chosen, which give way to the host's rows when it ends.
+     */
+    'files' => null,
+    /** The list of rows' name. */
+    'listLabel' => __('ds::forms.file-upload.list'),
+    /** Over the rows. `:done` and `:total` are replaced. */
+    'summaryLabel' => __('ds::forms.file-upload.summary'),
 ])
 
 @php
@@ -57,11 +69,14 @@
      */
     $zone = implode(' ', [
         'relative flex flex-col items-center justify-center gap-1 rounded-control',
-        'border-2 border-dashed px-6 py-8 text-center transition-colors',
+        'border-2 border-dashed px-6 py-8 text-center motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter',
         $error ? 'border-danger' : 'border-border-strong',
         $disabled
             ? 'cursor-not-allowed bg-surface-subtle'
             : 'cursor-pointer bg-surface hover:border-accent hover:bg-accent-wash',
+        // The input is transparent, so its own ring would be too: the zone
+        // draws it instead.
+        'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring',
     ]);
 
     /*
@@ -98,16 +113,38 @@
         $refs.input.dispatchEvent(new Event('change', { bubbles: true }));
     JS;
 
-    $state = json_encode([
+    /*
+     * Host-driven rows (batch 25). Everything below is added only when the
+     * host gives rows, `files` or items in the slot, so a field without them
+     * renders exactly as before (FileUploadUnchangedTest).
+     */
+    $items = trim((string) $slot);
+    $host = $files !== null || $items !== '';
+    $rows = collect((array) $files)->filter(fn ($row) => is_array($row) && filled($row['name'] ?? null))->values();
+    $statuses = $rows->map(fn ($row) => $row['status'] ?? 'done')
+        ->merge(preg_match_all('/data-ds-upload-status="([a-z]+)"/', $items, $m) ? $m[1] : []);
+    $summary = strtr($summaryLabel, [
+        ':done' => (string) $statuses->filter(fn ($s) => $s === 'done')->count(),
+        ':total' => (string) $statuses->count(),
+    ]);
+
+    // Livewire announces its upload on the input, bubbling; the chips of the
+    // files just chosen show it, and clear when the host's rows take over.
+    $listen = $host
+        ? ' x-on:livewire-upload-start="sent = 0" x-on:livewire-upload-progress="sent = $event.detail.progress"'
+            .' x-on:livewire-upload-finish="sent = null; files = []" x-on:livewire-upload-error="sent = null" x-on:livewire-upload-cancel="sent = null"'
+        : '';
+
+    $state = json_encode(array_merge([
         'files' => [],
         'rejected' => [],
         'dragging' => 0,
         'maxSize' => $maxSize ? (int) $maxSize : null,
         'preview' => (bool) $preview,
-    ]);
+    ], $host ? ['sent' => null] : []));
 @endphp
 
-<div x-data="{{ $state }}" {{ $attributes->only('class')->merge(['class' => 'block w-full']) }}>
+<div x-data="{{ $state }}"{!! $listen !!} {{ $attributes->only('class')->merge(['class' => 'block w-full']) }}>
     @if ($label)
         <label for="{{ $id }}" class="mb-1.5 block text-body font-medium text-fg">{{ $label }}</label>
     @endif
@@ -170,11 +207,18 @@
                             ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
                             : (file.size / 1024 / 1024).toFixed(1) + ' MB'"
                     ></span>
+@if ($host)
+                    {{-- One request carries every file chosen, so one
+                         figure: Livewire reports the batch. --}}
+                    <template x-if="sent !== null">
+                        <x-ds::progress value="0" :label="__('ds::forms.file-upload.uploading')" :hideLabel="true" size="sm" tone="accent" class="mt-1.5" ::aria-label="file.name" ::aria-valuenow="sent" ::style="'--ds-progress: ' + sent" />
+                    </template>
+@endif
                 </span>
 
                 <button
                     type="button"
-                    class="shrink-0 rounded-control p-1.5 text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    class="shrink-0 rounded-control p-1.5 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                     :aria-label="'Remove ' + file.name"
                     @click="const name = file.name; {{ $onRemove }}"
                 >
@@ -191,6 +235,29 @@
         <span>{{ $maxSize ? 'is over '.round($maxSize / 1024 / 1024, 1).' MB and was not added.' : 'was not added.' }}</span>
     </p>
 
+@if ($host)
+    @if ($statuses->count())
+        <p class="mt-3 text-meta text-fg-muted tabular-nums" data-ds-upload-summary>{{ $summary }}</p>
+    @endif
+    @if ($rows->count() || $items !== '')
+    <ul class="mt-2 flex flex-col gap-1.5" aria-label="{{ $listLabel }}">
+        @foreach ($rows as $row)
+            <x-ds::file-upload-item
+                :id="$row['id'] ?? null"
+                :name="$row['name']"
+                :size="$row['size'] ?? null"
+                :progress="$row['progress'] ?? null"
+                :status="$row['status'] ?? 'done'"
+                :error="$row['error'] ?? null"
+                :href="$row['href'] ?? null"
+                :thumbnail="$row['thumbnail'] ?? null"
+                :removable="$row['removable'] ?? true"
+            />
+        @endforeach
+        {{ $slot }}
+    </ul>
+    @endif
+@endif
     @if ($error)
         <p id="{{ $id }}-error" class="mt-1.5 flex items-start gap-1.5 text-meta text-danger">
             <x-ds::icon name="exclamation-circle" size="3.5" class="mt-0.5" />
