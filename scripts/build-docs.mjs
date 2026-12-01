@@ -918,9 +918,18 @@ for (const [name, slug, state, view] of blockShots) {
   black was 1.4:1 — text that is simply not there, and no image should ever ship
   carrying it. `fg-muted` and `danger` on the app's sunken ground were the
   known shortfalls (~4.39) until batch 30D darkened both tokens; they are now
-  required pairs in test-tokens.mjs, which fails below 4.5. What is left
-  between 3:1 and AA here is listed by the run (chart marks and the like).
+  required pairs in test-tokens.mjs, which fails below 4.5.
+
+  Since batch 30D the audit is hard at AA too: text under 4.5:1 fails the
+  build unless its shot is in BELOW_AA, the known exceptions, each with its
+  reason. Muted and error text can no longer slip back under AA unseen.
 */
+const BELOW_AA = [
+    // The hovered tile's label in dark (4.34:1): the tile lightens under
+    // the pointer and the label is the series ink. On the polish list, left
+    // for after 2.0; the readout beside it says the same text at full contrast.
+    /^treemap \(dark\)$/,
+];
 const seen = new Set();
 let broken = 0;
 
@@ -934,6 +943,9 @@ for (const row of lowContrast) {
     if (row.ratio < 3) {
         broken++;
         problems.push(`UNREADABLE — ${line} — ${row.color}`);
+    } else if (!BELOW_AA.some((known) => known.test(`${row.shot} (${row.theme})`))) {
+        broken++;
+        problems.push(`BELOW AA — ${line} — ${row.color} (fix it, or add the shot to BELOW_AA with a reason)`);
     } else {
         console.log(`  \x1b[33m!\x1b[0m ${line}`);
     }
@@ -942,7 +954,7 @@ for (const row of lowContrast) {
 if (!seen.size) {
     console.log('  every specimen reads at 4.5:1 or better, in both themes');
 } else if (!broken) {
-    console.log(`  ${seen.size} below AA, none below 3:1 — see ADVISORY in test-tokens.mjs`);
+    console.log(`  ${seen.size} below AA, all known (BELOW_AA in build-docs.mjs), none below 3:1`);
 }
 
 await browser.close();
