@@ -28,7 +28,9 @@ import { findChromium, NO_BROWSER, useDiskTmp } from './chromium.mjs';
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = join(ROOT, '.docs-tmp');
-const OUT = join(ROOT, 'docs/images');
+// DS_OUT writes the images somewhere else (check-docs-stable.mjs compares
+// two runs that way without touching the committed ones).
+const OUT = process.env.DS_OUT || join(ROOT, 'docs/images');
 
 const CHROME = await findChromium();
 if (!CHROME) {
@@ -229,7 +231,30 @@ await writeFile(join(TMP, 'page.html'), page);
 console.log(`photographing with ${CHROME}…\n`);
 
 const dropTmp = await useDiskTmp(ROOT);
-const browser = await chromium.launch({ executablePath: CHROME });
+/*
+  Two flags, so the same page always rasterises to the same pixels. Batch 31
+  found each by rendering one block twenty times on a loaded machine; without
+  them two builds in a row rewrote a handful of block images.
+
+  --disable-partial-raster: every tile is rasterised whole, never just the
+  part that changed since the last frame. An anti-aliased edge drawn under
+  that clip can land a colour level off the same edge drawn whole, and which
+  parts get repainted depends on timing (Alpine starting, a frame growing, a
+  click's hover). The rounded selects in block-team-members and
+  block-every-input, the bell's badge in block-notification-center, and the
+  indeterminate boxes under the dim in block-roles-permissions-create-errors
+  differed on up to 7 renders in 10 (1 to 69 pixels, 1 to 51 levels); with
+  whole tiles, none in 20, under twice the usual load.
+
+  --disable-lcd-text: text is anti-aliased in grey, never in colour per
+  subpixel. Chromium turns subpixel text off for a layer while something
+  over it animates (a modal's dim fading in) and turns it back on only when
+  it next happens to re-raster, so the text under an open modal came out in
+  either form: block-roles-permissions-create-errors, 2 renders in 20 under
+  load, 4,000+ pixels. Grey text is also what a reader's screen gets right
+  whatever its subpixel order, and what survives the image being scaled.
+*/
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--disable-partial-raster', '--disable-lcd-text'] });
 const tab = await browser.newPage({
     viewport: { width: 1000, height: 900 },
     deviceScaleFactor: 2,
@@ -522,21 +547,40 @@ const OPERATE = {
   costs a blank image and reports nothing.
 */
 // DS_SHOTS=<prefix> photographs only the shots whose name starts with it
-// (`DS_SHOTS=block-` for the blocks alone), for a quick look while working.
+// (`DS_SHOTS=block-` for the blocks alone), for a quick look while working;
+// several prefixes are separated by commas.
 /*
   Before a picture: two frames, then every transition and finite animation
   still running in the document has finished (3 s at most). A colour
   transition caught half-way (a theme class applied on load, a hover state
   let go) made the same specimen a different image on two runs.
 */
+/*
+  Asked again after each wait, because a transition can start late: Alpine's
+  x-transition swaps enter-start for enter-end a frame after it begins, and
+  one that ends can hand over to another. Whatever is still running after
+  the wait is finished, jumped to its end, so the picture is the end state
+  however slow the machine is (batch 31). Only animations on the document's
+  clock: the scroll area's edge shadows run on a scroll timeline, never
+  finish, and are already where the scroll put them.
+*/
 const settle = (where) => where.evaluate(async () => {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const timed = () => document.getAnimations().filter((a) =>
+        a.timeline === document.timeline && a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+    await frames();
+    for (let pass = 0; pass < 5; pass++) {
+        const running = timed();
+        if (!running.length) return;
+        await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
+        for (const a of timed()) a.finish();
+        await frames();
+    }
 });
 
-const ONLY = process.env.DS_SHOTS ?? '';
-const order = [...names].filter((n) => n.startsWith(ONLY)).sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
+const ONLY = (process.env.DS_SHOTS ?? '').split(',');
+const picked = (name) => ONLY.some((prefix) => name.startsWith(prefix));
+const order = [...names].filter(picked).sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
 
 let total = 0;
 for (const name of order) {
@@ -840,9 +884,14 @@ const blockShots = Object.entries(blocks).flatMap(([slug, block]) => [
     ...block.phoneExtra.map((state) => [`block-${slug}-${state}-phone`, slug, state, 'phone']),
 ]);
 
-for (const [name, slug, state, view] of blockShots) {
-    if (!name.startsWith(ONLY)) continue;
-    await writeFile(join(TMP, `${name}.html`), blockPage(blocks[slug].states[state]));
+/*
+  DS_REPEAT=<n> photographs each selected block n times, each in a fresh tab,
+  writes nothing to docs/images/, and says how many came out byte-identical
+  to the first: the quick way to chase a shot that changes between builds
+  (`DS_KEEP_PAGE=1` keeps the renders in .docs-tmp/ as <name>.r<i>.png).
+*/
+const REPEAT = Number(process.env.DS_REPEAT || 0);
+const shootBlock = async (name, slug, state, view, file) => {
     const { height, scale } = BLOCK_VIEW[view];
     const width = view === 'desktop' ? blocks[slug].width : BLOCK_VIEW[view].width;
     const steps = blocks[slug].steps[state] ?? [];
@@ -890,13 +939,34 @@ for (const [name, slug, state, view] of blockShots) {
 
     for (const frame of frames) await settle(frame);
     const atScale = view === 'phone' && tallest > TALL_PHONE ? 1 : scale;
-    await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`), scale: atScale === scale ? 'device' : 'css' });
+    await shotTab.locator('#shot').screenshot({ path: file, scale: atScale === scale ? 'device' : 'css' });
+    await shotTab.close();
+    return { width, tallest, atScale };
+};
+
+for (const [name, slug, state, view] of blockShots) {
+    if (!picked(name)) continue;
+    await writeFile(join(TMP, `${name}.html`), blockPage(blocks[slug].states[state]));
+    if (REPEAT) {
+        const first = join(TMP, `${name}.r0.png`);
+        await shootBlock(name, slug, state, view, first);
+        const a = await readFile(first);
+        let same = 0;
+        for (let r = 1; r < REPEAT; r++) {
+            const f = join(TMP, `${name}.r${r}.png`);
+            await shootBlock(name, slug, state, view, f);
+            if (Buffer.compare(a, await readFile(f)) === 0) same++;
+        }
+        console.log(`  ${name}: ${same + 1} of ${REPEAT} renders identical to the first`);
+        if (same + 1 < REPEAT) problems.push(`${name}: ${REPEAT - same - 1} of ${REPEAT} renders differ from the first`);
+        continue;
+    }
+    const { width, tallest, atScale } = await shootBlock(name, slug, state, view, join(OUT, `${name}.png`));
     const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
     total += size;
     if (size > BLOCK_IMAGE_BUDGET) problems.push(`${name}: ${(size / 1024).toFixed(0)} kB is over the block image budget of ${(BLOCK_IMAGE_BUDGET / 1024).toFixed(0)} kB`);
     console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${atScale}x  ${(size / 1024).toFixed(0)} kB`);
     names.push(name);
-    await shotTab.close();
 
     // The blocks index shows each block small: the top of the light pane of
     // its main shot, 1.6 to 1, scaled down to 480×300 from the image above.

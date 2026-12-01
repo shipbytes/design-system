@@ -218,6 +218,7 @@ npm run test:render      # renders every component through testbench
 npm run test:behaviour   # drives every interactive one in a real browser
 npm run build:gallery    # dist/gallery.html
 npm run build:docs       # docs/images/ — re-run whenever a component's look changes
+npm run check:docs-stable  # builds a subset of docs shots twice; fails if any byte differs
 npm run build:blocks     # rewrite each block page's markup from its views (build:docs does too)
 ```
 
@@ -286,6 +287,16 @@ the top of the page, because text rasterises slightly differently by position
 and a new specimen used to shift and rewrite every image below it. An image now
 changes only when its component does, and the build refuses to shoot if Inter
 did not load.
+
+Two builds in a row must write the same bytes (RELEASE.md). The browser is
+launched with `--disable-partial-raster`: without it Chromium repainted only
+the changed part of a tile, an anti-aliased edge under that clip came out a
+level off, and which parts were repainted depended on timing, so on a busy
+machine a few block images changed on every build (batch 31). A shot that
+does it again: `DS_REPEAT=10 DS_KEEP_PAGE=1 DS_SHOTS=block-<slug> npm run
+build:docs` renders each matching block ten times and counts the identical
+ones (renders kept in `.docs-tmp/`); `npm run check:docs-stable` checks a
+representative subset across two whole builds. Neither is in `npm test`.
 
 **Look at the rendered output, in a browser, in both themes.** Every serious bug
 in this repo's history was invisible in the source and obvious in a picture: the

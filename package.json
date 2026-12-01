@@ -29,6 +29,7 @@
     "test:js": "node scripts/test-js.mjs",
     "test:render": "node scripts/test-render.mjs",
     "build:docs": "node scripts/build-docs.mjs",
+    "check:docs-stable": "node scripts/check-docs-stable.mjs",
     "build:blocks": "php scripts/blocks.php sync",
     "test:behaviour": "node scripts/test-behaviour.mjs",
     "size:js": "node scripts/size-js.mjs"
