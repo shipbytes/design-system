@@ -100,6 +100,41 @@ Slots: `trigger` (your button) and the default slot (the panel's content).
 - Everything inside must be reachable by keyboard in the order it reads, since
   the panel sits right after the trigger in the page.
 
+## A drawer on a phone
+
+A popover is the wrong shape on a phone: anchored to a button in a 390px
+window it is a strip with no room. There is no `sheetBelow` prop; the panel
+cannot be two things at once without moving its content between two
+elements, which loses its state and its ids. Draw two openers and two
+surfaces, each shown on its side of the breakpoint, and keep the content in
+one component of your own, drawn in the drawer only while it is open so
+its ids are not on the page twice:
+
+```blade
+<div x-data="{ inboxOpen: false }">
+    {{-- From lg up: the popover. --}}
+    <x-ds::popover labelledby="inbox-popover-title" placement="bottom-end" class="max-lg:hidden">
+        <x-slot:trigger>
+            <x-ds::button variant="ghost" icon="bell" :iconOnly="true" aria-label="Notifications" />
+        </x-slot:trigger>
+        <x-inbox-panel id="inbox-popover" />
+    </x-ds::popover>
+
+    {{-- Below it: a button that opens a drawer. --}}
+    <x-ds::button variant="ghost" icon="bell" :iconOnly="true" aria-label="Notifications"
+        aria-haspopup="dialog" x-on:click="inboxOpen = true" class="lg:hidden" />
+    <x-ds::drawer open="inboxOpen" label="Notifications">
+        <template x-if="inboxOpen">
+            <x-inbox-panel id="inbox-drawer" />
+        </template>
+    </x-ds::drawer>
+</div>
+```
+
+The [notification center block](block-notification-center.md) is this
+pattern in full, with a link to the page of them all when there is no
+script.
+
 ## Limits
 
 - **Inside a transformed ancestor** (a `transform`, `filter`, `contain` or
