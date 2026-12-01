@@ -75,8 +75,9 @@ and not a hole.
 
 test-tokens.mjs checks every hue (the five tones and eight series) in both
 themes: each step further from the surface than the last, and adjacent steps at
-least 1.15:1 in contrast and 7 in ΔE (OKLab ×100). The tightest is series-4 in
-light, 1.19:1 between 0 and 1. These are step contrasts for telling shades
+least 1.15:1 in contrast and 7 in ΔE (OKLab ×100). The tightest is warning in
+dark, 1.22:1 and ΔE 8.4 between 3 and 4 (series-4 in light was, at 1.19:1,
+until 2.0 darkened it to clear 3:1 on the card). These are step contrasts for telling shades
 apart, not text contrast: no information is in the shade alone.
 
 ## Scrolling

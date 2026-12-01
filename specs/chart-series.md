@@ -30,9 +30,9 @@ re-shuffled per chart.
 |---|---|---|---|
 | 1 | blue | `#2a78d6` | `#3987e5` |
 | 2 | orange | `#eb6834` | `#d95926` |
-| 3 | aqua | `#1baf7a` | `#199e70` |
-| 4 | yellow | `#eda100` | `#c98500` |
-| 5 | magenta | `#e87ba4` | `#d55181` |
+| 3 | aqua | `#0ba975` | `#199e70` |
+| 4 | yellow | `#c78702` | `#c98500` |
+| 5 | magenta | `#dd719a` | `#d55181` |
 | 6 | green | `#008300` | `#008300` |
 | 7 | violet | `#4a3aa7` | `#9085e9` |
 | 8 | red | `#e34948` | `#e66767` |
@@ -41,9 +41,11 @@ The ordering is measured, not chosen. Adjacent pairs are separated under
 simulated protanopia and deuteranopia (Machado–Oliveira–Fernandes 2009 at
 severity 1.0), scored as Euclidean distance in OKLab ×100:
 
-- worst adjacent CVD ΔE **9.1 light / 8.4 dark** (target ≥ 8)
-- worst adjacent normal-vision ΔE **22.9 light / 19.8 dark** (floor ≥ 15)
+- worst adjacent CVD ΔE **9.2 light / 8.4 dark** (target ≥ 8)
+- worst adjacent normal-vision ΔE **17.8 light / 19.3 dark** (floor ≥ 15)
 - every slot inside the per-mode lightness band, every slot over the chroma floor
+- every slot at least **3:1 against the card** (`surface`) in both themes, a
+  required check in `test-tokens.mjs`
 
 **Re-stepping one slot by eye breaks the set.** The values are a validated
 instance; if a slot has to move, the whole ordering is re-measured, not patched.
@@ -52,14 +54,31 @@ Dark is **selected, not flipped**. The dark column is the same eight hues
 stepped for a dark surface and validated against it as its own set. An
 algorithmic lighten of the light column does not land inside the dark band.
 
+## Light slots 3, 4 and 5 were darkened for 2.0
+
+Until 2.0, `series-3` (2.82:1), `series-4` (2.17:1) and `series-5` (2.69:1)
+sat under the 3:1 a non-text mark needs on a light card, on the argument that
+pushing them darker would collapse the colour-vision separation. Measured,
+it does not: each was darkened in OKLCH at its own hue, only as far as 3:1
+(and its chroma pulled into the sRGB gamut where the darker colour needed
+it), and the set re-measured as a whole.
+
+| Slot | 1.x light | 2.0 light | on the card |
+|---|---|---|---|
+| 3 | `#1baf7a` | `#0ba975` | 3.02:1 |
+| 4 | `#eda100` | `#c78702` | 3.05:1 |
+| 5 | `#e87ba4` | `#dd719a` | 3.04:1 |
+
+Worst adjacent CVD ΔE went from 9.1 to 9.2 (protanopia, 3–4), and worst
+adjacent normal-vision ΔE from 19.6 to 17.8 (4–5, yellow beside magenta, now
+nearer in lightness), still over the floor of 15. The dark column did not
+move. (This page said 22.9 for the light set's worst normal-vision ΔE in 1.x;
+that was the 3–4 pair. Over every adjacent pair it was 19.6, at 4–5.)
+
 ## The one thing you must ship with them
 
-On a light surface, `series-3` (2.82:1) and `series-4` (2.17:1) sit below the
-3:1 a non-text mark normally needs. That is a deliberate trade — pushing them
-darker to clear 3:1 collapses the CVD separation into the warn band, and
-colour-vision separation is the property that cannot be recovered any other way.
-
-The relief is that **identity is never carried by colour alone**:
+3:1 makes a mark findable against the card; it does not make eight hues
+nameable. So **identity is never carried by colour alone**:
 
 - a legend is always present from two series up, and
 - at four series or fewer, each line is **also labelled directly** at its end.

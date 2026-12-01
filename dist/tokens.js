@@ -261,15 +261,15 @@ export const tokens = {
       "dark": "#d95926"
     },
     "series-3": {
-      "light": "#1baf7a",
+      "light": "#0ba975",
       "dark": "#199e70"
     },
     "series-4": {
-      "light": "#eda100",
+      "light": "#c78702",
       "dark": "#c98500"
     },
     "series-5": {
-      "light": "#e87ba4",
+      "light": "#dd719a",
       "dark": "#d55181"
     },
     "series-6": {

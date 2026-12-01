@@ -232,19 +232,19 @@
     "series-3": {
       "$description": "Categorical chart series, slot 3 of 8 (aqua).",
       "$type": "color",
-      "$value": "#1baf7a",
+      "$value": "#0ba975",
       "$extensions": { "shipbytes.dark": "#199e70" }
     },
     "series-4": {
       "$description": "Categorical chart series, slot 4 of 8 (yellow).",
       "$type": "color",
-      "$value": "#eda100",
+      "$value": "#c78702",
       "$extensions": { "shipbytes.dark": "#c98500" }
     },
     "series-5": {
       "$description": "Categorical chart series, slot 5 of 8 (magenta).",
       "$type": "color",
-      "$value": "#e87ba4",
+      "$value": "#dd719a",
       "$extensions": { "shipbytes.dark": "#d55181" }
     },
     "series-6": {
