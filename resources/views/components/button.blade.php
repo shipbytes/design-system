@@ -41,6 +41,13 @@
      * the page's action and the other is already red.
      */
     'tone' => 'neutral',
+    /**
+     * A count on the button's corner ("3", "99+" past 99), or true for a dot:
+     * a notification bell's unread. Drawn only; put the count in the
+     * button's name too ("Notifications, 3 unread"), since the mark is
+     * hidden from assistive technology.
+     */
+    'badge' => null,
 ])
 
 @php
@@ -168,6 +175,15 @@
     $foldClose = $expanding ? '</span></span></span>' : '';
 
     $tag = $href ? 'a' : 'button';
+
+    // Echoed after the label, and empty without a badge, so every other
+    // button renders byte for byte as before (ButtonUnchangedTest).
+    $mark = match (true) {
+        $badge === null || $badge === false || $badge === '' => '',
+        $badge === true => '<span class="pointer-events-none absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true" data-ds-button-badge></span>',
+        default => '<span class="pointer-events-none absolute -top-1.5 -end-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-meta leading-none font-semibold tabular-nums text-on-danger ring-2 ring-surface" aria-hidden="true" data-ds-button-badge>'
+            .e(is_numeric($badge) && (int) $badge > 99 ? '99+' : (string) $badge).'</span>',
+    };
 @endphp
 
 <{{ $tag }}
@@ -194,5 +210,5 @@
     @elseif ($icon)
         <x-ds::icon :name="$icon" size="4" />
     @endif
-    {!! $foldOpen !!}{{ $slot }}{!! $foldClose !!}
+    {!! $foldOpen !!}{{ $slot }}{!! $foldClose !!}{!! $mark !!}
 </{{ $tag }}>

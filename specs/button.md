@@ -89,6 +89,14 @@ Square: width equals the size's height. Always needs an accessible name —
 `aria-label`, or visible text in a tooltip. The mobile FAB is this component at
 `radius-full`, not a separate thing.
 
+## Badge
+
+`badge` (batch 25): a count (`99+` past 99) or, with `true`, a dot, absolute
+on the top end corner, `bg-danger` / `text-on-danger`, ringed in `surface`
+so it separates from the button. `aria-hidden`: the count belongs in the
+button's name. Echoed after the label, empty without one, so every other
+button is byte for byte as before.
+
 ## Accessibility
 
 - Real `<button>`, or `<a>` when it navigates. Never a `<div>` with a click
