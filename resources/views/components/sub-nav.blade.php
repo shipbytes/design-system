@@ -1,3 +1,8 @@
+@aware([
+    /* Set only inside a ds::sidebar; see nav-item. */
+    'dsSidebar' => null,
+])
+
 @props([
     'label',
     /**
@@ -10,8 +15,15 @@
      * Alpine expression that is true when the rail is collapsed to icons, the
      * same expression the rail's nav items take. Collapsed, the section's
      * pages are hidden and the section becomes a link to its first page.
+     * Inside a collapsible ds::sidebar, the sidebar's `collapsed`.
      */
     'collapsedWhen' => null,
+    /**
+     * Whether the rail STARTS collapsed, as nav-item's: the link is drawn
+     * and the disclosure hidden by the server. Inside a ds::sidebar, the
+     * sidebar's starting state unless set here.
+     */
+    'collapsed' => null,
     /**
      * Where the collapsed section links to. Left out, its first page.
      */
@@ -28,6 +40,12 @@
     // more thing to keep in step with them.
     $current = str_contains($children, 'aria-current="page"');
     $open = $open === null ? $current : (bool) $open;
+
+    if ($collapsedWhen === null && ($dsSidebar['collapsible'] ?? false)) {
+        $collapsedWhen = $dsSidebar['expression'];
+    }
+    // Only meaningful with an expression: without one there is no link to show.
+    $collapsed = $collapsedWhen && (bool) ($collapsed ?? ($dsSidebar['collapsed'] ?? false));
 
     if ($collapsedWhen && $href === null && preg_match('/<a\b[^>]*?\shref="([^"]*)"/i', $children, $m)) {
         $href = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5);
@@ -67,7 +85,7 @@
         :aria-expanded="dsSubNavOpen ? 'true' : 'false'"
         aria-controls="{{ $id }}-pages"
         @click="dsSubNavOpen = ! dsSubNavOpen"
-        @if ($collapsedWhen) x-show="!({{ $collapsedWhen }})" @endif
+        @if ($collapsedWhen) x-show="!({{ $collapsedWhen }})"@if ($collapsed) style="display: none"@endif @endif
         class="group {{ $base }} w-full gap-3 px-2 py-2"
     >
         @isset($icon)
@@ -99,7 +117,7 @@
             href="{{ $href }}"
             title="{{ $label }}"
             x-show="{{ $collapsedWhen }}"
-            x-cloak
+            {!! $collapsed ? '' : 'x-cloak' !!}
             class="{{ $base }} size-8 justify-center p-2"
         >
             @isset($icon)
@@ -125,7 +143,7 @@
         role="group"
         aria-labelledby="{{ $id }}-button"
         x-show="dsSubNavOpen{{ $collapsedWhen ? ' && !('.$collapsedWhen.')' : '' }}"
-        @style(['display: none' => ! $open])
+        @style(['display: none' => ! $open || $collapsed])
         @class(['border-s border-divider', 'ms-4.5 ps-3.25' => $chip, 'ms-4 ps-2.75' => ! $chip])
     >
         {{ $slot }}

@@ -36,7 +36,8 @@ do not tell it.
 |---|---|---|---|
 | `label` | string | *required* | The section's name, on the button. |
 | `open` | bool | *open when a page in it is active* | Starts the section open or closed. |
-| `collapsedWhen` | Alpine expression | — | True when the rail is collapsed to icons. The same expression the rail's nav items take. |
+| `collapsedWhen` | Alpine expression | — | True when the rail is collapsed to icons. The same expression the rail's nav items take. Inside a collapsible [sidebar](sidebar.md), the sidebar's `collapsed`. |
+| `collapsed` | bool | `false` | With `collapsedWhen`: the state the rail **starts** in, as nav-item's. Collapsed, the server draws the link and hides the disclosure. |
 | `href` | string | *the first page's* | Where the section links to when the rail is collapsed. |
 | `chip` | bool | `false` | Wraps the icon in a tinted chip, as nav-item does. |
 
@@ -65,6 +66,10 @@ Pass the rail's `collapsedWhen` to the sub-nav **and** to each page in it:
     </x-ds::sub-nav>
 </div>
 ```
+
+Inside a collapsible [sidebar](sidebar.md) write neither: the sub-nav and its
+pages take the sidebar's state. Starting collapsed (a cookie), pass
+`:collapsed="true"` to the sub-nav and its pages, so the server draws them so.
 
 Collapsed, the pages are hidden and the section's icon is a **link to its
 first page** (or to `href`). There is no room beside an icon for the pages,

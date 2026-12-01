@@ -51,6 +51,17 @@ know which store either of them uses, and hard-coding one would make the
 component unusable in the other place. The label's `x-show` is derived from the
 same expression, so the two can never disagree.
 
+**The first paint is the server's** (2.0). `collapsed` is the state the rail
+starts in, and the item is drawn for it: the expanded padding, or the icon-only
+size with the label and badge `display: none`. The expression then swaps the
+two with the OBJECT form of `:class`, because the string form only adds and a
+server class would stay. Before 2.0 neither set was drawn without Alpine, so an
+item had no padding until the script started, and none at all without it.
+
+Inside a collapsible `ds::sidebar` the item reads both from the sidebar through
+`@aware(['dsSidebar'])`, a key only the sidebar has (View/Components/Sidebar.php).
+Set either here and it wins.
+
 ## Icon
 
 A slot, not a name, for now — the app inlines its SVGs and swapping ninety-one
