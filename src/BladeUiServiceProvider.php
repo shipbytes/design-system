@@ -48,7 +48,8 @@ final class BladeUiServiceProvider extends ServiceProvider
     }
 
     /**
-     * The route ds::scripts links: GET {prefix}/blade-ui.{hash}.js.
+     * The route ds::scripts links: GET {prefix}/blade-ui.{hash}.js, and its
+     * source map beside it (the minified file's readable text).
      *
      * Registered straight on the router, in no group, so none of the `web`
      * group's middleware runs: no session, no cookie, no CSRF, no auth. A
@@ -69,5 +70,10 @@ final class BladeUiServiceProvider extends ServiceProvider
             ->get(ltrim($prefix.'/blade-ui.{hash}.js', '/'), Http\ScriptController::class)
             ->where('hash', '[A-Za-z0-9]+')
             ->name('blade-ui.script');
+
+        $this->app['router']
+            ->get(ltrim($prefix.'/blade-ui.{hash}.js.map', '/'), [Http\ScriptController::class, 'map'])
+            ->where('hash', '[A-Za-z0-9]+')
+            ->name('blade-ui.script.map');
     }
 }

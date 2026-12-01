@@ -121,6 +121,28 @@ final class ScriptsTest extends TestCase
     }
 
     #[Test]
+    public function the_minified_file_names_its_source_map_which_the_route_serves_beside_it(): void
+    {
+        $response = $this->get($this->path());
+        $this->assertSame('blade-ui.'.Scripts::hash().'.js.map', $response->headers->get('SourceMap'));
+
+        // Relative to the script's own URL, as the browser resolves it.
+        $map = $this->get(dirname($this->path()).'/'.$response->headers->get('SourceMap'));
+        $map->assertOk();
+        $this->assertSame(file_get_contents(__DIR__.'/../dist/blade-ui.global.js.map'), $map->getContent());
+        $this->assertSame('application/json; charset=utf-8', $map->headers->get('Content-Type'));
+        $this->assertStringContainsString('immutable', (string) $map->headers->get('Cache-Control'));
+        $this->assertSame([], app('router')->getRoutes()->getByName('blade-ui.script.map')->gatherMiddleware());
+
+        $decoded = json_decode($map->getContent(), true);
+        $this->assertSame(3, $decoded['version']);
+        $this->assertStringContainsString('registered', $decoded['sourcesContent'][0], 'the map carries the readable text, comments and all');
+
+        // The inline form carries no pointer at a route.
+        $this->assertStringNotContainsString('sourceMappingURL', $this->source());
+    }
+
+    #[Test]
     public function a_matching_etag_is_answered_with_a_bodiless_304(): void
     {
         $response = $this->get($this->path(), ['If-None-Match' => '"'.Scripts::hash().'"']);

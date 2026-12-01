@@ -102,6 +102,14 @@ final class Scripts extends Component
         return self::$source = (string) file_get_contents($path);
     }
 
+    /** The source map of the served file. */
+    public static function map(): string
+    {
+        $path = __DIR__.'/../../../dist/blade-ui.global.js.map';
+
+        return is_file($path) ? (string) file_get_contents($path) : '{}';
+    }
+
     private function viteNonce(): ?string
     {
         if (! class_exists(Vite::class) || ! app()->bound(Vite::class)) {

@@ -34,6 +34,12 @@ final class ScriptController
         ]);
         $response->setEtag($current);
 
+        // The file is minified. Its map, at the same address plus `.map`, is
+        // what the browser's tools read to show the readable text; a header
+        // rather than a comment in the file, so the hash stays the file's own
+        // and the inline form carries nothing pointing at a route.
+        $response->headers->set('SourceMap', 'blade-ui.'.$current.'.js.map');
+
         if (hash_equals($current, $hash)) {
             $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
         } else {
@@ -43,6 +49,24 @@ final class ScriptController
             $response->headers->set('Cache-Control', 'no-cache');
         }
 
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
+    /** The source map of the file, for the browser's developer tools. */
+    public function map(Request $request, string $hash): Response
+    {
+        $current = Scripts::hash();
+
+        $response = new Response(Scripts::map(), 200, [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $response->setEtag($current);
+        $response->headers->set('Cache-Control', hash_equals($current, $hash)
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache');
         $response->isNotModified($request);
 
         return $response;

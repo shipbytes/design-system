@@ -21,7 +21,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { bundle, sizes } from './build-js.mjs';
+import { outputs, sizes } from './build-js.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -41,15 +41,17 @@ const DIRECTIVE_NAME = /^ds-[a-z][a-z0-9-]*$/;
 head('build output');
 
 let built;
+let files;
 try {
-    built = await bundle();
+    files = await outputs();
+    built = { esm: files['blade-ui.js'], classic: files['blade-ui.global.js'] };
     pass('resources/js/ builds');
 } catch (error) {
     fail(`resources/js/ does not build: ${error.message}`);
     finish();
 }
 
-for (const [file, fresh] of [['blade-ui.js', built.esm], ['blade-ui.global.js', built.classic]]) {
+for (const [file, fresh] of Object.entries(files)) {
     let shipped = null;
     try {
         shipped = await readFile(join(ROOT, 'dist', file), 'utf8');

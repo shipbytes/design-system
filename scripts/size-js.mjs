@@ -25,7 +25,7 @@ const SRC = join(ROOT, 'resources/js');
 
 const gz = (s) => gzipSync(Buffer.from(s), { level: 9 }).length;
 const br = (s) => brotliCompressSync(Buffer.from(s), { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
-const min = (s) => transformSync(s, { minify: true, target: 'es2020', legalComments: 'none' }).code;
+const min = (s) => transformSync(s, { minify: true, target: 'esnext', legalComments: 'none' }).code;
 const measure = (s) => {
     const m = min(s);
     return { raw: Buffer.byteLength(s), min: Buffer.byteLength(m), minGz: gz(m), minBr: br(m), gz: gz(s), br: br(s) };
