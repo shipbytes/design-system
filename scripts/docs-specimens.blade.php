@@ -264,18 +264,18 @@
                         <x-ds::icon name="plus" /> Follow
                         <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
                     </x-ds::swap-button>
-                    <x-ds::swap-button variant="secondary" :revert="0" :swapped="true">
+                    <x-ds::swap-button variant="secondary" :revert="0" :active="true">
                         <x-ds::icon name="plus" /> Follow
                         <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
                     </x-ds::swap-button>
                 </div>
                 <div class="flex items-center gap-2">
                     <x-ds::swap-button event="docs-never" variant="secondary">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
-                    <x-ds::swap-button event="docs-never" variant="secondary" :revert="0" :swapped="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
+                    <x-ds::swap-button event="docs-never" variant="secondary" :revert="0" :active="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
                 </div>
                 <div class="flex items-center gap-2">
                     <x-ds::swap-button variant="ghost" size="sm" :revert="0"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
-                    <x-ds::swap-button variant="ghost" size="sm" :revert="0" :swapped="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
+                    <x-ds::swap-button variant="ghost" size="sm" :revert="0" :active="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
                 </div>
             </div>
         </div>

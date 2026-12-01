@@ -1512,7 +1512,7 @@ final class Specimens
                     <x-ds::icon name="plus" /> Follow
                     <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
                 </x-ds::swap-button>
-                <x-ds::swap-button :swapped="true" :revert="0" variant="ghost" id="fav">Star<x-slot:swapped>Starred</x-slot:swapped></x-ds::swap-button>
+                <x-ds::swap-button :active="true" :revert="0" variant="ghost" id="fav">Star<x-slot:swapped>Starred</x-slot:swapped></x-ds::swap-button>
                 <x-ds::swap-button event="saved" type="submit" variant="primary" size="lg" wire:click="save">Save changes<x-slot:swapped>Saved</x-slot:swapped></x-ds::swap-button>
                 <x-ds::swap-button event="invited" :swapOnClick="true" :revert="1500" href="/invite" variant="danger">Invite<x-slot:swapped>Invited</x-slot:swapped></x-ds::swap-button>
                 <x-ds::swap-button :revert="-5" variant="nonsense" size="huge">Odd<x-slot:swapped>Even</x-slot:swapped></x-ds::swap-button>

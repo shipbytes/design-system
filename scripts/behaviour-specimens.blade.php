@@ -1110,7 +1110,7 @@
             <x-ds::swap-button id="sw-click">Save<x-slot:swapped><x-ds::icon name="check" /> Saved to your library</x-slot:swapped></x-ds::swap-button>
             <x-ds::swap-button id="sw-toggle" :revert="0" variant="primary"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
             <x-ds::swap-button id="sw-event" event="b15-saved" :revert="600">Save changes<x-slot:swapped>Saved</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button id="sw-server" :swapped="true" :revert="0"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" /> Starred</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button id="sw-server" :active="true" :revert="0"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" /> Starred</x-slot:swapped></x-ds::swap-button>
         </div>
 
         <div class="mt-4 flex w-[480px] items-center gap-3">

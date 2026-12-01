@@ -23,7 +23,7 @@ A toggle, with `revert="0"`: it stays swapped until pressed again, and says
 it is pressed. Give it the server's state so the first paint is right:
 
 ```blade
-<x-ds::swap-button :revert="0" :swapped="$user->follows($author)" wire:click="toggleFollow">
+<x-ds::swap-button :revert="0" :active="$user->follows($author)" wire:click="toggleFollow">
     <x-ds::icon name="plus" /> Follow
     <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
 </x-ds::swap-button>
@@ -44,7 +44,7 @@ event the save dispatches, and the press itself changes nothing.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `swapped` | bool | `false` | The server's state: render with the swapped face showing. Read from the attributes, so it can share its name with the slot. |
+| `active` | bool | `false` | The server's state: render with the swapped face showing (and, for a toggle, pressed). A `swapped` attribute throws: that name is the slot's. |
 | `revert` | int (ms) | `2000` | How long the swapped face shows before the button swaps back by itself. `0` stays swapped. |
 | `event` | string | — | Swap when this event reaches the window: a Livewire `dispatch()`, or anything that bubbles. |
 | `swapOnClick` | bool | `true`, or `false` with `event` | A press swaps it. With `revert="0"` a press swaps it back, which makes it a toggle. |

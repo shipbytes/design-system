@@ -291,9 +291,9 @@
         <div class="ds-plate-label">Toggle <span>&middot; <code>revert="0"</code>, at rest and swapped</span></div>
         <div class="{{ $row }} px-4">
             <x-ds::swap-button variant="primary" :revert="0"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button variant="primary" :revert="0" :swapped="true"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button variant="primary" :revert="0" :active="true"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
             <x-ds::swap-button variant="ghost" size="sm" :revert="0"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button variant="ghost" size="sm" :revert="0" :swapped="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button variant="ghost" size="sm" :revert="0" :active="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
         </div>
     </div>
 
@@ -301,7 +301,7 @@
         <div class="ds-plate-label">Confirmation after a save <span>&middot; <code>event</code> swaps when the host says the save worked, not on the press</span></div>
         <div class="{{ $row }} px-4">
             <x-ds::swap-button event="gallery-saved" type="submit">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button event="gallery-saved" :revert="0" :swapped="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button event="gallery-saved" :revert="0" :active="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
             <x-ds::swap-button size="lg" variant="secondary">Send invite<x-slot:swapped><x-ds::icon name="paper-airplane" /> Sent</x-slot:swapped></x-ds::swap-button>
         </div>
     </div>
