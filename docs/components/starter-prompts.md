@@ -9,7 +9,7 @@ link. Chips on one line each, or cards with an icon and a description.
 Each suggestion works with no script at all: a link when it has an `href`, and
 otherwise a submit button posting `prompt=<the text>` in your form. With Alpine
 and the package's script, `for` writes the prompt into your message field
-instead, and every press dispatches `select`.
+instead, and every press dispatches `choose`.
 
 ## Use it
 
@@ -44,7 +44,7 @@ As cards, in a grid that answers the width it is given:
 Livewire, sending straight away:
 
 ```blade
-<x-ds::starter-prompts :prompts="$suggestions" x-on:select.prevent="$wire.send($event.detail.prompt)" />
+<x-ds::starter-prompts :prompts="$suggestions" x-on:choose.prevent="$wire.send($event.detail.prompt)" />
 ```
 
 `.prevent` cancels the event, which tells the component the host has dealt
@@ -66,10 +66,7 @@ with it: nothing is filled, posted or followed.
 
 | Event | Detail | When |
 |---|---|---|
-| `select` | `{ prompt }` | Every press, from the suggestion, bubbling. Cancel it to stop the fill, the post or the link. |
-
-`select` is also a native event a text field fires when text in it is
-selected. A listener high in the page hears both; check `$event.detail`.
+| `choose` | `{ prompt }` | Every press, from the suggestion, bubbling. Cancel it to stop the fill, the post or the link. Not `select`, which a field fires itself when text in it is selected. |
 
 ## Accessibility
 

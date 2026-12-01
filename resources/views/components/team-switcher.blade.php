@@ -74,7 +74,16 @@
     // shell can draw the switcher in its rail and in a phone's drawer.
     $id = $rest->get('id') ?? 'ds-team-'.substr(md5(json_encode([$teams, $name, $label])), 0, 8);
 
-    $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsTeamSwitcher', ['submit' => $action !== null && ! $links]);
+    // The bound expression, for the face to follow a value the host sets (as
+    // segmented-control hands its glide): wire:model's is a Livewire
+    // property, which Alpine reads as $wire.<name>.
+    $bound = collect($model->getAttributes())->map(
+        fn ($value, $key) => str_starts_with($key, 'wire:model') ? '$wire.'.$value : $value
+    )->first();
+    $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsTeamSwitcher', array_filter([
+        'submit' => $action !== null && ! $links,
+        'bound' => $bound,
+    ], fn ($v) => $v !== null));
 
     $listbox = \Shipbytes\BladeUi\Support\Listbox::recipe();
     $field = \Shipbytes\BladeUi\Support\Field::recipe();

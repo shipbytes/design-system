@@ -29,7 +29,7 @@ ul[aria-label=listLabel]
     ├── error (aria-hidden; said in the status)
     ├── ds::progress label=name, value, sm, accent     uploading only; null = indeterminate
     ├── span[role=status].sr-only                       "{name}: Uploaded" / "{name}: Failed. {error}"
-    └── button[data-ds-emit=cancel|retry|remove]        named "{verb} {name}"
+    └── button[data-ds-emit=cancel-upload|retry|remove]        named "{verb} {name}"
 ```
 
 Each row's status region is empty until the file finishes or fails, so it
@@ -37,11 +37,11 @@ speaks once per file and never per percent; the bar's value is an attribute
 and the visible percentage is hidden from assistive technology. The summary
 counts the `files` rows and the slot's items (read from the rendered slot).
 
-The buttons dispatch `cancel` (queued, uploading), `retry` (failed) and
-`remove` (done, failed; not when `removable` is false), bubbling, with
-`{ id, name }`, through dsEmit. The file input's own `cancel` (a dialog
-closed with nothing chosen) bubbles through the same ancestors with no
-detail: the docs say to check for one.
+The buttons dispatch `cancel-upload` (queued, uploading), `retry` (failed)
+and `remove` (done, failed; not when `removable` is false), bubbling, with
+`{ id, name }`, through dsEmit. Not `cancel` (until 30B it was): the file
+input's own `cancel` (a dialog closed with nothing chosen) bubbles through
+the same ancestors.
 
 Given `files` (even empty), the root also listens for Livewire's
 `livewire-upload-start / -progress / -finish / -error / -cancel`, which

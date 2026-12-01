@@ -49,12 +49,8 @@ export function teamSwitcher(Alpine) {
                     if (popover) Alpine.$data(popover).dsOpen = false;
                 };
 
-                function choose(option) {
-                    if (option.matches('a[href]')) {
-                        close();
-                        return;
-                    }
-                    const id = option.dataset.value;
+                // The option chosen, on the list and the trigger's face.
+                function show(option) {
                     for (const o of all()) {
                         o.setAttribute('aria-selected', o === option ? 'true' : 'false');
                         if (!find('[data-ds-team-search]')) o.toggleAttribute('data-ds-autofocus', o === option);
@@ -65,6 +61,15 @@ export function teamSwitcher(Alpine) {
                         if (to) to.textContent = option.querySelector(`[data-ds-team-${part}]`)?.textContent ?? '';
                     }
                     face?.querySelector('[data-ds-team-avatar]')?.replaceWith(option.querySelector('[data-ds-team-avatar]').cloneNode(true));
+                }
+
+                function choose(option) {
+                    if (option.matches('a[href]')) {
+                        close();
+                        return;
+                    }
+                    const id = option.dataset.value;
+                    show(option);
                     close();
 
                     const select = find('[data-ds-team-select]');
@@ -94,6 +99,15 @@ export function teamSwitcher(Alpine) {
                 };
 
                 root.addEventListener('click', onClick);
+
+                // A value the host sets through wire:model or x-model reaches
+                // the select without an event; follow it onto the face too.
+                if (typeof options.bound === 'string') {
+                    this.$watch(options.bound, (id) => {
+                        const option = all().find((o) => o.dataset.value === String(id));
+                        if (option && option.getAttribute('aria-selected') !== 'true') show(option);
+                    });
+                }
                 this.dsReady = true;
 
                 teardown = () => {

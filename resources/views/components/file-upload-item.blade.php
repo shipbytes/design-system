@@ -38,7 +38,10 @@
 
     $buttons = array_filter([
         'retry' => $status === 'failed' ? ['arrow-path', $retryLabel] : null,
-        'cancel' => in_array($status, ['queued', 'uploading'], true) ? ['x-mark', $cancelLabel] : null,
+        // `cancel-upload`, not `cancel`: the file input's own `cancel` (a
+        // dialog closed with nothing chosen) bubbles through the same
+        // ancestors.
+        'cancel-upload' => in_array($status, ['queued', 'uploading'], true) ? ['x-mark', $cancelLabel] : null,
         'remove' => $removable && in_array($status, ['done', 'failed'], true) ? ['trash', $removeLabel] : null,
     ]);
 

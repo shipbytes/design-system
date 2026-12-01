@@ -74,7 +74,10 @@
     // The visible heading IS the accessible name. aria-labelledby rather than
     // aria-label so the two cannot drift — an aria-label is a second copy of
     // the title that no one sees, and nobody updates it when the title changes.
-    $id = 'ds-modal-' . substr(md5($title . $description . $open), 0, 8);
+    // Hashed from what it says unless the host gives an `id` (which stays on
+    // the panel, as before): two modals saying the same, such as two avatar
+    // uploads' crop dialogs with the same label, must not share title ids.
+    $id = $attributes->get('id') ?: 'ds-modal-' . substr(md5($title . $description . $open), 0, 8);
 
     $labelledBy = $title ? "{$id}-title" : null;
     $describedBy = $description ? "{$id}-desc" : null;

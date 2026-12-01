@@ -44,6 +44,9 @@ Or bind it, and handle the change yourself:
 
 `wire:model` and `x-model` go on the select inside, which holds the value in
 both forms, and `change` comes from it, bubbling, with `{ id }` in its detail.
+A team you set on the bound property (`$this->currentTeamId = 3`, or from
+Alpine) is drawn on the trigger and selected in the list at once, without
+waiting for a re-render.
 
 ## Props and slots
 

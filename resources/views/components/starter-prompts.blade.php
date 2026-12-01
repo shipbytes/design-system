@@ -65,7 +65,7 @@
 
     /*
      * x-ds-prompt is an enhancement (test-js.mjs's ENHANCEMENTS): it writes
-     * the choice into the `for` field and dispatches `select`. Without it
+     * the choice into the `for` field and dispatches `choose`. Without it
      * every suggestion is still a link, or a submit button posting its
      * prompt in the host's form, and that is the whole contract.
      */

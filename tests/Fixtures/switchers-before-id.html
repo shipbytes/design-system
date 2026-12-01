@@ -295,7 +295,7 @@
 
     </div>
 <div
-    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false,&quot;bound&quot;:&quot;$wire.teamId&quot;}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
     data-ds-team-switcher
     class="block w-full min-w-0"
 >

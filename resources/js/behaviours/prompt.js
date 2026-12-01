@@ -7,7 +7,8 @@
  *
  * Each suggestion is marked data-ds-prompt with its full text. A press:
  *
- *   - dispatches `select` from the suggestion, bubbling and cancelable,
+ *   - dispatches `choose` from the suggestion, bubbling and cancelable,
+ *     (not `select`, the native event a field fires on selected text),
  *     with { prompt } as its detail;
  *   - if the host cancelled it, the press does nothing more (a Livewire
  *     host that sends the prompt itself);
@@ -30,7 +31,7 @@ export function prompt(Alpine) {
             if (!item || !el.contains(item)) return;
             const text = item.getAttribute('data-ds-prompt') ?? '';
 
-            const chosen = item.dispatchEvent(new CustomEvent('select', { bubbles: true, cancelable: true, detail: { prompt: text } }));
+            const chosen = item.dispatchEvent(new CustomEvent('choose', { bubbles: true, cancelable: true, detail: { prompt: text } }));
             if (!chosen) {
                 event.preventDefault();
                 return;
