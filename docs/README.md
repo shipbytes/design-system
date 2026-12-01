@@ -222,22 +222,25 @@ The blocks draw their own landmarks (header, `main`, footer), so the layout
 draws none. Icons are Heroicons through [Icon](components/icon.md), which the
 package already requires.
 
-| | |
-|---|---|
-| [Sign in](components/block-sign-in.md) | Email, then a six-digit code: wrong and expired codes, too many attempts, resend after a wait |
-| [Sign up](components/block-sign-up.md) | Name, email, a new password with its strength, the terms; field errors with a summary, then "check your inbox" |
-| [Two-factor setup](components/block-two-factor-setup.md) | Scan a QR code or type the key, confirm with a code, save the recovery codes; wired to Laravel Fortify |
-| [Multi-step form](components/block-multi-step-form.md) | A four-step wizard: per-step validation, progress in the heading and focus moved to it, a review with Edit links, success; no script needed |
-| [Every input type](components/block-every-input.md) | Every form control, as it starts and with an error, with required and disabled in each section, section links and the save bar; the package's tests keep it complete |
-| [App shell with sidebar](components/block-app-shell-sidebar.md) | The app's layout: workspace, pages and account in a sidebar that collapses to icons (remembered by a cookie) and is a drawer on a phone; search, notifications and the theme above the page |
-| [App shell with top nav](components/block-app-shell-top-nav.md) | The other layout: everything in one bar with a menu group, folding into a drawer on a phone, and an optional second row for a section's pages |
-| [Page header](components/block-page-header.md) | The top of a list page, a detail page and a settings page: actions that fold into More, the way back, status and people, tabs |
-| [Command palette](components/block-command-palette.md) | Ctrl+K or Cmd+K anywhere: pages and actions from a config array, recent issues, empty and loading states; searching on the server with Livewire |
-| [Notification center](components/block-notification-center.md) | The bell and its unread count, a popover on a desktop and a drawer on a phone, mark as read, invitations answered in place, and a page of them all with All and Unread |
-| [Settings page](components/block-settings-page.md) | A workspace's settings, a form per section with its own save bar: name, address, logo and time zone; switches and choices; a grid of notification defaults; deleting it behind a typed confirmation; the settings nav the next three share |
-| [Team members](components/block-team-members.md) | Invite by email against a seat limit, pending invitations, roles changed in place and saved together, remove with a confirmation, the owner protected; filters, an empty match, every seat taken |
-| [Roles and permissions](components/block-roles-permissions.md) | Built-in and custom roles, and a grid of permissions by role with a box per area that sets the lot, mixed when part granted; the owner locked; one role at a time on a phone |
-| [API keys](components/block-api-keys.md) | Keys with scopes, last use, expiry and status, filtered by tabs; a new key shown once with a copy button; revoke; wired to Laravel Sanctum |
+| | | |
+|---|---|---|
+| [Sign in](components/block-sign-in.md) | Email, then a six-digit code: wrong and expired codes, too many attempts, resend after a wait | ![](images/block-sign-in-thumb.png) |
+| [Sign up](components/block-sign-up.md) | Name, email, a new password with its strength, the terms; field errors with a summary, then "check your inbox" | ![](images/block-sign-up-thumb.png) |
+| [Two-factor setup](components/block-two-factor-setup.md) | Scan a QR code or type the key, confirm with a code, save the recovery codes; wired to Laravel Fortify | ![](images/block-two-factor-setup-thumb.png) |
+| [Multi-step form](components/block-multi-step-form.md) | A four-step wizard: per-step validation, progress in the heading and focus moved to it, a review with Edit links, success; no script needed | ![](images/block-multi-step-form-thumb.png) |
+| [Every input type](components/block-every-input.md) | Every form control, as it starts and with an error, with required and disabled in each section, section links and the save bar; the package's tests keep it complete | ![](images/block-every-input-thumb.png) |
+| [App shell with sidebar](components/block-app-shell-sidebar.md) | The app's layout: workspace, pages and account in a sidebar that collapses to icons (remembered by a cookie) and is a drawer on a phone; search, notifications and the theme above the page | ![](images/block-app-shell-sidebar-thumb.png) |
+| [App shell with top nav](components/block-app-shell-top-nav.md) | The other layout: everything in one bar with a menu group, folding into a drawer on a phone, and an optional second row for a section's pages | ![](images/block-app-shell-top-nav-thumb.png) |
+| [Page header](components/block-page-header.md) | The top of a list page, a detail page and a settings page: actions that fold into More, the way back, status and people, tabs | ![](images/block-page-header-thumb.png) |
+| [Command palette](components/block-command-palette.md) | Ctrl+K or Cmd+K anywhere: pages and actions from a config array, recent issues, empty and loading states; searching on the server with Livewire | ![](images/block-command-palette-thumb.png) |
+| [Notification center](components/block-notification-center.md) | The bell and its unread count, a popover on a desktop and a drawer on a phone, mark as read, invitations answered in place, and a page of them all with All and Unread | ![](images/block-notification-center-thumb.png) |
+| [Settings page](components/block-settings-page.md) | A workspace's settings, a form per section with its own save bar: name, address, logo and time zone; switches and choices; a grid of notification defaults; deleting it behind a typed confirmation; the settings nav the next four share | ![](images/block-settings-page-thumb.png) |
+| [Team members](components/block-team-members.md) | Invite by email against a seat limit, pending invitations, roles changed in place and saved together, remove with a confirmation, the owner protected; filters, an empty match, every seat taken | ![](images/block-team-members-thumb.png) |
+| [Roles and permissions](components/block-roles-permissions.md) | Built-in and custom roles, and a grid of permissions by role with a box per area that sets the lot, mixed when part granted; the owner locked; one role at a time on a phone | ![](images/block-roles-permissions-thumb.png) |
+| [API keys](components/block-api-keys.md) | Keys with scopes, last use, expiry and status, filtered by tabs; a new key shown once with a copy button; revoke; wired to Laravel Sanctum | ![](images/block-api-keys-thumb.png) |
+| [Billing overview](components/block-billing-overview.md) | The plan and its price, usage against each limit with an upgrade prompt near one, the card as words, billing details, invoices to download; a trial, a failed payment, a plan ending; the card form left to your payment provider | ![](images/block-billing-overview-thumb.png) |
+| [Data table page](components/block-data-table-page.md) | A list to work through: search, filters with presets and chips, status counts, sorting, row selection with bulk Archive and Delete across pages, row menus, per page and pagination; loading, empty, no match and error; all of it plain links and forms | ![](images/block-data-table-page-thumb.png) |
+| [Metrics dashboard](components/block-metrics-dashboard.md) | A period's numbers against the period before: today so far, four headline figures, a line, bars, a donut and a funnel, the busiest projects with sparklines, latest activity, goals as bars, rings and a gauge; loading and an empty period; every chart drawn on the server with its values as a table | ![](images/block-metrics-dashboard-thumb.png) |
 
 ## See everything at once
 

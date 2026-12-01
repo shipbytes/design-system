@@ -56,6 +56,7 @@ take both, and the two share one set of tokens.
 |---|---|
 | **[docs/getting-started.md](docs/getting-started.md)** | Install, three lines of CSS, dark mode, Alpine |
 | **[docs/](docs/)** | A page per component: screenshot, props, examples |
+| **[Blocks](docs/README.md#blocks)** | Seventeen whole screens to copy, from sign in and the app shell to settings, a data table and a dashboard |
 | **[specs/](specs/)** | Why each component works the way it does |
 | `dist/gallery.html` | Every component on one page, both themes |
 

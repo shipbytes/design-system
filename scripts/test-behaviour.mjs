@@ -12297,6 +12297,90 @@ group('blocks (how a block\'s components work together; each component has its o
         });
         await tab.close();
     }
+
+    {
+        const { tab } = await openHost('block-data-table-page-list.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(300);
+        const bar = () => tab.evaluate(() => {
+            const el = document.querySelector('[data-ds-selection-bar]');
+            return { shown: el.checkVisibility(), text: el.querySelector('[data-ds-selection-count]').textContent.trim() };
+        });
+        await check('data table page: checking rows raises the selection bar with their count', async () => {
+            const before = await bar();
+            await tab.click('input[name="selected[]"][value="151"]');
+            await tab.click('input[name="selected[]"][value="144"]');
+            await tab.waitForTimeout(250);
+            const after = await bar();
+            return (!before.shown && after.shown && after.text === '2 selected') || JSON.stringify({ before, after });
+        });
+        await check('data table page: Delete asks first, and its Delete posts the checked rows to the bulk delete route, confirmed', async () => {
+            let posted = null;
+            await tab.route('**/projects/HBR/issues/delete', (route) => {
+                posted = route.request().postData();
+                return route.fulfill({ status: 204, body: '' });
+            });
+            const plain = await tab.evaluate(() => [...document.querySelectorAll('[data-ds-selection-bar] button')].filter((b) => b.textContent.trim() === 'Delete' && b.checkVisibility()).length);
+            await tab.locator('[data-ds-selection-bar] button:has-text("Delete")').locator('visible=true').first().click();
+            await tab.waitForTimeout(300);
+            const asked = await tab.locator('text=Delete the selected issues?').isVisible();
+            await tab.locator('[role="dialog"] button:has-text("Delete"), [role="alertdialog"] button:has-text("Delete")').locator('visible=true').first().click();
+            await tab.waitForTimeout(500);
+            const fields = new URLSearchParams(posted ?? '');
+            return (plain === 1 && asked && fields.getAll('selected[]').join() === '151,144' && fields.get('confirmed') === '1')
+                || JSON.stringify({ plain, asked, posted });
+        });
+        await tab.close();
+    }
+
+    {
+        const noJs = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
+        await noJs.route(`${ORIGIN}/**`, serveHostPage);
+        const tab = await noJs.newPage();
+        await tab.goto(`${ORIGIN}/block-data-table-page-list.html`, { waitUntil: 'load' });
+        await check('data table page with JavaScript off: the bar is there with one plain Delete that posts unconfirmed', async () => {
+            const s = await tab.evaluate(() => {
+                const bar = document.querySelector('[data-ds-selection-bar]');
+                const deletes = [...bar.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'Delete' && b.checkVisibility());
+                return { shown: bar.checkVisibility(), deletes: deletes.length, type: deletes[0]?.type, action: deletes[0]?.getAttribute('formaction'), confirmed: deletes[0]?.name };
+            });
+            return (s.shown && s.deletes === 1 && s.type === 'submit' && s.action?.endsWith('/projects/HBR/issues/delete') && !s.confirmed) || JSON.stringify(s);
+        });
+        await tab.close();
+        await noJs.close();
+    }
+
+    {
+        const { tab } = await openHost('block-billing-overview-active.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(300);
+        await check('billing: Cancel plan is a link the dialog takes over, and the dialog posts the cancel', async () => {
+            const url = tab.url();
+            await tab.locator('a:has-text("Cancel plan")').click();
+            await tab.waitForTimeout(400);
+            const s = await tab.evaluate(() => {
+                const form = document.querySelector('form#cancel-plan');
+                const dialog = form.closest('[role="dialog"]');
+                return { shown: dialog?.checkVisibility(), inside: dialog?.contains(document.activeElement), method: form.querySelector('input[name="_method"]')?.value };
+            });
+            return (tab.url() === url && s.shown && s.inside && s.method === 'DELETE') || JSON.stringify({ ...s, url: tab.url() });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-metrics-dashboard-dashboard.html');
+        await check('metrics dashboard: no chart\'s hidden values table scrolls the page sideways, at 1280 or 390', async () => {
+            const widths = [];
+            for (const width of [1280, 390]) {
+                await tab.setViewportSize({ width, height: 900 });
+                await tab.waitForTimeout(250);
+                widths.push(await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
+            }
+            return widths.every((w) => w === 0) || `overflow ${JSON.stringify(widths)}`;
+        });
+        await tab.close();
+    }
 }
 
 // ---------------------------------------------------------------- summary

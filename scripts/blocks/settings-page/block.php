@@ -37,6 +37,8 @@ return [
         'settings.members' => 'GET settings/members',
         'settings.roles' => 'GET settings/roles',
         'settings.api-keys' => 'GET settings/api-keys',
+        'settings.billing' => 'GET settings/billing',
+        'settings.billing' => 'GET settings/billing',
         'settings.general.update' => 'PUT settings/workspace',
         'settings.preferences.update' => 'PUT settings/workspace/preferences',
         'settings.notification-defaults.update' => 'PUT settings/workspace/notifications',

@@ -294,8 +294,8 @@ your own components.
 ### A base layout
 
 Everything above, in one place: the document every page of yours sits in.
-The blocks, whole screens such as [Sign in](components/block-sign-in.md),
-assume this one, as
+The [blocks](README.md#blocks), seventeen whole screens to copy such as
+[Sign in](components/block-sign-in.md), assume this one, as
 `resources/views/components/layouts/base.blade.php`:
 
 ```blade
