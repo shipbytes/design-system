@@ -12165,6 +12165,138 @@ group('blocks (how a block\'s components work together; each component has its o
         });
         await tab.close();
     }
+    // Batch 28: the settings pages, each a form or several with save bars.
+    const barUp = (tab, form) => tab.evaluate((id) => {
+        const bar = document.querySelector(`form#${id} [data-ds-save-bar-status]`)?.closest('[role="region"]');
+        return Boolean(bar?.hasAttribute('data-ds-dirty') && bar.checkVisibility({ visibilityProperty: true }));
+    }, form);
+
+    {
+        const { tab } = await openHost('block-settings-page-workspace.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(300);
+        await check('settings page: each section has its own save bar, and a change raises only that one', async () => {
+            const before = { general: await barUp(tab, 'general'), preferences: await barUp(tab, 'preferences') };
+            await tab.fill('input[name="name"]', 'Tidewater Ferries Ltd');
+            await tab.waitForTimeout(450);
+            const after = { general: await barUp(tab, 'general'), preferences: await barUp(tab, 'preferences') };
+            return (!before.general && !before.preferences && after.general && !after.preferences) || JSON.stringify({ before, after });
+        });
+        await check('settings page: Delete workspace waits for the address to be typed', async () => {
+            await tab.click('button:has-text("Delete workspace")');
+            await tab.waitForTimeout(400);
+            const remove = () => tab.evaluate(() => document.querySelector('button[form="delete-workspace"]').disabled);
+            const before = await remove();
+            await tab.fill('input[name="confirm"]', 'tidewate');
+            const partly = await remove();
+            await tab.fill('input[name="confirm"]', 'tidewater');
+            const typed = await remove();
+            return (before && partly && !typed) || JSON.stringify({ before, partly, typed });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-settings-page-saved.html');
+        await check('settings page: the saved toast arrives after the page, into the live region already there', async () => {
+            const s = await tab.evaluate(() => {
+                const region = document.querySelector('[role="region"][aria-label="Saved changes"]');
+                return { live: region?.getAttribute('aria-live'), text: region?.textContent.replace(/\s+/g, ' ').trim() };
+            });
+            return (s.live === 'polite' && s.text.includes('Preferences saved.')) || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-team-members-members.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(300);
+        await check('team members: changing a role in the table raises the save bar', async () => {
+            const before = await barUp(tab, 'member-roles');
+            await tab.selectOption('select[aria-label="Role for Kai Lindqvist"]', 'admin');
+            await tab.waitForTimeout(450);
+            return (!before && await barUp(tab, 'member-roles')) || JSON.stringify({ before });
+        });
+        await check('team members: Remove in a row\'s menu opens one dialog, naming that member and posting to their route', async () => {
+            await tab.click('button[aria-label="Actions for Olu Adeyemi"]');
+            await tab.waitForTimeout(250);
+            await tab.locator('[role="menuitem"]:has-text("Remove from workspace")').locator('visible=true').first().click();
+            await tab.waitForTimeout(400);
+            const s = await tab.evaluate(() => {
+                const form = document.querySelector('form#remove-member');
+                const dialog = form.closest('[role="dialog"]');
+                return { shown: dialog?.checkVisibility(), text: dialog?.textContent.replace(/\s+/g, ' '), action: form.getAttribute('action'), inside: dialog?.contains(document.activeElement) };
+            });
+            return (s.shown && s.text.includes('Olu Adeyemi loses access') && s.action.endsWith('/settings/members/15') && s.inside) || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-roles-permissions-roles.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(300);
+        const area = (role) => tab.evaluate((r) => {
+            const all = document.querySelector(`[data-group-all][data-role="${r}"]`);
+            const boxes = [...all.closest('tbody').querySelectorAll(`[data-permission][data-role="${r}"]`)];
+            return { checked: all.checked, mixed: all.indeterminate, on: boxes.filter((b) => b.checked).length, of: boxes.length };
+        }, role);
+        await check('roles: an area part granted draws its box mixed from the server', async () => {
+            const s = await area('editor');
+            return (s.mixed && !s.checked && s.on === 3 && s.of === 4) || JSON.stringify(s);
+        });
+        await check('roles: the area box sets every box under it, and the save bar comes up', async () => {
+            await tab.click('[data-group-all][data-role="editor"]');
+            await tab.waitForTimeout(450);
+            const s = { ...(await area('editor')), bar: await barUp(tab, 'permissions') };
+            return (s.checked && !s.mixed && s.on === 4 && s.bar) || JSON.stringify(s);
+        });
+        await check('roles: one box off makes its area mixed again', async () => {
+            await tab.click('[data-permission][data-role="editor"][value="projects.delete"]');
+            await tab.waitForTimeout(200);
+            const s = await area('editor');
+            return (s.mixed && !s.checked && s.on === 3) || JSON.stringify(s);
+        });
+        await check('roles: Discard puts every box back, the mixed mark included, and the bar goes', async () => {
+            await tab.click('[data-group-all][data-role="viewer"]');
+            await tab.waitForTimeout(200);
+            await tab.locator('form#permissions button[type="reset"]').click();
+            await tab.waitForTimeout(450);
+            const s = { editor: await area('editor'), viewer: await area('viewer'), bar: await barUp(tab, 'permissions') };
+            return (s.editor.mixed && s.editor.on === 3 && s.viewer.mixed && s.viewer.on === 1 && !s.bar) || JSON.stringify(s);
+        });
+        await check('roles: the owner\'s boxes are locked on and post nothing', async () => {
+            const s = await tab.evaluate(() => {
+                const boxes = [...document.querySelectorAll('[data-role="owner"]')];
+                return { all: boxes.every((b) => b.checked && b.disabled), posted: [...new FormData(document.querySelector('form#permissions')).keys()].filter((k) => k.includes('owner')).length };
+            });
+            return (s.all && s.posted === 0) || JSON.stringify(s);
+        });
+        await tab.setViewportSize({ width: 390, height: 844 });
+        await tab.waitForTimeout(300);
+        const columns = () => tab.evaluate(() => [...document.querySelectorAll('#permissions thead th')].filter((th) => th.checkVisibility()).map((th) => th.textContent.trim()));
+        await check('roles on a phone: one role at a time, chosen from the select', async () => {
+            const first = await columns();
+            await tab.selectOption('select:not([name])', 'dispatcher');
+            await tab.waitForTimeout(200);
+            const then = await columns();
+            return (JSON.stringify(first) === '["Permission","Editor"]' && JSON.stringify(then) === '["Permission","Dispatcher"]') || JSON.stringify({ first, then });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-api-keys-create-errors.html');
+        await check('API keys: a create that failed validation comes back with the dialog open on its errors', async () => {
+            const s = await tab.evaluate(() => {
+                const dialog = document.querySelector('form#create-key').closest('[role="dialog"]');
+                return { shown: dialog?.checkVisibility(), invalid: dialog?.querySelector('input[name="name"]').getAttribute('aria-invalid') };
+            });
+            return (s.shown && s.invalid === 'true') || JSON.stringify(s);
+        });
+        await tab.close();
+    }
 }
 
 // ---------------------------------------------------------------- summary
