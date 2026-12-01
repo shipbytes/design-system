@@ -167,6 +167,78 @@ final class BlocksTest extends TestCase
         }
     }
 
+    /**
+     * The seventeen blocks of the 2.0.0 build plan, by its numbers, with
+     * the names the docs give them. Fixed here rather than read from
+     * scripts/blocks/, so a block that goes missing fails rather than
+     * shrinking the list.
+     */
+    private const PLANNED = [
+        1 => ['sign-in', 'Sign in'],
+        2 => ['sign-up', 'Sign up'],
+        3 => ['two-factor-setup', 'Two-factor setup'],
+        4 => ['app-shell-sidebar', 'App shell with sidebar'],
+        5 => ['app-shell-top-nav', 'App shell with top nav'],
+        6 => ['page-header', 'Page header'],
+        7 => ['command-palette', 'Command palette'],
+        8 => ['notification-center', 'Notification center'],
+        9 => ['settings-page', 'Settings page'],
+        10 => ['team-members', 'Team members'],
+        11 => ['roles-permissions', 'Roles and permissions'],
+        12 => ['api-keys', 'API keys'],
+        13 => ['billing-overview', 'Billing overview'],
+        14 => ['data-table-page', 'Data table page'],
+        15 => ['metrics-dashboard', 'Metrics dashboard'],
+        16 => ['multi-step-form', 'Multi-step form'],
+        17 => ['every-input', 'Every input type'],
+    ];
+
+    #[Test]
+    public function all_seventeen_planned_blocks_are_built_and_documented(): void
+    {
+        $docs = __DIR__.'/../docs';
+        $slugs = array_column(self::PLANNED, 0);
+        sort($slugs);
+        $built = array_keys(Blocks::all());
+        sort($built);
+        $this->assertSame($slugs, $built, 'scripts/blocks/ holds exactly the seventeen planned blocks');
+
+        $index = substr((string) file_get_contents("{$docs}/README.md"), (int) strpos((string) file_get_contents("{$docs}/README.md"), "\n## Blocks\n"));
+
+        foreach (self::PLANNED as $number => [$slug, $name]) {
+            $this->assertFileExists(__DIR__."/../scripts/blocks/{$slug}/block.php", "block {$number} has no specimen");
+            $this->assertNotEmpty(Blocks::manifest($slug)['states'], "block {$number}'s specimen renders no state");
+
+            $page = (string) file_get_contents(Blocks::page($slug));
+            $this->assertStringStartsWith("# {$name}\n", $page, "block {$number}'s docs page is not titled {$name}");
+            $this->assertNotNull(Blocks::synced($slug), "block {$number}'s docs page shows no markup");
+
+            foreach (["block-{$slug}.png", "block-{$slug}-thumb.png"] as $image) {
+                $this->assertFileExists("{$docs}/images/{$image}", "block {$number} has no {$image}: run `npm run build:docs`");
+            }
+            $this->assertStringContainsString("](../images/block-{$slug}.png)", $page, "block {$number}'s page does not show its screenshot");
+
+            $this->assertMatchesRegularExpression(
+                '/^\| \['.preg_quote($name, '/').'\]\(components\/block-'.$slug.'\.md\) \| [^|]+ \| !\[\]\(images\/block-'.$slug.'-thumb\.png\) \|$/m',
+                $index,
+                "the Blocks index has no row for {$name} with a line and its thumbnail",
+            );
+
+            $start = strpos($page, "\n## Built from\n");
+            $this->assertNotFalse($start, "block {$number}'s page has no Built from");
+            $end = strpos($page, "\n## ", $start + 1);
+            $builtFrom = substr($page, $start, ($end === false ? strlen($page) : $end) - $start);
+            preg_match_all('/\]\(([^)#]+)(#[^)]*)?\)/', $builtFrom, $links);
+            $this->assertNotEmpty($links[1], "block {$number}'s Built from links nothing");
+
+            foreach ($links[1] as $link) {
+                $this->assertMatchesRegularExpression('/^[a-z0-9-]+\.md$/', $link, "block {$number}'s Built from links {$link}, not a component page");
+                $this->assertStringStartsNotWith('block-', $link, "block {$number}'s Built from links another block, {$link}");
+                $this->assertFileExists("{$docs}/components/{$link}", "block {$number}'s Built from links {$link}, which does not exist");
+            }
+        }
+    }
+
     #[Test]
     public function the_every_input_block_uses_every_form_control(): void
     {
