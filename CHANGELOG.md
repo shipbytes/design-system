@@ -113,11 +113,11 @@ screenshots.
   caching, no middleware, `route:cache` and subdirectory installs work), with
   the CSP nonce from `Vite::useCspNonce()` or a `nonce` prop. `inline` writes
   it into the page; `all` links one file.
-- **A core and parts.** A page loads the core (about 57 kB, 20 kB
+- **A core and parts.** A page loads the core (about 60 kB, 20 kB
   compressed) and only the parts its components use (1 to 4 kB compressed
   each), written by the include for a page in a layout and fetched on demand
   for what a Livewire morph or `wire:navigate` brings later. Everything
-  together is about 179 kB (59 kB compressed). Minified with source maps.
+  together is about 182 kB (60 kB compressed). Minified with source maps.
 - **Core Alpine only at runtime**: no Alpine plugin, no other library. Hosts
   that bundle Alpine call `Alpine.plugin(bladeUi)` with `dist/blade-ui.js`.
 - A missing include is reported once per page, as one uncaught error naming

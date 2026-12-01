@@ -166,9 +166,9 @@ setting. Nothing to add for that.
 The package's own script: the behaviours several components share, registered
 with Alpine. It is served from a route the package registers, at a URL carrying a hash of the
 file, so browsers cache it for a year and an update is a new URL: nothing to publish and no
-build step. A page loads a core of about 57 kB (20 kB compressed) and only
+build step. A page loads a core of about 60 kB (20 kB compressed) and only
 the parts its components use, 1 to 4 kB compressed each; everything together
-is about 179 kB (59 kB compressed). The parts need **Alpine 3.11 or later**.
+is about 182 kB (60 kB compressed). The parts need **Alpine 3.11 or later**.
 With Livewire, which brings its own Alpine, the include alone. If
 you bundle Alpine yourself, `Alpine.plugin()` the ES module instead; see
 [getting started](docs/getting-started.md#3-add-the-script).

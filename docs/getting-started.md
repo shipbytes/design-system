@@ -106,10 +106,10 @@ for all of them.
 ### How the script loads
 
 The script comes in pieces, and a page loads only the ones it uses: a
-**core** that every page gets, about 56 kB (19 kB compressed), and a **part**
+**core** that every page gets, about 60 kB (20 kB compressed), and a **part**
 for each larger or rarer behaviour (the calendar, the colour picker, the
 charts, the sortable list and so on), each between 2 and 12 kB. All of it
-together is about 175 kB (58 kB compressed).
+together is about 182 kB (60 kB compressed).
 
 - **On a page rendered in a layout** (a component layout or `@extends`), the
   layout's head renders after the page, so `ds::scripts` already knows which
@@ -145,7 +145,7 @@ group, so it starts no session and sets no cookie, and it works under
 
 **A page that cannot reach the route** (a static export, an HTML email
 preview, a host whose routing will not take a package's) can carry the script
-in the page instead, all of it as one file, about 175 kB (58 kB compressed),
+in the page instead, all of it as one file, about 182 kB (60 kB compressed),
 uncached:
 
 ```blade
