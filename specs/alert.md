@@ -14,6 +14,7 @@ until the reason for it is gone. This system has no toast component yet.
 │ ⚠  Payment failed                    ✕   │  ← icon · title · optional dismiss
 │    We could not charge the card ending    │  ← slot
 │    4242. Update it to keep the plan.      │
+│    [Update card]                          │  ← optional `actions` slot
 └───────────────────────────────────────────┘
 ```
 
@@ -61,6 +62,14 @@ slot is the whole message.
 **One sentence does not need a title.** A title that restates the sentence below
 it is two copies of the same message, and the reader has to read both to find out
 they were the same.
+
+## Actions
+
+The `actions` slot is a row under the message (`mt-3 flex flex-wrap
+items-center gap-2`), in the text column, for what fixes the reason the
+alert is there: "Update card", "Try again". Small secondary buttons; a
+danger button only for a confirmation the alert itself asks for. Without
+the slot nothing is printed.
 
 ## Dismissible
 

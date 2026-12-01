@@ -188,7 +188,9 @@ select-all box and the row menus.
             @if ($error)
                 <x-ds::alert tone="danger" title="The issues could not be loaded">
                     <p>{{ $error }} Your filters are kept; try again in a moment.</p>
-                    <x-ds::button variant="secondary" size="sm" icon="arrow-path" :href="request()->fullUrl()" class="mt-3">Try again</x-ds::button>
+                    <x-slot:actions>
+                        <x-ds::button variant="secondary" size="sm" icon="arrow-path" :href="request()->fullUrl()">Try again</x-ds::button>
+                    </x-slot:actions>
                 </x-ds::alert>
             @else
                 {{-- One form for the boxes and the bulk actions; each action posts to its own route. --}}
@@ -202,10 +204,10 @@ select-all box and the row menus.
                     @if (session('confirmDelete'))
                         <x-ds::alert tone="danger" title="Delete {{ session('confirmDelete') }} issues?">
                             <p>They go with their comments and history. This cannot be undone.</p>
-                            <div class="mt-3 flex flex-wrap gap-2">
+                            <x-slot:actions>
                                 <x-ds::button type="submit" variant="danger" size="sm" :formaction="route('issues.bulk.destroy', $project['key'])" name="confirmed" value="1">Delete {{ session('confirmDelete') }} issues</x-ds::button>
                                 <x-ds::button variant="ghost" size="sm" :href="request()->fullUrl()">Keep them</x-ds::button>
-                            </div>
+                            </x-slot:actions>
                         </x-ds::alert>
                     @endif
 

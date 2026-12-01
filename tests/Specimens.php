@@ -119,6 +119,14 @@ final class Specimens
                 <x-ds::alert>Single line, no title.</x-ds::alert>
                 <x-ds::alert tone="warning" :dismissible="true">Dismissible.</x-ds::alert>
                 BLADE,
+            'alert/actions' => <<<'BLADE'
+                <x-ds::alert tone="danger" title="Payment failed" :dismissible="true">
+                    We could not charge the card ending 4242.
+                    <x-slot:actions>
+                        <x-ds::button variant="secondary" size="sm" href="/card">Update card</x-ds::button>
+                    </x-slot:actions>
+                </x-ds::alert>
+                BLADE,
 
             'input/all' => <<<'BLADE'
                 <x-ds::input label="Name" name="name" help="Your full name." />

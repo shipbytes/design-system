@@ -33,15 +33,19 @@
             @if ($status === 'past_due')
                 <x-ds::alert tone="danger" title="The last payment did not go through">
                     <p>The bank declined {{ $money($total) }} for December. Update the card by {{ $date($subscription['retryBy']) }} to keep the Team plan; we will try again then.</p>
-                    <x-ds::button variant="secondary" size="sm" :href="route('billing.portal')" x-on:click.prevent="cardOpen = true" aria-haspopup="dialog" class="mt-3">Update card</x-ds::button>
+                    <x-slot:actions>
+                        <x-ds::button variant="secondary" size="sm" :href="route('billing.portal')" x-on:click.prevent="cardOpen = true" aria-haspopup="dialog">Update card</x-ds::button>
+                    </x-slot:actions>
                 </x-ds::alert>
             @elseif ($ending)
                 <x-ds::alert tone="warning" title="The Team plan ends on {{ $date($subscription['ends']) }}">
                     <p>Until then nothing changes. After it, the workspace moves to the Free plan: 5 seats and 2 GB of files, and members past the fifth can only read.</p>
-                    <form method="POST" action="{{ route('billing.subscription.resume') }}" class="mt-3">
-                        @csrf
-                        <x-ds::button type="submit" variant="secondary" size="sm">Keep the Team plan</x-ds::button>
-                    </form>
+                    <x-slot:actions>
+                        <form method="POST" action="{{ route('billing.subscription.resume') }}">
+                            @csrf
+                            <x-ds::button type="submit" variant="secondary" size="sm">Keep the Team plan</x-ds::button>
+                        </form>
+                    </x-slot:actions>
                 </x-ds::alert>
             @endif
 

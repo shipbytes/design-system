@@ -779,6 +779,17 @@
             <x-ds::alert tone="success" class="flex-1">A wash, at alert size</x-ds::alert>
         </div>
     </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Actions <span>&middot; what fixes it, under the message</span></div>
+        <x-ds::alert tone="danger" title="Payment failed">
+            We could not charge the card ending 4242. Update it to keep the Team plan.
+            <x-slot:actions>
+                <x-ds::button variant="secondary" size="sm" href="#">Update card</x-ds::button>
+                <x-ds::button variant="ghost" size="sm" href="#">Contact billing</x-ds::button>
+            </x-slot:actions>
+        </x-ds::alert>
+    </div>
 </section>
 
 {{-- ─────────────────────────────────────────── Stat tile --}}

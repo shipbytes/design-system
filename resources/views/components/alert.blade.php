@@ -45,7 +45,7 @@
         @else
             <div class="text-body">{{ $slot }}</div>
         @endif
-    </div>
+{!! isset($actions) ? '        <div class="mt-3 flex flex-wrap items-center gap-2">'.$actions.'</div>'."\n" : '' !!}    </div>
 
     @if ($dismissible)
         <button
