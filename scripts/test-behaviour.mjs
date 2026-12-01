@@ -1789,6 +1789,49 @@ await check('divider: a hairline across, a labelled one with its word centred, a
     return (s.plain[0] === 1 && s.plain[1] && s.centred && s.vertical[0] === 1 && s.vertical[1] === 40 && s.role === 'separator' && s.hidden === 'true') || JSON.stringify(s);
 });
 
+group('table: sticky head and first column, row headers, loading (CSS)');
+
+{
+    const stuck = () => page.evaluate(() => {
+        const box = document.getElementById('st-tbl');
+        const head = box.querySelector('thead th:nth-child(2)');
+        const first = box.querySelector('tbody tr:nth-child(6) > :first-child');
+        const rect = (el) => el.getBoundingClientRect();
+        return {
+            headTop: Math.round(rect(head).top - rect(box).top),
+            firstLeft: Math.round(rect(first).left - rect(box).left),
+            headShadow: getComputedStyle(head, '::after').opacity,
+            firstShadow: getComputedStyle(first, '::before').opacity,
+            firstBg: getComputedStyle(first).backgroundColor,
+            rowHeader: first.tagName + ':' + first.getAttribute('scope'),
+        };
+    });
+    await page.evaluate(() => document.getElementById('st-tbl').scrollIntoView({ block: 'center' }));
+    await settle(50);
+    await check('at rest: no shadow under the head or beside the first column, and the first cell is a row header with a background', async () => {
+        const s = await stuck();
+        return (s.headShadow === '0' && s.firstShadow === '0' && s.rowHeader === 'TH:row' && s.firstBg !== 'rgba(0, 0, 0, 0)') || JSON.stringify(s);
+    });
+    await check('scrolled down and across inside its box: the head stays at the top, the first column at the start, both with shadows', async () => {
+        await page.evaluate(() => document.getElementById('st-tbl').scrollTo(200, 120));
+        await settle(100);
+        const s = await stuck();
+        return (s.headTop <= 1 && s.firstLeft <= 1 && s.headShadow === '1' && s.firstShadow === '1') || JSON.stringify(s);
+    });
+    await check('loading: busy, the slot left out, three hidden skeleton rows and a spoken "Loading"', async () => {
+        const s = await page.evaluate(() => {
+            const t = document.querySelector('#st-loading table');
+            return {
+                busy: t.getAttribute('aria-busy'),
+                text: t.querySelector('tbody').textContent.trim(),
+                hidden: t.querySelectorAll('tbody tr[aria-hidden="true"]').length,
+                heads: t.querySelectorAll('thead th').length,
+            };
+        });
+        return (s.busy === 'true' && s.text === 'Loading' && s.hidden === 3 && s.heads === 2) || JSON.stringify(s);
+    });
+}
+
 group('chip group (inputs and CSS, no script)');
 
 const checkWidths = (scope) => page.evaluate((sel) =>
@@ -9345,6 +9388,18 @@ group('batch 25: shell parts (dsSaveBar, dsRowSelect, dsSelectionBar, dsEmit; to
         const s = await sel();
         const focus = await page.evaluate(() => document.activeElement?.hasAttribute('data-ds-select-all'));
         return (s.checked === '' && !s.shown && focus) || JSON.stringify({ ...s, focus });
+    });
+    await check('from the keyboard: Space on a box, Tab on, then Shift+Space checks the run between', async () => {
+        await page.focus(row(41));
+        await page.keyboard.press('Space');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Space');
+        await settle(50);
+        const s = await sel();
+        await page.click('#b25-bar [data-ds-selection-clear]');
+        await settle(50);
+        return (s.checked === '41,42,43' && s.all === 'mixed') || JSON.stringify(s);
     });
 
     await page.evaluate(() => document.getElementById('b25-fu').closest('.block').scrollIntoView({ block: 'start' }));

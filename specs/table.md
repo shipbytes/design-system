@@ -82,9 +82,49 @@ hand-written cells set nothing and inherited the browser default, which is
 |---|---|
 | `align` | `left` (default), `center`, `right` |
 | `nowrap` | Dates and counts. **Not** prose — a cell that refuses to wrap is what forces the scroll container to appear. |
+| `rowHeader` | `<th scope="row">`, `font-medium text-fg`: the cell that names the row. Same padding and alignment as a `td`; without it the cell is the `td` it always was. |
 
 Numbers that are compared down a column want `tabular-nums`; add it per cell
 rather than globally, since it costs legibility on text.
+
+## Head slot and bodies
+
+A `head` slot is the `thead`'s rows (`thead.bg-surface-subtle`, its own
+attributes merged); it wins over `columns`. A default slot whose first tag
+is `<tbody` is printed as it is, one `tbody` per group; anything else goes in
+the table's `tbody.divide-y`. Until 2.0 a block wrote its `thead` and
+`tbody`s into the rows slot, and the browser's parser moved them out of the
+table's `tbody`, leaving an empty one.
+
+## Sticky head and first column
+
+`stickyHead` and `stickyFirst` print `data-ds-table-sticky-head` /
+`-first` on the scroll container; the rules are theme.css's, in
+`@layer components` so a cell's own background utility wins:
+
+| Prop | Cells | Stuck where |
+|---|---|---|
+| `stickyHead` | `thead > tr > th`, `surface-subtle`, z 2 | `top: 0` in the scroll box: it needs a height (`max-h-*`) to scroll in |
+| `stickyFirst` | each row's first cell (and second with `selectable`, at `inset-inline-start: 3rem`), `surface`, z 1; the head's at z 3 | `inset-inline-start: 0` |
+
+A sticky cell is opaque: the card, a hovered row's `surface-subtle` (rows
+with the hover class only), and a selected row's `accent-wash` as an image
+over the card, since the wash is translucent in dark.
+
+The shadow is a pseudo-element on the stuck cells (`::after` under the head,
+`::before` beside the column, flipped in right-to-left), its opacity driven
+by the scroll box's own scroll timeline over the first 1rem with the scroll
+area's `ds-scroll-edge-in` keyframes, so it is absent until something has
+moved under it. Without scroll-driven animations there is no shadow.
+
+## Loading
+
+`loading` replaces the body with a hidden row saying `loadingLabel` and
+`loadingRows` rows of one-line skeletons (`aria-hidden`), one cell per
+column (plus the box column), and adds `aria-busy="true"` to the table. The
+slot is not printed. Chosen over making skeleton-swap hold rows: its
+wrapper is a `div`, which a `tbody` cannot contain, and a table that keeps
+its head while loading does not move when the rows land.
 
 ## Rows
 
@@ -101,7 +141,9 @@ case.
 from field and value), and tint when checked
 (`has-[[data-ds-select-row]:checked]:bg-accent-wash`). With `columns` the
 header starts with a select-all cell, rendered `hidden` and shown by
-dsRowSelect, which keeps it mixed or full and adds Shift-press ranges. The
+dsRowSelect, which keeps it mixed or full and adds Shift-press ranges (and
+Shift+Space on a focused box: the key is remembered from its keydown, since
+the click a key makes does not carry Shift in every browser). The
 rows read the table's settings through `@aware` (`selectable`,
 `selectName`, `selectModel`). A table without `selectable`, and a row
 without a `value`, render exactly as before. Not with `tree` (it throws:

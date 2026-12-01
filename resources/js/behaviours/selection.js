@@ -13,7 +13,9 @@
  *
  * dsRowSelect shows the select-all box and keeps it checked, mixed
  * (indeterminate) or clear; a press on it sets every row; Shift with a
- * press sets the run of rows from the last one pressed. Every box it
+ * press sets the run of rows from the last one pressed, and so does
+ * Shift+Space on a focused box (the click a key makes carries no Shift in
+ * every browser, so the key is remembered until its click arrives). Every box it
  * changes gets a native `change` (an Event, never a CustomEvent, whose
  * detail x-model would take as the value), so wire:model / x-model follow.
  *
@@ -64,6 +66,7 @@ function rows(table) {
     const boxes = () => [...table.querySelectorAll('[data-ds-select-row]')].filter((box) => own(box) && !box.disabled);
     const all = [...table.querySelectorAll('[data-ds-select-all]')].find(own) ?? null;
     let last = null;
+    let shiftSpace = false;
 
     all?.closest('[data-ds-select-all-wrap]')?.removeAttribute('hidden');
 
@@ -91,14 +94,19 @@ function rows(table) {
             last = null;
         } else if (box.hasAttribute('data-ds-select-row')) {
             const list = boxes();
-            if (event.shiftKey && last && list.includes(last) && last !== box) {
+            if ((event.shiftKey || shiftSpace) && last && list.includes(last) && last !== box) {
                 const [a, b] = [list.indexOf(last), list.indexOf(box)].sort((x, y) => x - y);
                 set(list.slice(a, b + 1).filter((other) => other !== box), box.checked);
             }
             last = box;
         }
+        shiftSpace = false;
         sync();
     }
+
+    const onKey = (event) => {
+        shiftSpace = event.type === 'keydown' && event.key === ' ' && event.shiftKey && event.target.matches?.('[data-ds-select-row]');
+    };
 
     const onChange = (event) => {
         if (event.target !== all) sync();
@@ -106,11 +114,13 @@ function rows(table) {
 
     table.addEventListener('click', onClick);
     table.addEventListener('change', onChange);
+    table.addEventListener('keydown', onKey);
     sync();
 
     return () => {
         table.removeEventListener('click', onClick);
         table.removeEventListener('change', onChange);
+        table.removeEventListener('keydown', onKey);
     };
 }
 

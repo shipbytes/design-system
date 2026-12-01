@@ -376,6 +376,22 @@ final class Specimens
              * with aria-sort and its arrow, a right-aligned one with the
              * arrow inside; and the Livewire form, buttons with wire:click.
              */
+            'table/sticky-loading' => <<<'BLADE'
+                <x-ds::table label="Customers" :stickyHead="true" :stickyFirst="true" class="max-h-96" :columns="['Name', 'Plan']">
+                    <x-ds::table-row><x-ds::table-cell :rowHeader="true">Acme Corp</x-ds::table-cell><x-ds::table-cell>Team</x-ds::table-cell></x-ds::table-row>
+                    <x-ds::table-row><x-ds::table-cell :rowHeader="true" align="right" :nowrap="true" class="tabular-nums" data-x="1">Globex</x-ds::table-cell><x-ds::table-cell>Pro</x-ds::table-cell></x-ds::table-row>
+                </x-ds::table>
+                <x-ds::table :loading="true" :loadingRows="2" selectable :columns="['Name', 'Plan']" loadingLabel="Chargement">
+                    <x-ds::table-row value="1"><x-ds::table-cell>Not drawn</x-ds::table-cell></x-ds::table-row>
+                </x-ds::table>
+                BLADE,
+            'table/head-bodies' => <<<'BLADE'
+                <x-ds::table label="Permissions">
+                    <x-slot:head class="text-meta"><tr><th scope="col">Permission</th><th scope="col">Editors</th></tr></x-slot:head>
+                    <tbody><tr><th scope="rowgroup" colspan="2">Projects</th></tr><tr><th scope="row">Create</th><td>Yes</td></tr></tbody>
+                    <tbody><tr><th scope="rowgroup" colspan="2">Billing</th></tr><tr><th scope="row">Refund</th><td>No</td></tr></tbody>
+                </x-ds::table>
+                BLADE,
             'table/sortable' => <<<'BLADE'
                 <x-ds::table sort="total" direction="desc" sortUrl="/reports?sort={key}&direction={direction}" :columns="[
                     ['label' => 'Report', 'key' => 'name', 'sortable' => true],

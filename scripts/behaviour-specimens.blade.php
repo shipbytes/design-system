@@ -499,6 +499,24 @@
         <div id="dv-row" class="flex h-10 items-center gap-2"><span>A</span><x-ds::divider id="dv-vertical" orientation="vertical" :decorative="false" /><span>B</span></div>
     </div>
 
+    {{-- ── table: sticky head and first column, loading ── --}}
+    <div class="mt-6 flex gap-6">
+        <x-ds::table id="st-tbl" label="Sticky" :stickyHead="true" :stickyFirst="true" class="max-h-48 w-80" :columns="['Name', 'Plan', 'Seats', 'Region', 'Renews']">
+            @foreach (range(1, 12) as $n)
+                <x-ds::table-row>
+                    <x-ds::table-cell :rowHeader="true" :nowrap="true">Customer {{ $n }}</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">Team plan</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">{{ $n * 3 }}</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">Europe west</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">1 March 2027</x-ds::table-cell>
+                </x-ds::table-row>
+            @endforeach
+        </x-ds::table>
+        <x-ds::table id="st-loading" label="Loading" :loading="true" :loadingRows="3" class="w-80" :columns="['Name', 'Plan']">
+            <x-ds::table-row><x-ds::table-cell>Never drawn</x-ds::table-cell></x-ds::table-row>
+        </x-ds::table>
+    </div>
+
     {{-- ── sidebar (dsSidebar) ──
          A rail at this page's width (1200px is above lg): the toggle, the
          cookie, the items folding with it. Its drawer is driven on the

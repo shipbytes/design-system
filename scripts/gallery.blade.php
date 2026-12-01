@@ -1023,6 +1023,23 @@
             </x-ds::table>
         </div>
     </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Sticky head and first column (scroll it), row headers, and loading</div>
+        <div class="grid gap-4 md:grid-cols-2">
+            <x-ds::table label="Customers" :stickyHead="true" :stickyFirst="true" class="max-h-56" :columns="['Customer', 'Plan', 'Seats', 'Region', 'Renews']">
+                @foreach (['Acme Corp', 'Globex', 'Initech', 'Umbrella', 'Hooli', 'Vandelay', 'Soylent', 'Wonka'] as $i => $name)
+                    <x-ds::table-row>
+                        <x-ds::table-cell :rowHeader="true" :nowrap="true">{{ $name }}</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true">Team</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true" class="tabular-nums">{{ ($i + 2) * 4 }}</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true">Europe west</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true">1 March 2027</x-ds::table-cell>
+                    </x-ds::table-row>
+                @endforeach
+            </x-ds::table>
+            <x-ds::table label="Invoices" :loading="true" :loadingRows="4" :columns="['Invoice', 'Date', 'Amount']" />
+        </div>
+    </div>
 </section>
 
 {{-- ─────────────────────────────────────────── Pagination --}}
