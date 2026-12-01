@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-157 Blade components for Laravel, plus two pagination views. Presentation
+166 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -48,7 +48,8 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Switch](components/switch.md) | A setting that takes effect |
 | [Date picker](components/date-picker.md) | A calendar popover, one date or a range, with presets — needs Alpine and the script |
 | [Calendar](components/calendar.md) | A month grid, always visible: a day, a range or several, with markers — needs Alpine and the script |
-| [File upload](components/file-upload.md) | Drop zone with local previews — needs Alpine |
+| [File upload](components/file-upload.md) | Drop zone with local previews, and rows showing your uploader's progress — needs Alpine |
+| [Save bar](components/save-bar.md) | "You have unsaved changes — Discard, Save" while a form differs from what it loaded with — needs Alpine and the script |
 | [Avatar upload](components/avatar-upload.md) | A profile photo or logo, cropped square in the browser and posted as a file — needs Alpine and the script |
 | [Checkbox](components/checkbox.md) | One independent yes/no |
 | [Radio](components/radio.md) | One of a set, plus the group |
@@ -58,7 +59,9 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | | |
 |---|---|
 | [Panel](components/panel.md) | Bordered card, with rows or free-form |
-| [Table](components/table.md) | Rows of records, scrolling in its own box, with sortable headers; a tree table needs Alpine and the script |
+| [Table](components/table.md) | Rows of records, scrolling in its own box, with sortable headers and selectable rows; a tree table needs Alpine and the script |
+| [Selection bar](components/selection-bar.md) | "3 selected", the bulk actions and Clear, over a selectable table; Select all across pages — needs Alpine and the script |
+| [Notification list](components/notification-list.md) | A notification centre's rows: grouped, unread, a stretched link, inline actions, Mark as read |
 | [Stat tile](components/stat-tile.md) | One number, with its change |
 | [Metric ticker](components/metric-ticker.md) | A strip of live figures with changes and trends: wrapping, scrolling or a pausable marquee |
 | [Accordion](components/accordion.md) | Sections that expand one at a time — needs Alpine |
@@ -122,11 +125,13 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 
 | | |
 |---|---|
+| [Top nav](components/top-nav.md) | The horizontal app bar: brand, links, link groups, actions; folds into a drawer on a narrow bar |
 | [Nav item](components/nav-item.md) | A row in the sidebar rail |
 | [Sub-nav](components/sub-nav.md) | A rail section holding its pages — needs Alpine |
 | [Bottom nav](components/bottom-nav.md) | The phone's primary navigation |
 | [Tabs](components/tabs.md) | One row, several views |
 | [Breadcrumb](components/breadcrumb.md) | Where this page sits |
+| [Page header](components/page-header.md) | A page's title as its `h1`, with breadcrumb, status, description, actions that fold into More, and tabs |
 | [Stepper](components/stepper.md) | Where someone is in an ordered flow |
 | [Pagination](components/pagination.md) | Two Laravel paginator views, each with a Livewire variant |
 | [Tree](components/tree.md) | Nested items: a file browser, a docs sidebar, a checkbox tree — needs Alpine and the script |
@@ -209,7 +214,7 @@ plain Blade view. The one opt-in exception is the pagination views' Livewire
 variants, which emit `wire:click` for a component that uses `WithPagination`.
 
 [Alpine](https://alpinejs.dev) — a single 15 kB script, not a framework — is
-needed by forty-nine components, and by optional props on others:
+needed by fifty-one components, and by optional props on others:
 
 | | Needs Alpine |
 |---|---|
@@ -230,6 +235,8 @@ needed by forty-nine components, and by optional props on others:
 | `color-picker` | **Always, and the package's script too**, but for `presetsOnly`, which is native radios and needs neither. Without them the browser's own colour input stands in for the panel, posting `#rrggbb`. |
 | `date-picker` `calendar` | **Always, and the package's script too.** Without them each posts from native date fields (two for a range): the date picker shows them in place of its button, the calendar under the grid the server drew. |
 | `avatar-upload` | **Always, and the package's script too.** Without them it is a plain file input posting the original photo, for the server to crop, and a Remove checkbox. |
+| `save-bar` | **Always, and the package's script too.** Without them it is a row of Save and Discard at the end of the form, always shown: the form's own submit and reset. |
+| `selection-bar` | **Always, and the package's script too.** Without them its actions always show and post the rows checked in the table; Clear selection and the table's select-all box are not drawn. |
 | `swipe-actions` | **Always, and the package's script too.** Without them the actions sit after the row's content as ordinary buttons. |
 | `pull-refresh` | **Always, and the package's script too.** Without them it is its Refresh button: a link, or a submit for its form. |
 | `presence-stack` | **Always, and the package's script too**, for its tooltips and the "+K" popover. Without them the faces show, named, with their status. Its fade-out and `announce` are an enhancement on top. |
@@ -246,7 +253,10 @@ needed by forty-nine components, and by optional props on others:
 | `segmented-control` | **Never.** With Alpine and the package's script, its highlight slides; without them, the chosen segment draws its own face, and nothing throws. |
 | `input` | Only for `reveal` and `clearable`, which also need the package's script, and for `expanding`'s Escape and `shortcut`; an expanding search opens and closes from CSS without them. |
 | `kbd` | Only for `shortcut`, and then only to draw it for a Mac: without Alpine and the script it shows Ctrl + K. |
-| `table` | Only for `tree`, which also needs the package's script. With JavaScript off a tree table shows every row and no toggles. |
+| `table` | Only for `tree`, which also needs the package's script. With JavaScript off a tree table shows every row and no toggles. `selectable` boxes post without either; the select-all box and Shift ranges need both. |
+| `top-nav` | Only to fold into its drawer (`collapseAt`, on by default) and to close a link group on Escape or a press outside. Without it the links wrap and a group is a native disclosure. |
+| `page-header` | Only for `collapseActions`, whose More menu is a dropdown. Without it the secondary actions show as buttons. |
+| `file-upload-item` `notification-item` | Only for their buttons (Cancel, Retry, Remove; Mark as read, Dismiss), which also need the package's script: each dispatches an event. Without them the rows show, and a notification is a link. |
 | `json-viewer` | Only for its copy button (on by default), which needs Alpine; its keys, Expand all and node copying also need the package's script. Without them every node opens and closes natively. |
 | `metric-ticker` | **Never.** Its marquee and pause button are CSS and a plain handler. With Alpine and the package's script its figures roll, as `counter`'s do. |
 | `code-block` | Only for its copy button (on by default) and `expandable`, which also need the package's script. Without them the code shows and scrolls. |

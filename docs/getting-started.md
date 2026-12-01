@@ -240,6 +240,10 @@ use the component.
 | `x-ds-keep-toggle` | A directive, behind the native disclosures of `ds::reasoning`, `ds::tool-call`, `ds::tool-call-group`, `ds::agent-plan`'s `collapsible`, `ds::agent-timeline`'s fold and `ds::timeline-item`'s `collapsible`. Keeps a `details` open or closed as the reader last left it when a re-render (a Livewire morph) says otherwise; refuses to close one while focus is inside it; lets one marked `data-ds-open-required` (a tool call waiting for approval) open regardless. Never moves focus. An enhancement: without it each opens and closes natively, and a re-render sets it as the server says. |
 | `x-ds-prompt` | A directive, behind `ds::starter-prompts`. On a press dispatches `select` with `{ prompt }` (cancel it to stop there); with `for`, writes the prompt into that field, dispatches `input` on it and focuses it with the caret at the end. An enhancement: without it each suggestion is the link or submit button it is drawn as. |
 | `dsFeedback` | Behind `ds::response-feedback`. On a thumb or Send, dispatches a cancelable `feedback` with `{ value, reasons, comment }`; in a form with an `action` nobody cancelled, lets it post; otherwise draws the pressed thumb (a second press clears), opens the follow-up after a thumbs down, and shows the thanks once the choice is final. |
+| `dsEmit` | Behind the buttons of `ds::file-upload-item` (`cancel`, `retry`, `remove`, with `{ id, name }`) and `ds::notification-item` (`read`, `dismiss`, with `{ id }`). One listener: a press on a button with `data-ds-emit` dispatches that event from it, bubbling, with `data-ds-emit-detail` as its detail. Yours to use too, in place of an inline `onclick`. |
+| `dsSaveBar` | Behind `ds::save-bar`. Floats the bar; with `dirty` left `null`, compares what the form would post with what it posted on load after every `input`, `change` and `reset` and when a field's value attribute changes, and sets `data-ds-dirty`; says the message once each time the bar appears, whoever set it; dispatches `discard` from the form after its reset; with `guard`, asks before the page is left while dirty. |
+| `dsRowSelect` | Behind `ds::table`'s `selectable`. Shows the header's select-all box and keeps it checked or mixed; a press on it sets every row; Shift with a press sets the run since the last row pressed. Each box it changes fires a native `change`. |
+| `dsSelectionBar` | Behind `ds::selection-bar`. Counts the checked rows, shows or hides the bar, says the count politely after a pause; Clear unchecks them all and focuses the select-all box; offers "Select all N" when the page is checked, which enables the bar's hidden field and dispatches `select-all` with `{ total }`. |
 
 ### When it is missing
 
@@ -319,14 +323,19 @@ lets them choose light, dark or system, and remembers it:
 `illuminate/view` and `blade-heroicons`, and nothing else. Every component works
 in a plain Blade view.
 
-Forty-three need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
+Forty-five need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
 framework: **modal, drawer, sheet, dropdown, select, combobox, date-picker,
 accordion, file-upload, tooltip, sub-nav, user-menu, otp-input, tag-input, number-field,
 password-strength, copy-button, toolbar, toggle-group, popover, hover-card,
 context-menu, theme-switcher, confirm-button, hold-button, confirm-popover,
 tree, expandable-text, slider, time-picker, inline-edit, command-palette,
 sortable-list, split, swap-button, team-switcher, money-input, phone-input,
-shortcut-input, mention-input, color-picker, calendar, avatar-upload**.
+shortcut-input, mention-input, color-picker, calendar, avatar-upload,
+save-bar, selection-bar**. `save-bar` without them is a row of Save and
+Discard at the end of its form, and `selection-bar` a row of actions that
+post the rows checked in the table. `top-nav` uses Alpine to fold into its
+drawer and to close a link group on Escape; without it the links wrap and a
+group is a native disclosure.
 `sub-nav` only to open and close: without Alpine, the section holding the
 current page is open and the rest are closed, as the server rendered them.
 `tree` likewise draws its folders, selection and links from PHP and posts

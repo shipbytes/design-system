@@ -41,7 +41,9 @@ independent implementations the same component rather than three lookalikes.
 | [switch.md](switch.md) | Switch, and what it is that a checkbox is not |
 | [date-picker.md](date-picker.md) | Calendar, ranges, and why dates are strings |
 | [calendar.md](calendar.md) | The month grid the date picker shares, modes, markers, the server's today |
-| [file-upload.md](file-upload.md) | Drop zone, previews, and where the line is |
+| [file-upload.md](file-upload.md) | Drop zone, previews, and where the line is; host-driven progress rows that speak once per file |
+| [save-bar.md](save-bar.md) | Sticky not fixed, a FormData snapshot or the host's `data-ds-dirty`, native submit and reset, one polite announcement |
+| [selection-bar.md](selection-bar.md) | Selectable table rows, the mixed header box, Shift ranges with native change events, select all across pages |
 | [avatar-upload.md](avatar-upload.md) | Choose, crop square in the browser, post as a file; never upload |
 | [share-sheet.md](share-sheet.md) | People, roles, general access and the link; posts as a form, reports by events |
 | [swipe-actions.md](swipe-actions.md) | A row that slides to show its actions; the swipe is a shortcut, never the only way |
@@ -119,6 +121,8 @@ independent implementations the same component rather than three lookalikes.
 | [hover-card.md](hover-card.md) | Preview on hover or focus, the open and close delays, never on touch |
 | [context-menu.md](context-menu.md) | The dropdown's menu at the pointer, Shift+F10, the long press |
 | [sub-nav.md](sub-nav.md) | A rail section holding its pages, the indent, the collapsed rail |
+| [top-nav.md](top-nav.md) | A header and a named nav, container-query fold into a drawer drawn only while open, groups as disclosures not menus |
+| [page-header.md](page-header.md) | The page's heading, container-query layout, secondary actions as data so they can fold into More |
 | [theme-switcher.md](theme-switcher.md) | Light, dark or system, the pre-paint script, the view transition |
 | [user-menu.md](user-menu.md) | The account menu on the dropdown, the POST sign-out, the theme row, why it stays a dropdown on phones |
 | [team-switcher.md](team-switcher.md) | A popover listbox over a no-script select or links, ranked search, the change event x-model can read |
@@ -148,6 +152,7 @@ independent implementations the same component rather than three lookalikes.
 | [scroll-area.md](scroll-area.md) | Native scrolling, scroll-driven edge shadows with a script fallback, when the region is a Tab stop |
 | [kbd.md](kbd.md) | A key sized by its text, and combinations |
 | [expandable-text.md](expandable-text.md) | A measured clamp that fails open, the fade, the button that moves no focus |
+| [notification-list.md](notification-list.md) | Groups under headings, a stretched link with nothing nested, unread in words, read and dismiss events |
 
 Sub-components are covered by their parent: `accordion-item` in accordion.md,
 `table-cell` and `table-row` in
@@ -161,6 +166,8 @@ filter-bar.md, `swipe-action` in swipe-actions.md, `checklist-item` in checklist
 `tool-call-group` in tool-call.md, `agent-plan-step` in agent-plan.md,
 `agent-timeline-item` in agent-timeline.md, `source-card` and `citation` in sources.md,
 `provider-keys` in api-key-field.md, `provider-status-item` in provider-status.md,
+`top-nav-item` in top-nav.md, `file-upload-item` in file-upload.md,
+`notification-group` and `notification-item` in notification-list.md,
 and `toast-region` in toast.md.
 
 **Every built component now has a spec.** Specs are written **alongside** their
