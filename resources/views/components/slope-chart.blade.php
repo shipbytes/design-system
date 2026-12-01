@@ -17,6 +17,13 @@
     'highlight' => [],
     /** series | direction — a series colour per item (eight at most), or the tones for up, down and flat. */
     'colourBy' => 'series',
+    /**
+     * good | bad — what a rise means, for `colourBy="direction"`: good draws
+     * a rise in success and a fall in danger, bad the other way round (cost,
+     * latency, churn). The same word as ds::stat-tile's and a metric-ticker
+     * item's `rising`. Flat stays neutral either way.
+     */
+    'rising' => 'good',
     /** sm | md | lg — the plot's height. */
     'height' => 'md',
     /** The text alternative, in place of the generated one. */
@@ -68,7 +75,9 @@
     $nothing = $items === [];
 
     $recipe = Chart::recipe();
-    $tones = ['up' => 'success', 'down' => 'danger', 'flat' => 'neutral'];
+    $tones = $rising === 'bad'
+        ? ['up' => 'danger', 'down' => 'success', 'flat' => 'neutral']
+        : ['up' => 'success', 'down' => 'danger', 'flat' => 'neutral'];
     foreach ($items as $i => &$item) {
         $item['way'] = Chart::direction($item['from'], $item['to']);
         $slot = Chart::series($item['series']) ?? ($byDirection || $item['tone'] !== null ? null : $i + 1);

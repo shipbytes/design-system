@@ -1211,6 +1211,7 @@ final class Specimens
                 <x-ds::slope-chart label="Satisfaction" fromLabel="Before" toLabel="After" colourBy="direction" highlight="Billing" height="lg" :table="true" :interactive="false"
                     :data="[['label' => 'Billing', 'from' => 54, 'to' => 71], ['label' => 'A team with a very long name indeed', 'from' => 68, 'to' => 59, 'tone' => 'warning'], ['label' => 'Mobile', 'from' => 66, 'to' => 66, 'series' => 5]]" />
                 <x-ds::slope-chart fromLabel="2024" toLabel="2025" height="sm" :data="['Only' => [5, 5]]" summary="Unchanged." />
+                <x-ds::slope-chart label="Latency" fromLabel="v1" toLabel="v2" colourBy="direction" rising="bad" :format="['suffix' => ' ms']" :data="['Search' => [320, 290], 'Login' => [180, 260]]" />
                 <x-ds::slope-chart fromLabel="Then" toLabel="Now" colourBy="direction" :data="['a' => [1, 2], 'b' => [1, 2], 'c' => [1, 2], 'd' => [1, 2], 'e' => [1, 2], 'f' => [2, 1], 'g' => [2, 1], 'h' => [2, 1], 'i' => [2, 2], 'j' => [3, 1]]" />
                 <x-ds::slope-chart fromLabel="Then" toLabel="Now" :data="[]" empty="Nothing to compare" />
                 <x-ds::slope-chart fromLabel="Then" toLabel="Now" :data="['a' => [1, 2]]" height="nonsense" colourBy="nonsense" :highlight="'nobody'" :format="'nonsense'" />

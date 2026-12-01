@@ -30,6 +30,10 @@ than two points in time use a [line chart](line-chart.md); for one moment, a
 <x-ds::slope-chart label="Satisfaction by team" fromLabel="Before" toLabel="After"
     colourBy="direction" :highlight="['Billing', 'Onboarding']" :data="$teams" />
 
+{{-- Lower is better: a rise is drawn in danger --}}
+<x-ds::slope-chart label="Median latency" fromLabel="v1" toLabel="v2" :format="['suffix' => ' ms']"
+    colourBy="direction" rising="bad" :data="['Search' => [320, 290], 'Login' => [180, 260]]" />
+
 {{-- Rows, for a tone of your own --}}
 <x-ds::slope-chart label="Median latency" fromLabel="v1" toLabel="v2" :format="['suffix' => ' ms']" :data="[
     ['label' => 'Search', 'from' => 320, 'to' => 290],
@@ -46,6 +50,7 @@ than two points in time use a [line chart](line-chart.md); for one moment, a
 | `toLabel` | string | **required** | The second: the right column's heading. |
 | `label` | string | — | What the chart compares. Starts the summary, captions the table. |
 | `colourBy` | `series` `direction` | `series` | A series colour per item (eight items at most), or `success` up, `danger` down and the neutral tone flat. A row's own `tone` or `series` wins either way. |
+| `rising` | `good` `bad` | `good` | With `colourBy="direction"`: what a rise means. `bad` draws a rise in `danger` and a fall in `success`, for cost, latency or churn. The same word as [stat-tile](stat-tile.md)'s and [metric-ticker](metric-ticker.md)'s. |
 | `highlight` | string or list | — | The labels of the items to emphasise; the rest are drawn muted. |
 | `height` | `sm` `md` `lg` | `md` | 160, 224 or 288px, and at least 16px per item. |
 | `format` | array | `[]` | How numbers read, the change included; [counter's keys](counter.md#format). |
@@ -74,9 +79,8 @@ scale runs from the lowest value to the highest, not from zero.
 
 - **Don't draw more than about ten items.** Filter, or `highlight` the few
   that matter.
-- **Don't colour by direction when a rise is bad news** — cost, latency,
-  churn. `success` would call it good. Give those rows a `tone`, or colour by
-  series.
+- **Don't colour by direction when a rise is bad news without `rising="bad"`**
+  — cost, latency, churn. `success` would call it good.
 - **Don't use it for three or more points in time.** Use a line chart.
 
 More in [specs/slope-chart.md](../../specs/slope-chart.md).

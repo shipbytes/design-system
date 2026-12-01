@@ -334,6 +334,27 @@ final class DataComponentsTest extends TestCase
     }
 
     #[Test]
+    public function a_slope_chart_paints_a_rise_as_bad_when_told_rising_is_bad(): void
+    {
+        $data = '[\'Search\' => [320, 290], \'Login\' => [180, 260], \'Other\' => [5, 5]]';
+        $lines = fn (string $html) => array_map(
+            fn ($line) => preg_match('/text-(success|danger|fg-muted)\b/', $line->getAttribute('class'), $m) ? $m[1] : '?',
+            iterator_to_array($this->xpath($html)->query('//line[@x2="100%" and @stroke-linecap]')),
+        );
+
+        $good = Blade::render('<x-ds::slope-chart label="Latency" fromLabel="v1" toLabel="v2" colourBy="direction" :data="'.$data.'" />');
+        $bad = Blade::render('<x-ds::slope-chart label="Latency" fromLabel="v1" toLabel="v2" colourBy="direction" rising="bad" :data="'.$data.'" />');
+
+        $this->assertSame(['danger', 'success', 'fg-muted'], $lines($good));
+        $this->assertSame(['success', 'danger', 'fg-muted'], $lines($bad));
+        // By series, `rising` has nothing to say.
+        $this->assertSame(
+            Blade::render('<x-ds::slope-chart fromLabel="a" toLabel="b" :data="'.$data.'" />'),
+            Blade::render('<x-ds::slope-chart fromLabel="a" toLabel="b" rising="bad" :data="'.$data.'" />'),
+        );
+    }
+
+    #[Test]
     public function a_slope_chart_needs_both_column_names(): void
     {
         $this->expectExceptionMessage('needs fromLabel and toLabel');
