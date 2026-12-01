@@ -28,7 +28,9 @@ import { findChromium, NO_BROWSER, useDiskTmp } from './chromium.mjs';
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = join(ROOT, '.docs-tmp');
-const OUT = join(ROOT, 'docs/images');
+// DS_OUT writes the images somewhere else (check-docs-stable.mjs compares
+// two runs that way without touching the committed ones).
+const OUT = process.env.DS_OUT || join(ROOT, 'docs/images');
 
 const CHROME = await findChromium();
 if (!CHROME) {
@@ -229,7 +231,24 @@ await writeFile(join(TMP, 'page.html'), page);
 console.log(`photographing with ${CHROME}…\n`);
 
 const dropTmp = await useDiskTmp(ROOT);
-const browser = await chromium.launch({ executablePath: CHROME });
+/*
+  --disable-partial-raster: every tile is rasterised whole, never just the
+  part of it that changed since the last frame.
+
+  Batch 31 found this was why two builds disagreed. Chromium repaints only
+  the invalidated rectangle of a tile and keeps the rest, and an
+  anti-aliased edge drawn under that clip can land one colour level off the
+  same edge drawn whole. Which rectangles get repainted depends on timing:
+  Alpine starting, a frame growing, a click's hover, all racing the
+  compositor. So on a loaded machine the rounded corners of the selects in
+  block-team-members and block-every-input, the bell's badge in
+  block-notification-center and the indeterminate boxes under the modal's
+  dim in block-roles-permissions-create-errors came out differently on
+  roughly half of the renders (one to 51 levels, 1 to 69 pixels). With
+  whole tiles, 10 of 10 renders of each were byte-identical. The images
+  look the same; they are now the same.
+*/
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--disable-partial-raster'] });
 const tab = await browser.newPage({
     viewport: { width: 1000, height: 900 },
     deviceScaleFactor: 2,
@@ -522,7 +541,8 @@ const OPERATE = {
   costs a blank image and reports nothing.
 */
 // DS_SHOTS=<prefix> photographs only the shots whose name starts with it
-// (`DS_SHOTS=block-` for the blocks alone), for a quick look while working.
+// (`DS_SHOTS=block-` for the blocks alone), for a quick look while working;
+// several prefixes are separated by commas.
 /*
   Before a picture: two frames, then every transition and finite animation
   still running in the document has finished (3 s at most). A colour
@@ -535,8 +555,9 @@ const settle = (where) => where.evaluate(async () => {
     await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
 });
 
-const ONLY = process.env.DS_SHOTS ?? '';
-const order = [...names].filter((n) => n.startsWith(ONLY)).sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
+const ONLY = (process.env.DS_SHOTS ?? '').split(',');
+const picked = (name) => ONLY.some((prefix) => name.startsWith(prefix));
+const order = [...names].filter(picked).sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
 
 let total = 0;
 for (const name of order) {
@@ -840,9 +861,14 @@ const blockShots = Object.entries(blocks).flatMap(([slug, block]) => [
     ...block.phoneExtra.map((state) => [`block-${slug}-${state}-phone`, slug, state, 'phone']),
 ]);
 
-for (const [name, slug, state, view] of blockShots) {
-    if (!name.startsWith(ONLY)) continue;
-    await writeFile(join(TMP, `${name}.html`), blockPage(blocks[slug].states[state]));
+/*
+  DS_REPEAT=<n> photographs each selected block n times, each in a fresh tab,
+  writes nothing to docs/images/, and says how many came out byte-identical
+  to the first: the quick way to chase a shot that changes between builds
+  (`DS_KEEP_PAGE=1` keeps the renders in .docs-tmp/ as <name>.r<i>.png).
+*/
+const REPEAT = Number(process.env.DS_REPEAT || 0);
+const shootBlock = async (name, slug, state, view, file) => {
     const { height, scale } = BLOCK_VIEW[view];
     const width = view === 'desktop' ? blocks[slug].width : BLOCK_VIEW[view].width;
     const steps = blocks[slug].steps[state] ?? [];
@@ -890,13 +916,34 @@ for (const [name, slug, state, view] of blockShots) {
 
     for (const frame of frames) await settle(frame);
     const atScale = view === 'phone' && tallest > TALL_PHONE ? 1 : scale;
-    await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`), scale: atScale === scale ? 'device' : 'css' });
+    await shotTab.locator('#shot').screenshot({ path: file, scale: atScale === scale ? 'device' : 'css' });
+    await shotTab.close();
+    return { width, tallest, atScale };
+};
+
+for (const [name, slug, state, view] of blockShots) {
+    if (!picked(name)) continue;
+    await writeFile(join(TMP, `${name}.html`), blockPage(blocks[slug].states[state]));
+    if (REPEAT) {
+        const first = join(TMP, `${name}.r0.png`);
+        await shootBlock(name, slug, state, view, first);
+        const a = await readFile(first);
+        let same = 0;
+        for (let r = 1; r < REPEAT; r++) {
+            const f = join(TMP, `${name}.r${r}.png`);
+            await shootBlock(name, slug, state, view, f);
+            if (Buffer.compare(a, await readFile(f)) === 0) same++;
+        }
+        console.log(`  ${name}: ${same + 1} of ${REPEAT} renders identical to the first`);
+        if (same + 1 < REPEAT) problems.push(`${name}: ${REPEAT - same - 1} of ${REPEAT} renders differ from the first`);
+        continue;
+    }
+    const { width, tallest, atScale } = await shootBlock(name, slug, state, view, join(OUT, `${name}.png`));
     const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
     total += size;
     if (size > BLOCK_IMAGE_BUDGET) problems.push(`${name}: ${(size / 1024).toFixed(0)} kB is over the block image budget of ${(BLOCK_IMAGE_BUDGET / 1024).toFixed(0)} kB`);
     console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${atScale}x  ${(size / 1024).toFixed(0)} kB`);
     names.push(name);
-    await shotTab.close();
 
     // The blocks index shows each block small: the top of the light pane of
     // its main shot, 1.6 to 1, scaled down to 480×300 from the image above.
