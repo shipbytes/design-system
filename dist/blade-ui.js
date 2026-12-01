@@ -3941,6 +3941,54 @@ const __ds_behaviours_dismiss = (() => {
     return { dismiss };
 })();
 
+// behaviours/emit.js
+const __ds_behaviours_emit = (() => {
+    /*
+     * dsEmit: a press on a button marked data-ds-emit dispatches the event it
+     * names, from that button, bubbling, with data-ds-emit-detail (JSON) as the
+     * detail. Behind the host-driven rows: ds::file-upload-item's Remove, Retry
+     * and Cancel, ds::notification-item's Mark as read and Dismiss.
+     *
+     *   x-data="dsEmit"   on the row's root
+     *
+     * The host decides what the press means (a Livewire call, a fetch, a form
+     * of its own) and re-renders the row; this draws nothing. It replaces an
+     * inline onclick, which a Content Security Policy without 'unsafe-inline'
+     * refuses, and goes through Behaviour::data() so a missing include names
+     * itself rather than leaving dead buttons. The scope exposes nothing.
+     */
+    function emit(Alpine) {
+        Alpine.data('dsEmit', () => {
+            let off = null;
+
+            return {
+                init() {
+                    const root = this.$el;
+                    const onClick = (event) => {
+                        const button = event.target.closest('[data-ds-emit]');
+                        if (!button || !root.contains(button) || button.disabled) return;
+                        let detail = null;
+                        try {
+                            detail = JSON.parse(button.dataset.dsEmitDetail ?? 'null');
+                        } catch {
+                            detail = null;
+                        }
+                        button.dispatchEvent(new CustomEvent(button.dataset.dsEmit, { bubbles: true, detail }));
+                    };
+                    root.addEventListener('click', onClick);
+                    off = () => root.removeEventListener('click', onClick);
+                },
+
+                destroy() {
+                    off?.();
+                },
+            };
+        });
+    }
+
+    return { emit };
+})();
+
 // behaviours/feedback.js
 const __ds_behaviours_feedback = (() => {
     /*
@@ -9105,6 +9153,132 @@ const __ds_behaviours_roll = (() => {
     return { roll };
 })();
 
+// behaviours/save-bar.js
+const __ds_behaviours_save_bar = (() => {
+    /*
+     * dsSaveBar: the "unsaved changes" bar behind ds::save-bar.
+     *
+     *   x-data="dsSaveBar({ form: 'settings', watch: true, guard: false, pinned: false })"
+     *
+     * The markup is the component's, rendered complete by PHP: an ordinary row
+     * whose Save is the form's own submit button and whose Discard is its own
+     * reset button (both carry `form`), so with no script it is the end of a
+     * form. On start this marks the root data-ds-save-bar="floating", and the
+     * view's variants make it sticky and hide it while it lacks data-ds-dirty.
+     *
+     *   watch    compare what the form would post (FormData, so checkboxes,
+     *            radios, multiple selects and the hidden inputs other components
+     *            post through all count) with what it posted on load, after
+     *            every input, change and reset, and when a field's value
+     *            attribute or the set of fields changes: a hidden input written
+     *            by a script fires no event, but writing it sets its attribute.
+     *   false    the host owns data-ds-dirty: rendered by PHP from `dirty`, or
+     *            set by Livewire's wire:dirty.attr="data-ds-dirty".
+     *   pinned   an error is showing: stay up whatever the form says.
+     *   guard    while dirty, ask before the page unloads (not on its own
+     *            submit). Browsers show their own words, and only after the
+     *            reader has interacted with the page.
+     *
+     * Whoever sets data-ds-dirty, the bar's message is put into its polite
+     * status (data-ds-save-bar-status) once per appearance, and focus is never
+     * moved. A reset (Discard) dispatches `discard` from the form, after the
+     * browser has reset it, for the controls a native reset cannot restore.
+     * The scope exposes nothing.
+     */
+    function saveBar(Alpine) {
+        Alpine.data('dsSaveBar', (options = {}) => {
+            let teardown = null;
+
+            return {
+                init() {
+                    teardown = wire(this.$el, options);
+                },
+
+                destroy() {
+                    teardown?.();
+                },
+            };
+        });
+    }
+
+    function snapshot(form) {
+        return JSON.stringify([...new FormData(form)].map(([key, value]) => [key, typeof value === 'string' ? value : `${value.name}:${value.size}`]));
+    }
+
+    function wire(root, options) {
+        const form = (options.form && document.getElementById(options.form)) || root.closest('form');
+        const status = root.querySelector('[data-ds-save-bar-status]');
+        const watching = options.watch !== false && form instanceof HTMLFormElement;
+        const initial = watching ? snapshot(form) : null;
+        let submitting = false;
+        let frame = 0;
+
+        root.setAttribute('data-ds-save-bar', 'floating');
+
+        const dirty = () => root.hasAttribute('data-ds-dirty');
+
+        function check() {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                if (!watching || options.pinned) return;
+                root.toggleAttribute('data-ds-dirty', snapshot(form) !== initial);
+            });
+        }
+
+        // Cleared, then written a frame later, so a second appearance is a
+        // change of text and is read again.
+        function speak() {
+            if (!status) return;
+            status.textContent = '';
+            if (dirty()) requestAnimationFrame(() => (status.textContent = status.dataset.dsMessage ?? ''));
+        }
+
+        function onReset() {
+            // The reset event fires BEFORE the browser resets the fields.
+            setTimeout(() => {
+                form.dispatchEvent(new CustomEvent('discard', { bubbles: true }));
+                check();
+            });
+        }
+
+        function onSubmit() {
+            submitting = true;
+        }
+
+        function onBeforeUnload(event) {
+            if (!dirty() || submitting) return;
+            event.preventDefault();
+            event.returnValue = '';
+        }
+
+        const self = new MutationObserver(speak);
+        self.observe(root, { attributes: true, attributeFilter: ['data-ds-dirty'] });
+
+        const fields = watching ? new MutationObserver(check) : null;
+        if (watching) {
+            form.addEventListener('input', check);
+            form.addEventListener('change', check);
+            fields.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'name', 'disabled'] });
+        }
+        form?.addEventListener('reset', onReset);
+        form?.addEventListener('submit', onSubmit);
+        if (options.guard) window.addEventListener('beforeunload', onBeforeUnload);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            self.disconnect();
+            fields?.disconnect();
+            form?.removeEventListener('input', check);
+            form?.removeEventListener('change', check);
+            form?.removeEventListener('reset', onReset);
+            form?.removeEventListener('submit', onSubmit);
+            window.removeEventListener('beforeunload', onBeforeUnload);
+        };
+    }
+
+    return { saveBar };
+})();
+
 // behaviours/scroll-shadows.js
 const __ds_behaviours_scroll_shadows = (() => {
     /*
@@ -9272,6 +9446,193 @@ const __ds_behaviours_search = (() => {
     }
 
     return { search };
+})();
+
+// behaviours/selection.js
+const __ds_behaviours_selection = (() => {
+    /*
+     * Row selection, behind ds::table's `selectable` and ds::selection-bar.
+     *
+     *   x-data="dsRowSelect"                       on the table element
+     *   x-data="dsSelectionBar({ for: 'id' })"     on the bar
+     *
+     * The markup is the components', rendered complete by PHP: every row's box
+     * is a real checkbox marked data-ds-select-row, posting `selected[]` with
+     * its value, checked from the server; the header's select-all box is marked
+     * data-ds-select-all and sits in a wrapper rendered `hidden`, since without
+     * a script it could do nothing. With no script the table is a column of
+     * checkboxes in a form.
+     *
+     * dsRowSelect shows the select-all box and keeps it checked, mixed
+     * (indeterminate) or clear; a press on it sets every row; Shift with a
+     * press sets the run of rows from the last one pressed. Every box it
+     * changes gets a native `change` (an Event, never a CustomEvent, whose
+     * detail x-model would take as the value), so wire:model / x-model follow.
+     *
+     * dsSelectionBar counts the checked rows inside the element `for` names
+     * (else the form it is in), writes the count into data-ds-selection-count
+     * from its data-ds-template, puts the same words into its polite status a
+     * moment after the reader stops pressing, hides itself at none
+     * (data-ds-selection="none") and empties the boxes on Clear. With `total`,
+     * once every row on the page is checked it offers "Select all N": pressed,
+     * it enables the hidden data-ds-selection-all-input, so the form posts it,
+     * rewrites the count from data-ds-all-template and dispatches `select-all`;
+     * any later change takes it back. Both scopes expose nothing.
+     */
+    const fire = (box) => box.dispatchEvent(new Event('change', { bubbles: true }));
+
+    function selection(Alpine) {
+        Alpine.data('dsRowSelect', () => {
+            let teardown = null;
+
+            return {
+                init() {
+                    teardown = rows(this.$el);
+                },
+
+                destroy() {
+                    teardown?.();
+                },
+            };
+        });
+
+        Alpine.data('dsSelectionBar', (options = {}) => {
+            let teardown = null;
+
+            return {
+                init() {
+                    teardown = bar(this.$el, options);
+                },
+
+                destroy() {
+                    teardown?.();
+                },
+            };
+        });
+    }
+
+    function rows(table) {
+        const own = (el) => el.closest('table') === table;
+        const boxes = () => [...table.querySelectorAll('[data-ds-select-row]')].filter((box) => own(box) && !box.disabled);
+        const all = [...table.querySelectorAll('[data-ds-select-all]')].find(own) ?? null;
+        let last = null;
+
+        all?.closest('[data-ds-select-all-wrap]')?.removeAttribute('hidden');
+
+        function sync() {
+            if (!all) return;
+            const list = boxes();
+            const on = list.filter((box) => box.checked).length;
+            all.checked = on > 0 && on === list.length;
+            all.indeterminate = on > 0 && on < list.length;
+        }
+
+        function set(list, checked) {
+            for (const box of list) {
+                if (box.checked === checked) continue;
+                box.checked = checked;
+                fire(box);
+            }
+        }
+
+        function onClick(event) {
+            const box = event.target;
+            if (!(box instanceof HTMLInputElement) || !own(box)) return;
+            if (box === all) {
+                set(boxes(), all.checked);
+                last = null;
+            } else if (box.hasAttribute('data-ds-select-row')) {
+                const list = boxes();
+                if (event.shiftKey && last && list.includes(last) && last !== box) {
+                    const [a, b] = [list.indexOf(last), list.indexOf(box)].sort((x, y) => x - y);
+                    set(list.slice(a, b + 1).filter((other) => other !== box), box.checked);
+                }
+                last = box;
+            }
+            sync();
+        }
+
+        const onChange = (event) => {
+            if (event.target !== all) sync();
+        };
+
+        table.addEventListener('click', onClick);
+        table.addEventListener('change', onChange);
+        sync();
+
+        return () => {
+            table.removeEventListener('click', onClick);
+            table.removeEventListener('change', onChange);
+        };
+    }
+
+    function bar(root, options) {
+        const own = (selector) => root.querySelector(selector);
+        const target = (options.for && document.getElementById(options.for)) || root.closest('form') || root.parentElement;
+        const words = own('[data-ds-selection-count]');
+        const status = own('[data-ds-selection-status]');
+        const clear = own('[data-ds-selection-clear]');
+        const everything = own('[data-ds-selection-all]');
+        const input = own('[data-ds-selection-all-input]');
+        const total = Number(options.total) || 0;
+        let wide = false;
+        let timer = 0;
+
+        const boxes = () => [...target.querySelectorAll('[data-ds-select-row]')].filter((box) => !box.disabled);
+        const fill = (template, n) => (template ?? '').replace(':count', n).replace(':total', total);
+
+        function draw(announce) {
+            const list = boxes();
+            const on = list.filter((box) => box.checked).length;
+            const text = wide ? fill(words?.dataset.dsAllTemplate, on) : fill(words?.dataset.dsTemplate, on);
+            if (words) words.textContent = text;
+            root.dataset.dsSelection = on ? 'some' : 'none';
+            if (everything) everything.hidden = wide || !(total > on && on > 0 && on === list.length);
+            if (input) input.disabled = !wide;
+            if (!announce || !status) return;
+            clearTimeout(timer);
+            timer = setTimeout(() => (status.textContent = on ? text : ''), 400);
+        }
+
+        function onChange(event) {
+            if (!event.target.matches?.('[data-ds-select-row], [data-ds-select-all]')) return;
+            wide = false;
+            draw(true);
+        }
+
+        function onClick(event) {
+            if (clear && clear.contains(event.target)) {
+                wide = false;
+                for (const box of boxes()) {
+                    if (!box.checked) continue;
+                    box.checked = false;
+                    fire(box);
+                }
+                draw(true);
+                // The bar is about to hide with focus in it.
+                (target.querySelector('[data-ds-select-all]:not([disabled])') ?? boxes()[0])?.focus();
+            } else if (everything && everything.contains(event.target)) {
+                wide = true;
+                draw(true);
+                root.dispatchEvent(new CustomEvent('select-all', { bubbles: true, detail: { total } }));
+                // The button just hid with focus on it.
+                clear?.focus();
+            }
+        }
+
+        clear?.removeAttribute('hidden');
+        target.addEventListener('change', onChange);
+        root.addEventListener('click', onClick);
+        draw(false);
+
+        return () => {
+            clearTimeout(timer);
+            target.removeEventListener('change', onChange);
+            root.removeEventListener('click', onClick);
+        };
+    }
+
+    return { selection };
 })();
 
 // behaviours/sheet.js
@@ -12580,6 +12941,7 @@ const __ds_blade_ui = (() => {
     const { confirmDialog } = __ds_behaviours_confirm_dialog;
     const { dictation } = __ds_behaviours_dictation;
     const { dismiss } = __ds_behaviours_dismiss;
+    const { emit } = __ds_behaviours_emit;
     const { feedback } = __ds_behaviours_feedback;
     const { hold } = __ds_behaviours_hold;
     const { inlineConfirm } = __ds_behaviours_confirm;
@@ -12601,8 +12963,10 @@ const __ds_blade_ui = (() => {
     const { prompt } = __ds_behaviours_prompt;
     const { pullRefresh } = __ds_behaviours_pull_refresh;
     const { roll } = __ds_behaviours_roll;
+    const { saveBar } = __ds_behaviours_save_bar;
     const { scrollShadows } = __ds_behaviours_scroll_shadows;
     const { search } = __ds_behaviours_search;
+    const { selection } = __ds_behaviours_selection;
     const { sheet } = __ds_behaviours_sheet;
     const { shortcutInput } = __ds_behaviours_shortcut_input;
     const { slider } = __ds_behaviours_slider;
@@ -12619,7 +12983,7 @@ const __ds_blade_ui = (() => {
     const { tree } = __ds_behaviours_tree;
     const { treegrid } = __ds_behaviours_treegrid;
 
-    const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback];
+    const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection];
 
     // Symbol.for, not a module-level flag. Two copies of this script, say the
     // inlined one AND a Vite import, are two separate modules with two separate
