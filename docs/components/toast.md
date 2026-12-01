@@ -34,12 +34,51 @@ most needs to hear.
 </x-ds::toast-region>
 ```
 
+A toast drawn by the server with the page is in the region from the start,
+so it is **not** announced. For one that must be heard, use `flash` below,
+or put it in with Alpine after the page has loaded.
+
+## A message flashed to the page load
+
+The usual one: a form posts, the controller redirects back with
+`->with('status', 'Preferences saved.')`, and the next page should say so.
+Give the region the message:
+
+```blade
+{{-- in the layout, once --}}
+<x-ds::toast-region :flash="session('status')" />
+```
+
+The toast is put in the region 200 ms after Alpine starts, so the region is
+already there and announces it, and a screen reader has started on the new
+page. With no message the region is exactly what it was. It needs Alpine:
+without it there is no toast, so a message that must not be missed belongs
+in an [alert](alert.md) on the page as well. Both shell blocks do this.
+
+The recipe it stands for, if you need your own markup:
+
+```blade
+<x-ds::toast-region>
+    @if (session('status'))
+        <div x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)" class="contents">
+            <template x-if="shown">
+                <x-ds::toast tone="success" :duration="5000" dismiss="shown = false">{{ session('status') }}</x-ds::toast>
+            </template>
+        </div>
+    @endif
+</x-ds::toast-region>
+```
+
 ## `toast-region` props
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `position` | `bottom-right` `top-right` `bottom-center` `top-center` | `bottom-right` | |
 | `label` | string | `Notifications` | The region's name in a landmark list. |
+| `flash` | string | — | A message flashed to this page load, shown as a toast a moment after Alpine starts. See below. |
+| `flashTone` | `success` `accent` `warning` `danger` | `success` | The flashed toast's tone. |
+| `flashTitle` | string | — | Its bold first line. |
+| `flashDuration` | ms | `5000` | How long it stays. |
 
 ## `toast` props
 

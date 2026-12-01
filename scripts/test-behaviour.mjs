@@ -12931,12 +12931,12 @@ group('blocks (how a block\'s components work together; each component has its o
 
     {
         const { tab } = await openHost('block-settings-page-saved.html');
-        await check('settings page: the saved toast arrives after the page, into the live region already there', async () => {
+        await check('settings page: the saved toast arrives after the page, into the shell\'s live region already there (toast-region `flash`)', async () => {
             const s = await tab.evaluate(() => {
-                const region = document.querySelector('[role="region"][aria-label="Saved changes"]');
-                return { live: region?.getAttribute('aria-live'), text: region?.textContent.replace(/\s+/g, ' ').trim() };
+                const region = document.querySelector('[role="region"][aria-label="Messages"]');
+                return { live: region?.getAttribute('aria-live'), text: region?.textContent.replace(/\s+/g, ' ').trim(), regions: document.querySelectorAll('[aria-live="polite"][role="region"]').length };
             });
-            return (s.live === 'polite' && s.text.includes('Preferences saved.')) || JSON.stringify(s);
+            return (s.live === 'polite' && s.text.includes('Preferences saved.') && s.regions === 1) || JSON.stringify(s);
         });
         await tab.close();
     }

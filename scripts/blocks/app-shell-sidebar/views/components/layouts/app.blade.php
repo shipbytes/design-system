@@ -115,5 +115,8 @@
         </div>
 
         <x-command-menu :recent="$recentIssues" />
+
+        {{-- On every page, so a toast put in it is announced; the one flashed to this page load is put in a moment after Alpine starts. --}}
+        <x-ds::toast-region label="Messages" :flash="session('status')" />
     </div>
 </x-layouts.base>

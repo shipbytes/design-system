@@ -106,19 +106,4 @@
             </div>
         </div>
     </div>
-
-    {{--
-        Always on the page, so a toast put in it is announced; the flashed
-        one is put in once Alpine has started, because a toast that arrives
-        with the page is not.
-    --}}
-    <x-ds::toast-region label="Saved changes">
-        @if (session('status'))
-            <div x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)" class="contents">
-                <template x-if="shown">
-                    <x-ds::toast tone="success" :duration="5000" dismiss="shown = false">{{ session('status') }}</x-ds::toast>
-                </template>
-            </div>
-        @endif
-    </x-ds::toast-region>
 </x-layouts.app>

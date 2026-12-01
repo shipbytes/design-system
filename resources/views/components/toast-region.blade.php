@@ -3,6 +3,17 @@
     'position' => 'bottom-right',
     /** The region's name in a landmark list. */
     'label' => 'Notifications',
+    /**
+     * A message flashed to this page load (`session('status')`), shown as a
+     * toast a moment after Alpine starts, so the region announces it: a toast
+     * that arrives with the page is not read. Null or empty: nothing. Needs
+     * Alpine; without it there is no toast.
+     */
+    'flash' => null,
+    /** The flashed toast's tone, title and time on screen. */
+    'flashTone' => 'success',
+    'flashTitle' => null,
+    'flashDuration' => 5000,
 ])
 
 @php
@@ -14,6 +25,17 @@
     ];
 
     $place = $positions[$position] ?? $positions['bottom-right'];
+
+    // Put in after Alpine starts, and a beat later: a live region announces
+    // what is added to it, and a screen reader is still reading the new page
+    // at the moment Alpine starts. Echoed after the slot, so a region with no
+    // flash is what it always was.
+    $flashed = filled($flash)
+        ? \Illuminate\Support\Facades\Blade::render(
+            '<div x-data="{ dsFlash: false }" x-init="setTimeout(() => dsFlash = true, 200)" class="contents" data-ds-toast-flash><template x-if="dsFlash"><x-ds::toast :tone="$tone" :title="$title" :duration="$duration" dismiss="dsFlash = false">{{ $message }}</x-ds::toast></template></div>',
+            ['tone' => $flashTone, 'title' => $flashTitle, 'duration' => $flashDuration, 'message' => $flash],
+        )
+        : '';
 @endphp
 
 {{--
@@ -38,5 +60,5 @@
     aria-live="polite"
     aria-relevant="additions"
 >
-    {{ $slot }}
+    {{ $slot }}{!! $flashed !!}
 </div>

@@ -34,6 +34,12 @@ is invisible unless you are listening.
 `position`: `bottom-right` (default) | `top-right` | `bottom-center` |
 `top-center`.
 
+`flash` (with `flashTone`, `flashTitle`, `flashDuration`): a message flashed
+to this page load. Echoed after the slot as
+`div.contents[data-ds-toast-flash][x-data]` holding a `template x-if`, true
+200 ms after `x-init`, so the toast arrives after the region and is
+announced. Blank: nothing is printed and the region is byte-identical.
+
 The region is `pointer-events-none` and each toast is `pointer-events-auto`, so
 the empty container never swallows clicks on the page underneath — an invisible
 full-width strip that eats clicks is a bug nobody attributes to the toast system.

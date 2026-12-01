@@ -77,6 +77,8 @@ menu button is the layout's, in the top row, and names the sidebar with
 - [Icon](icon.md): each page's icon
 - [Page header](page-header.md), [Stat tile](stat-tile.md) and
   [Panel](panel.md): the sample page
+- [Toast](toast.md): the region on every page, and the `status` flashed
+  to the page load
 
 ## The markup
 
@@ -159,7 +161,8 @@ menu button is the layout's, in the top row, and names the sidebar with
             </x-slot:footer>
         </x-ds::sidebar>
 
-        <div class="flex min-w-0 flex-1 flex-col">
+        {{-- A sticky page header stops under the top row: --ds-sticky-offset is its height. --}}
+        <div class="flex min-w-0 flex-1 flex-col [--ds-sticky-offset:3.5rem]">
             <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-divider bg-surface-sunken px-4 lg:px-6">
                 {{-- Opens the sidebar as a drawer: aria-controls names it. --}}
                 <x-ds::button
@@ -199,6 +202,9 @@ menu button is the layout's, in the top row, and names the sidebar with
         </div>
 
         <x-command-menu :recent="$recentIssues" />
+
+        {{-- On every page, so a toast put in it is announced; the one flashed to this page load is put in a moment after Alpine starts. --}}
+        <x-ds::toast-region label="Messages" :flash="session('status')" />
     </div>
 </x-layouts.base>
 ```
