@@ -5,6 +5,8 @@ number formatted as it is typed, posted as E.164. A native select and a tel
 field on the field recipe, behind `dsPhoneInput`, with the picker on
 ds::popover and the shared listbox keys (`shared/picker.js`).
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 This is a formatter and a length check, **not libphonenumber**. It knows each
 country's dial code, one common way of writing its numbers and roughly how many
 digits they have. Whether a number exists, or is a mobile, is the server's

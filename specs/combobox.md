@@ -3,6 +3,8 @@
 A select with a text filter. `multiple` is a **mode of it**, not a second
 component.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Why one component
 
 The keyboard handling, the popover, the option list and the aria wiring are

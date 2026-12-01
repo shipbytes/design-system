@@ -3,6 +3,8 @@
 Card-shaped options over visible native radios. Plain Blade and CSS: no
 behaviour.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

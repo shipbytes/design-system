@@ -3,6 +3,8 @@
 A profile photo or a logo: the current avatar, Change and Remove, and a crop
 dialog that turns whatever was chosen into a square of a known size.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## What it is, and what it is not
 
 The component **chooses and crops**; it does not upload. There is no `fetch`

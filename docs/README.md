@@ -226,6 +226,7 @@ package already requires.
 | [Sign up](components/block-sign-up.md) | Name, email, a new password with its strength, the terms; field errors with a summary, then "check your inbox" |
 | [Two-factor setup](components/block-two-factor-setup.md) | Scan a QR code or type the key, confirm with a code, save the recovery codes; wired to Laravel Fortify |
 | [Multi-step form](components/block-multi-step-form.md) | A four-step wizard: per-step validation, progress in the heading and focus moved to it, a review with Edit links, success; no script needed |
+| [Every input type](components/block-every-input.md) | Every form control, as it starts and with an error, with required and disabled in each section, section links and the save bar; the package's tests keep it complete |
 
 ## See everything at once
 

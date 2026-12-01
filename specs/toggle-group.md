@@ -4,6 +4,8 @@ Buttons that hold a pressed state, one of (`single`) or any of (`multiple`),
 optionally posting through hidden inputs. Needs Alpine and the package's
 script (`dsToggleGroup`, `x-ds-glide.hover`). Covers `toggle`.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

@@ -4,6 +4,8 @@ Free text committed as removable chips. Different from
 [combobox.md](combobox.md) `multiple`, which chooses from a known list: here the
 values are whatever the person types.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

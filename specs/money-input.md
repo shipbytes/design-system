@@ -4,6 +4,8 @@ An amount of money: grouped as the locale groups it while it is typed,
 posted as a machine decimal string. A text field and a hidden input on the
 field recipe, behind `dsMoneyInput`.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

@@ -4,6 +4,8 @@ A microphone toggle that types what is said into a field, on the browser's
 Web Speech API (`SpeechRecognition`, or `webkitSpeechRecognition`).
 `dsDictation` drives it.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

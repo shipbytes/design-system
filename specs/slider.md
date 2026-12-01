@@ -3,6 +3,8 @@
 A number, or a range of two, picked on a track: a volume, a price filter, an
 opacity. Native `<input type="range">` underneath, one or two of them.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

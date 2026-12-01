@@ -3,6 +3,8 @@
 The month grid on its own, always visible: a booking page, a dashboard's
 sidebar, a "which days" question that deserves the whole width of the form.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## One grid, two components
 
 `ds::calendar` and the calendar in `ds::date-picker`'s popover are **one

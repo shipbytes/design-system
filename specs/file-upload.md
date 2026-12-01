@@ -3,6 +3,8 @@
 A styled file field with drag-and-drop and local previews. It does **not**
 upload anything.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Where the line is
 
 The component owns the field, the drop zone, the chosen-file list and the

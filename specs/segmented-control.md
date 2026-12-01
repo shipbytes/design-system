@@ -4,6 +4,8 @@ One of a few views or modes in a track, over native radios, or links. Plain
 Blade and CSS; the package's `x-ds-glide` directive adds a sliding highlight
 when it is on the page.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

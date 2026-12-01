@@ -2,6 +2,8 @@
 
 One of a set. Covers `radio` and `radio-group`.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 If the options are not mutually exclusive, they are checkboxes — see
 [checkbox.md](checkbox.md).
 

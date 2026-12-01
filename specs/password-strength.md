@@ -3,6 +3,8 @@
 A four-level meter for a new password, and the `reveal` toggle on ds::input
 that it is usually paired with (specified in [input.md](input.md#reveal)).
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 **It is a hint, not a security control.** The server's rules decide what is
 accepted, and only a server can check a breach list.
 

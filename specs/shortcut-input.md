@@ -4,6 +4,8 @@ A keyboard shortcut, set by pressing it: a settings field for "Open search"
 that holds `mod+shift+k`. A text field on the field recipe and a recorder
 button, behind `dsShortcutInput`; the keys drawn by ds::kbd's `shortcut`.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

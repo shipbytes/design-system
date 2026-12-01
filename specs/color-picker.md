@@ -7,6 +7,8 @@ each a keyboard `role="slider"`; format tabs with HEX, RGB and HSL fields;
 preset swatches; and, where the browser has it, an eyedropper. Behind
 `dsColour`, on ds::popover.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 The component is `ds::color-picker`, in the web platform's spelling, like
 `input type="color"`; its props and prose use the repo's (`contrastWith`,
 "colour"). sRGB only: no other colour space and no OKLCH editing.

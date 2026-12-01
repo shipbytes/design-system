@@ -3,6 +3,8 @@
 A time of day, typed or picked from a list. What posts is always `HH:MM`, 24
 hours; what shows may be 12-hour.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

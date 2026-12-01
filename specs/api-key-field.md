@@ -3,6 +3,8 @@
 Enter and manage an API key for an AI provider; `ds::provider-keys` is a
 panel of them. Host-driven: the component never holds a key.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```
