@@ -112,6 +112,8 @@ Every token colour passes AA on the block's ground in both themes.
 
 - `<pre><code>`, always left to right, even on a right-to-left page.
 - The scroll box is a named region you can Tab to, so the keyboard can scroll it.
+  With the package's script that holds only while it actually scrolls: a
+  short snippet is neither a landmark nor a Tab stop.
 - Line numbers are not read out, selected or copied.
 - Copy says "Copied" to a screen reader.
 

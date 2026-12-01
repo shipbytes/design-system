@@ -442,7 +442,7 @@ async function bladeFiles(dir) {
   hidden, stays hidden: test-behaviour.mjs renders a checkbox group with
   JavaScript off and checks both.
 */
-const ENHANCEMENTS = new Set(['ds-indeterminate', 'ds-check-all', 'ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'ds-scroll-shadows', 'ds-shortcut', 'ds-sheet', 'ds-json', 'ds-presence', 'ds-lightbox', 'ds-keep-toggle', 'ds-prompt']);
+const ENHANCEMENTS = new Set(['ds-indeterminate', 'ds-check-all', 'ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'ds-scroll-shadows', 'ds-scroll-region', 'ds-shortcut', 'ds-sheet', 'ds-json', 'ds-presence', 'ds-lightbox', 'ds-keep-toggle', 'ds-prompt']);
 
 const used = new Map(); // "data:dsX" -> [files]
 const rawData = [];

@@ -5460,6 +5460,32 @@ group('code block');
         const s = await clampState('cb-short-code');
         return (s.state === 'fits' && s.hidden) || JSON.stringify(s);
     });
+    await check('a block that does not scroll is no landmark and no Tab stop (x-ds-scroll-region)', async () => {
+        const r = await page.evaluate(() => {
+            const pre = document.querySelector('#cb-short pre');
+            return [pre.getAttribute('role'), pre.getAttribute('aria-label'), pre.getAttribute('tabindex')].join(' ');
+        });
+        return r === '  ' || r;
+    });
+    await check('and becomes both once its content outgrows it, and neither again when it fits', async () => {
+        const read = () => page.evaluate(() => {
+            const pre = document.querySelector('#cb-short pre');
+            return [pre.getAttribute('role'), pre.getAttribute('aria-label'), pre.getAttribute('tabindex')].join(' ');
+        });
+        await page.evaluate(() => {
+            const code = document.querySelector('#cb-short code');
+            for (let i = 0; i < 12; i++) code.append(document.createTextNode('\nmore'));
+        });
+        await settle(150);
+        const grown = await read();
+        await page.evaluate(() => {
+            const code = document.querySelector('#cb-short code');
+            while (code.lastChild && code.lastChild.nodeType === 3 && code.lastChild.textContent === '\nmore') code.lastChild.remove();
+        });
+        await settle(150);
+        const shrunk = await read();
+        return (grown === 'region Code 0' && shrunk === '  ') || JSON.stringify({ grown, shrunk });
+    });
 }
 
 group('expandable text (dsClamp)');
@@ -5907,6 +5933,35 @@ group('scroll area');
     await check('content that fits has no shadows', async () => {
         const e = await edges('sa-short');
         return (e.top === 0 && e.bottom === 0) || JSON.stringify(e);
+    });
+    await check('a labelled box that fits keeps its role but is no Tab stop once measured', async () => {
+        const r = await page.evaluate(() => {
+            const v = document.querySelector('#sa-short [data-ds-scroll-viewport]');
+            return [v.getAttribute('role'), v.getAttribute('tabindex')].join(' ');
+        });
+        return r === 'region ' || r;
+    });
+    await check('a link arriving in its content (a morph, an x-for) takes the stop; leaving, gives it back', async () => {
+        const tab = () => page.evaluate(() => document.querySelector('#sa [data-ds-scroll-viewport]').getAttribute('tabindex'));
+        await page.evaluate(() => {
+            const a = document.createElement('a');
+            a.href = '#notes';
+            a.id = 'sa-late-link';
+            a.textContent = 'Late link';
+            document.querySelector('#sa [data-ds-scroll-viewport]').append(a);
+        });
+        await settle(150);
+        const withLink = await tab();
+        await page.evaluate(() => document.getElementById('sa-late-link').remove());
+        await settle(150);
+        const without = await tab();
+        return (withLink === null && without === '0') || JSON.stringify({ withLink, without });
+    });
+    await check('a re-render that writes the server\'s stop back on a box that fits is corrected', async () => {
+        await page.evaluate(() => document.querySelector('#sa-short [data-ds-scroll-viewport]').setAttribute('tabindex', '0'));
+        await settle(150);
+        const tab = await page.evaluate(() => document.querySelector('#sa-short [data-ds-scroll-viewport]').getAttribute('tabindex'));
+        return tab === null || `tabindex ${tab}`;
     });
     await check('where CSS can draw them, the directive leaves the edges alone', async () =>
         (await page.evaluate(() => document.querySelectorAll('[data-ds-scroll-edge][data-ds-shown]').length)) === 0 || 'an edge was marked');

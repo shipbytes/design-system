@@ -22,6 +22,9 @@ final class SpecimensUnchanged30DTest extends TestCase
 {
     public const FIXTURE = __DIR__.'/Fixtures/specimens-before-30d.html.gz';
 
+    /** The include prints the script itself (`inline`): any change to resources/js is a change here. ScriptsTest holds it. */
+    private const SCRIPT = ['scripts/include'];
+
     #[Test]
     public function every_specimen_from_before_the_batch_renders_as_it_did(): void
     {
@@ -30,11 +33,20 @@ final class SpecimensUnchanged30DTest extends TestCase
 
         $this->assertGreaterThan(170, count($before));
 
-        $clock = fn (string $html) => preg_replace('/>\s*(?:about )?\d+ (?:second|minute|hour|day|week|month|year)s? (?:ago|from now)\s*</', '>RELATIVE<', $html);
+        // A relative time is the clock's, and the include's file hashes are
+        // the script's (any change to resources/js renames every part).
+        $clock = fn (string $html) => preg_replace(
+            ['/>\s*(?:about )?\d+ (?:second|minute|hour|day|week|month|year)s? (?:ago|from now)\s*</', '/\b[0-9a-f]{16}\b/'],
+            ['>RELATIVE<', 'HASH'],
+            $html,
+        );
 
         $changed = [];
         foreach ($before as $key => $html) {
             $this->assertArrayHasKey($key, $all, "the specimen {$key} is gone");
+            if (in_array($key, self::SCRIPT, true)) {
+                continue;
+            }
             if ($clock($html) !== $clock(SpecimensUnchangedTest::render($all[$key])."\n")) {
                 $changed[] = $key;
             }

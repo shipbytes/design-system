@@ -266,6 +266,7 @@ use the component.
 | `x-ds-indeterminate` | A directive, behind `ds::checkbox`'s `indeterminate`. Sets the box's mixed state, a DOM property with no attribute, and clears it when a re-render (a Livewire morph) drops the attribute. |
 | `x-ds-check-all` | A directive, behind `ds::checkbox-group`'s `all`, and usable on any container: a `[data-ds-check-all="key"]` box sets the enabled `[data-ds-check-item="key"]` boxes and shows checked, unchecked or mixed as they change; worked out again after a form reset. Shows elements marked `data-ds-check-all-hidden`. |
 | `x-ds-roll` | A directive, behind `ds::counter` when its value comes from the server. Rolls the digits when a re-render (a Livewire morph) changes the number; with `.in`, rolls up from zero the first time the counter is half in view. Instant under reduced motion. |
+| `x-ds-scroll-region` | A directive, behind `ds::scroll-area` and `ds::code-block`. Keeps a scrolling box a keyboard stop only while it scrolls and holds nothing focusable, measured again when it resizes or its content changes (a Livewire morph, an `x-for`); on a code block, its `region` role and name too. Never takes the stop from a box that has focus. An enhancement: without it the server's answer stands. |
 | `x-ds-scroll-shadows` | A directive, behind `ds::scroll-area`. Where the browser cannot draw the edge shadows from CSS (no scroll-driven animations), marks each edge that has more content past it, on scroll and on resize. Does nothing where CSS can. |
 | `x-ds-chart` | A directive, behind `ds::bar-chart`, `ds::line-chart`, `ds::donut-chart`, `ds::split-bar`, `ds::waffle-chart`, `ds::activity-rings`, `ds::slope-chart`, `ds::funnel-chart`, `ds::radar-chart` and `ds::treemap` when `interactive` (the default). Shows a readout (label, value, series) beside the mark under the pointer or keyboard focus; makes the marks reachable through one Tab stop per chart, the arrow keys moving along a series and across to the next, Home and End to the ends, Escape putting the readout away; and, on a chart with several series, turns the legend's entries into buttons that show and hide their series without re-scaling anything. |
 | `x-ds-sheet` | A directive, behind `ds::sheet`'s `snap` and `draggable`. Draws the sheet at its highest point and slides it to the one it is at; drags it by the handle and header (and the content below the top, the nested-scroll rule); settles on the nearest point by position and speed, or closes it past the lowest; makes the handle a button (Enter, Space, the arrows) that says Expanded, Half or Collapsed; follows the visual viewport and an on-screen keyboard; dispatches `snap` with `{ index, value }`. An enhancement: without it the sheet opens at its natural height. |
@@ -293,7 +294,7 @@ pressed. In your own `x-data` the same cause reads as Alpine's
 `dsClipboard is not defined`.
 
 `x-ds-glide`, `x-ds-anchor`, `x-ds-roll`, `x-ds-chart`,
-`x-ds-scroll-shadows`, `x-ds-sheet`, `x-ds-json` and `x-ds-presence` are the eight registrations that are silent when missing, on purpose. `x-ds-glide` only adds the sliding highlight, and
+`x-ds-scroll-shadows`, `x-ds-scroll-region`, `x-ds-sheet`, `x-ds-json` and `x-ds-presence` are the nine registrations that are silent when missing, on purpose. `x-ds-glide` only adds the sliding highlight, and
 `ds::segmented-control`, which uses it without any `ds…` behaviour, works and
 posts the same without it: Alpine skips a directive it does not know, and the
 chosen segment keeps the face CSS draws. `x-ds-anchor` keeps an overlay on
@@ -312,7 +313,9 @@ same without it. `x-ds-sheet` only adds the snap points and the drag: without
 it a sheet opens at its natural height and closes by its ✕, its backdrop and
 Escape, as a 1.x sheet does. `x-ds-json` only adds the JSON viewer's keys, Expand
 all and node copying: its nodes are native `details`. `x-ds-presence` only
-fades a departing face and makes `announce` speak.
+fades a departing face and makes `announce` speak. `x-ds-scroll-region` only
+takes a stop away from a box that does not scroll: without it the server's
+stop stays.
 
 ## 4. Use a component
 

@@ -48,6 +48,7 @@ under reduced motion it switches on and off without the 1rem fade.
 |---|---|
 | Nothing focusable | `tabindex="0"`, `role="region"`, `aria-label` from `label` (required: it throws without one). A keyboard Tabs to it and scrolls with the arrows, PageUp, PageDown, Home, End, Space |
 | A link, button, field, `summary`, `iframe`, or anything with a non-negative `tabindex` or `contenteditable` | No Tab stop of its own: Tab already scrolls the box to each of them. `role="region"` and the name only when `label` is given |
+| Either, with the script | `x-ds-scroll-region` measures the viewport and keeps the stop only while it scrolls and holds nothing focusable, again after its content changes (a morph, an `x-for`). The role and name stay as the server drew them |
 
 Read from the rendered slot in PHP, so the stop is right before any script.
 Content that gains or loses its focusable elements later (a Livewire child

@@ -1190,7 +1190,11 @@ funnel-chart, radar-chart and treemap use
 named by its generated summary, with it a readout, keyboard access to every
 mark and legend toggles. scroll-area uses
 `x-ds-scroll-shadows` as an enhancement only, and only where the browser has
-no scroll-driven animations: its shadows are CSS, its scrolling native. timeline (with
+no scroll-driven animations: its shadows are CSS, its scrolling native.
+scroll-area and code-block use `x-ds-scroll-region` (batch 30D, in the
+core, in `ENHANCEMENTS`) to keep the box a Tab stop, and code-block's
+region a landmark, only while it scrolls: the server's markup errs towards
+a stop, the directive measures. timeline (with
 timeline-item and timeline-group) is plain Blade and CSS. See the
 shared script section.
 
