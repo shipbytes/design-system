@@ -65,10 +65,7 @@
                             <option value="{{ $person }}" @selected($filters['assignee'] === $person)>{{ $person }}</option>
                         @endforeach
                     </x-ds::input>
-                    {{-- The date picker always shows its label (no hideLabel), so it sits a label's height lower than the rest of the row. --}}
-                    <div class="w-64">
-                        <x-ds::date-picker name="updated" label="Updated" :range="true" :presets="true" :value="[$from, $to]" placeholder="Any time" />
-                    </div>
+                    <x-ds::date-picker name="updated" label="Updated" :hideLabel="true" :range="true" :presets="true" :value="[$from, $to]" placeholder="Any time" class="w-64" />
                     <x-ds::button type="submit" variant="secondary">Apply</x-ds::button>
 
                     <x-slot:applied>
@@ -129,8 +126,7 @@
                                 description="They go with their comments and history. This cannot be undone."
                                 confirmLabel="Delete"
                                 :formaction="route('issues.bulk.destroy', $project['key'])"
-                                name="confirmed"
-                                value="1"
+                                confirmField="confirmed"
                                 class="[@media(scripting:none)]:hidden"
                             >
                                 <x-slot:trigger>

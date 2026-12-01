@@ -30,7 +30,10 @@ final class OtpInputTest extends TestCase
 
         $named = $x->query('//input[@name]');
         $this->assertSame(1, $named->length, 'exactly one element carries a name');
-        $this->assertSame('hidden', $named->item(0)->getAttribute('type'));
+        // A real text field (batch 30B): the control itself with no script,
+        // hidden by Alpine with it.
+        $this->assertSame('text', $named->item(0)->getAttribute('type'));
+        $this->assertSame('one-time-code', $named->item(0)->getAttribute('autocomplete'));
         $this->assertSame('code', $named->item(0)->getAttribute('name'));
         $this->assertSame('4821', $named->item(0)->getAttribute('value'));
 
@@ -115,7 +118,7 @@ final class OtpInputTest extends TestCase
         $this->assertSame('code', $root->getAttribute('wire:model.live'));
         $this->assertSame('other', $root->getAttribute('x-model'));
 
-        $posted = $x->query('//input[@type="hidden"]')->item(0);
+        $posted = $x->query('//input[@data-ds-otp-value]')->item(0);
         $this->assertFalse($posted->hasAttribute('wire:model.live'), 'bound twice: the hidden input still carries wire:model');
         $this->assertFalse($posted->hasAttribute('x-model'));
         $this->assertSame('7', $posted->getAttribute('data-test'));

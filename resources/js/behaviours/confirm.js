@@ -20,7 +20,11 @@
  *     click goes on to the control's own listeners and the form, untouched.
  *     With `loading`, the control then shows its spinner and refuses every
  *     later press, for a form that is submitting or a row about to go;
- *     without, the button is put back at rest once the click is done
+ *     without, the button is put back at rest once the click is done. A
+ *     busy control whose press went nowhere (the host prevented it, or its
+ *     form is invalid and will not send) is not busy any more; a host whose
+ *     action failed later dispatches `confirm-failed` on the component, and
+ *     it goes back to rest
  *
  * Until it asks, the confirm control is not on screen, so nothing the host
  * hung on it can run from one press: without this script, or without Alpine,
@@ -28,7 +32,7 @@
  *
  * The scope exposes `dsAsking` and `dsBusy` and nothing else.
  */
-import { swallow, announce, onRestore, own, focusWhenShown } from '../shared/confirm.js';
+import { swallow, announce, onRestore, own, focusWhenShown, wentNowhere } from '../shared/confirm.js';
 
 const SCOPE = '[data-ds-confirm]';
 
@@ -86,6 +90,15 @@ export function inlineConfirm(Alpine) {
                         announce(control, 'confirm');
                         if (loading) {
                             this.dsBusy = true;
+                            // Busy only while something is happening: a press
+                            // the host prevented, or a form that will not
+                            // send, puts it back to asking.
+                            setTimeout(() => {
+                                if (wentNowhere(event, control)) {
+                                    this.dsBusy = false;
+                                    startTimer();
+                                }
+                            });
                             return;
                         }
                         // After the click has reached the form and the
@@ -146,11 +159,26 @@ export function inlineConfirm(Alpine) {
                     this.dsBusy = false;
                     this.dsAsking = false;
                 });
+                // The host's word that the action failed (a request that
+                // errored): the button goes back to rest, focus to it.
+                const onFailed = () => {
+                    if (!this.dsBusy) return;
+                    stopTimer();
+                    const had = root.contains(document.activeElement);
+                    this.dsBusy = false;
+                    this.dsAsking = false;
+                    if (had) focusWhenShown(trigger);
+                };
+                root.addEventListener('confirm-failed', onFailed);
+                // From a Livewire action too: $this->dispatch() fires on the window.
+                window.addEventListener('confirm-failed', onFailed);
 
                 parts = () => {
                     stopTimer();
                     unRestore();
                     root.removeEventListener('click', onClick, true);
+                    root.removeEventListener('confirm-failed', onFailed);
+                    window.removeEventListener('confirm-failed', onFailed);
                     root.removeEventListener('keydown', onKeyDown);
                     root.removeEventListener('pointerenter', onEnter);
                     root.removeEventListener('pointerleave', onLeave);

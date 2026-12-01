@@ -116,6 +116,10 @@
                 name="{{ $name }}"
                 accept="{{ $accept }}"
                 data-ds-avatar-input
+                {{-- Named by the label from the first paint: it is the control
+                     until the script runs. Not a label with `for`, whose press
+                     would open this input's picker past the crop dialog. --}}
+                aria-labelledby="{{ $id }}-label"
                 {{ $model }}
                 x-bind:hidden="$data.dsReady"
                 @disabled($disabled)
@@ -156,7 +160,7 @@
 
     {{-- The crop dialog: ds::modal, the package's one modal layer, opened
          by the script's dsCropping. --}}
-    <x-ds::modal open="dsCropping" title="Crop {{ mb_strtolower($label) }}" size="sm">
+    <x-ds::modal open="dsCropping" title="Crop {{ mb_strtolower($label) }}" size="sm" :id="$id.'-crop'">
         <div class="flex flex-col gap-4" data-ds-avatar-crop>
             {{-- Everything here works without dragging: the arrow keys move
                  the photo, + and − zoom, and the slider zooms too. --}}

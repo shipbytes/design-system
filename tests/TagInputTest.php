@@ -63,7 +63,10 @@ final class TagInputTest extends TestCase
         $this->assertTrue($x->query('//*[@id="'.$ids[0].'"]')->item(0)->hasAttribute('aria-live'));
         $this->assertSame('One per line.', trim($x->query('//*[@id="'.$ids[1].'"]')->item(0)->textContent));
         $this->assertSame('email', $text->getAttribute('inputmode'));
-        $this->assertFalse($text->hasAttribute('name'), 'the text box posts nothing; the chips do');
+        // Batch 30B: without the script what is typed posts as {name}_text;
+        // with it the binding takes the name off, and only the chips post.
+        $this->assertStringEndsWith('_text', $text->getAttribute('name'));
+        $this->assertSame('null', $text->getAttribute('x-bind:name'));
     }
 
     #[Test]

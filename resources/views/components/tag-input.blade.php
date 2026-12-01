@@ -90,6 +90,10 @@
     $text = new \Illuminate\View\ComponentAttributeBag(array_filter([
         'type' => 'text',
         'id' => $id,
+        // Without the script, what is typed posts here, separated by commas
+        // (Support\Tags::from joins it to the chips); with it, only chips post.
+        'name' => e($name).'_text',
+        'x-bind:name' => 'null',
         'placeholder' => $placeholder,
         'autocomplete' => 'off',
         'inputmode' => $validate === 'email' ? 'email' : null,

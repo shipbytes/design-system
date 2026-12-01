@@ -29,6 +29,12 @@
  * type=button and becomes a submitter only for that click, so a page without
  * this script cannot submit anything from one press.
  *
+ * Nor run anything: the view renders the button disabled and marked
+ * data-ds-hold-pending, and this enables it. Without this script (Alpine and
+ * Livewire still running), the host's @click or wire:click on it would
+ * otherwise act on one plain click. The view adds wire:ignore.self, so a
+ * Livewire morph does not disable it again.
+ *
  * Reduced motion: the fill moves in quarters rather than sweeping, and
  * rewinds at once.
  *
@@ -58,6 +64,10 @@ export function hold(Alpine) {
                 const root = this.$el;
                 const button = root.querySelector('[data-ds-hold]');
                 if (!button) return;
+                if (button.hasAttribute('data-ds-hold-pending')) {
+                    button.removeAttribute('data-ds-hold-pending');
+                    button.disabled = false;
+                }
 
                 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

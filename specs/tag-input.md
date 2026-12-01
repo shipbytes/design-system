@@ -90,6 +90,15 @@ this scope, and an unprefixed name would shadow a host property of the same
 name. On first start the host's value wins over the server-rendered `value`,
 which is how `x-model` treats any field. The hidden inputs still post.
 
+## Without the script
+
+The text field is named `{name}_text` in the markup, and an Alpine binding takes
+the name off, so with the script only the chips post (`{name}[]`). Without it
+what is typed posts, separated by commas or the component's separator
+characters, beside the server's chips. `Support\Tags::from($tags, $text,
+$separators)` joins, splits, trims and dedupes the two. Added in 30B; before it,
+a page with no script posted only the server's chips.
+
 ## Do not
 
 - **Do not use it to pick from known values.** That is a combobox.

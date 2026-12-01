@@ -26,6 +26,12 @@
     'loading' => false,
     /** The confirm control's type: submit inside a form, button for one it must not submit. */
     'type' => 'submit',
+    /**
+     * The confirm control posts this field as `1`, so the server can tell a
+     * confirmed submit from one that reached it with no script (a plain
+     * submit of the host's own, shown only then). See the docs' recipe.
+     */
+    'confirmField' => null,
     /** As ds::popover: the preferred side, flipped when it lacks room. */
     'placement' => 'bottom-start',
     /** As ds::popover: sm | md | lg. */
@@ -60,6 +66,7 @@
     $control = $attributes->except('class')->merge([
         'type' => $type,
         'data-ds-confirm-confirm' => true,
+        ...(filled($confirmField) ? ['name' => $confirmField, 'value' => '1'] : []),
         'x-bind:disabled' => '$data.dsMatched !== true',
         'x-bind:aria-busy' => "\$data.dsBusy ? 'true' : null",
         'x-bind:aria-disabled' => "\$data.dsBusy ? 'true' : null",

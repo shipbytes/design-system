@@ -119,6 +119,12 @@ The browser's own `input type="color"` stands in for the swatch and posts
 colour input, so `alpha` posts six digits, and `format` is ignored: it is
 always hex. The contrast line shows the server's ratio and does not move.
 
+With no colour to show (no `value`, or one it cannot read), the browser's
+picker has nothing to hold, and a colour input cannot be empty: it would post
+its own `#000000`, which nobody chose. So in that case the text field carries
+the name instead (until the script takes it off) and the picker none; a colour
+picked there is copied into the text field, which posts it. Fixed in 30B.
+
 ## Accessibility
 
 | | |
