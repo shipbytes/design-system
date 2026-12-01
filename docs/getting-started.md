@@ -796,6 +796,9 @@ composer update shipbytes/blade-ui
   neither and left the item unpadded until Alpine started. Its `:class`
   binding is now the object form. Nothing to change unless you matched those
   attributes.
+- **`ds::bottom-nav` takes `label`**, still "Primary" by default. An
+  `aria-label` you passed used to print a second attribute, which the browser
+  ignored; it now names the bar.
 
 ## Troubleshooting
 
