@@ -429,6 +429,11 @@ table.ref .samp { color: var(--g-ink); font-family: Inter, ui-sans-serif, system
       <a href="#timeline">Timeline</a>
       <a href="#stepper">Stepper</a>
       <a href="#breadcrumb">Breadcrumb</a>
+      <a href="#top-nav">Top nav</a>
+      <a href="#page-header">Page header</a>
+      <a href="#save-bar">Save bar</a>
+      <a href="#selection-bar">Selection bar</a>
+      <a href="#notification-list">Notifications</a>
       <a href="#empty-state">Empty</a>
       <a href="#skeleton">Skeleton</a>
       <a href="#sheet">Sheet</a>

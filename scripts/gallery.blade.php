@@ -2703,6 +2703,165 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Batch 25: the app shell --}}
+<section class="ds-spec" id="top-nav">
+    <header class="ds-spec-head">
+        <h2>Top nav</h2>
+        <p>A header and a named nav: brand, links, a group that opens as a disclosure (not a menu), actions. Below its own <code>collapseAt</code> width the links go into a drawer behind a menu button.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Wide, and the same bar in a narrow column</div>
+        <div class="flex flex-col gap-4 px-4 pb-4">
+            @foreach (['overflow-hidden rounded-panel border border-border', 'w-80 overflow-hidden rounded-panel border border-border'] as $frame)
+                <div class="{{ $frame }}">
+                    <x-ds::top-nav :bordered="false">
+                        <x-slot:brand><span class="font-semibold text-fg">Acme</span></x-slot:brand>
+                        <x-ds::top-nav-item href="#top-nav" label="Dashboard" :active="true" />
+                        <x-ds::top-nav-item href="#top-nav" label="Inbox" badge="3" />
+                        <x-ds::top-nav-item label="Reports">
+                            <x-ds::top-nav-item href="#top-nav" label="Sales" />
+                            <x-ds::top-nav-item href="#top-nav" label="Costs" />
+                        </x-ds::top-nav-item>
+                        <x-slot:actions>
+                            <x-ds::button variant="ghost" icon="bell" :iconOnly="true" badge="3" aria-label="Notifications, 3 unread" />
+                        </x-slot:actions>
+                    </x-ds::top-nav>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="page-header">
+    <header class="ds-spec-head">
+        <h2>Page header</h2>
+        <p>The page's <code>h1</code>, with breadcrumb, status, a description, actions and tabs. Lays out by its own width; <code>secondary</code> actions fold into More when narrow.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Full</div>
+        <div class="px-4 pb-4">
+            <x-ds::page-header title="Q3 revenue report" description="Every invoice paid between July and September." :collapseActions="true" :secondary="[['label' => 'Export', 'href' => '#page-header', 'icon' => 'arrow-down-tray'], ['label' => 'Share', 'href' => '#page-header']]">
+                <x-slot:breadcrumb>
+                    <x-ds::breadcrumb>
+                        <x-ds::breadcrumb-item href="#page-header">Reports</x-ds::breadcrumb-item>
+                        <x-ds::breadcrumb-item>Q3 revenue</x-ds::breadcrumb-item>
+                    </x-ds::breadcrumb>
+                </x-slot:breadcrumb>
+                <x-slot:meta><x-ds::badge tone="success" :dot="true">Published</x-ds::badge></x-slot:meta>
+                <x-slot:actions><x-ds::button href="#page-header">Edit</x-ds::button></x-slot:actions>
+                <x-slot:tabs>
+                    <x-ds::tabs label="Report" :navigation="true">
+                        <x-ds::tab href="#page-header" :active="true">Overview</x-ds::tab>
+                        <x-ds::tab href="#page-header" :count="42">Invoices</x-ds::tab>
+                    </x-ds::tabs>
+                </x-slot:tabs>
+            </x-ds::page-header>
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Narrow <span>&middot; a back link, the secondary actions in More</span></div>
+        <div class="max-w-sm px-4 pb-4">
+            <x-ds::page-header title="Invoice INV-1042" backHref="#page-header" backLabel="Invoices" :truncate="true" :collapseActions="true" :secondary="[['label' => 'Download PDF', 'href' => '#page-header'], ['label' => 'Void', 'tone' => 'danger', 'href' => '#page-header']]">
+                <x-slot:actions><x-ds::button size="sm">Send</x-ds::button></x-slot:actions>
+            </x-ds::page-header>
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="save-bar">
+    <header class="ds-spec-head">
+        <h2>Save bar</h2>
+        <p>Shown while the form differs from what it loaded with. Sticky in the form's column, the form's own reset and submit, said once when it appears.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Change the name to see it <span>&middot; then Discard</span></div>
+        <div class="px-4 pb-4">
+            <form id="g-save" class="flex max-w-xl flex-col gap-4" onsubmit="return false">
+                <x-ds::input name="name" label="Workspace name" value="Acme Ltd" />
+                <x-ds::save-bar form="g-save" />
+            </form>
+        </div>
+    </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Saving, and a failed save</div>
+        <div class="flex max-w-xl flex-col gap-4 px-4 pb-4">
+            <form id="g-save2" onsubmit="return false"><x-ds::save-bar form="g-save2" :dirty="true" :saving="true" /></form>
+            <form id="g-save3" onsubmit="return false"><x-ds::save-bar form="g-save3" error="The name is already taken." /></form>
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="selection-bar">
+    <header class="ds-spec-head">
+        <h2>Selection bar</h2>
+        <p>A selectable table and its bulk actions: a mixed header box, Shift ranges, the count said after a pause, and Select all across pages.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Check the whole page to be offered all 240</div>
+        <form class="flex flex-col gap-3 px-4 pb-4" onsubmit="return false">
+            <x-ds::selection-bar for="g-sel" :count="1" :total="240">
+                <x-ds::button size="sm" variant="secondary" icon="archive-box">Archive</x-ds::button>
+            </x-ds::selection-bar>
+            <x-ds::table id="g-sel" selectable :columns="['Invoice', 'Customer']">
+                @foreach ([['1041', 'Northwind', true], ['1042', 'Globex', false], ['1043', 'Initech', false]] as [$n, $c, $on])
+                    <x-ds::table-row :value="$n" :selected="$on" :selectLabel="'Select invoice '.$n">
+                        <x-ds::table-cell>INV-{{ $n }}</x-ds::table-cell>
+                        <x-ds::table-cell>{{ $c }}</x-ds::table-cell>
+                    </x-ds::table-row>
+                @endforeach
+            </x-ds::table>
+        </form>
+    </div>
+</section>
+
+<section class="ds-spec" id="notification-list">
+    <header class="ds-spec-head">
+        <h2>Notification list</h2>
+        <p>Grouped rows, each one stretched link with its actions beside it; unread is a dot and words.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Grouped, and empty</div>
+        <div class="grid gap-4 px-4 pb-4 md:grid-cols-2">
+            <x-ds::notification-list :unread="1" footerHref="#notification-list" class="rounded-panel border border-border bg-surface">
+                <x-ds::notification-group label="Today">
+                    <x-ds::notification-item id="g1" title="Maya Chen invited you to Design" href="#notification-list" :time="now()->subMinutes(5)" :unread="true">
+                        <x-slot:avatar><x-ds::avatar name="Maya Chen" size="sm" /></x-slot:avatar>
+                        <x-slot:actions><x-ds::button size="sm">Accept</x-ds::button></x-slot:actions>
+                    </x-ds::notification-item>
+                </x-ds::notification-group>
+                <x-ds::notification-group label="Earlier">
+                    <x-ds::notification-item id="g2" title="Card payment failed" href="#notification-list" :time="now()->subDays(3)" icon="exclamation-triangle" tone="danger" :dismissible="true">Update the card on file.</x-ds::notification-item>
+                </x-ds::notification-group>
+            </x-ds::notification-list>
+            <x-ds::notification-list title="Mentions" class="rounded-panel border border-border bg-surface" />
+        </div>
+    </div>
+</section>
+
+<section class="ds-spec" id="file-upload-rows">
+    <header class="ds-spec-head">
+        <h2>File upload, with progress rows</h2>
+        <p>The host's uploader reports; the rows draw it. A bar named by the file, the outcome said once, Cancel, Retry and Remove as events.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Uploading, failed, done</div>
+        <div class="max-w-xl px-4 pb-4">
+            <x-ds::file-upload name="g-rows[]" label="Documents" :multiple="true" :files="[
+                ['id' => 1, 'name' => 'report.pdf', 'size' => 482000, 'status' => 'uploading', 'progress' => 40],
+                ['id' => 2, 'name' => 'q3.csv', 'status' => 'failed', 'error' => 'Over 10 MB.'],
+            ]">
+                <x-ds::file-upload-item id="3" name="contract.pdf" :size="96000" status="done" href="#file-upload-rows" />
+            </x-ds::file-upload>
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Stepper --}}
 <section class="ds-spec" id="stepper">
     <header class="ds-spec-head">
