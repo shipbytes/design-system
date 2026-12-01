@@ -46,6 +46,14 @@ Plus a `trigger` slot.
 | `tone` | `neutral` `danger` | `neutral` | Two tones only. |
 | `as` | string | — | `button` forces `type="submit"`. |
 | `disabled` | bool | `false` | |
+| `description` | string | — | A second, muted line under the label, read as the item's description. |
+
+```blade
+<x-ds::dropdown-item icon="document-duplicate" description="Copies the fields, not the history">Duplicate</x-ds::dropdown-item>
+```
+
+Use it when the verb alone does not say what will happen. A menu where every
+item has one is a list of settings, not a menu.
 
 ## Not a select
 

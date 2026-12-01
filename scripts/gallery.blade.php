@@ -1399,7 +1399,7 @@
                 </x-slot:trigger>
 
                 <x-ds::dropdown-item icon="pencil-square" href="#dropdown">Edit report</x-ds::dropdown-item>
-                <x-ds::dropdown-item icon="document-duplicate" href="#dropdown">Duplicate</x-ds::dropdown-item>
+                <x-ds::dropdown-item icon="document-duplicate" href="#dropdown" description="Copies the fields, not the history">Duplicate</x-ds::dropdown-item>
                 <x-ds::dropdown-item icon="arrow-down-tray" href="#dropdown">Export as CSV</x-ds::dropdown-item>
                 <x-ds::dropdown-item icon="archive-box" :disabled="true">Archive</x-ds::dropdown-item>
                 <x-ds::dropdown-item icon="trash" tone="danger" as="button">Delete</x-ds::dropdown-item>

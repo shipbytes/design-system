@@ -117,6 +117,13 @@ completely fine, is completely broken, reports nothing.
 `dropdown-item` renders an `<a>` when it has `href`, otherwise a `<button>`.
 `as="button"` forces `type="submit"` for the delete that POSTs.
 
+`description` adds a second line in `text-meta`, muted, under the label. The
+item is then named by the label alone (`aria-labelledby`) and described by
+the line (`aria-describedby`), so "Duplicate" is its name and "Copies the
+fields, not the history" what is read after it. The ids are random, or the
+item's own `id` suffixed `-label` and `-description`: a menu drawn once per
+table row would repeat a hash of its words.
+
 **Tone is `neutral` or `danger`. Nothing else.** Same rule as the sheet: a tone is
 a claim about what the item *is*, not a way to tell items apart. `danger` is the
 one that destroys something.

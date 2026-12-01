@@ -14,6 +14,12 @@
     'disabled' => false,
     /** Force the element. A "Delete" that POSTs is a submit, not a link. */
     'as' => null,
+    /**
+     * A second line under the label, in the muted colour: what the item
+     * does, when the verb alone does not say ("Duplicate", "Copies the
+     * fields, not the history"). Read after the name, as its description.
+     */
+    'description' => null,
 ])
 
 @php
@@ -41,6 +47,15 @@
             ? 'cursor-not-allowed text-fg-subtle'
             : $tones[$tone].' '.($tone === 'danger' ? 'focus-visible:bg-danger-wash focus-visible:text-on-danger-tint' : 'focus-visible:bg-surface-subtle'),
     ]);
+
+    // With a description the item is named by its label alone and described
+    // by the second line; otherwise its whole text would be its name. The ids
+    // are random (or the item's own id, suffixed): the same menu is often
+    // drawn once per row of a table, and a hash of its words would repeat.
+    $describe = filled($description)
+        ? ($attributes->get('id') ?: 'ds-item-'.substr(md5((string) $slot.'|'.$description.uniqid('', true)), 0, 8))
+        : null;
+    $describeAttributes = $describe ? ' aria-labelledby="'.$describe.'-label" aria-describedby="'.$describe.'-description"' : '';
 @endphp
 
 <{{ $tag }}
@@ -55,7 +70,7 @@
          arrow keys. Leaving them tabbable would make Tab walk the whole menu
          one item at a time, which is the behaviour role="menu" exists to
          replace. --}}
-    tabindex="-1"
+    tabindex="-1"{!! $describeAttributes !!}
     @if ($disabled) aria-disabled="true" @endif
 >
     @if ($icon)
@@ -65,5 +80,12 @@
         <x-ds::icon :name="$icon" size="4" class="{{ $tone === 'danger' ? 'text-danger' : 'text-fg-subtle' }}" />
     @endif
 
+@if ($describe)
+    <span class="min-w-0 flex-1">
+        <span id="{{ $describe }}-label" class="block truncate">{{ $slot }}</span>
+        <span id="{{ $describe }}-description" class="block text-meta {{ $disabled ? 'text-fg-subtle' : 'text-fg-muted' }}">{{ $description }}</span>
+    </span>
+@else
     <span class="min-w-0 flex-1 truncate">{{ $slot }}</span>
+@endif
 </{{ $tag }}>
