@@ -4,7 +4,7 @@ All notable changes to `shipbytes/blade-ui`. The version is the git tag;
 `composer require shipbytes/blade-ui:^2.0` resolves against it. Upgrading an
 app from 1.x: read [upgrading from 1.x](docs/components/upgrading.md).
 
-## 2.0.0 — unreleased
+## 2.0.0 — 2026-12-02
 
 Blade only, and the package's first script of its own. 41 components become
 **170**; every one has a spec, a documentation page with a light and dark
