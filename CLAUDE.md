@@ -629,8 +629,17 @@ into the block as a pile of utilities or a one-off script.
   `data`, `errors`, `bags` (named error bags), `old`, `session`: what the
   controller and the session hand the view for one state of the screen),
   `shot` (the state photographed), `extra` (more states photographed, desktop
-  only) and `phone` (a phone-width image too; default `page`).
-  `tests/Blocks.php` documents the keys and does the rendering.
+  only), `phoneExtra` (more, phone width only), `phone` (a phone-width image
+  too; default `page`) and `width` (the desktop window; default 1024). A
+  state may also name its own `view`, `route` (the page it is on, so
+  `request()->routeIs()` answers), `cookies`, `share` and `steps` (what
+  the screenshot clicks or types first, to open the overlay the state is
+  about). `with` names other blocks the views use and `share` the variables
+  a host's view composer would hand the layout (see Shells, below). A
+  `files` entry with a slash is a file of the block's own, shown at that
+  path (`config/commands.php`); `config/<name>.php` in the folder is
+  `config('<name>')`. `tests/Blocks.php` documents the keys and does the
+  rendering.
 - `views/` holds the host's views at the paths a host keeps them under
   `resources/views`, wrapped in `<x-layouts.base title="…">`, the base layout
   getting-started shows. `scripts/blocks/_host/views` stands in for that
@@ -666,6 +675,20 @@ The page must show every image it is given (BlocksTest checks).
 there only where the block composes behaviour no component's own check
 covers (the "blocks" group at the end).
 
+**Shells.** The two app shells (`app-shell-sidebar`, `app-shell-top-nav`)
+are each a layout component, `components/layouts/app.blade.php`, and a page
+using it reads `<x-layouts.app title="…">`, as a host's would. A later block
+whose screen sits in a shell (settings, a table, a dashboard) writes its
+view exactly so and adds `'with' => ['app-shell-sidebar']` to its
+`block.php`: the shell's views, routes, config and `share` (the signed-in
+person, teams, unread count, latest notifications, recent issues) come with
+it, and so do the command palette's and the notification bell's, which the
+shell itself takes `with`. Its own views win a name clash, and its own
+`share` and a state's `share` override the shell's. Give the page one h1 (a
+`ds::page-header`); the shell draws the skip link, the `nav`, the `header`
+and `main`. Its docs page links the shell's page for the frame and shows
+only its own files.
+
 **The form regression sheet.** A spec whose text has a line starting
 `**Form control.**` belongs to a component that takes input, and BlocksTest
 fails until that component appears in `scripts/blocks/every-input`. A new
@@ -679,7 +702,10 @@ form control gets that line in its spec and a section on that block.
    (routes, controller or Form Request, Livewire, real Laravel code only) and
    the phone, keyboard and no-script notes.
 3. A row in `docs/README.md`'s Blocks table.
-4. `npm run build:blocks`, `DS_SHOTS=block- npm run build:docs`, look at both
+4. A screen inside the app: write the view in `<x-layouts.app title="…">`
+   and put `'with' => ['app-shell-sidebar']` in `block.php` (see Shells).
+   A state about an overlay opens it with `steps`.
+5. `npm run build:blocks`, `DS_SHOTS=block- npm run build:docs`, look at both
    images in both themes, `npm test`.
 
 ## The shared script

@@ -32,6 +32,9 @@ div[data-ds-team-switcher][x-data=dsTeamSwitcher]
   `wire:model` / `x-model` from the tag land on it.
 - **Ids** are hashed from the teams, `name` and `label`, never from `current`,
   so a Livewire morph after a switch patches the list rather than replacing it.
+  An `id` passed in names them instead (`{id}-list`, `{id}-select`) and stays
+  on the root, so a switcher drawn twice on a page (a rail and a phone drawer)
+  has no id twice. Without one the output is unchanged (SwitcherIdTest).
 
 ## States
 

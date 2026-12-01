@@ -12005,6 +12005,166 @@ group('blocks (how a block\'s components work together; each component has its o
         });
         await tab.close();
     }
+
+    // The shells: a page in the sidebar shell holds the drawer, the palette
+    // and the bell at once, so these are checked there, as an app has them.
+    const focused = (tab) => tab.evaluate(() => {
+        const el = document.activeElement;
+        return el?.getAttribute('aria-label') || el?.id || el?.tagName;
+    });
+    const shown = (tab, selector) => tab.locator(selector).isVisible();
+    const press = (tab, selector) => tab.locator(selector).locator('visible=true').first().click();
+
+    {
+        const { tab } = await openHost('block-app-shell-sidebar-home.html');
+        await tab.setViewportSize({ width: 390, height: 844 });
+        await tab.waitForTimeout(200);
+        await check('sidebar shell on a phone: the menu button opens the sidebar in a drawer, focus inside it', async () => {
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            const s = await tab.evaluate(() => {
+                const panel = [...document.querySelectorAll('[data-ds-drawer-panel]')].find((p) => p.checkVisibility());
+                return {
+                    title: panel?.querySelector('h2')?.textContent.trim(),
+                    inside: Boolean(panel?.contains(document.activeElement)),
+                    links: panel?.querySelectorAll('nav[aria-label="Primary"] a[href]').length,
+                    expanded: document.querySelector('button[aria-label="Menu"]').getAttribute('aria-expanded'),
+                };
+            });
+            return (s.title === 'Menu' && s.inside && s.links >= 6 && s.expanded === 'true') || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: Escape closes the drawer and focus returns to the menu button', async () => {
+            await tab.keyboard.press('Escape');
+            await tab.waitForTimeout(450);
+            const s = { focus: await focused(tab), drawn: await tab.locator('#drawer-account').count() };
+            return (s.focus === 'Menu' && s.drawn === 0) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: the bell opens the notifications in a drawer, and Escape returns to it', async () => {
+            await press(tab, 'button[aria-label^="Notifications"]');
+            await tab.waitForTimeout(450);
+            const open = await shown(tab, '#notifications-drawer');
+            await tab.keyboard.press('Escape');
+            await tab.waitForTimeout(450);
+            const s = { open, focus: await focused(tab) };
+            return (s.open && s.focus === 'Notifications, 3 unread') || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-app-shell-sidebar-home.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(200);
+        const rail = () => tab.evaluate(() => ({
+            width: Math.round(document.querySelector('#rail-account').closest('.h-full').getBoundingClientRect().width),
+            full: document.querySelector('#rail-account').checkVisibility(),
+            compact: document.querySelector('#rail-account-compact').checkVisibility(),
+            cookie: document.cookie,
+            pressed: document.querySelector('button[aria-label="Collapse sidebar"]').getAttribute('aria-pressed'),
+        }));
+        await check('sidebar shell: the toggle collapses the rail to icons as you watch, and writes the cookie', async () => {
+            const before = await rail();
+            await tab.click('button[aria-label="Collapse sidebar"]');
+            await tab.waitForTimeout(300);
+            const after = await rail();
+            return (before.full && !before.compact && after.width <= 56 && !after.full && after.compact
+                && after.cookie.includes('sidebar=collapsed') && after.pressed === 'true') || JSON.stringify({ before, after });
+        });
+        await check('sidebar shell: the toggle widens it again', async () => {
+            await tab.click('button[aria-label="Collapse sidebar"]');
+            await tab.waitForTimeout(300);
+            const s = await rail();
+            return (s.width >= 200 && s.full && !s.compact && s.cookie.includes('sidebar=expanded') && s.pressed === 'false') || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-app-shell-sidebar-collapsed.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(200);
+        await check('sidebar shell: drawn collapsed from the cookie, the compact menus show from the first paint', async () => {
+            const s = await tab.evaluate(() => ({
+                full: document.querySelector('#rail-account').checkVisibility(),
+                compact: document.querySelector('#rail-account-compact').checkVisibility(),
+                team: document.querySelector('#rail-team-compact').checkVisibility(),
+            }));
+            return (!s.full && s.compact && s.team) || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-app-shell-sidebar-home.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(200);
+        const palette = () => tab.evaluate(() => ({
+            open: document.querySelector('[data-ds-command-panel]').checkVisibility(),
+            typing: document.activeElement?.matches('[data-ds-command-input]') ?? false,
+        }));
+        await check('command palette: the search button opens it, with focus in its field', async () => {
+            await tab.click('a[aria-keyshortcuts]');
+            await tab.waitForTimeout(350);
+            const s = await palette();
+            return (s.open && s.typing) || JSON.stringify(s);
+        });
+        await check('command palette: Escape closes it, back on the search button', async () => {
+            await tab.keyboard.press('Escape');
+            await tab.waitForTimeout(350);
+            const s = { ...(await palette()), focus: await tab.evaluate(() => document.activeElement?.hasAttribute('aria-keyshortcuts')) };
+            return (!s.open && s.focus) || JSON.stringify(s);
+        });
+        await check('command palette: Ctrl+K opens it from anywhere on the page', async () => {
+            await tab.click('main h1');
+            await tab.keyboard.press('Control+k');
+            await tab.waitForTimeout(350);
+            const s = await palette();
+            return (s.open && s.typing) || JSON.stringify(s);
+        });
+        await check('command palette: typing filters the pages from the config by their keywords', async () => {
+            await tab.keyboard.type('sprints');
+            await tab.waitForTimeout(400);
+            const labels = await tab.evaluate(() => [...document.querySelectorAll('[data-ds-command-list] [role="option"]')]
+                .filter((o) => o.checkVisibility()).map((o) => o.textContent.replace(/\s+/g, ' ').trim()));
+            return (labels.length === 1 && labels[0].startsWith('Cycles')) || JSON.stringify(labels);
+        });
+        await tab.keyboard.press('Escape');
+        await tab.keyboard.press('Escape');
+        await tab.waitForTimeout(350);
+
+        await check('notification center: the bell opens the popover with the latest notifications', async () => {
+            await tab.click('[data-ds-popover-trigger] button[aria-label^="Notifications"]');
+            await tab.waitForTimeout(350);
+            const s = {
+                open: await shown(tab, '#notifications-popover'),
+                unread: await tab.locator('#notifications-popover [data-unread]').count(),
+            };
+            return (s.open && s.unread === 3) || JSON.stringify(s);
+        });
+        await check('notification center: a row\'s Mark as read dispatches read with its id, for the host to answer', async () => {
+            await tab.evaluate(() => {
+                window.blockReads = [];
+                window.addEventListener('read', (e) => window.blockReads.push(e.detail?.id));
+            });
+            await tab.locator('#notifications-popover [data-ds-emit="read"]').first().click();
+            await tab.waitForTimeout(150);
+            const s = { reads: await tab.evaluate(() => window.blockReads), open: await shown(tab, '#notifications-popover') };
+            return (JSON.stringify(s.reads) === '["9b1c"]' && s.open) || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-app-shell-top-nav-project.html');
+        await tab.setViewportSize({ width: 1280, height: 900 });
+        await tab.waitForTimeout(200);
+        await check('top-nav shell: its search button opens the same palette', async () => {
+            await tab.click('a[aria-label="Search"]');
+            await tab.waitForTimeout(350);
+            return (await tab.evaluate(() => document.querySelector('[data-ds-command-panel]').checkVisibility())) || 'not open';
+        });
+        await tab.close();
+    }
 }
 
 // ---------------------------------------------------------------- summary

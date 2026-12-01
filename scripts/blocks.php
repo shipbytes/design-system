@@ -5,7 +5,9 @@
  *
  *   php scripts/blocks.php render   every state of every block, as JSON:
  *                                   { slug: { title, page, shot, phone,
- *                                     states: { state: html } } }
+ *                                     extra, phoneExtra, width,
+ *                                     states: { state: html },
+ *                                     steps: { state: [step…] } } }
  *   php scripts/blocks.php sync     rewrite each block's docs page's
  *                                   "The markup" section from its views
  *                                   (npm run build:blocks)
@@ -64,9 +66,11 @@ $out = [];
 
 foreach (Blocks::all() as $slug => $manifest) {
     $states = [];
+    $steps = [];
 
-    foreach (array_keys($manifest['states']) as $state) {
+    foreach ($manifest['states'] as $state => $given) {
         $states[$state] = Blocks::render($slug, $state);
+        $steps[$state] = $given['steps'] ?? [];
     }
 
     $out[$slug] = [
@@ -75,7 +79,10 @@ foreach (Blocks::all() as $slug => $manifest) {
         'shot' => $manifest['shot'],
         'phone' => $manifest['phone'],
         'extra' => $manifest['extra'],
+        'phoneExtra' => $manifest['phoneExtra'],
+        'width' => $manifest['width'],
         'states' => $states,
+        'steps' => $steps,
     ];
 }
 

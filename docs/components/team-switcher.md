@@ -67,7 +67,9 @@ both forms, and `change` comes from it, bubbling, with `{ id }` in its detail.
 | `footer` | An action under the list: "Create team", "Manage teams". |
 
 Anything else (`id`, `class`, `@change`) goes on the root; `wire:model` and
-`x-model` go on the select.
+`x-model` go on the select. An `id` also names the ids inside, so the
+switcher can be on a page twice, as in an app shell's rail and its phone
+drawer (see [App shell with sidebar](block-app-shell-sidebar.md)).
 
 ## What it does
 

@@ -130,6 +130,11 @@ final class BlocksTest extends TestCase
             $this->assertFileExists(__DIR__."/../docs/images/block-{$slug}-{$state}.png", 'run `npm run build:docs`');
         }
 
+        foreach (Blocks::manifest($slug)['phoneExtra'] as $state) {
+            $this->assertStringContainsString("](../images/block-{$slug}-{$state}-phone.png)", $page, "the page does not show the {$state} phone screenshot");
+            $this->assertFileExists(__DIR__."/../docs/images/block-{$slug}-{$state}-phone.png", 'run `npm run build:docs`');
+        }
+
         foreach (['## Built from', '## Wire it up'] as $heading) {
             $this->assertStringContainsString("\n{$heading}\n", $page, "the page has no \"{$heading}\" section");
         }

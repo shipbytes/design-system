@@ -36,8 +36,9 @@
     $line = $meta ?? $email;
 
     // Hashed from who it is, not random: Livewire keys a morph by id, and the
-    // panel's group points at the header by this one.
-    $id = 'ds-user-menu-'.substr(md5($name.'|'.$email), 0, 8);
+    // panel's group points at the header by this one. An `id` passed in (it
+    // stays on the root) names it instead, so the menu can be drawn twice.
+    $id = $attributes->get('id') ?? 'ds-user-menu-'.substr(md5($name.'|'.$email), 0, 8);
 
     // A session is what a token is kept in; a host without one gets none,
     // and a host whose token is not the session's passes its own in `csrf`.

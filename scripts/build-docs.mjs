@@ -759,6 +759,27 @@ const BLOCK_VIEW = {
     phone: { width: 390, height: 844, scale: 2 },
 };
 
+/*
+  A state's steps (tests/Blocks.php) open what the state is about, a
+  palette, a popover, the phone's drawer, the way a reader would: each on
+  the first VISIBLE match, since a shell draws some controls only at one
+  width. Run in each frame after the autofocus blur, so the ring they leave
+  is the one a reader would see.
+*/
+const runSteps = async (frame, steps) => {
+    for (const [action, target, text] of steps) {
+        if (action === 'press') {
+            await frame.locator('body').press(target);
+        } else {
+            const el = frame.locator(target).locator('visible=true').first();
+            if (action === 'click') await el.click();
+            else if (action === 'fill') await el.fill(text);
+            else throw new Error(`unknown block step ${action}`);
+        }
+        await frame.waitForTimeout(150);
+    }
+};
+
 const blockPage = (html) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>if (location.hash === '#dark') document.documentElement.classList.add('dark');</script>
@@ -785,17 +806,20 @@ const missingInter = async () => {
 console.log('\nphotographing the blocks…');
 
 // Each shot: [image name, block, state, view]. The main state at both widths, the
-// extra states at desktop width.
+// extra states at desktop width, the phone extras at phone width.
 const blockShots = Object.entries(blocks).flatMap(([slug, block]) => [
     [`block-${slug}`, slug, block.shot, 'desktop'],
     ...(block.phone ? [[`block-${slug}-phone`, slug, block.shot, 'phone']] : []),
     ...block.extra.map((state) => [`block-${slug}-${state}`, slug, state, 'desktop']),
+    ...block.phoneExtra.map((state) => [`block-${slug}-${state}-phone`, slug, state, 'phone']),
 ]);
 
 for (const [name, slug, state, view] of blockShots) {
     if (!name.startsWith(ONLY)) continue;
     await writeFile(join(TMP, `${name}.html`), blockPage(blocks[slug].states[state]));
-    const { width, height, scale } = BLOCK_VIEW[view];
+    const { height, scale } = BLOCK_VIEW[view];
+    const width = view === 'desktop' ? blocks[slug].width : BLOCK_VIEW[view].width;
+    const steps = blocks[slug].steps[state] ?? [];
 
     await writeFile(join(TMP, `${name}.frames.html`), `<!doctype html><meta charset="utf-8">
 <style>
@@ -822,6 +846,10 @@ for (const [name, slug, state, view] of blockShots) {
         // Autofocus lands in one frame and not the other; neither pane
         // should draw a ring the reader did not put there.
         await frame.evaluate(() => document.activeElement?.blur());
+        if (steps.length) {
+            await runSteps(frame, steps);
+            await frame.waitForTimeout(500);
+        }
         tallest = Math.max(tallest, await frame.evaluate(() => document.documentElement.scrollHeight));
     }
     await shotTab.evaluate((px) => {
