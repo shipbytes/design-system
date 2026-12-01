@@ -37,7 +37,7 @@ title), `h2` `text-title`, `h3` `text-section`.
 | | |
 |---|---|
 | Truncated | one line, ellipsis, the full title in `title` and in the heading's text |
-| Sticky | `sticky top-0`, opaque on `surface-sunken`, the app's ground |
+| Sticky | `sticky top-(--ds-sticky-offset,0px)`, opaque on `surface-sunken`, the app's ground. `stickyOffset` (a length; anything else throws) sets the variable on the header; a shell sets it for every page |
 | With tabs | no border of its own; the tab row draws the rule |
 
 ## Accessibility

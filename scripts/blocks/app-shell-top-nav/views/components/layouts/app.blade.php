@@ -62,7 +62,8 @@
         </div>
     @endisset
 
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-hidden lg:py-8">
+    {{-- A sticky page header stops under the bar: --ds-sticky-offset is its height and its rule. --}}
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-hidden lg:py-8 [--ds-sticky-offset:calc(3.5rem+1px)]">
         {{ $slot }}
     </main>
 

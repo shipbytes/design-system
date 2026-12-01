@@ -74,7 +74,8 @@
             </x-slot:footer>
         </x-ds::sidebar>
 
-        <div class="flex min-w-0 flex-1 flex-col">
+        {{-- A sticky page header stops under the top row: --ds-sticky-offset is its height. --}}
+        <div class="flex min-w-0 flex-1 flex-col [--ds-sticky-offset:3.5rem]">
             <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-divider bg-surface-sunken px-4 lg:px-6">
                 {{-- Opens the sidebar as a drawer: aria-controls names it. --}}
                 <x-ds::button

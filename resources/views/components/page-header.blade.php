@@ -16,13 +16,19 @@
      * "More" menu when the header is narrow.
      */
     'secondary' => [],
-    /** Fold `secondary` into a More menu below 40rem of header width. Without it they wrap. */
+    /** Fold `secondary` into a More menu below 36rem (`@xl`) of header width. Without it they wrap. */
     'collapseActions' => false,
     'moreLabel' => 'More actions',
     /** One line, cut with an ellipsis; the full title stays in the heading for assistive technology and in a tooltip. */
     'truncate' => false,
-    /** Stay at the top of the scroll area, on the app's ground (surface-sunken). */
+    /**
+     * Stay at the top of the scroll area, on the app's ground (surface-sunken),
+     * below `stickyOffset`, or the `--ds-sticky-offset` a shell sets for the
+     * bar above the page (0 without either).
+     */
     'sticky' => false,
+    /** With `sticky`: how far from the top it sticks, a CSS length: "3.5rem" under a 3.5rem shell bar. */
+    'stickyOffset' => null,
     /** A rule under the header. A `tabs` slot draws its own. */
     'bordered' => false,
 ])
@@ -34,11 +40,18 @@
 
     $hasTabs = isset($tabs) && trim((string) $tabs) !== '';
 
+    if ($stickyOffset !== null && ! preg_match('/^-?\d+(\.\d+)?(rem|px|em)$|^0$/', (string) $stickyOffset)) {
+        throw new \InvalidArgumentException("ds::page-header `stickyOffset` takes a length such as 3.5rem or 56px, not \"{$stickyOffset}\".");
+    }
+    if ($sticky && $stickyOffset !== null) {
+        $attributes = $attributes->merge(['style' => "--ds-sticky-offset: {$stickyOffset}"]);
+    }
+
     $root = implode(' ', array_filter([
         '@container/header flex flex-col gap-4',
         // Opaque only when it sticks, on the app's own ground, so the page
         // does not show through it as it scrolls under.
-        $sticky ? 'sticky top-0 z-20 bg-surface-sunken py-4' : null,
+        $sticky ? 'sticky top-(--ds-sticky-offset,0px) z-20 bg-surface-sunken py-4' : null,
         $bordered && ! $hasTabs ? 'border-b border-divider pb-4' : null,
     ]));
 
