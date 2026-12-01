@@ -1,7 +1,7 @@
 {
-  "$description": "Heroicons used by the dashboard, derived by matching inlined SVG path data against the heroicons package. Consume via blade-heroicons, @heroicons/react or @heroicons/vue — the names are identical across all three.",
+  "$description": "Heroicons used by the dashboard, derived by matching inlined SVG path data against the heroicons package. Consume via blade-heroicons — the names are the heroicons package's own.",
   "generated": "scripts/build-icons.mjs",
-  "target": "heroicons v2 — blade-heroicons, @heroicons/react and @heroicons/vue all ship v2",
+  "target": "heroicons v2 — blade-heroicons ships v2",
   "totals": {
     "distinctPaths": 270,
     "resolvedToHeroicons": 159,

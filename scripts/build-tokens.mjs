@@ -3,8 +3,8 @@
  *
  * Reads the DTCG token files in tokens/ and emits everything a consumer needs:
  *
- *   dist/tokens.css   CSS custom properties, :root + .dark. Framework-agnostic —
- *                     Blade, React, Vue and plain HTML all consume this one file.
+ *   dist/tokens.css   CSS custom properties, :root + .dark. Stack-agnostic —
+ *                     the Blade package and any other stack consume this one file.
  *   dist/theme.css    A Tailwind v4 @theme block mapping the same values onto
  *                     utility names, for projects using Tailwind.
  *   dist/tokens.js    ESM export, for anything that needs values in JS —

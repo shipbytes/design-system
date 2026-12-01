@@ -16,9 +16,11 @@ values live in `tokens/`.
 
 ## Why specs at all
 
-Components cannot be shared across Blade, React and Vue — the behaviour layer
-is framework-bound and gets rewritten each time. The spec is what keeps three
-independent implementations the same component rather than three lookalikes.
+Components cannot be shared across stacks — the behaviour layer is bound to the
+one it is written for. The spec is what travels: the contract the Blade
+component is held to, and the one a component written on the tokens elsewhere
+can be held to as well, so the two are the same component rather than
+lookalikes.
 
 ## Written so far
 

@@ -5,16 +5,14 @@ A portable design system for new projects. Ships as two packages from one repo:
 | Package | Registry | Who needs it |
 |---|---|---|
 | `shipbytes/blade-ui` | Composer | Laravel + Blade. Ships the compiled CSS, so no npm step. |
-| `@shipbytes/design-tokens` | npm | Anything else — plain HTML, Svelte, a chart palette. |
-| `@shipbytes/react` | npm | **No longer maintained.** |
-| `@shipbytes/vue` | npm | **Will not be built.** |
+| `@shipbytes/design-tokens` | npm | Any other stack — the token files, for a project not on Blade: plain HTML, a chart palette. |
 
 **Target release: 2.0.0**, built on the `next-2.0` integration branch: Blade only,
-plus the package's first script of its own (see The shared script).
-`@shipbytes/react` was started under `packages/` on the `react` branch; it is
-not maintained, master has none of it, and nothing here builds, tests or
-documents it. Leave `packages/` and that branch alone. There will be no
-`@shipbytes/vue`. Anyone not on Blade takes `@shipbytes/design-tokens`.
+plus the package's first script of its own (see The shared script). The
+package is Blade and nothing else; work happens on batch branches off
+`next-2.0`, and other branches and tags are left alone. Anyone not on Blade
+takes `@shipbytes/design-tokens`. `tests/BladeOnlyDocsTest.php` fails if the
+docs or the manifests name another UI framework.
 
 **The registries are separate front doors and each renders its own metadata.**
 Packagist shows only the `description` field — no README — so that sentence is
@@ -626,8 +624,8 @@ writes a page for a browser to open by `file://` needs the same line.
   table. A mark's colour comes from `Chart::colour()`: a tone for a chart of
   one thing whose colour means something, a `series` slot (1–8) for a chart
   that is one of several, the slot winning. Series tokens are the identity
-  channel and nothing else (`specs/chart-series.md`, ported from the `react`
-  branch in batch 08 with its values unchanged). Never colour alone: the
+  channel and nothing else (`specs/chart-series.md`, ported in batch 08 with
+  its values unchanged). Never colour alone: the
   sentence, a legend or a label always carries what the colour does. Numbers
   go through `Chart::format()`, whose `formatOptions()` is what a script
   formatting in the browser must use, so the two agree.

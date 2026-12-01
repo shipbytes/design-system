@@ -5,8 +5,7 @@ component works.
 
 > **This page is the Blade package**, and the Blade package is the system. If you
 > are not building in Blade, take `@shipbytes/design-tokens` from npm for the
-> CSS and the values: `@shipbytes/react` is no longer maintained and
-> `@shipbytes/vue` will not be built. See
+> CSS and the values. See
 > [which package do I need?](../README.md#which-package-do-i-need). A Blade
 > project needs nothing from npm at all.
 

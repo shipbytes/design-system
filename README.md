@@ -29,24 +29,17 @@ are building in, not by name:
 | You are building | Install | Where |
 |---|---|---|
 | **Laravel + Blade** (with or without Livewire) | `shipbytes/blade-ui` | Composer |
-| **React** | `@shipbytes/react` is **no longer maintained**. Use `@shipbytes/design-tokens` | npm |
-| **Vue** | `@shipbytes/vue` **will not be built**. Use `@shipbytes/design-tokens` | npm |
-| **Anything else** — plain HTML, Svelte, a chart library | `@shipbytes/design-tokens` | npm |
+| **Any other stack** — the token files, for a project that is not on Blade | `@shipbytes/design-tokens` | npm |
 
 **A Blade project needs nothing from npm.** The Composer package ships the
 compiled CSS; the install is one `composer require` and three lines of CSS. Add
 `@shipbytes/design-tokens` only if your own JavaScript needs the token *values*
 — a chart palette reading `tokens.js` rather than repeating hex literals.
 
-**Laravel with Inertia + React?** Skip `blade-ui` — 170 Blade components you
-cannot render are not useful — and take `@shipbytes/design-tokens`: the same
-`tokens.css` and `theme.css`, so your own React components draw from the same
-values. If you have both, Blade marketing pages and a React app behind login,
-take both, and the two share one set of tokens.
+**Not on Blade?** Take `@shipbytes/design-tokens` and write your own components
+on the same `tokens.css` and `theme.css`.
 
-> **The system is the Blade package.** `@shipbytes/react` is no longer
-> maintained and `@shipbytes/vue` will not be built. Everything below is the
-> Blade package.
+> **The system is the Blade package.** Everything below is the Blade package.
 
 ## Start here
 
@@ -72,12 +65,12 @@ driving autosave, a `morph.updated` hook recalculating layout, 33 `wire:ignore`
 islands, and `wire:loading` as the *only* representation of loading state —
 there was no `isLoading` variable to port).
 
-Any behaviour layer has to be rewritten per framework regardless. What genuinely
-travels is:
+Any behaviour layer has to be rewritten per stack regardless. What genuinely
+travels across stacks is:
 
 | Layer | Portability |
 |---|---|
-| **Tokens** | Perfect. One CSS file every framework consumes. |
+| **Tokens** | Perfect. One CSS file any stack consumes. |
 | **Recipes** — the class strings per variant/size/state | Near-perfect. |
 | **Specs** — anatomy, variants, states, a11y contract | As documentation. |
 
