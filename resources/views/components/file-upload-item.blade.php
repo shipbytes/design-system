@@ -89,7 +89,8 @@
             'text-fg-muted' => $status !== 'failed',
         ])>
             @if ($status === 'done')<x-ds::icon name="check-circle" variant="mini" size="3.5" class="text-success" />@endif
-            <span>{{ $words[$status] }}@if ($status === 'uploading' && $percent !== null) · {{ $percent }}%@endif</span>
+            <span>{{ $words[$status] }}</span>
+            @if ($status === 'uploading' && $percent !== null)<span>· {{ $percent }}%</span>@endif
             @if ($sizeText)<span>· {{ $sizeText }}</span>@endif
         </span>
 
