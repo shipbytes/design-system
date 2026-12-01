@@ -1469,13 +1469,13 @@
         <p class="text-body text-fg-body">
             Assigned to
             <x-ds::hover-card>
-                <x-slot:trigger><a href="#hover-card" class="font-medium text-fg underline underline-offset-4">Ada Lovelace</a></x-slot:trigger>
+                <x-slot:trigger><x-ds::link href="#hover-card" variant="muted">Ada Lovelace</x-ds::link></x-slot:trigger>
                 <span class="block font-medium text-fg">Ada Lovelace</span>
                 <span class="block text-meta text-fg-muted">Analyst, Engines team</span>
             </x-ds::hover-card>
             and reviewed by
             <x-ds::hover-card placement="top" width="sm">
-                <x-slot:trigger><a href="#hover-card" class="font-medium text-fg underline underline-offset-4">Grace Hopper</a></x-slot:trigger>
+                <x-slot:trigger><x-ds::link href="#hover-card" variant="muted">Grace Hopper</x-ds::link></x-slot:trigger>
                 <span class="block font-medium text-fg">Grace Hopper</span>
             </x-ds::hover-card>.
         </p>

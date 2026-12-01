@@ -1712,7 +1712,7 @@
                 Assigned to
                 <x-ds::hover-card>
                     <x-slot:trigger>
-                        <a href="#" data-shot-hover class="font-medium text-fg underline decoration-border-strong underline-offset-4">Ada Lovelace</a>
+                        <x-ds::link href="#" data-shot-hover variant="muted">Ada Lovelace</x-ds::link>
                     </x-slot:trigger>
                     <span class="flex items-center gap-3">
                         <x-ds::avatar name="Ada Lovelace" />

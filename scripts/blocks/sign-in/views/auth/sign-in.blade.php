@@ -40,7 +40,9 @@
                         <x-ds::button type="submit" class="w-full" :disabled="$locked ?? false">Verify</x-ds::button>
                     </form>
 
-                    <form method="POST" action="{{ route('sign-in.resend') }}" class="mt-6 border-t border-divider pt-5">
+                    <x-ds::divider class="mt-6 mb-5" />
+
+                    <form method="POST" action="{{ route('sign-in.resend') }}">
                         @csrf
                         <x-ds::button type="submit" variant="secondary" size="sm" :disabled="$resendIn > 0" aria-describedby="resend-wait">
                             Send a new code
@@ -54,9 +56,9 @@
                         </p>
                     </form>
 
-                    <x-ds::button variant="ghost" size="sm" :href="route('sign-in')" icon="arrow-left" class="mt-3 -ms-2">
-                        Use a different email
-                    </x-ds::button>
+                    <p class="mt-4 text-meta">
+                        <x-ds::link :href="route('sign-in')" variant="muted">Use a different email</x-ds::link>
+                    </p>
                 @else
                     <h1 class="text-heading text-fg">Sign in to Pebblework</h1>
                     <p class="mt-1 text-body text-fg-muted">We'll email you a code. There's no password to remember.</p>
@@ -76,18 +78,20 @@
                         <x-ds::button type="submit" class="w-full">Continue</x-ds::button>
                     </form>
 
-                    <p class="mt-6 border-t border-divider pt-5 text-body text-fg-muted">
+                    <x-ds::divider class="mt-6 mb-5" />
+
+                    <p class="text-body text-fg-muted">
                         New to Pebblework?
-                        <x-ds::button variant="ghost" size="sm" :href="route('sign-up')">Create an account</x-ds::button>
+                        <x-ds::link :href="route('sign-up')">Create an account</x-ds::link>
                     </p>
                 @endisset
             </x-ds::panel>
         </main>
 
         <footer class="mt-8">
-            <nav aria-label="Legal" class="flex gap-1">
-                <x-ds::button variant="ghost" size="sm" :href="route('terms')">Terms</x-ds::button>
-                <x-ds::button variant="ghost" size="sm" :href="route('privacy')">Privacy</x-ds::button>
+            <nav aria-label="Legal" class="flex gap-4">
+                <x-ds::link :href="route('terms')" variant="muted" size="sm">Terms</x-ds::link>
+                <x-ds::link :href="route('privacy')" variant="muted" size="sm">Privacy</x-ds::link>
             </nav>
         </footer>
     </div>
