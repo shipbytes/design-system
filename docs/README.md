@@ -240,6 +240,7 @@ package already requires.
 | [API keys](components/block-api-keys.md) | Keys with scopes, last use, expiry and status, filtered by tabs; a new key shown once with a copy button; revoke; wired to Laravel Sanctum |
 | [Billing overview](components/block-billing-overview.md) | The plan and its price, usage against each limit with an upgrade prompt near one, the card as words, billing details, invoices to download; a trial, a failed payment, a plan ending; the card form left to your payment provider |
 | [Data table page](components/block-data-table-page.md) | A list to work through: search, filters with presets and chips, status counts, sorting, row selection with bulk Archive and Delete across pages, row menus, per page and pagination; loading, empty, no match and error; all of it plain links and forms |
+| [Metrics dashboard](components/block-metrics-dashboard.md) | A period's numbers against the period before: today so far, four headline figures, a line, bars, a donut and a funnel, the busiest projects with sparklines, latest activity, goals as bars, rings and a gauge; loading and an empty period; every chart drawn on the server with its values as a table |
 
 ## See everything at once
 
