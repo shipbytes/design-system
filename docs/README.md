@@ -224,6 +224,7 @@ package already requires.
 |---|---|
 | [Sign in](components/block-sign-in.md) | Email, then a six-digit code: wrong and expired codes, too many attempts, resend after a wait |
 | [Sign up](components/block-sign-up.md) | Name, email, a new password with its strength, the terms; field errors with a summary, then "check your inbox" |
+| [Two-factor setup](components/block-two-factor-setup.md) | Scan a QR code or type the key, confirm with a code, save the recovery codes; wired to Laravel Fortify |
 
 ## See everything at once
 
