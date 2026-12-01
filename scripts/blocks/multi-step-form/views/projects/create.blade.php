@@ -53,7 +53,7 @@
                     <x-ds::alert tone="danger" :title="$errors->count() === 1 ? 'Check one thing before you go on' : 'Check '.$errors->count().' things before you go on'" class="mt-8" tabindex="-1" autofocus>
                         <ul class="mt-1 list-disc ps-4">
                             @foreach ($errors->messages() as $field => $messages)
-                                <li><a href="#{{ $field }}" class="rounded-chip underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">{{ $messages[0] }}</a></li>
+                                <li><x-ds::link href="#{{ $field }}" variant="danger">{{ $messages[0] }}</x-ds::link></li>
                             @endforeach
                         </ul>
                     </x-ds::alert>

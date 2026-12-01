@@ -43,9 +43,10 @@
         x-on:click="notificationsOpen = true"
         class="lg:hidden [@media(scripting:none)]:hidden"
     />
-    <x-ds::drawer open="notificationsOpen" side="right" size="sm" aria-label="Notifications">
+    <x-ds::drawer open="notificationsOpen" side="right" size="sm" label="Notifications">
         <template x-if="notificationsOpen">
-            <x-notification-panel id="notifications-drawer" :notifications="$notifications" :unread="$unread" class="-mx-5 -my-4" />
+            {{-- The drawer has no title bar, the list has its own heading: its head row leaves room for the drawer's Close in the corner. --}}
+            <x-notification-panel id="notifications-drawer" :notifications="$notifications" :unread="$unread" class="-mx-5 -my-4 [&>div:first-child]:pe-14" />
         </template>
     </x-ds::drawer>
 </div>

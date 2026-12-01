@@ -42,7 +42,7 @@
     {{ $attributes->merge(['class' => $shell]) }}
 >
     <div class="flex items-center gap-3">
-        <h2 class="flex min-w-0 flex-1">
+        <h2{!! filled($titleId) ? ' id="'.e($titleId).'"' : '' !!} class="flex min-w-0 flex-1">
             <button
                 type="button"
                 id="{{ $base }}-button"
@@ -60,7 +60,7 @@
                 <span class="min-w-0 flex-1">
                     <span class="block text-section text-balance text-fg">{{ $title }}</span>
                     @if ($subtitle)
-                        <span class="block truncate text-meta font-normal text-fg-muted">{{ $subtitle }}</span>
+                        <span class="block text-meta font-normal text-pretty text-fg-muted">{{ $subtitle }}</span>
                     @endif
                 </span>
                 <x-ds::icon

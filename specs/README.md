@@ -32,6 +32,7 @@ independent implementations the same component rather than three lookalikes.
 | [stat-tile.md](stat-tile.md) | Metric tile, delta, caption, the counter roll |
 | [table.md](table.md) | Table, row, cell, alignment and density, the tree table (treegrid) |
 | [nav-item.md](nav-item.md) | Sidebar item, active state, collapsed state, chip |
+| [sidebar.md](sidebar.md) | One element as rail and drawer, the breakpoint read from the CSS, state handed to the items through @aware, the cookie |
 | [sheet.md](sheet.md) | Mobile sheet, rows, the three tones, snap points and drag |
 | [modal.md](modal.md) | Modal, sizes, the focus contract |
 | [drawer.md](drawer.md) | Edge panel, and which of the three overlays to reach for |
@@ -132,6 +133,7 @@ independent implementations the same component rather than three lookalikes.
 | [presence-stack.md](presence-stack.md) | Avatar status shapes, faces with tooltips, the ghost that fades out, wire:key, announcing |
 | [photo-grid.md](photo-grid.md) | Grid, masonry and justified rows by container width, the missing-alt rule, "+N", the clip on the link |
 | [lightbox.md](lightbox.md) | The modal layer in dark tokens, openers by name, loading and error, swipe, zoom and pan, focus back to the last photo |
+| [link.md](link.md) | Three variants at 4.5:1 on every surface, the underline, external, no space after it |
 | [link-preview.md](link-preview.md) | Only http(s) is a link, one link named by title and domain, the image fallback without script, dismissal |
 | [audio-player.md](audio-player.md) | Own controls over a native audio, the waveform lit by one property, words for the time, one at a time, cues |
 | [dictation-button.md](dictation-button.md) | Hidden until recognition exists, a toggle renamed as it listens, insertion at the caret, the ways it stops |
@@ -151,6 +153,7 @@ independent implementations the same component rather than three lookalikes.
 | [code-block.md](code-block.md) | Chrome without a highlighter, the token colours, the indentation trap, lines that copy |
 | [scroll-area.md](scroll-area.md) | Native scrolling, scroll-driven edge shadows with a script fallback, when the region is a Tab stop |
 | [kbd.md](kbd.md) | A key sized by its text, and combinations |
+| [divider.md](divider.md) | Decorative unless it separates groups; the labelled form; vertical in a row |
 | [expandable-text.md](expandable-text.md) | A measured clamp that fails open, the fade, the button that moves no focus |
 | [notification-list.md](notification-list.md) | Groups under headings, a stretched link with nothing nested, unread in words, read and dismiss events |
 

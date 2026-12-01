@@ -488,6 +488,58 @@
         <button type="button" id="sub-rail-toggle" @click="subRailCollapsed = ! subRailCollapsed">Collapse the rail</button>
     </nav>
 
+    {{-- ── link and divider (pure CSS) ── --}}
+    <div id="ln-row" class="mt-6 flex flex-col gap-2 bg-surface-sunken p-4 text-body text-fg-body">
+        <p id="ln-prose">Read the <x-ds::link id="ln-default" href="#ln-row">terms</x-ds::link>.</p>
+        <x-ds::link id="ln-muted" href="#ln-row" variant="muted" size="sm">Privacy</x-ds::link>
+        <x-ds::link id="ln-danger" href="#ln-row" variant="danger" size="sm">Delete</x-ds::link>
+        <x-ds::link id="ln-external" href="https://example.com" external>Status page</x-ds::link>
+        <x-ds::divider id="dv-plain" />
+        <x-ds::divider id="dv-label" label="or" />
+        <div id="dv-row" class="flex h-10 items-center gap-2"><span>A</span><x-ds::divider id="dv-vertical" orientation="vertical" :decorative="false" /><span>B</span></div>
+    </div>
+
+    {{-- ── table: sticky head and first column, loading ── --}}
+    <div class="mt-6 flex gap-6">
+        <x-ds::table id="st-tbl" label="Sticky" :stickyHead="true" :stickyFirst="true" class="max-h-48 w-80" :columns="['Name', 'Plan', 'Seats', 'Region', 'Renews']">
+            @foreach (range(1, 12) as $n)
+                <x-ds::table-row>
+                    <x-ds::table-cell :rowHeader="true" :nowrap="true">Customer {{ $n }}</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">Team plan</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">{{ $n * 3 }}</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">Europe west</x-ds::table-cell>
+                    <x-ds::table-cell :nowrap="true">1 March 2027</x-ds::table-cell>
+                </x-ds::table-row>
+            @endforeach
+        </x-ds::table>
+        <x-ds::table id="st-loading" label="Loading" :loading="true" :loadingRows="3" class="w-80" :columns="['Name', 'Plan']">
+            <x-ds::table-row><x-ds::table-cell>Never drawn</x-ds::table-cell></x-ds::table-row>
+        </x-ds::table>
+    </div>
+
+    {{-- ── sidebar (dsSidebar) ──
+         A rail at this page's width (1200px is above lg): the toggle, the
+         cookie, the items folding with it. Its drawer is driven on the
+         sidebar shell block, at a phone's width. --}}
+    <div id="sb-row" class="mt-6 flex [--ds-sidebar-height:22rem]">
+        <x-ds::sidebar id="sb" label="Sidebar specimen" :collapsible="true" cookie="sb-test">
+            <x-slot:header>
+                <x-ds::team-switcher id="sb-team" :teams="[['id' => 1, 'name' => 'Tidewater', 'meta' => 'Team plan'], ['id' => 2, 'name' => 'Island Lines']]" current="1" />
+            </x-slot:header>
+            <x-ds::nav-item href="#sb-home" label="Home" :active="true">
+                <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+            </x-ds::nav-item>
+            <x-ds::sub-nav id="sb-projects" label="Projects" :open="true">
+                <x-slot:icon><x-ds::icon name="folder" /></x-slot:icon>
+                <x-ds::nav-item href="#sb-harbour" label="Harbour app" />
+            </x-ds::sub-nav>
+            <x-slot:footer>
+                <x-ds::user-menu id="sb-account" name="Ada Lovelace" email="ada@example.com" align="start" />
+            </x-slot:footer>
+        </x-ds::sidebar>
+        <button type="button" id="sb-after">After the sidebar</button>
+    </div>
+
     {{-- ── hover card (dsHoverCard, x-ds-anchor) ──
          Inside running text, as a name in a sentence, with a link in the
          card for Tab to reach; and one at the right edge of a clipping box,

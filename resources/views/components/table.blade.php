@@ -58,6 +58,29 @@
     'selectModel' => null,
     /** The select-all box's accessible name. */
     'selectAllLabel' => 'Select all rows',
+    /**
+     * The header row stays at the top while the rows scroll under it. The
+     * table scrolls in its own box, so give it a height for the rows to
+     * scroll in: `class="max-h-96"`. A shadow shows under the head once the
+     * rows have moved.
+     */
+    'stickyHead' => false,
+    /**
+     * The first column stays put while the others scroll sideways under it
+     * (with `selectable`, the boxes and the column after them). A shadow
+     * shows beside it once the columns have moved.
+     */
+    'stickyFirst' => false,
+    /**
+     * Rows still on their way: the body is `loadingRows` skeleton rows, the
+     * table `aria-busy`, and the slot is not drawn. For a lazy Livewire
+     * table's placeholder, or a page drawn before its query.
+     */
+    'loading' => false,
+    /** How many skeleton rows `loading` draws. */
+    'loadingRows' => 5,
+    /** What a screen reader hears while `loading`. */
+    'loadingLabel' => 'Loading',
 ])
 
 @php
@@ -85,6 +108,25 @@
         : '';
     $caption = $label !== null && $label !== '' ? '<caption class="sr-only">'.e($label).'</caption>' : '';
     $rows = $tree ? new \Illuminate\Support\HtmlString(\Shipbytes\BladeUi\Support\TreeGrid::rows((string) $slot)) : $slot;
+
+    // The position: sticky and the shadows are theme.css's, keyed on these,
+    // so a cell's own background class still wins over the sticky one.
+    $sticky = ($stickyHead ? ' data-ds-table-sticky-head' : '').($stickyFirst ? ' data-ds-table-sticky-first' : '');
+
+    // A slot of its own tbody elements (one per group of rows, each with a
+    // rowgroup header) is the table's body as written; anything else is
+    // rows, and goes in the table's tbody.
+    $bodies = ! $loading && str_starts_with(ltrim((string) $rows), '<tbody');
+
+    if ($loading) {
+        $span = max(1, ($columns ? count($columns) : 1) + ($selectable ? 1 : 0));
+        $rows = new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render(
+            '<tr><td colspan="{{ $span }}" class="sr-only">{{ $loadingLabel }}</td></tr>'
+            .'@for ($i = 0; $i < $count; $i++)<tr aria-hidden="true">@for ($c = 0; $c < $span; $c++)<td class="px-4 py-3"><x-ds::skeleton :lines="1" /></td>@endfor</tr>@endfor',
+            ['span' => $span, 'count' => max(1, (int) $loadingRows), 'loadingLabel' => $loadingLabel],
+        ));
+        $treeTable .= ' aria-busy="true"';
+    }
 
     $fill = function ($with, string $key, string $next, bool $url) {
         if ($with instanceof \Closure) {
@@ -179,9 +221,13 @@
     cell makes the whole layout scroll, which on a phone is indistinguishable
     from a broken page.
 --}}
-<div {{ $attributes->merge(['class' => 'overflow-x-auto rounded-control border border-border']) }}{!! $treeRoot !!}>
+<div {{ $attributes->merge(['class' => 'overflow-x-auto rounded-control border border-border']) }}{!! $treeRoot !!}{!! $sticky !!}>
     <table class="w-full divide-y divide-divider"{!! $treeTable !!}>{!! $caption !!}
-        @if ($columns)
+        @isset ($head)
+            <thead {{ $head->attributes->class('bg-surface-subtle') }}>
+                {{ $head }}
+            </thead>
+        @elseif ($columns)
             <thead class="bg-surface-subtle">
                 <tr>{!! $selectAll !!}
                     @foreach ($columns as $index => $col)
@@ -201,8 +247,12 @@
             </thead>
         @endif
 
+@if ($bodies)
+        {{ $rows }}
+@else
         <tbody class="divide-y divide-divider">
             {{ $rows }}
         </tbody>
+@endif
     </table>
 </div>

@@ -25,7 +25,26 @@ reason is gone.
 | `icon` | string | tone's default | Override the leading Heroicon. |
 | `dismissible` | bool | `false` | Adds a close control. |
 
+Plus an `actions` slot: a row of buttons under the message.
+
 Each tone brings its own icon, so the common case needs no `icon`.
+
+## What fixes it goes under it
+
+When the reader can fix the reason for the alert from here, put the fix in
+`actions`. It lines up with the message, under it, with room between:
+
+```blade
+<x-ds::alert tone="danger" title="Payment failed">
+    We could not charge the card ending 4242. Update it to keep the Team plan.
+    <x-slot:actions>
+        <x-ds::button variant="secondary" size="sm" :href="route('billing.card')">Update card</x-ds::button>
+    </x-slot:actions>
+</x-ds::alert>
+```
+
+Small secondary buttons. One button, or two at most: an alert with a row of
+choices is a dialog.
 
 > **`tone` resolve to classes on the server.** They are chosen when the view
 > renders, so binding it to Alpine state does nothing — `::tone="…"` sets an

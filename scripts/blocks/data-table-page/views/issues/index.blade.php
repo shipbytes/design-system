@@ -96,7 +96,9 @@
             @if ($error)
                 <x-ds::alert tone="danger" title="The issues could not be loaded">
                     <p>{{ $error }} Your filters are kept; try again in a moment.</p>
-                    <x-ds::button variant="secondary" size="sm" icon="arrow-path" :href="request()->fullUrl()" class="mt-3">Try again</x-ds::button>
+                    <x-slot:actions>
+                        <x-ds::button variant="secondary" size="sm" icon="arrow-path" :href="request()->fullUrl()">Try again</x-ds::button>
+                    </x-slot:actions>
                 </x-ds::alert>
             @else
                 {{-- One form for the boxes and the bulk actions; each action posts to its own route. --}}
@@ -110,10 +112,10 @@
                     @if (session('confirmDelete'))
                         <x-ds::alert tone="danger" title="Delete {{ session('confirmDelete') }} issues?">
                             <p>They go with their comments and history. This cannot be undone.</p>
-                            <div class="mt-3 flex flex-wrap gap-2">
+                            <x-slot:actions>
                                 <x-ds::button type="submit" variant="danger" size="sm" :formaction="route('issues.bulk.destroy', $project['key'])" name="confirmed" value="1">Delete {{ session('confirmDelete') }} issues</x-ds::button>
                                 <x-ds::button variant="ghost" size="sm" :href="request()->fullUrl()">Keep them</x-ds::button>
-                            </div>
+                            </x-slot:actions>
                         </x-ds::alert>
                     @endif
 
@@ -151,6 +153,7 @@
                                 id="issues"
                                 label="Issues"
                                 :selectable="true"
+                                :stickyFirst="true"
                                 :sort="$sort"
                                 :direction="$direction"
                                 :columns="[
@@ -164,11 +167,11 @@
                             >
                                 @forelse ($issues as $issue)
                                     <x-ds::table-row :value="$issue['id']" :selected="in_array((string) $issue['id'], $checked, true)" :selectLabel="'Select '.$issue['key']">
-                                        <x-ds::table-cell>
-                                            {{-- The first column says which issue it is, so a phone scrolled sideways still has it. --}}
-                                            <a href="{{ route('issues.show', $issue['key']) }}" class="group flex min-w-64 flex-col rounded-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-                                                <span class="text-meta tabular-nums text-fg-muted">{{ $issue['key'] }}</span>
-                                                <span class="font-medium text-fg group-hover:underline">{{ $issue['title'] }}</span>
+                                        {{-- The row's header, and it stays put: a phone scrolled sideways still says which issue a row is. --}}
+                                        <x-ds::table-cell :rowHeader="true">
+                                            <a href="{{ route('issues.show', $issue['key']) }}" class="group flex min-w-44 flex-col rounded-chip sm:min-w-64 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                                                <span class="text-meta font-normal tabular-nums text-fg-muted">{{ $issue['key'] }}</span>
+                                                <span class="group-hover:underline">{{ $issue['title'] }}</span>
                                             </a>
                                         </x-ds::table-cell>
                                         <x-ds::table-cell :nowrap="true"><x-ds::badge :tone="$tones[$issue['status']]">{{ $statuses[$issue['status']] }}</x-ds::badge></x-ds::table-cell>

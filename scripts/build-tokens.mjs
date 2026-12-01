@@ -919,6 +919,114 @@ ${heatUtilities}
   }
 }
 
+/*
+  ds::table's stickyHead and stickyFirst. In the components layer, so a
+  cell's own background class (an area row's) wins over the sticky one; the
+  rules key on the wrapper's data attributes, which only those props print.
+
+  The wrapper is the scroll container (overflow-x-auto, and a height the host
+  gives it for stickyHead), so the cells stick inside it, not to the page.
+  A sticky cell needs a background of its own, or the rows show through:
+  the card's, the row's hover, and a selected row's wash laid over the card
+  (the wash is translucent in dark).
+
+  The shadows are pseudo-elements on the stuck cells, shown by the wrapper's
+  own scroll (the scroll area's keyframes): under the head once the rows have
+  moved, beside the first column once the columns have. Without
+  scroll-driven animations there are none; the cells still stick.
+*/
+@layer components {
+  [data-ds-table-sticky-head] > table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-surface-subtle);
+  }
+
+  [data-ds-table-sticky-first] > table > * > tr > :first-child,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--color-surface);
+  }
+
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2) {
+    inset-inline-start: 3rem;
+  }
+
+  [data-ds-table-sticky-first] > table > thead > tr > :first-child,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > thead > tr > :nth-child(2) {
+    z-index: 3;
+    background-color: var(--color-surface-subtle);
+  }
+
+  [data-ds-table-sticky-first] > table > tbody > tr:hover:where([class~="hover:bg-surface-subtle"]) > :first-child,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > tbody > tr:hover:where([class~="hover:bg-surface-subtle"]) > :nth-child(2) {
+    background-color: var(--color-surface-subtle);
+  }
+
+  [data-ds-table-sticky-first] > table > tbody > tr:has([data-ds-select-row]:checked) > :is(:first-child, :nth-child(2)) {
+    background-image: linear-gradient(var(--color-accent-wash), var(--color-accent-wash));
+  }
+
+  [data-ds-table-sticky-head] > table > thead > tr > th::after,
+  [data-ds-table-sticky-first] > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  [data-ds-table-sticky-head],
+  [data-ds-table-sticky-first] {
+    --ds-table-shadow: color-mix(in oklab, var(--ds-scrim) 30%, transparent);
+  }
+
+  [data-ds-table-sticky-head]:where(.dark, .dark *),
+  [data-ds-table-sticky-first]:where(.dark, .dark *) {
+    --ds-table-shadow: color-mix(in oklab, var(--ds-scrim) 80%, transparent);
+  }
+
+  [data-ds-table-sticky-head] > table > thead > tr > th::after {
+    inset-inline: 0;
+    top: 100%;
+    height: 0.5rem;
+    background: linear-gradient(to bottom, var(--ds-table-shadow), transparent);
+  }
+
+  [data-ds-table-sticky-first] > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+  [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+    inset-block: 0;
+    left: 100%;
+    width: 0.5rem;
+    background: linear-gradient(to right, var(--ds-table-shadow), transparent);
+  }
+
+  [data-ds-table-sticky-first]:dir(rtl) > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+  [data-ds-table-sticky-first]:dir(rtl) > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+    left: auto;
+    right: 100%;
+    background: linear-gradient(to left, var(--ds-table-shadow), transparent);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-ds-table-sticky-head] > table > thead > tr > th::after {
+      animation: ds-scroll-edge-in linear both;
+      animation-range: 0 1rem;
+      animation-timeline: scroll(nearest block);
+    }
+
+    [data-ds-table-sticky-first] > table:not([data-ds-row-select]) > * > tr > :first-child::before,
+    [data-ds-table-sticky-first] > table[data-ds-row-select] > * > tr > :nth-child(2)::before {
+      animation: ds-scroll-edge-in linear both;
+      animation-range: 0 1rem;
+      animation-timeline: scroll(nearest inline);
+    }
+  }
+}
+
 @theme {
 ${themeLines.join('\n')}
 }

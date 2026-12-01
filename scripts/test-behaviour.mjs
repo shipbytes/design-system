@@ -775,6 +775,25 @@ await check('Enter chooses, and the form posts the new value', async () => {
     return (await posted()).plan?.[0] === 'team' || `posted ${JSON.stringify((await posted()).plan)}`;
 });
 
+await check('a pick fires a bubbling change from the hidden input, detail the value; the same pick again fires none', async () => {
+    await page.evaluate(() => {
+        window.__selectChanges = [];
+        document.addEventListener('change', (e) => {
+            if (e.target.name === 'plan') window.__selectChanges.push({ detail: e.detail, value: e.target.value, custom: e instanceof CustomEvent });
+        });
+    });
+    await page.locator('#plan').click();
+    await settle();
+    await page.locator('#plan-listbox [data-value="pro"]').click();
+    await settle();
+    await page.locator('#plan').click();
+    await settle();
+    await page.locator('#plan-listbox [data-value="pro"]').click();
+    await settle();
+    const seen = await page.evaluate(() => window.__selectChanges);
+    return (seen.length === 1 && seen[0].detail === 'pro' && seen[0].value === 'pro' && seen[0].custom) || JSON.stringify(seen);
+});
+
 // ---------------------------------------------------------------- combobox
 
 group('combobox');
@@ -1730,6 +1749,108 @@ await check('readonly is one image, named for the value, half a star drawn as ha
 
 // ---------------------------------------------------------------- chip group
 
+group('link and divider (pure CSS)');
+
+await check('link: underlined, 4.5:1 or more on the app ground in each variant, and no space before the full stop', async () => {
+    const s = await page.evaluate(() => {
+        // Through a canvas, so a colour the browser reports as oklch() or
+        // color(srgb …) reads as sRGB bytes like any other.
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+        const rgb = (c) => {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = c;
+            ctx.fillRect(0, 0, 1, 1);
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        };
+        const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const ground = lum(rgb(getComputedStyle(document.getElementById('ln-row')).backgroundColor));
+        return {
+            ratios: ['ln-default', 'ln-muted', 'ln-danger'].map((id) => {
+                const l = lum(rgb(getComputedStyle(document.getElementById(id)).color));
+                return Math.round(((Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05)) * 100) / 100;
+            }),
+            underlined: ['ln-default', 'ln-muted', 'ln-danger'].every((id) => getComputedStyle(document.getElementById(id)).textDecorationLine === 'underline'),
+            prose: document.getElementById('ln-prose').textContent,
+        };
+    });
+    return (s.ratios.every((r) => r >= 4.5) && s.underlined && s.prose === 'Read the terms.') || JSON.stringify(s);
+});
+
+await check('link: keyboard focus draws the ring; external opens a new tab and says so', async () => {
+    await page.focus('#ln-muted');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const s = await page.evaluate(() => {
+        const a = document.getElementById('ln-external');
+        return {
+            ring: getComputedStyle(document.getElementById('ln-muted')).outlineStyle,
+            target: a.target, rel: a.rel,
+            spoken: a.querySelector('.sr-only')?.textContent.trim(),
+            icon: a.querySelector('svg')?.getAttribute('aria-hidden'),
+        };
+    });
+    return (s.ring === 'solid' && s.target === '_blank' && s.rel === 'noopener noreferrer' && s.spoken === '(opens in a new tab)' && s.icon === 'true') || JSON.stringify(s);
+});
+
+await check('divider: a hairline across, a labelled one with its word centred, a vertical one as tall as its row and a separator', async () => {
+    const s = await page.evaluate(() => {
+        const box = (id) => document.getElementById(id).getBoundingClientRect();
+        const label = document.querySelector('#dv-label > span:nth-child(2)').getBoundingClientRect();
+        const row = box('dv-label');
+        return {
+            plain: [Math.round(box('dv-plain').height), Math.round(box('dv-plain').width) === Math.round(box('ln-row').width - 32)],
+            centred: Math.abs((label.left + label.width / 2) - (row.left + row.width / 2)) < 2,
+            vertical: [Math.round(box('dv-vertical').width), Math.round(box('dv-vertical').height)],
+            role: document.getElementById('dv-vertical').getAttribute('role'),
+            hidden: document.getElementById('dv-plain').getAttribute('aria-hidden'),
+        };
+    });
+    return (s.plain[0] === 1 && s.plain[1] && s.centred && s.vertical[0] === 1 && s.vertical[1] === 40 && s.role === 'separator' && s.hidden === 'true') || JSON.stringify(s);
+});
+
+group('table: sticky head and first column, row headers, loading (CSS)');
+
+{
+    const stuck = () => page.evaluate(() => {
+        const box = document.getElementById('st-tbl');
+        const head = box.querySelector('thead th:nth-child(2)');
+        const first = box.querySelector('tbody tr:nth-child(6) > :first-child');
+        const rect = (el) => el.getBoundingClientRect();
+        return {
+            headTop: Math.round(rect(head).top - rect(box).top),
+            firstLeft: Math.round(rect(first).left - rect(box).left),
+            headShadow: getComputedStyle(head, '::after').opacity,
+            firstShadow: getComputedStyle(first, '::before').opacity,
+            firstBg: getComputedStyle(first).backgroundColor,
+            rowHeader: first.tagName + ':' + first.getAttribute('scope'),
+        };
+    });
+    await page.evaluate(() => document.getElementById('st-tbl').scrollIntoView({ block: 'center' }));
+    await settle(50);
+    await check('at rest: no shadow under the head or beside the first column, and the first cell is a row header with a background', async () => {
+        const s = await stuck();
+        return (s.headShadow === '0' && s.firstShadow === '0' && s.rowHeader === 'TH:row' && s.firstBg !== 'rgba(0, 0, 0, 0)') || JSON.stringify(s);
+    });
+    await check('scrolled down and across inside its box: the head stays at the top, the first column at the start, both with shadows', async () => {
+        await page.evaluate(() => document.getElementById('st-tbl').scrollTo(200, 120));
+        await settle(100);
+        const s = await stuck();
+        return (s.headTop <= 1 && s.firstLeft <= 1 && s.headShadow === '1' && s.firstShadow === '1') || JSON.stringify(s);
+    });
+    await check('loading: busy, the slot left out, three hidden skeleton rows and a spoken "Loading"', async () => {
+        const s = await page.evaluate(() => {
+            const t = document.querySelector('#st-loading table');
+            return {
+                busy: t.getAttribute('aria-busy'),
+                text: t.querySelector('tbody').textContent.trim(),
+                hidden: t.querySelectorAll('tbody tr[aria-hidden="true"]').length,
+                heads: t.querySelectorAll('thead th').length,
+            };
+        });
+        return (s.busy === 'true' && s.text === 'Loading' && s.hidden === 3 && s.heads === 2) || JSON.stringify(s);
+    });
+}
+
 group('chip group (inputs and CSS, no script)');
 
 const checkWidths = (scope) => page.evaluate((sel) =>
@@ -2514,6 +2635,60 @@ await check('expanded again, each section is as it was left', async () => {
     if (reports.linkShown || settings.linkShown) return 'a collapsed link is still showing';
     return (reports.pagesShown && !settings.pagesShown) || `Reports ${reports.pagesShown}, Settings ${settings.pagesShown}`;
 });
+
+// ---------------------------------------------------------------- sidebar
+
+group('sidebar (dsSidebar; the drawer is checked on the sidebar shell block)');
+
+const sidebar = () => page.evaluate(() => {
+    const root = document.querySelector('#sb').closest('[data-ds-sidebar]');
+    const home = document.querySelector('#sb a[href="#sb-home"]');
+    return {
+        width: Math.round(root.getBoundingClientRect().width),
+        folded: root.hasAttribute('data-ds-sidebar-collapsed'),
+        role: document.querySelector('#sb').getAttribute('role'),
+        homeWidth: Math.round(home.getBoundingClientRect().width),
+        homeLabel: home.querySelector('span.truncate').checkVisibility(),
+        teamName: getComputedStyle(document.querySelector('#sb-team [data-ds-team-name]').parentElement).position,
+        account: document.querySelector('#sb-account [data-ds-user-menu-trigger]').getAttribute('aria-label'),
+        pressed: document.querySelector('#sb [data-ds-sidebar-collapse]').getAttribute('aria-pressed'),
+        toggleShown: document.querySelector('#sb [data-ds-sidebar-collapse]').checkVisibility(),
+    };
+});
+
+await page.evaluate(() => document.getElementById('sb-row').scrollIntoView({ block: 'center' }));
+await settle(100);
+
+await check('above its breakpoint it is a rail in the row: one nav, named, no dialog, the toggle at its foot', async () => {
+    const s = await sidebar();
+    const navs = await page.evaluate(() => [...document.querySelectorAll('#sb nav')].map((n) => n.getAttribute('aria-label')));
+    return (s.width === 240 && !s.folded && s.role === null && s.toggleShown && s.pressed === 'false' && s.homeLabel
+        && JSON.stringify(navs) === '["Sidebar specimen"]') || JSON.stringify({ ...s, navs });
+});
+
+await check('Tab walks through the rail and out of it: no trap while it is not a drawer', async () => {
+    await page.focus('#sb [data-ds-sidebar-collapse]');
+    await page.keyboard.press('Tab');
+    return (await page.evaluate(() => document.activeElement.id)) === 'sb-after' || `Tab went to ${await active()}`;
+});
+
+await check('the toggle folds it to icons as you watch: items, switchers, pressed (the cookie: on the shell block, served over http)', async () => {
+    await page.click('#sb [data-ds-sidebar-collapse]');
+    await settle(150);
+    const s = await sidebar();
+    return (s.width === 56 && s.folded && s.homeWidth === 32 && !s.homeLabel && s.teamName === 'absolute'
+        && s.account === 'Ada Lovelace' && s.pressed === 'true') || JSON.stringify(s);
+});
+
+await check('pressed again, it unfolds', async () => {
+    await page.click('#sb [data-ds-sidebar-collapse]');
+    await settle(150);
+    const s = await sidebar();
+    return (s.width === 240 && !s.folded && s.homeLabel && s.teamName !== 'absolute' && s.account === null
+        && s.pressed === 'false') || JSON.stringify(s);
+});
+// The pointer off the specimen: left over the toasts' corner it would pause them.
+await page.mouse.move(0, 0);
 
 // ---------------------------------------------------------------- segmented control
 
@@ -9233,6 +9408,18 @@ group('batch 25: shell parts (dsSaveBar, dsRowSelect, dsSelectionBar, dsEmit; to
         const focus = await page.evaluate(() => document.activeElement?.hasAttribute('data-ds-select-all'));
         return (s.checked === '' && !s.shown && focus) || JSON.stringify({ ...s, focus });
     });
+    await check('from the keyboard: Space on a box, Tab on, then Shift+Space checks the run between', async () => {
+        await page.focus(row(41));
+        await page.keyboard.press('Space');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Space');
+        await settle(50);
+        const s = await sel();
+        await page.click('#b25-bar [data-ds-selection-clear]');
+        await settle(50);
+        return (s.checked === '41,42,43' && s.all === 'mixed') || JSON.stringify(s);
+    });
 
     await page.evaluate(() => document.getElementById('b25-fu').closest('.block').scrollIntoView({ block: 'start' }));
     await check('file rows: a bar named by the file, the visible words hidden, one polite status per finished file, and the tally', async () => {
@@ -10123,7 +10310,7 @@ group('host setup (b): Alpine bundled by the host, Alpine.plugin(bladeUi)');
     await check('the plugin works', () => copiesOn(tab));
     await check('plugin twice plus the include: each name registered exactly once', async () => {
         const names = await tab.evaluate(() => window.dsRegistered);
-        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback', 'dsEmit', 'dsSaveBar', 'dsRowSelect', 'dsSelectionBar'];
+        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback', 'dsEmit', 'dsSaveBar', 'dsRowSelect', 'dsSelectionBar', 'dsSidebar'];
         return JSON.stringify(names) === JSON.stringify(expected) || `registered ${JSON.stringify(names)}`;
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
@@ -12508,26 +12695,67 @@ group('blocks (how a block\'s components work together; each component has its o
     {
         const { tab } = await openHost('block-app-shell-sidebar-home.html');
         await tab.setViewportSize({ width: 390, height: 844 });
-        await tab.waitForTimeout(200);
-        await check('sidebar shell on a phone: the menu button opens the sidebar in a drawer, focus inside it', async () => {
+        // Going narrow slides the rail out before it is hidden: wait for the
+        // slide (longer under load) rather than a fixed beat.
+        await tab.waitForFunction(() => !document.querySelector('#sidebar').checkVisibility({ visibilityProperty: true }), null, { timeout: 2000 }).catch(() => {});
+        const drawer = () => tab.evaluate(() => {
+            const panel = document.querySelector('#sidebar');
+            return {
+                shown: panel.checkVisibility({ visibilityProperty: true }),
+                role: panel.getAttribute('role'),
+                name: document.getElementById(panel.getAttribute('aria-labelledby') ?? 'none')?.textContent.trim(),
+                inside: panel.contains(document.activeElement),
+                links: panel.querySelectorAll('nav[aria-label="Primary"] a[href]').length,
+                labels: [...panel.querySelectorAll('nav a span.truncate')].filter((l) => l.checkVisibility()).length,
+                expanded: document.querySelector('button[aria-label="Menu"]').getAttribute('aria-expanded'),
+                navs: document.querySelectorAll('nav[aria-label="Primary"]').length,
+                locked: document.body.classList.contains('overflow-hidden'),
+            };
+        });
+        await check('sidebar shell on a phone: the sidebar is off-canvas, unreachable, and the only nav', async () => {
+            const s = await drawer();
+            return (!s.shown && s.role === null && s.expanded === 'false' && s.navs === 1) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: the menu button opens the same sidebar as a dialog, focus inside it', async () => {
             await press(tab, 'button[aria-label="Menu"]');
             await tab.waitForTimeout(450);
-            const s = await tab.evaluate(() => {
-                const panel = [...document.querySelectorAll('[data-ds-drawer-panel]')].find((p) => p.checkVisibility());
-                return {
-                    title: panel?.querySelector('h2')?.textContent.trim(),
-                    inside: Boolean(panel?.contains(document.activeElement)),
-                    links: panel?.querySelectorAll('nav[aria-label="Primary"] a[href]').length,
-                    expanded: document.querySelector('button[aria-label="Menu"]').getAttribute('aria-expanded'),
-                };
-            });
-            return (s.title === 'Menu' && s.inside && s.links >= 6 && s.expanded === 'true') || JSON.stringify(s);
+            const s = await drawer();
+            return (s.shown && s.role === 'dialog' && s.name === 'Menu' && s.inside && s.links >= 6 && s.labels >= 6
+                && s.expanded === 'true' && s.locked) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: Tab stays inside the open drawer', async () => {
+            for (let i = 0; i < 25; i++) await tab.keyboard.press('Tab');
+            return (await drawer()).inside || `focus left it for ${await focused(tab)}`;
         });
         await check('sidebar shell on a phone: Escape closes the drawer and focus returns to the menu button', async () => {
             await tab.keyboard.press('Escape');
             await tab.waitForTimeout(450);
-            const s = { focus: await focused(tab), drawn: await tab.locator('#drawer-account').count() };
-            return (s.focus === 'Menu' && s.drawn === 0) || JSON.stringify(s);
+            const s = { ...(await drawer()), focus: await focused(tab) };
+            return (s.focus === 'Menu' && !s.shown && s.role === null && s.expanded === 'false' && !s.locked) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: the backdrop and following a link close it too', async () => {
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            await tab.mouse.click(380, 400);
+            await tab.waitForTimeout(450);
+            const backdrop = (await drawer()).shown;
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            await tab.evaluate(() => document.querySelector('#sidebar a[href$="/cycles"]').addEventListener('click', (e) => e.preventDefault(), { once: true }));
+            await tab.click('#sidebar a[href$="/cycles"]');
+            await tab.waitForTimeout(450);
+            const link = (await drawer()).shown;
+            return (!backdrop && !link) || JSON.stringify({ backdrop, link });
+        });
+        await check('sidebar shell: growing past lg with the drawer open closes it, and the rail is back', async () => {
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            await tab.setViewportSize({ width: 1280, height: 900 });
+            await tab.waitForTimeout(400);
+            const s = await drawer();
+            await tab.setViewportSize({ width: 390, height: 844 });
+            await tab.waitForTimeout(300);
+            return (s.shown && s.role === null && !s.locked && s.expanded === 'false') || JSON.stringify(s);
         });
         await check('sidebar shell on a phone: the bell opens the notifications in a drawer, and Escape returns to it', async () => {
             await press(tab, 'button[aria-label^="Notifications"]');
@@ -12546,9 +12774,10 @@ group('blocks (how a block\'s components work together; each component has its o
         await tab.setViewportSize({ width: 1280, height: 900 });
         await tab.waitForTimeout(200);
         const rail = () => tab.evaluate(() => ({
-            width: Math.round(document.querySelector('#rail-account').closest('.h-full').getBoundingClientRect().width),
-            full: document.querySelector('#rail-account').checkVisibility(),
-            compact: document.querySelector('#rail-account-compact').checkVisibility(),
+            width: Math.round(document.querySelector('[data-ds-sidebar]').getBoundingClientRect().width),
+            label: document.querySelector('#sidebar a[href$="/inbox"] span.truncate').checkVisibility(),
+            account: document.querySelector('#account [data-ds-user-menu-trigger]').getAttribute('aria-label'),
+            switchers: document.querySelectorAll('[data-ds-team-trigger], [data-ds-user-menu-trigger]').length,
             cookie: document.cookie,
             pressed: document.querySelector('button[aria-label="Collapse sidebar"]').getAttribute('aria-pressed'),
         }));
@@ -12557,14 +12786,14 @@ group('blocks (how a block\'s components work together; each component has its o
             await tab.click('button[aria-label="Collapse sidebar"]');
             await tab.waitForTimeout(300);
             const after = await rail();
-            return (before.full && !before.compact && after.width <= 56 && !after.full && after.compact
-                && after.cookie.includes('sidebar=collapsed') && after.pressed === 'true') || JSON.stringify({ before, after });
+            return (before.label && before.account === null && before.switchers === 2 && after.width <= 56 && !after.label
+                && after.account === 'Mara Okafor' && after.cookie.includes('sidebar=collapsed') && after.pressed === 'true') || JSON.stringify({ before, after });
         });
         await check('sidebar shell: the toggle widens it again', async () => {
             await tab.click('button[aria-label="Collapse sidebar"]');
             await tab.waitForTimeout(300);
             const s = await rail();
-            return (s.width >= 200 && s.full && !s.compact && s.cookie.includes('sidebar=expanded') && s.pressed === 'false') || JSON.stringify(s);
+            return (s.width >= 200 && s.label && s.account === null && s.cookie.includes('sidebar=expanded') && s.pressed === 'false') || JSON.stringify(s);
         });
         await tab.close();
     }
@@ -12575,13 +12804,39 @@ group('blocks (how a block\'s components work together; each component has its o
         await tab.waitForTimeout(200);
         await check('sidebar shell: drawn collapsed from the cookie, the compact menus show from the first paint', async () => {
             const s = await tab.evaluate(() => ({
-                full: document.querySelector('#rail-account').checkVisibility(),
-                compact: document.querySelector('#rail-account-compact').checkVisibility(),
-                team: document.querySelector('#rail-team-compact').checkVisibility(),
+                width: Math.round(document.querySelector('[data-ds-sidebar]').getBoundingClientRect().width),
+                account: document.querySelector('#account [data-ds-user-menu-trigger]').getAttribute('aria-label'),
+                team: getComputedStyle(document.querySelector('#team [data-ds-team-name]').parentElement).position,
             }));
-            return (!s.full && s.compact && s.team) || JSON.stringify(s);
+            return (s.width === 56 && s.account === 'Mara Okafor' && s.team === 'absolute') || JSON.stringify(s);
+        });
+        await check('sidebar shell: collapsed on a desktop, the phone\'s drawer still has its labels', async () => {
+            await tab.setViewportSize({ width: 390, height: 844 });
+            await tab.waitForTimeout(300);
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            const labels = await tab.evaluate(() => [...document.querySelectorAll('#sidebar nav a span.truncate')].filter((l) => l.checkVisibility()).length);
+            return labels >= 6 || `${labels} labels shown`;
         });
         await tab.close();
+    }
+
+    {
+        const noJs = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+        await noJs.route(`${ORIGIN}/**`, serveHostPage);
+        const tab = await noJs.newPage();
+        await tab.goto(`${ORIGIN}/block-app-shell-sidebar-home.html`, { waitUntil: 'load' });
+        await check('sidebar shell with JavaScript off on a phone: the sidebar sits above the page, every link there, no menu button', async () => {
+            const s = await tab.evaluate(() => ({
+                shown: document.querySelector('#sidebar').checkVisibility({ visibilityProperty: true }),
+                above: document.querySelector('#sidebar').getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1,
+                links: [...document.querySelectorAll('#sidebar nav a[href]')].filter((a) => a.checkVisibility()).length,
+                menu: document.querySelector('button[aria-label="Menu"]').checkVisibility(),
+            }));
+            return (s.shown && s.above && s.links >= 6 && !s.menu) || JSON.stringify(s);
+        });
+        await tab.close();
+        await noJs.close();
     }
 
     {
@@ -12665,6 +12920,13 @@ group('blocks (how a block\'s components work together; each component has its o
         const { tab } = await openHost('block-settings-page-workspace.html');
         await tab.setViewportSize({ width: 1280, height: 900 });
         await tab.waitForTimeout(300);
+        await check('settings page: a clean save bar keeps no room at the end of its form', async () => {
+            const s = await tab.evaluate(() => [...document.querySelectorAll('[data-ds-save-bar-status]')].map((st) => {
+                const bar = st.closest('[role="region"]');
+                return getComputedStyle(bar).position;
+            }));
+            return (s.length >= 3 && s.every((p) => p === 'absolute')) || JSON.stringify(s);
+        });
         await check('settings page: each section has its own save bar, and a change raises only that one', async () => {
             const before = { general: await barUp(tab, 'general'), preferences: await barUp(tab, 'preferences') };
             await tab.fill('input[name="name"]', 'Tidewater Ferries Ltd');
@@ -12688,12 +12950,12 @@ group('blocks (how a block\'s components work together; each component has its o
 
     {
         const { tab } = await openHost('block-settings-page-saved.html');
-        await check('settings page: the saved toast arrives after the page, into the live region already there', async () => {
+        await check('settings page: the saved toast arrives after the page, into the shell\'s live region already there (toast-region `flash`)', async () => {
             const s = await tab.evaluate(() => {
-                const region = document.querySelector('[role="region"][aria-label="Saved changes"]');
-                return { live: region?.getAttribute('aria-live'), text: region?.textContent.replace(/\s+/g, ' ').trim() };
+                const region = document.querySelector('[role="region"][aria-label="Messages"]');
+                return { live: region?.getAttribute('aria-live'), text: region?.textContent.replace(/\s+/g, ' ').trim(), regions: document.querySelectorAll('[aria-live="polite"][role="region"]').length };
             });
-            return (s.live === 'polite' && s.text.includes('Preferences saved.')) || JSON.stringify(s);
+            return (s.live === 'polite' && s.text.includes('Preferences saved.') && s.regions === 1) || JSON.stringify(s);
         });
         await tab.close();
     }

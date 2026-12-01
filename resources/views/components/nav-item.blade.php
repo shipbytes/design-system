@@ -1,3 +1,12 @@
+@aware([
+    /*
+     * Set only inside a ds::sidebar: whether it collapses and how it starts.
+     * A key no caller writes (see View/Components/Sidebar.php), so an item
+     * anywhere else renders exactly as before.
+     */
+    'dsSidebar' => null,
+])
+
 @props([
     'href',
     'label',
@@ -8,9 +17,17 @@
      * mode, the other has neither, and a presentation component should not know
      * which store either of them uses.
      *
-     * Null renders a permanently expanded item.
+     * Null renders a permanently expanded item. Inside a collapsible
+     * ds::sidebar it is the sidebar's `collapsed`, unless set here.
      */
     'collapsedWhen' => null,
+    /**
+     * Whether the rail STARTS collapsed: the classes and the hidden label
+     * are rendered for it, so a rail restored from a cookie is right on the
+     * first paint, before (and without) Alpine. Inside a ds::sidebar, the
+     * sidebar's starting state unless set here.
+     */
+    'collapsed' => null,
     /** Wrap the icon in a tinted chip. The admin shell does; the user shell does not. */
     'chip' => false,
     /** Trailing count, e.g. open tickets. Hidden with the label when collapsed. */
@@ -36,16 +53,27 @@
 
     $expandedClasses = 'w-full gap-3 px-2 py-2';
     $collapsedClasses = 'size-8 justify-center p-2';
+
+    if ($collapsedWhen === null && ($dsSidebar['collapsible'] ?? false)) {
+        $collapsedWhen = $dsSidebar['expression'];
+    }
+    $collapsed = (bool) ($collapsed ?? ($dsSidebar['collapsed'] ?? false));
+
+    // Both sets drawn by the server for the state it starts in, then swapped
+    // by the OBJECT form of :class: the string form only adds, so the
+    // server's padding would have stayed on a collapsed item.
+    $sizing = $collapsed ? $collapsedClasses : $expandedClasses;
+    $hidden = $collapsed ? ' style="display: none"' : '';
 @endphp
 
 <a
     href="{{ $href }}"
     @if ($collapsedWhen)
-        :class="{{ $collapsedWhen }} ? '{{ $collapsedClasses }}' : '{{ $expandedClasses }}'"
+        :class="{ '{{ $collapsedClasses }}': {{ $collapsedWhen }}, '{{ $expandedClasses }}': !({{ $collapsedWhen }}) }"
     @endif
     @if ($active) aria-current="page" @endif
     title="{{ $label }}"
-    {{ $attributes->class([$base, $state, $expandedClasses => ! $collapsedWhen]) }}
+    {{ $attributes->class([$base, $state, $sizing]) }}
 >
     @isset($icon)
         @if ($chip)
@@ -61,13 +89,13 @@
     @endisset
 
     <span
-        @if ($collapsedWhen) x-show="!({{ $collapsedWhen }})" @endif
+        {!! $hidden !!}@if ($collapsedWhen) x-show="!({{ $collapsedWhen }})" @endif
         class="truncate"
     >{{ $label }}</span>
 
     @if ($badge)
         <span
-            @if ($collapsedWhen) x-show="!({{ $collapsedWhen }})" @endif
+            {!! $hidden !!}@if ($collapsedWhen) x-show="!({{ $collapsedWhen }})" @endif
             class="ms-auto shrink-0"
         >{{ $badge }}</span>
     @endif

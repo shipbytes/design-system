@@ -6,10 +6,10 @@
     whole area, mixed when the area is part granted. The owner's column is
     locked on. Posts permissions[role][] for every role but the owner's.
 
-    The package's table draws its head from `columns`, which cannot hold
-    a row header or stick, so the head and bodies are written here; the
-    table gives the box, the border and the scroll. Its height is capped
-    so the head can stick while the rows scroll under it.
+    The head is the table's `head` slot, since a column per role is hidden
+    on a phone, and the bodies are the slot's own tbody elements, one per
+    area. stickyHead and stickyFirst keep the roles and the permissions in
+    view; the height is capped so the rows scroll under the head.
 --}}
 @props(['roles', 'permissions', 'grants', 'shown'])
 
@@ -26,21 +26,21 @@
     Owners can do everything, and that cannot be changed.
 </p>
 
-<x-ds::table label="Permissions by role" class="max-h-[34rem]">
-    <thead>
+<x-ds::table label="Permissions by role" :stickyHead="true" :stickyFirst="true" class="max-h-[34rem]">
+    <x-slot:head>
         <tr>
-            <th scope="col" class="sticky start-0 top-0 z-30 bg-surface-subtle px-4 py-3 text-left text-overline uppercase text-fg-muted">Permission</th>
+            <th scope="col" class="px-4 py-3 text-left text-overline uppercase text-fg-muted">Permission</th>
             @foreach ($roles as $key => $role)
-                <th scope="col" class="sticky top-0 z-20 w-24 bg-surface-subtle px-4 py-3 text-center text-overline uppercase text-fg-muted {{ $hidden($key) }}" x-bind:class="{{ $toggle($key) }}">{{ $role['name'] }}</th>
+                <th scope="col" class="w-24 px-4 py-3 text-center text-overline uppercase text-fg-muted {{ $hidden($key) }}" x-bind:class="{{ $toggle($key) }}">{{ $role['name'] }}</th>
             @endforeach
         </tr>
-    </thead>
+    </x-slot:head>
 
     @foreach ($permissions as $area => $rows)
         {{-- An area's box sets every box under it; any box sets its area's box: on, off or mixed. --}}
         <tbody class="border-t border-divider" x-data x-ds-check-all>
             <tr class="bg-surface-subtle">
-                <th scope="rowgroup" class="sticky start-0 z-10 bg-surface-subtle px-4 py-2 text-left text-body font-medium text-fg">{{ $area }}</th>
+                <th scope="rowgroup" class="bg-surface-subtle px-4 py-2 text-left text-body font-medium text-fg">{{ $area }}</th>
                 @foreach ($roles as $key => $role)
                     @php
                         $on = count(array_intersect(array_keys($rows), $grants[$key] ?? []));
@@ -63,7 +63,7 @@
             </tr>
             @foreach ($rows as $permission => [$title, $can])
                 <x-ds::table-row :hover="false" class="border-t border-divider">
-                    <th scope="row" class="sticky start-0 z-10 whitespace-nowrap bg-surface px-4 py-3 ps-8 text-left text-body font-normal text-fg">{{ $title }}</th>
+                    <x-ds::table-cell :rowHeader="true" :nowrap="true" class="ps-8">{{ $title }}</x-ds::table-cell>
                     @foreach ($roles as $key => $role)
                         @php $locked = $key === 'owner'; @endphp
                         <x-ds::table-cell align="center" :class="$hidden($key)" x-bind:class="{{ $toggle($key) }}">

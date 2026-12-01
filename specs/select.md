@@ -94,6 +94,15 @@ input is barred from constraint validation) whose focus is passed on to the
 trigger, and `aria-required` on the trigger. `hideLabel` makes the label
 `sr-only` and drops the trigger's top margin.
 
+## Events
+
+A pick of a different option sets the value, label and open state, then on
+the next tick dispatches `new CustomEvent('change', { bubbles: true, detail:
+value })` from the hidden input. A CustomEvent whose `detail` is the value is
+what Alpine's `x-model` reads (so an `x-model.change` or `wire:model.change`
+on the root takes the value, not an object). Re-picking the chosen option
+dispatches nothing.
+
 ## Keyboard
 
 `role="listbox"` is a promise, the same way `role="menu"` is — see

@@ -8,8 +8,12 @@
     $headers  the column headers: what a row is, then one per series
     $rows     a list per row: its name, then a value per series, every one
               already a formatted string
+
+    In a div that is sr-only, not sr-only itself: a table ignores the 1px
+    width (it is as wide as its content), so at a page's right edge it
+    scrolled the page sideways. The div keeps the width and clips it.
 --}}
-<table class="sr-only">
+<div class="sr-only"><table>
     <caption>{{ $caption }}</caption>
     <thead>
         <tr>
@@ -28,4 +32,4 @@
             </tr>
         @endforeach
     </tbody>
-</table>
+</table></div>

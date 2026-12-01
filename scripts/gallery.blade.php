@@ -779,6 +779,17 @@
             <x-ds::alert tone="success" class="flex-1">A wash, at alert size</x-ds::alert>
         </div>
     </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Actions <span>&middot; what fixes it, under the message</span></div>
+        <x-ds::alert tone="danger" title="Payment failed">
+            We could not charge the card ending 4242. Update it to keep the Team plan.
+            <x-slot:actions>
+                <x-ds::button variant="secondary" size="sm" href="#">Update card</x-ds::button>
+                <x-ds::button variant="ghost" size="sm" href="#">Contact billing</x-ds::button>
+            </x-slot:actions>
+        </x-ds::alert>
+    </div>
 </section>
 
 {{-- ─────────────────────────────────────────── Stat tile --}}
@@ -1023,6 +1034,23 @@
             </x-ds::table>
         </div>
     </div>
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Sticky head and first column (scroll it), row headers, and loading</div>
+        <div class="grid gap-4 md:grid-cols-2">
+            <x-ds::table label="Customers" :stickyHead="true" :stickyFirst="true" class="max-h-56" :columns="['Customer', 'Plan', 'Seats', 'Region', 'Renews']">
+                @foreach (['Acme Corp', 'Globex', 'Initech', 'Umbrella', 'Hooli', 'Vandelay', 'Soylent', 'Wonka'] as $i => $name)
+                    <x-ds::table-row>
+                        <x-ds::table-cell :rowHeader="true" :nowrap="true">{{ $name }}</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true">Team</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true" class="tabular-nums">{{ ($i + 2) * 4 }}</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true">Europe west</x-ds::table-cell>
+                        <x-ds::table-cell :nowrap="true">1 March 2027</x-ds::table-cell>
+                    </x-ds::table-row>
+                @endforeach
+            </x-ds::table>
+            <x-ds::table label="Invoices" :loading="true" :loadingRows="4" :columns="['Invoice', 'Date', 'Amount']" />
+        </div>
+    </div>
 </section>
 
 {{-- ─────────────────────────────────────────── Pagination --}}
@@ -1096,6 +1124,43 @@
                     <x-slot:icon><x-ds::icon name="chart-bar" size="3" /></x-slot:icon>
                 </x-ds::nav-item>
             </div>
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Sidebar --}}
+<section class="ds-spec" id="sidebar">
+    <header class="ds-spec-head">
+        <h2>Sidebar</h2>
+        <p>The app's nav column: a rail beside the page, a drawer below a breakpoint, one copy of the nav in both. Collapsible to icons, remembered in a cookie.</p>
+    </header>
+
+    <div class="ds-note">The items inside fold with it on their own: a collapsible sidebar hands its state to nav items, sub-navs, the team switcher and the user menu, and the server draws them at the starting width. Shown here as a rail at every width, open and folded.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Open and folded <span>&middot; drawerBelow false, in a 24rem frame</span></div>
+        <div class="flex items-start gap-4 [--ds-sidebar-height:24rem]">
+            @foreach ([false, true] as $folded)
+                <div class="overflow-hidden rounded-panel border-y border-s border-border">
+                <x-ds::sidebar :id="'gallery-sidebar'.($folded ? '-folded' : '')" :drawerBelow="false" :collapsible="true" :collapsed="$folded">
+                    <x-slot:header>
+                        <x-ds::team-switcher :id="'gallery-team'.($folded ? '-folded' : '')" :teams="[['id' => 1, 'name' => 'Tidewater', 'meta' => 'Team plan']]" />
+                    </x-slot:header>
+                    <x-ds::nav-item href="#sidebar" label="Home" :active="true">
+                        <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::nav-item href="#sidebar" label="Inbox" badge="4">
+                        <x-slot:icon><x-ds::icon name="inbox" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::nav-item href="#sidebar" label="Reports">
+                        <x-slot:icon><x-ds::icon name="chart-bar" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-slot:footer>
+                        <x-ds::user-menu :id="'gallery-account'.($folded ? '-folded' : '')" name="Mara Okafor" email="mara@example.com" align="start" />
+                    </x-slot:footer>
+                </x-ds::sidebar>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -1334,7 +1399,7 @@
                 </x-slot:trigger>
 
                 <x-ds::dropdown-item icon="pencil-square" href="#dropdown">Edit report</x-ds::dropdown-item>
-                <x-ds::dropdown-item icon="document-duplicate" href="#dropdown">Duplicate</x-ds::dropdown-item>
+                <x-ds::dropdown-item icon="document-duplicate" href="#dropdown" description="Copies the fields, not the history">Duplicate</x-ds::dropdown-item>
                 <x-ds::dropdown-item icon="arrow-down-tray" href="#dropdown">Export as CSV</x-ds::dropdown-item>
                 <x-ds::dropdown-item icon="archive-box" :disabled="true">Archive</x-ds::dropdown-item>
                 <x-ds::dropdown-item icon="trash" tone="danger" as="button">Delete</x-ds::dropdown-item>
@@ -1432,13 +1497,13 @@
         <p class="text-body text-fg-body">
             Assigned to
             <x-ds::hover-card>
-                <x-slot:trigger><a href="#hover-card" class="font-medium text-fg underline underline-offset-4">Ada Lovelace</a></x-slot:trigger>
+                <x-slot:trigger><x-ds::link href="#hover-card" variant="muted">Ada Lovelace</x-ds::link></x-slot:trigger>
                 <span class="block font-medium text-fg">Ada Lovelace</span>
                 <span class="block text-meta text-fg-muted">Analyst, Engines team</span>
             </x-ds::hover-card>
             and reviewed by
             <x-ds::hover-card placement="top" width="sm">
-                <x-slot:trigger><a href="#hover-card" class="font-medium text-fg underline underline-offset-4">Grace Hopper</a></x-slot:trigger>
+                <x-slot:trigger><x-ds::link href="#hover-card" variant="muted">Grace Hopper</x-ds::link></x-slot:trigger>
                 <span class="block font-medium text-fg">Grace Hopper</span>
             </x-ds::hover-card>.
         </p>
@@ -3494,6 +3559,43 @@
         <div class="grid gap-3 lg:grid-cols-2">
             <x-ds::json-viewer label="invoice.paid" rootName="event" :expand="2" :truncate="40" :maxItems="2" :data="['id' => 'evt_1Nx42', 'livemode' => false, 'data' => ['amount' => 4900, 'customer' => null, 'lines' => [['id' => 'il_1'], ['id' => 'il_2'], ['id' => 'il_3']], 'description' => 'Pro plan, monthly, billed on the first of every month']]" />
             <x-ds::json-viewer label="Too large" :maxNodes="6" :data="['a' => [1, 2, 3], 'b' => ['c' => [4, 5]]]" />
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Link --}}
+<section class="ds-spec" id="link">
+    <header class="ds-spec-head">
+        <h2>Link</h2>
+        <p>Words you follow, underlined, in three colours that pass on every surface; external ones say they open a new tab.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">In prose, external, and the quiet and danger variants</div>
+        <div class="flex flex-col gap-2 text-body text-fg-body">
+            <p>By signing up you agree to the <x-ds::link href="#">terms</x-ds::link>.</p>
+            <p>Check the <x-ds::link href="#" external>status page</x-ds::link>.</p>
+            <div class="flex gap-4">
+                <x-ds::link href="#" variant="muted" size="sm">Privacy</x-ds::link>
+                <x-ds::link href="#" variant="danger" size="sm">Delete the workspace</x-ds::link>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Divider --}}
+<section class="ds-spec" id="divider">
+    <header class="ds-spec-head">
+        <h2>Divider</h2>
+        <p>A line across or up, decorative unless it separates groups, with an optional word in the middle.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Plain, labelled, and vertical in a row</div>
+        <div class="flex flex-col gap-4">
+            <x-ds::divider />
+            <x-ds::divider label="or" />
+            <div class="flex h-8 items-center gap-3 text-body text-fg-body">Bold <x-ds::divider orientation="vertical" :decorative="false" /> Italic</div>
         </div>
     </div>
 </section>

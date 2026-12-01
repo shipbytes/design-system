@@ -36,7 +36,10 @@ The items are ordinary [dropdown items](dropdown.md). Wrap related ones in
 from the one before it by a hairline; a plain list of items needs no wrapper.
 
 For a narrow header or a collapsed sidebar, `:compact="true"` shows the avatar
-alone.
+alone. For a rail that collapses as you watch, `compactWhen="collapsed"` (an
+Alpine expression) swaps the two looks on one trigger, with `compact` as the
+state it starts in; inside a collapsible [sidebar](sidebar.md) it does so on
+its own.
 
 ## Props and slots
 
@@ -48,7 +51,8 @@ alone.
 | `src` | string | — | The avatar image. Without it, initials. |
 | `initials` | string | — | Initials of your own, instead of the first and last word of `name`. |
 | `plan` | string | — | A badge in the header: "Pro", "Trial". |
-| `compact` | bool | `false` | The avatar alone on the trigger. |
+| `compact` | bool | `false` | The avatar alone on the trigger. With `compactWhen`, the state it starts in. |
+| `compactWhen` | Alpine expression | — | True while the trigger should be compact; the name and chevron hide and the name moves into `aria-label`. Inside a collapsible [sidebar](sidebar.md), the sidebar's `collapsed`. |
 | `align` | string | `end` | `start` or `end`: which edge of the trigger the panel lines up with. It opens below, and above when there is no room. |
 | `signOutAction` | string | — | The URL sign-out POSTs to. Without it there is no sign-out item. |
 | `signOutLabel` | string | `"Sign out"` | Its words. |

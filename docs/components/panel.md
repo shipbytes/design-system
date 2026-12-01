@@ -18,7 +18,8 @@ A bordered card. Covers `panel` and `panel-row`.
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `title` | string | — | Panel heading. Omit for a bare bordered box. |
-| `subtitle` | string | — | Second line. Only meaningful with `icon`. |
+| `subtitle` | string | — | Second line, wraps. Only meaningful with `icon`. |
+| `titleId` | string | — | An id on the title's heading, so a form or table inside can be `aria-labelledby` it. |
 | `icon` | string | — | Heroicon for a leading tile. **Its presence switches to the feature look.** |
 | `iconTone` | `accent` `success` `warning` `danger` `neutral` | `accent` | Tone of that tile. |
 | `action` | string | — | Trailing header link text. |

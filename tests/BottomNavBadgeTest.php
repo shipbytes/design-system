@@ -97,4 +97,19 @@ final class BottomNavBadgeTest extends TestCase
 
         $this->assertMatchesRegularExpression('/<span class="relative flex [^"]*">\s*<svg/', $html);
     }
+
+    /** One name, from `label` or an `aria-label` passed in; never two attributes. */
+    #[Test]
+    public function the_bar_is_named_once_by_its_label(): void
+    {
+        $default = \Illuminate\Support\Facades\Blade::render('<x-ds::bottom-nav>x</x-ds::bottom-nav>');
+        $named = \Illuminate\Support\Facades\Blade::render('<x-ds::bottom-nav label="Shortcuts">x</x-ds::bottom-nav>');
+        $attribute = \Illuminate\Support\Facades\Blade::render('<x-ds::bottom-nav aria-label="Shortcuts">x</x-ds::bottom-nav>');
+
+        $this->assertSame(1, substr_count($default, 'aria-label="Primary"'));
+        foreach ([$named, $attribute] as $html) {
+            $this->assertSame(1, substr_count($html, 'aria-label='));
+            $this->assertStringContainsString('aria-label="Shortcuts"', $html);
+        }
+    }
 }

@@ -27,7 +27,12 @@ the column read as a table of equals.
 **The title wraps; the action does not.** The title is content — truncating it
 hides information the reader came for, and in a narrow column ("Recent Cover
 Letters" in a three-up grid) truncation triggers constantly. `text-balance`
-keeps a two-line wrap from leaving an orphan word.
+keeps a two-line wrap from leaving an orphan word. **The subtitle wraps too**
+(`text-pretty`), for the same reason: "Card ending 4242, expires 08/27" cut
+to "Card ending 4242, exp…" hid the half the reader needed.
+
+`titleId` puts an id on the heading, for something else to be named by it:
+`aria-labelledby` on a form or a table in the body. Not printed without it.
 
 The action is a fixed short label and takes `whitespace-nowrap`. The
 hand-written version let it wrap, which produced "View" above "all" — the

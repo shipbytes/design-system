@@ -119,6 +119,14 @@ final class Specimens
                 <x-ds::alert>Single line, no title.</x-ds::alert>
                 <x-ds::alert tone="warning" :dismissible="true">Dismissible.</x-ds::alert>
                 BLADE,
+            'alert/actions' => <<<'BLADE'
+                <x-ds::alert tone="danger" title="Payment failed" :dismissible="true">
+                    We could not charge the card ending 4242.
+                    <x-slot:actions>
+                        <x-ds::button variant="secondary" size="sm" href="/card">Update card</x-ds::button>
+                    </x-slot:actions>
+                </x-ds::alert>
+                BLADE,
 
             'input/all' => <<<'BLADE'
                 <x-ds::input label="Name" name="name" help="Your full name." />
@@ -376,6 +384,22 @@ final class Specimens
              * with aria-sort and its arrow, a right-aligned one with the
              * arrow inside; and the Livewire form, buttons with wire:click.
              */
+            'table/sticky-loading' => <<<'BLADE'
+                <x-ds::table label="Customers" :stickyHead="true" :stickyFirst="true" class="max-h-96" :columns="['Name', 'Plan']">
+                    <x-ds::table-row><x-ds::table-cell :rowHeader="true">Acme Corp</x-ds::table-cell><x-ds::table-cell>Team</x-ds::table-cell></x-ds::table-row>
+                    <x-ds::table-row><x-ds::table-cell :rowHeader="true" align="right" :nowrap="true" class="tabular-nums" data-x="1">Globex</x-ds::table-cell><x-ds::table-cell>Pro</x-ds::table-cell></x-ds::table-row>
+                </x-ds::table>
+                <x-ds::table :loading="true" :loadingRows="2" selectable :columns="['Name', 'Plan']" loadingLabel="Chargement">
+                    <x-ds::table-row value="1"><x-ds::table-cell>Not drawn</x-ds::table-cell></x-ds::table-row>
+                </x-ds::table>
+                BLADE,
+            'table/head-bodies' => <<<'BLADE'
+                <x-ds::table label="Permissions">
+                    <x-slot:head class="text-meta"><tr><th scope="col">Permission</th><th scope="col">Editors</th></tr></x-slot:head>
+                    <tbody><tr><th scope="rowgroup" colspan="2">Projects</th></tr><tr><th scope="row">Create</th><td>Yes</td></tr></tbody>
+                    <tbody><tr><th scope="rowgroup" colspan="2">Billing</th></tr><tr><th scope="row">Refund</th><td>No</td></tr></tbody>
+                </x-ds::table>
+                BLADE,
             'table/sortable' => <<<'BLADE'
                 <x-ds::table sort="total" direction="desc" sortUrl="/reports?sort={key}&direction={direction}" :columns="[
                     ['label' => 'Report', 'key' => 'name', 'sortable' => true],
@@ -430,6 +454,48 @@ final class Specimens
                 <x-ds::sub-nav label="Team" :open="true" href="/team">
                     <x-ds::nav-item href="/team/members" label="Members" />
                 </x-ds::sub-nav>
+                BLADE,
+
+            'nav-item/collapsed' => <<<'BLADE'
+                <x-ds::nav-item href="/" label="Dashboard" badge="3" collapsedWhen="railCollapsed" :collapsed="true">
+                    <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                </x-ds::nav-item>
+                <x-ds::nav-item href="/static" label="Static" :collapsed="true">
+                    <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                </x-ds::nav-item>
+                BLADE,
+
+            'sub-nav/collapsed' => <<<'BLADE'
+                <x-ds::sub-nav label="Settings" collapsedWhen="railCollapsed" :collapsed="true">
+                    <x-slot:icon><x-ds::icon name="cog" /></x-slot:icon>
+                    <x-ds::nav-item href="/settings/profile" label="Profile" collapsedWhen="railCollapsed" :collapsed="true" />
+                </x-ds::sub-nav>
+                BLADE,
+
+            'sidebar/all' => <<<'BLADE'
+                <x-ds::sidebar id="side" :collapsible="true" :collapsed="true" cookie="rail" menuLabel="Navigation" collapseLabel="Fold">
+                    <x-slot:header>
+                        <x-ds::team-switcher :teams="[['id' => 1, 'name' => 'Acme', 'meta' => 'Team plan'], ['id' => 2, 'name' => 'Globex']]" current="1" />
+                    </x-slot:header>
+                    <x-ds::nav-item href="/" label="Home" :active="true">
+                        <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::sub-nav label="Reports">
+                        <x-slot:icon><x-ds::icon name="chart-bar" /></x-slot:icon>
+                        <x-ds::nav-item href="/reports/revenue" label="Revenue" />
+                    </x-ds::sub-nav>
+                    <x-slot:footer>
+                        <x-ds::user-menu name="Ada Lovelace" email="ada@example.com" align="start" />
+                    </x-slot:footer>
+                </x-ds::sidebar>
+                <x-ds::sidebar id="side-md" label="Account" drawerBelow="md" width="16rem" railWidth="4rem">
+                    <x-ds::nav-item href="/profile" label="Profile" />
+                </x-ds::sidebar>
+                <x-ds::sidebar id="side-rail" :drawerBelow="false">
+                    <x-ds::nav-item href="/a" label="A" />
+                </x-ds::sidebar>
+                <x-ds::sidebar id="side-sm" drawerBelow="sm"><x-ds::nav-item href="/b" label="B" /></x-ds::sidebar>
+                <x-ds::sidebar id="side-xl" drawerBelow="xl"><x-ds::nav-item href="/c" label="C" /></x-ds::sidebar>
                 BLADE,
 
             'sheet/all' => <<<'BLADE'
@@ -1412,6 +1478,18 @@ final class Specimens
                 <x-ds::code-block :html="'<span class=&quot;c&quot;>/* a' . PHP_EOL . ' b */</span>'" :maxHeight="0" highlight="nonsense,9-7" />
                 BLADE,
 
+            'link/all' => <<<'BLADE'
+                <p>Read the <x-ds::link href="/terms">terms</x-ds::link> (and the <x-ds::link href="/privacy" variant="muted">privacy policy</x-ds::link>).</p>
+                <x-ds::link href="/delete" variant="danger" size="sm">Delete the workspace instead</x-ds::link>
+                <x-ds::link href="https://status.example.com" :external="true" size="md" class="ms-1">Status page</x-ds::link>
+                <x-ds::link href="https://docs.example.com" external externalLabel="(nouvel onglet)">Docs</x-ds::link>
+                BLADE,
+            'divider/all' => <<<'BLADE'
+                <x-ds::divider />
+                <x-ds::divider label="or" class="mt-4" />
+                <x-ds::divider :decorative="false" />
+                <div class="flex"><x-ds::divider orientation="vertical" /><x-ds::divider orientation="vertical" :decorative="false" /><x-ds::divider orientation="vertical" label="or" /></div>
+                BLADE,
             'kbd/all' => <<<'BLADE'
                 <p>Press <x-ds::kbd>Esc</x-ds::kbd> to close.</p>
                 <x-ds::kbd :keys="['Ctrl', 'Shift', 'P']" />
@@ -1589,6 +1667,14 @@ final class Specimens
                 </x-ds::user-menu>
                 <x-ds::user-menu name="Alan Turing" initials="T" align="nonsense" />
                 BLADE,
+            'team-switcher/compact-when' => <<<'BLADE'
+                <div x-data="{ rail: true }">
+                    <x-ds::team-switcher :teams="[['id' => 1, 'name' => 'Acme', 'meta' => 'Team plan']]" compactWhen="rail" :compact="true" />
+                    <x-ds::user-menu name="Ada Lovelace" email="ada@example.com" compactWhen="rail" :compact="true" />
+                    <x-ds::user-menu id="menu-wide" name="Ada Lovelace" compactWhen="rail" />
+                </div>
+                BLADE,
+
             'team-switcher/all' => <<<'BLADE'
                 @php
                     $few = [

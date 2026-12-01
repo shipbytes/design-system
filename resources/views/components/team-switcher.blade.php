@@ -1,3 +1,8 @@
+@aware([
+    /* Set only inside a ds::sidebar; see nav-item. */
+    'dsSidebar' => null,
+])
+
 @props([
     /**
      * The teams, workspaces or accounts, in order: rows of `id`, `name`, and
@@ -17,8 +22,19 @@
     'label' => 'Switch team',
     /** A search field heads the list when there are MORE teams than this. */
     'searchFrom' => 6,
-    /** The team's avatar alone, for a collapsed sidebar. The name moves into the button's label. */
-    'compact' => false,
+    /**
+     * The team's avatar alone, for a collapsed sidebar. The name moves into
+     * the button's label. With `compactWhen`, the state it STARTS in. Inside
+     * a collapsible ds::sidebar, the sidebar's starting state unless set.
+     */
+    'compact' => null,
+    /**
+     * Alpine expression that is true while the switcher should be compact:
+     * a rail that collapses as you watch (`collapsed`). Both looks are drawn
+     * by one trigger and swapped by the expression, so the switcher is drawn
+     * once. Inside a collapsible ds::sidebar, the sidebar's `collapsed`.
+     */
+    'compactWhen' => null,
     'placeholder' => 'Find a team…',
     'emptyText' => 'No teams match',
     /** The words on the no-script form's button. */
@@ -28,6 +44,11 @@
 ])
 
 @php
+    if ($compactWhen === null && ($dsSidebar['collapsible'] ?? false)) {
+        $compactWhen = $dsSidebar['expression'];
+    }
+    $compact = (bool) ($compact ?? ($compactWhen ? ($dsSidebar['collapsed'] ?? false) : false));
+
     $teams = array_values(array_map(function ($team) {
         $team = (array) $team;
         if (! array_key_exists('id', $team) || blank($team['name'] ?? null)) {
@@ -93,11 +114,21 @@
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
         $compact ? '' : 'w-full gap-2.5 p-1.5 hover:bg-fg/5',
     ]);
+
+    // compactWhen: the server draws the state it starts in, and the OBJECT
+    // form of x-bind:class moves between the two (the string form only
+    // adds, so a server class would stay). Empty without one: unchanged.
+    $when = $compactWhen ? e($compactWhen) : null;
+    $rootBind = $when ? ' x-bind:class="{ \'inline-block\': '.$when.', \'block w-full min-w-0\': !('.$when.') }"' : '';
+    $triggerBind = $when ? ' x-bind:class="{ \'w-full gap-2.5 p-1.5 hover:bg-fg/5\': !('.$when.') }"' : '';
+    $nameBind = $when ? ' x-bind:class="{ \'sr-only\': '.$when.' }"' : '';
+    $popoverBind = new \Illuminate\View\ComponentAttributeBag($when ? ['x-bind:class' => "{ 'w-full': !({$compactWhen}) }"] : []);
+    $chevronBind = new \Illuminate\View\ComponentAttributeBag($when ? array_filter(['x-show' => "!({$compactWhen})", 'style' => $compact ? 'display: none' : null]) : []);
 @endphp
 
 <div
     x-data="{{ $state }}"
-    data-ds-team-switcher
+    data-ds-team-switcher{!! $rootBind !!}
     {{ $rest->merge(['class' => $compact ? 'inline-block' : 'block w-full min-w-0']) }}
 >
     @if ($action !== null)
@@ -141,17 +172,17 @@
     </div>
 
     <div hidden x-bind:hidden="! $data.dsReady">
-        <x-ds::popover :label="$label" :open="$open" placement="bottom-start" width="md" :class="$compact ? '' : 'w-full'">
+        <x-ds::popover :label="$label" :open="$open" placement="bottom-start" width="md" :class="$compact ? '' : 'w-full'" :attributes="$popoverBind">
             <x-slot:trigger>
-                <button type="button" aria-haspopup="dialog" class="{{ $trigger }}" data-ds-team-trigger>
+                <button type="button" aria-haspopup="dialog" class="{{ $trigger }}"{!! $triggerBind !!} data-ds-team-trigger>
                     <x-ds::avatar :name="$active['name']" :src="$active['src']" :initials="$active['initials']" size="sm" :square="true" :decorative="true" data-ds-team-avatar />
-                    <span @class(['min-w-0 flex-1', 'sr-only' => $compact])>
+                    <span @class(['min-w-0 flex-1', 'sr-only' => $compact]){!! $nameBind !!}>
                         <span class="block truncate text-body font-medium text-fg" data-ds-team-name>{{ $active['name'] }}</span>
                         <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>{{ $active['meta'] }}</span>
                     </span>
-                    @unless ($compact)
-                        <x-ds::icon name="chevron-up-down" variant="mini" size="4" class="text-fg-muted" />
-                    @endunless
+                    @if (! $compact || $when)
+                        <x-ds::icon name="chevron-up-down" variant="mini" size="4" class="text-fg-muted" :attributes="$chevronBind" />
+                    @endif
                 </button>
             </x-slot:trigger>
 

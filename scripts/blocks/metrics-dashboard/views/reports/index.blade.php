@@ -77,12 +77,7 @@
             </x-ds::skeleton-swap>
         </x-ds::panel>
 
-        {{--
-            relative and overflow-clip only because a chart's visually hidden
-            values table cannot shrink to nothing (a table ignores sr-only's
-            width), and at the right edge it would scroll the page sideways.
-        --}}
-        <div class="relative grid gap-4 overflow-clip @3xl:grid-cols-3">
+        <div class="grid gap-4 @3xl:grid-cols-3">
             <x-ds::panel title="Closed by project" body="plain">
                 <x-ds::skeleton-swap :loaded="$ready">
                     <x-slot:placeholder><x-ds::skeleton :lines="5" /></x-slot:placeholder>
@@ -114,30 +109,26 @@
         <div class="grid gap-4 @4xl:grid-cols-3">
             <section aria-labelledby="projects-heading" class="flex min-w-0 flex-col gap-3 @4xl:col-span-2">
                 <h2 id="projects-heading" class="text-section text-fg">Busiest projects</h2>
-                <x-ds::skeleton-swap :loaded="$ready">
-                    <x-slot:placeholder><x-ds::skeleton :lines="6" /></x-slot:placeholder>
-                    @if ($ready)
-                        <x-ds::table label="Busiest projects" :columns="['Project', ['label' => 'Open', 'align' => 'right'], ['label' => 'Closed', 'align' => 'right'], ['label' => 'Median to close', 'align' => 'right'], 'Closed each week']">
-                            @forelse ($report['projects'] as $project)
-                                <x-ds::table-row>
-                                    <x-ds::table-cell>
-                                        <a href="{{ route('reports.projects.show', $project['key']) }}" class="rounded-chip font-medium text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">{{ $project['name'] }}</a>
-                                    </x-ds::table-cell>
-                                    <x-ds::table-cell align="right" class="tabular-nums">{{ $project['open'] }}</x-ds::table-cell>
-                                    <x-ds::table-cell align="right" class="tabular-nums">{{ $project['closed'] }}</x-ds::table-cell>
-                                    <x-ds::table-cell align="right" :nowrap="true">{{ $project['median'] }}</x-ds::table-cell>
-                                    <x-ds::table-cell>
-                                        <x-ds::sparkline :values="$project['trend']" variant="bar" width="sm" :label="'Closed each week in '.$project['name']" />
-                                    </x-ds::table-cell>
-                                </x-ds::table-row>
-                            @empty
-                                <tr>
-                                    <td colspan="5"><x-ds::empty-state title="No project had any activity" :bare="true" /></td>
-                                </tr>
-                            @endforelse
-                        </x-ds::table>
-                    @endif
-                </x-ds::skeleton-swap>
+                {{-- Skeleton rows under the real head while the report is on its way, so nothing moves when it lands. --}}
+                <x-ds::table label="Busiest projects" :loading="! $ready" :columns="['Project', ['label' => 'Open', 'align' => 'right'], ['label' => 'Closed', 'align' => 'right'], ['label' => 'Median to close', 'align' => 'right'], 'Closed each week']">
+                    @forelse ($ready ? $report['projects'] : [] as $project)
+                        <x-ds::table-row>
+                            <x-ds::table-cell :rowHeader="true">
+                                <a href="{{ route('reports.projects.show', $project['key']) }}" class="rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">{{ $project['name'] }}</a>
+                            </x-ds::table-cell>
+                            <x-ds::table-cell align="right" class="tabular-nums">{{ $project['open'] }}</x-ds::table-cell>
+                            <x-ds::table-cell align="right" class="tabular-nums">{{ $project['closed'] }}</x-ds::table-cell>
+                            <x-ds::table-cell align="right" :nowrap="true">{{ $project['median'] }}</x-ds::table-cell>
+                            <x-ds::table-cell>
+                                <x-ds::sparkline :values="$project['trend']" variant="bar" width="sm" :label="'Closed each week in '.$project['name']" />
+                            </x-ds::table-cell>
+                        </x-ds::table-row>
+                    @empty
+                        <tr>
+                            <td colspan="5"><x-ds::empty-state title="No project had any activity" :bare="true" /></td>
+                        </tr>
+                    @endforelse
+                </x-ds::table>
             </section>
 
             <x-ds::panel title="Latest activity" body="plain">

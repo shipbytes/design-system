@@ -119,6 +119,11 @@ section is as it was left.
 With `collapsedWhen` and no link inside and no `href`, the component throws:
 there is nothing for the collapsed icon to do.
 
+**Starting collapsed.** `collapsed` (with `collapsedWhen`) is the state the
+rail starts in: the button is drawn `display: none`, the link without `x-cloak`
+and the pages hidden, so a rail restored from a cookie is right before Alpine.
+Inside a collapsible `ds::sidebar` both come from it, as for nav-item.
+
 ## Choices and why
 
 - **A button, not a link, when expanded.** The brief's disclosure pattern,

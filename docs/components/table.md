@@ -136,6 +136,7 @@ Livewire's own endpoint: pass `sortAction`, not nothing.
 | `table-row` | `parent` | — | In a tree table: the parent row's `id`, checked against the order. |
 | `table-cell` | `align` | `left` | `left` `center` `right`. |
 | `table-cell` | `nowrap` | `false` | Stops the cell wrapping. |
+| `table-cell` | `rowHeader` | `false` | The cell names its row: a `<th scope="row">` in the heading colour. Usually the first. |
 
 A `class` on a cell joins the cell's own (before 2.0 it was dropped).
 
@@ -213,12 +214,89 @@ them:
 
 Without that, a re-render puts every row back as the server last drew it.
 
+## A row's header
+
+Give the cell that names the row `rowHeader`, and a screen reader moving
+down a column says which row it is in: "Acme Corp, Plan, Team".
+
+```blade
+<x-ds::table-row>
+    <x-ds::table-cell :rowHeader="true">{{ $customer->name }}</x-ds::table-cell>
+    <x-ds::table-cell>{{ $customer->plan }}</x-ds::table-cell>
+</x-ds::table-row>
+```
+
+## Your own head, and groups of rows
+
+`columns` draws a head of plain labels. For anything else (a header row
+whose cells hide on a phone, two header rows) write the rows in a `head`
+slot; the table gives them the `thead`:
+
+```blade
+<x-ds::table label="Permissions by role">
+    <x-slot:head>
+        <tr>
+            <th scope="col" class="px-4 py-3 text-left text-overline uppercase text-fg-muted">Permission</th>
+            …
+        </tr>
+    </x-slot:head>
+
+    @foreach ($areas as $area => $permissions)
+        <tbody>
+            <tr><th scope="rowgroup" colspan="4" …>{{ $area }}</th></tr>
+            …
+        </tbody>
+    @endforeach
+</x-ds::table>
+```
+
+A slot that starts with its own `<tbody>` is the table's body as written,
+one `tbody` per group; anything else is rows, and goes in the table's.
+
+## Sticky head and first column
+
+```blade
+<x-ds::table :columns="$columns" :stickyHead="true" :stickyFirst="true" class="max-h-96">
+```
+
+- **`stickyHead`** keeps the header row at the top while the rows scroll
+  under it. The table scrolls in its own box, so give it a height
+  (`class="max-h-96"`); without one it is as tall as its rows and nothing
+  moves.
+- **`stickyFirst`** keeps the first column while the others scroll
+  sideways, and with `selectable` the boxes and the column after them.
+  Make that column a `rowHeader`, and keep it narrow on a phone.
+
+A shadow shows under the head, or beside the column, once something has
+scrolled under it, and not before. It needs a browser with scroll-driven
+animations; elsewhere the cells still stick, with no shadow.
+
+A cell's own background class still wins over the sticky one, so a group's
+header row can keep its fill.
+
+## Loading
+
+`loading` draws the head and `loadingRows` (5) rows of skeletons, sets
+`aria-busy`, says `loadingLabel` ("Loading") to a screen reader, and
+leaves the slot out. The table keeps its place and its columns, so nothing
+jumps when the rows arrive:
+
+```blade
+<x-ds::table :columns="$columns" :loading="$report === null">
+    @foreach ($report?->rows ?? [] as $row) … @endforeach
+</x-ds::table>
+```
+
+With Livewire, return it from a lazy component's `placeholder()`.
+[Skeleton swap](skeleton-swap.md) cannot hold rows (a table's body takes
+only rows), which is why the table has its own.
+
 ## Selecting rows
 
 `selectable` puts a checkbox on every row given a `value`, posting
 `selected[]`, and with `columns` a select-all box in the header. With the
 package's script the select-all box goes mixed and full, and Shift with a
-press selects a run:
+press, or Shift+Space on a focused box, selects a run:
 
 ```blade
 <x-ds::table id="invoices" selectable :columns="['Invoice', 'Total']">
@@ -281,7 +359,7 @@ reader needs to know *what* is empty:
 
 ## Accessibility
 
-- Headers are `th scope="col"`.
+- Headers are `th scope="col"`; a `rowHeader` cell is `th scope="row"`.
 - The sorted column's header carries `aria-sort="ascending"` or
   `"descending"`; no other header has `aria-sort`, so a screen reader names
   one sort and only one.
@@ -292,6 +370,8 @@ reader needs to know *what* is empty:
   `aria-posinset`, and `aria-expanded` when it has rows under it. Its toggle
   is a button named "Expand Acme Corp" or "Collapse Acme Corp", out of the Tab
   order: the row is the stop.
+- A `loading` table is `aria-busy`, its skeleton rows hidden, and a hidden
+  cell says `loadingLabel`.
 
 ## Don't
 

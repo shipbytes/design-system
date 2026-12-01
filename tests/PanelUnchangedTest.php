@@ -50,6 +50,15 @@ final class PanelUnchangedTest extends TestCase
             $rendered .= "<!-- {$name} -->\n".Blade::render($blade)."\n";
         }
 
-        $this->assertSame(file_get_contents($fixture), $rendered);
+        // One deliberate change since (batch 30C): a feature panel's subtitle
+        // wraps rather than truncating. Applied to the fixture, so everything
+        // else is still held byte for byte.
+        $before = str_replace(
+            '<p class="truncate text-meta text-fg-muted">',
+            '<p class="text-meta text-pretty text-fg-muted">',
+            file_get_contents($fixture),
+        );
+
+        $this->assertSame($before, $rendered);
     }
 }

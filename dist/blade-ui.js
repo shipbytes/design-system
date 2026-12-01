@@ -9675,7 +9675,9 @@ const __ds_behaviours_selection = (() => {
      *
      * dsRowSelect shows the select-all box and keeps it checked, mixed
      * (indeterminate) or clear; a press on it sets every row; Shift with a
-     * press sets the run of rows from the last one pressed. Every box it
+     * press sets the run of rows from the last one pressed, and so does
+     * Shift+Space on a focused box (the click a key makes carries no Shift in
+     * every browser, so the key is remembered until its click arrives). Every box it
      * changes gets a native `change` (an Event, never a CustomEvent, whose
      * detail x-model would take as the value), so wire:model / x-model follow.
      *
@@ -9726,6 +9728,7 @@ const __ds_behaviours_selection = (() => {
         const boxes = () => [...table.querySelectorAll('[data-ds-select-row]')].filter((box) => own(box) && !box.disabled);
         const all = [...table.querySelectorAll('[data-ds-select-all]')].find(own) ?? null;
         let last = null;
+        let shiftSpace = false;
 
         all?.closest('[data-ds-select-all-wrap]')?.removeAttribute('hidden');
 
@@ -9753,14 +9756,19 @@ const __ds_behaviours_selection = (() => {
                 last = null;
             } else if (box.hasAttribute('data-ds-select-row')) {
                 const list = boxes();
-                if (event.shiftKey && last && list.includes(last) && last !== box) {
+                if ((event.shiftKey || shiftSpace) && last && list.includes(last) && last !== box) {
                     const [a, b] = [list.indexOf(last), list.indexOf(box)].sort((x, y) => x - y);
                     set(list.slice(a, b + 1).filter((other) => other !== box), box.checked);
                 }
                 last = box;
             }
+            shiftSpace = false;
             sync();
         }
+
+        const onKey = (event) => {
+            shiftSpace = event.type === 'keydown' && event.key === ' ' && event.shiftKey && event.target.matches?.('[data-ds-select-row]');
+        };
 
         const onChange = (event) => {
             if (event.target !== all) sync();
@@ -9768,11 +9776,13 @@ const __ds_behaviours_selection = (() => {
 
         table.addEventListener('click', onClick);
         table.addEventListener('change', onChange);
+        table.addEventListener('keydown', onKey);
         sync();
 
         return () => {
             table.removeEventListener('click', onClick);
             table.removeEventListener('change', onChange);
+            table.removeEventListener('keydown', onKey);
         };
     }
 
@@ -10088,6 +10098,99 @@ const __ds_behaviours_sheet = (() => {
     }
 
     return { sheet };
+})();
+
+// behaviours/sidebar.js
+const __ds_behaviours_sidebar = (() => {
+    /*
+     * dsSidebar: ds::sidebar's two states, on its root.
+     *
+     *   collapsed       the rail is icons only. Children read it (nav-item and
+     *                   sub-nav's collapsedWhen, the switchers' compactWhen);
+     *                   the sidebar's own toggle changes it. Never true while
+     *                   the sidebar is a drawer: a drawer has room for labels.
+     *   dsSidebarOpen   the drawer is open (below `drawerBelow` only).
+     *
+     * Which of the two it is comes from the CSS, not a second copy of the
+     * breakpoint: the root is position: fixed exactly when it is a drawer, so a
+     * host that redefines `lg` moves both together.
+     *
+     * The menu button lives in the host's header, outside this scope, so any
+     * element with aria-controls naming the panel opens it; its aria-expanded is
+     * kept here. A link chosen in the drawer closes it. The cookie, when named,
+     * is written on every toggle and read by the server, so a collapsed rail is
+     * drawn collapsed on the next page's first paint. The dialog's trap, Escape,
+     * focus and scroll lock are the modal layer's, in the view.
+     */
+    function sidebar(Alpine) {
+        Alpine.data('dsSidebar', (options = {}) => {
+            let wanted = !!options.collapsed;
+            let off = null;
+
+            return {
+                collapsed: wanted,
+                dsSidebarOpen: false,
+
+                init() {
+                    const root = this.$el;
+                    const panel = root.querySelector('[data-ds-sidebar-panel]');
+                    const controls = `[aria-controls="${CSS.escape(panel.id)}"]`;
+                    const asDrawer = () => getComputedStyle(root).position === 'fixed';
+                    const fit = () => {
+                        const drawer = asDrawer();
+                        if (!drawer && this.dsSidebarOpen) this.dsSidebarOpen = false;
+                        this.collapsed = wanted && !drawer;
+                    };
+                    const expanded = (open) => document.querySelectorAll(controls).forEach((button) => {
+                        if (!panel.contains(button)) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    });
+
+                    const onClick = (event) => {
+                        const target = event.target instanceof Element ? event.target : null;
+                        if (!target) return;
+                        const opener = target.closest(controls);
+                        if (opener && !panel.contains(opener)) {
+                            event.preventDefault();
+                            this.dsSidebarOpen = !this.dsSidebarOpen;
+                        } else if (target.closest('[data-ds-sidebar-collapse]') && panel.contains(target)) {
+                            wanted = !wanted;
+                            this.collapsed = wanted;
+                            if (options.cookie) {
+                                document.cookie = `${encodeURIComponent(options.cookie)}=${wanted ? 'collapsed' : 'expanded'}; path=/; max-age=31536000; samesite=lax`;
+                            }
+                        } else if (this.dsSidebarOpen && root.contains(target) && target.closest('[data-ds-sidebar-close]')) {
+                            this.dsSidebarOpen = false;
+                        } else if (this.dsSidebarOpen && panel.contains(target) && target.closest('a[href]')) {
+                            this.dsSidebarOpen = false;
+                        }
+                    };
+                    let frame = 0;
+                    const onResize = () => {
+                        cancelAnimationFrame(frame);
+                        frame = requestAnimationFrame(fit);
+                    };
+
+                    document.addEventListener('click', onClick);
+                    addEventListener('resize', onResize, { passive: true });
+                    this.$watch('dsSidebarOpen', expanded);
+                    expanded(false);
+                    fit();
+
+                    off = () => {
+                        document.removeEventListener('click', onClick);
+                        removeEventListener('resize', onResize);
+                        cancelAnimationFrame(frame);
+                    };
+                },
+
+                destroy() {
+                    off?.();
+                },
+            };
+        });
+    }
+
+    return { sidebar };
 })();
 
 // behaviours/shortcut-input.js
@@ -13196,6 +13299,7 @@ const __ds_blade_ui = (() => {
     const { search } = __ds_behaviours_search;
     const { selection } = __ds_behaviours_selection;
     const { sheet } = __ds_behaviours_sheet;
+    const { sidebar } = __ds_behaviours_sidebar;
     const { shortcutInput } = __ds_behaviours_shortcut_input;
     const { slider } = __ds_behaviours_slider;
     const { sortable } = __ds_behaviours_sortable;
@@ -13211,7 +13315,7 @@ const __ds_blade_ui = (() => {
     const { tree } = __ds_behaviours_tree;
     const { treegrid } = __ds_behaviours_treegrid;
 
-    const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll };
+    const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll, sidebar };
 
     // Each behaviour is marked on the Alpine it registered with, under its own
     // Symbol.for key (shared/register.js). Symbol.for, not a module-level flag:

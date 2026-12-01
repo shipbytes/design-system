@@ -45,6 +45,8 @@ div[data-ds-team-switcher][x-data=dsTeamSwitcher]
 | open | The popover's; focus on the field, or on the current option |
 | filtering | Options not matching are `hidden`; the rest ordered by CSS `order`, best first; the empty row when none |
 | chosen | `aria-selected` and the trigger's face move to it; the panel closes |
+| compact | The avatar alone; the name and meta visually hidden, still the trigger's name |
+| `compactWhen` | Both looks on one trigger, swapped by the expression (object-form `x-bind:class` on the root, the popover and the trigger; `sr-only` bound on the name; `x-show` on the chevron). The server draws `compact`'s. Inside a collapsible `ds::sidebar`, its `collapsed` |
 
 ## Behaviour (`dsTeamSwitcher`)
 

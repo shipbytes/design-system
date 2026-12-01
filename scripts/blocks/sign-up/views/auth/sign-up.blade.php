@@ -27,7 +27,9 @@
                         <x-ds::alert tone="success" class="mt-5">We sent a new link. The one before it no longer works.</x-ds::alert>
                     @endif
 
-                    <form method="POST" action="{{ route('verification.send') }}" class="mt-6 border-t border-divider pt-5">
+                    <x-ds::divider class="mt-6 mb-5" />
+
+                    <form method="POST" action="{{ route('verification.send') }}">
                         @csrf
                         <p class="text-body text-fg-muted">Nothing there? Check your spam folder first.</p>
                         <x-ds::button type="submit" variant="secondary" size="sm" class="mt-3">Send the link again</x-ds::button>
@@ -42,7 +44,7 @@
                                 @foreach (['name', 'email', 'password', 'terms'] as $field)
                                     @error($field)
                                         <li>
-                                            <a href="#{{ $field }}" class="rounded-chip underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">{{ $message }}</a>
+                                            <x-ds::link href="#{{ $field }}" variant="danger">{{ $message }}</x-ds::link>
                                         </li>
                                     @enderror
                                 @endforeach
@@ -97,24 +99,24 @@
                         <x-ds::button type="submit" class="w-full">Create account</x-ds::button>
                     </form>
 
-                    <div class="mt-6 flex flex-col gap-2 border-t border-divider pt-5">
-                        <p class="text-center text-meta text-fg-muted">Or continue with</p>
+                    <div class="mt-6 flex flex-col gap-2">
+                        <x-ds::divider label="Or continue with" class="mb-1" />
                         <x-ds::button variant="secondary" class="w-full" :href="route('oauth.redirect', 'harbor')">Harbor ID</x-ds::button>
                         <x-ds::button variant="secondary" class="w-full" :href="route('oauth.redirect', 'quayside')">Quayside</x-ds::button>
                     </div>
 
                     <p class="mt-6 text-body text-fg-muted">
                         Already have an account?
-                        <x-ds::button variant="ghost" size="sm" :href="route('sign-in')">Sign in</x-ds::button>
+                        <x-ds::link :href="route('sign-in')">Sign in</x-ds::link>
                     </p>
                 @endisset
             </x-ds::panel>
         </main>
 
         <footer class="mt-8">
-            <nav aria-label="Legal" class="flex gap-1">
-                <x-ds::button variant="ghost" size="sm" :href="route('terms')">Terms of service</x-ds::button>
-                <x-ds::button variant="ghost" size="sm" :href="route('privacy')">Privacy policy</x-ds::button>
+            <nav aria-label="Legal" class="flex gap-4">
+                <x-ds::link :href="route('terms')" variant="muted" size="sm">Terms of service</x-ds::link>
+                <x-ds::link :href="route('privacy')" variant="muted" size="sm">Privacy policy</x-ds::link>
             </nav>
         </footer>
     </div>

@@ -892,6 +892,43 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── sidebar
+     The rail open and folded, side by side; drawerBelow false so the
+     screenshot's width cannot turn it into a drawer. The block shows the
+     drawer. --}}
+<div data-shot="sidebar" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }} flex items-start gap-4 [--ds-sidebar-height:26rem]">
+            @foreach ([false, true] as $folded)
+                <div class="overflow-hidden rounded-panel border-y border-s border-border">
+                <x-ds::sidebar :id="'shot-sidebar-'.$t.($folded ? '-folded' : '')" :drawerBelow="false" :collapsible="true" :collapsed="$folded">
+                    <x-slot:header>
+                        <x-ds::team-switcher :id="'shot-team-'.$t.($folded ? '-folded' : '')" :teams="[['id' => 1, 'name' => 'Tidewater', 'meta' => 'Team plan'], ['id' => 2, 'name' => 'Island Lines']]" current="1" />
+                    </x-slot:header>
+                    <x-ds::nav-item href="#" label="Home" :active="true">
+                        <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::nav-item href="#" label="Inbox" badge="4">
+                        <x-slot:icon><x-ds::icon name="inbox" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::sub-nav :id="'shot-projects-'.$t.($folded ? '-folded' : '')" label="Projects" :open="true">
+                        <x-slot:icon><x-ds::icon name="folder" /></x-slot:icon>
+                        <x-ds::nav-item href="#" label="Harbour app" />
+                        <x-ds::nav-item href="#" label="Timetable sync" />
+                    </x-ds::sub-nav>
+                    <x-ds::nav-item href="#" label="Reports">
+                        <x-slot:icon><x-ds::icon name="chart-bar" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-slot:footer>
+                        <x-ds::user-menu :id="'shot-account-'.$t.($folded ? '-folded' : '')" name="Mara Okafor" email="mara@example.com" align="start" />
+                    </x-slot:footer>
+                </x-ds::sidebar>
+                </div>
+            @endforeach
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── empty-state --}}
 <div data-shot="empty-state" class="shot">
     @foreach ($themes as $t)
@@ -1675,7 +1712,7 @@
                 Assigned to
                 <x-ds::hover-card>
                     <x-slot:trigger>
-                        <a href="#" data-shot-hover class="font-medium text-fg underline decoration-border-strong underline-offset-4">Ada Lovelace</a>
+                        <x-ds::link href="#" data-shot-hover variant="muted">Ada Lovelace</x-ds::link>
                     </x-slot:trigger>
                     <span class="flex items-center gap-3">
                         <x-ds::avatar name="Ada Lovelace" />
@@ -2107,6 +2144,45 @@
                     :code="implode(PHP_EOL, ['final class Invoice extends Model', '{', '    public function total(): int', '    {', '        return $this->lines->sum(\'amount\');', '    }', '}'])" />
                 <x-ds::code-block language="Bash" :code="'composer require shipbytes/blade-ui'" />
             </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── link --}}
+<div data-shot="link" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-3 text-body text-fg-body">
+                <p>By signing up you agree to the <x-ds::link href="#">terms</x-ds::link> and the <x-ds::link href="#">privacy policy</x-ds::link>.</p>
+                <p>Something wrong? Check the <x-ds::link href="#" external>status page</x-ds::link>.</p>
+                <div class="flex gap-4">
+                    <x-ds::link href="#" variant="muted" size="sm">Terms</x-ds::link>
+                    <x-ds::link href="#" variant="muted" size="sm">Privacy</x-ds::link>
+                    <x-ds::link href="#" variant="danger" size="sm">Delete the workspace</x-ds::link>
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── divider --}}
+<div data-shot="divider" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::panel body="plain">
+                <div class="flex flex-col gap-4">
+                    <x-ds::button class="w-full">Continue with email</x-ds::button>
+                    <x-ds::divider label="or" />
+                    <x-ds::button variant="secondary" class="w-full">Harbor ID</x-ds::button>
+                    <x-ds::divider />
+                    <div class="flex items-center gap-2">
+                        <x-ds::button variant="ghost" size="sm" icon="bold" :iconOnly="true" aria-label="Bold" />
+                        <x-ds::button variant="ghost" size="sm" icon="italic" :iconOnly="true" aria-label="Italic" />
+                        <x-ds::divider orientation="vertical" :decorative="false" class="my-1" />
+                        <x-ds::button variant="ghost" size="sm" icon="link" :iconOnly="true" aria-label="Link" />
+                    </div>
+                </div>
+            </x-ds::panel>
         </div>
     @endforeach
 </div>

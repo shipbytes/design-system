@@ -56,6 +56,7 @@ import { scrollShadows } from './behaviours/scroll-shadows.js';
 import { search } from './behaviours/search.js';
 import { selection } from './behaviours/selection.js';
 import { sheet } from './behaviours/sheet.js';
+import { sidebar } from './behaviours/sidebar.js';
 import { shortcutInput } from './behaviours/shortcut-input.js';
 import { slider } from './behaviours/slider.js';
 import { sortable } from './behaviours/sortable.js';
@@ -71,7 +72,7 @@ import { toolbar } from './behaviours/toolbar.js';
 import { tree } from './behaviours/tree.js';
 import { treegrid } from './behaviours/treegrid.js';
 
-const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll };
+const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll, sidebar };
 
 // Each behaviour is marked on the Alpine it registered with, under its own
 // Symbol.for key (shared/register.js). Symbol.for, not a module-level flag:

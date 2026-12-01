@@ -3,6 +3,11 @@
     'title' => null,
     /** Second line under the title. Only meaningful with an icon — see `variant`. */
     'subtitle' => null,
+    /**
+     * An id for the title's heading, so something else can be named by it:
+     * `aria-labelledby` on a region, a form or a table inside the panel.
+     */
+    'titleId' => null,
     /** Heroicon name for the leading tile. Presence of this switches to the feature look. */
     'icon' => null,
     /** Tone of the icon tile: accent | success | warning | danger | neutral. */
@@ -86,7 +91,7 @@
                              `balance` keeps a two-line wrap from leaving one orphan
                              word, which is what made the hand-written version look
                              ragged in a narrow column. --}}
-                        <h2 class="text-section text-balance text-fg">{{ $title }}</h2>
+                        <h2{!! filled($titleId) ? ' id="'.e($titleId).'"' : '' !!} class="text-section text-balance text-fg">{{ $title }}</h2>
                         @if ($subtitle)
                             {{-- fg-MUTED, not fg-subtle. The system allows subtle
                                  only where the same information is also written
@@ -96,7 +101,7 @@
                                  subtle is 3.67:1 against the panel. Same
                                  correction color.md already applies to
                                  timestamps. --}}
-                            <p class="truncate text-meta text-fg-muted">{{ $subtitle }}</p>
+                            <p class="text-meta text-pretty text-fg-muted">{{ $subtitle }}</p>
                         @endif
                     </div>
                 </div>

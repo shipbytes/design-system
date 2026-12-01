@@ -51,8 +51,9 @@ share.
 
   ![General with two errors, light and dark](../images/block-settings-page-errors.png)
 
-- **Saved**: a [toast](toast.md) at the foot of the window, which goes by
-  itself after five seconds:
+- **Saved**: a toast at the foot of the window, which goes by itself after
+  five seconds. It is the shell's: the layout's toast region shows whatever
+  `status` was flashed:
 
   ![The toast after a save, light and dark](../images/block-settings-page-saved.png)
 
@@ -79,7 +80,6 @@ share.
 - [Table](table.md) and [Checkbox](checkbox.md): the notifications grid
 - [Save bar](save-bar.md): one per form
 - [Button](button.md) and [Modal](modal.md): deleting the workspace
-- [Toast](toast.md): "Preferences saved."
 
 ## The markup
 
@@ -194,21 +194,6 @@ share.
             </div>
         </div>
     </div>
-
-    {{--
-        Always on the page, so a toast put in it is announced; the flashed
-        one is put in once Alpine has started, because a toast that arrives
-        with the page is not.
-    --}}
-    <x-ds::toast-region label="Saved changes">
-        @if (session('status'))
-            <div x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)" class="contents">
-                <template x-if="shown">
-                    <x-ds::toast tone="success" :duration="5000" dismiss="shown = false">{{ session('status') }}</x-ds::toast>
-                </template>
-            </div>
-        @endif
-    </x-ds::toast-region>
 </x-layouts.app>
 ```
 
@@ -489,11 +474,12 @@ class WorkspaceSettingsController
 }
 ```
 
-Each save redirects back with `status` flashed, and the page puts it in the
-toast. The toast region is drawn on every load, empty, and the flashed
-toast is added to it once Alpine has started: a live region announces only
-what arrives after it, so a toast that came with the page would be silent.
-If your layout already has a region, put the toast in that one.
+Each save redirects back with `status` flashed, and the shell's layout says
+it: its [toast region](toast.md#a-message-flashed-to-the-page-load) takes
+`:flash="session('status')"`, is drawn on every load, and adds the toast
+once Alpine has started: a live region announces only what arrives after
+it, so a toast that came with the page would be silent. If your layout is
+not one of the shell blocks, give its region the same `flash`.
 
 ### Live, with Livewire
 

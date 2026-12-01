@@ -129,12 +129,12 @@
                             @foreach ($members as $member)
                                 @php $owner = $member['role'] === 'owner'; @endphp
                                 <x-ds::table-row>
-                                    <x-ds::table-cell>
+                                    <x-ds::table-cell :rowHeader="true">
                                         <div class="flex min-w-0 items-center gap-3">
                                             <x-ds::avatar :name="$member['name']" size="sm" :decorative="true" />
                                             <div class="min-w-0">
-                                                <p class="truncate font-medium text-fg">{{ $member['name'] }}</p>
-                                                <p class="truncate text-meta text-fg-muted">{{ $member['email'] }}</p>
+                                                <p class="truncate">{{ $member['name'] }}</p>
+                                                <p class="truncate text-meta font-normal text-fg-muted">{{ $member['email'] }}</p>
                                             </div>
                                         </div>
                                     </x-ds::table-cell>

@@ -40,10 +40,16 @@
      * fixed: it stays inside the form's column (beside a sidebar, inside a
      * panel), and the room it keeps at the end of the form is what stops it
      * covering the last field.
+     *
+     * Clean, it is taken out of the flow (absolute) as well as out of sight,
+     * so a form with nothing to save keeps no gap at its end, and three
+     * forms on a settings page keep three none. Sticky only while dirty,
+     * and sticky inside its own form's box, so the bars of several forms
+     * never sit on one another: each stays within the form it saves.
      */
     $classes = implode(' ', [
         'z-30 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-border bg-surface px-4 py-3 text-body text-fg-body',
-        'data-[ds-save-bar=floating]:sticky data-[ds-save-bar=floating]:shadow-overlay',
+        'data-[ds-save-bar=floating]:data-ds-dirty:sticky data-[ds-save-bar=floating]:not-data-ds-dirty:absolute data-[ds-save-bar=floating]:shadow-overlay',
         $top
             ? 'data-[ds-save-bar=floating]:top-[max(--spacing(3),env(safe-area-inset-top))]'
             : 'data-[ds-save-bar=floating]:bottom-[max(--spacing(3),env(safe-area-inset-bottom))]',

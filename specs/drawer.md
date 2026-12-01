@@ -89,7 +89,10 @@ losing the Apply button off the bottom matters most.
 Identical to the modal's contract, and implemented the same way:
 
 - `role="dialog"` + `aria-modal="true"`, named by `aria-labelledby` pointing at
-  the visible title.
+  the visible title, or by `aria-label` from `label` when there is no title.
+  With neither (nor an `aria-labelledby` of the caller's) it throws.
+- Without a title there is no header bar: a dismissible drawer has its Close
+  button in the top corner (`absolute end-3 top-3`), over the body's padding.
 - Focus moves into the panel on open and **returns to the trigger** on close.
 - Tab is trapped, both directions.
 - Escape closes when `dismissible`.

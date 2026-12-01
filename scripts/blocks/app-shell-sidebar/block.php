@@ -11,7 +11,7 @@ return [
     'title' => 'App shell with sidebar',
     'page' => true,
     'view' => 'home',
-    'files' => ['components.layouts.app', 'components.app.sidebar', 'home'],
+    'files' => ['components.layouts.app', 'home'],
     'with' => ['command-palette', 'notification-center'],
     'route' => 'home',
     'width' => 1280,

@@ -53,6 +53,7 @@ No script. Folding the secondary actions into a "More" menu
 | `moreLabel` | string | `More actions` | The More button's name. |
 | `truncate` | bool | `false` | Keep the title to one line, cut with an ellipsis. |
 | `sticky` | bool | `false` | Stays at the top of the scroll area, on the app's ground (`surface-sunken`). |
+| `stickyOffset` | CSS length | — | With `sticky`: how far from the top it stops, e.g. `3.5rem` under a 3.5rem bar. |
 | `bordered` | bool | `false` | A rule under the header. A `tabs` slot draws its own. |
 
 Slots: `breadcrumb` (above the title), `meta` (beside the title: badges, a
@@ -92,6 +93,23 @@ pane or beside an open sidebar does the right thing.
 A long title wraps by default. With `truncate` it stays on one line; the
 whole title is still the heading's text for a screen reader, and shows as a
 tooltip on hover.
+
+## Sticky under a bar
+
+A sticky header stops at the top of the scroll area. Under an app's own
+sticky bar that is behind the bar, so give it the bar's height:
+
+```blade
+<x-ds::page-header title="Issues" :sticky="true" stickyOffset="3.5rem" />
+```
+
+Better, set it once in the shell: the header reads `--ds-sticky-offset`
+when it has no `stickyOffset`, so every page inside stops in the right
+place without knowing what is above it. Both shell blocks do this.
+
+```blade
+<main class="[--ds-sticky-offset:3.5rem]">{{ $slot }}</main>
+```
 
 ## Accessibility
 

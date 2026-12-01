@@ -46,7 +46,7 @@ works with no script; a Livewire version follows the same view.
 - [Page header](page-header.md): "New project" and the way back to Projects
 - [Panel](panel.md): the card
 - [Stepper](stepper.md): the four steps
-- [Alert](alert.md): the error summary
+- [Alert](alert.md) and [Link](link.md): the error summary and its links
 - [Input](input.md): name, key, description, the invitations, the role (a
   native select) and the invoice address
 - [Radio](radio.md): who can see it
@@ -115,7 +115,7 @@ works with no script; a Livewire version follows the same view.
                     <x-ds::alert tone="danger" :title="$errors->count() === 1 ? 'Check one thing before you go on' : 'Check '.$errors->count().' things before you go on'" class="mt-8" tabindex="-1" autofocus>
                         <ul class="mt-1 list-disc ps-4">
                             @foreach ($errors->messages() as $field => $messages)
-                                <li><a href="#{{ $field }}" class="rounded-chip underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">{{ $messages[0] }}</a></li>
+                                <li><x-ds::link href="#{{ $field }}" variant="danger">{{ $messages[0] }}</x-ds::link></li>
                             @endforeach
                         </ul>
                     </x-ds::alert>
