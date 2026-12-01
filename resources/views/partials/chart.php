@@ -83,25 +83,26 @@ return [
      * each theme, chosen by Support\Ink and held to it by InkTest. Keyed by
      * the hue and the heat step the mark is filled with; step 3 is the hue
      * itself, a plain text-series-N or tone mark. Four classes cover the four
-     * answers: dark in both themes, light in both, and the two that swap,
+     * answers: dark in both themes and light in both (the ink-dark and
+     * ink-light tokens, which do not change with the theme), and the two that swap,
      * which are fg (dark, then light) and on-inverse (light, then dark). The
      * text is drawn in currentColor, so the docs' contrast pass reads it.
      * Light-theme contrast of each pairing is in specs/treemap.md.
      */
     'ink' => [
-        'neutral' => [1 => 'text-fg', 2 => 'text-zinc-950', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
-        'accent' => [1 => 'text-fg', 2 => 'text-zinc-950', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
-        'success' => [1 => 'text-fg', 2 => 'text-zinc-950', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
-        'warning' => [1 => 'text-fg', 2 => 'text-zinc-950', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
+        'neutral' => [1 => 'text-fg', 2 => 'text-ink-dark', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
+        'accent' => [1 => 'text-fg', 2 => 'text-ink-dark', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
+        'success' => [1 => 'text-fg', 2 => 'text-ink-dark', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
+        'warning' => [1 => 'text-fg', 2 => 'text-ink-dark', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
         'danger' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
-        'series-1' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
-        'series-2' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
-        'series-3' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
-        'series-4' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
-        'series-5' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
-        'series-6' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-white', 4 => 'text-on-inverse'],
-        'series-7' => [1 => 'text-fg', 2 => 'text-white', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
-        'series-8' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-zinc-950', 4 => 'text-on-inverse'],
+        'series-1' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
+        'series-2' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
+        'series-3' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
+        'series-4' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
+        'series-5' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
+        'series-6' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-light', 4 => 'text-on-inverse'],
+        'series-7' => [1 => 'text-fg', 2 => 'text-ink-light', 3 => 'text-on-inverse', 4 => 'text-on-inverse'],
+        'series-8' => [1 => 'text-fg', 2 => 'text-fg', 3 => 'text-ink-dark', 4 => 'text-on-inverse'],
     ],
 
     // What the empty part of a gauge or the unfilled track is drawn in: the

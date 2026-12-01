@@ -264,6 +264,19 @@
       "$type": "color",
       "$value": "#e34948",
       "$extensions": { "shipbytes.dark": "#e66767" }
+    },
+
+    "ink-dark": {
+      "$description": "Text drawn ON a coloured mark or swatch that is light in both themes: a treemap tile's label, a value in a funnel's bar, the tick on a colour-picker preset. The SAME in both themes, because the fill under it is (a series slot or a swatch is the colour it is, whatever the page does). Support\\Ink picks between this and ink-light by contrast; never pick by eye.",
+      "$type": "color",
+      "$value": "{color.zinc.950}",
+      "$extensions": { "shipbytes.dark": "{color.zinc.950}" }
+    },
+    "ink-light": {
+      "$description": "Text drawn ON a coloured mark or swatch that is dark in both themes. The pair of ink-dark, and the same in both themes for its reason.",
+      "$type": "color",
+      "$value": "{color.white}",
+      "$extensions": { "shipbytes.dark": "{color.white}" }
     }
   }
 }

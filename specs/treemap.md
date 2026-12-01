@@ -18,7 +18,7 @@ small ones only need to be findable.
                     <rect width="100%" height="100%" class="fill-current text-series-1"/>
                     <rect data-ds-ring …/> <rect data-ds-ring …/>                         ← the focus ring, transparent until focused
                     <rect width="100%" height="100%" fill="none" stroke-width="2" class="stroke-surface"/>   ← the gap
-                    <text aria-hidden="true" class="text-zinc-950 @max-[…]:hidden"><tspan>Salaries</tspan><tspan>$420K</tspan></text>
+                    <text aria-hidden="true" class="text-ink-dark @max-[…]:hidden"><tspan>Salaries</tspan><tspan>$420K</tspan></text>
                 </svg>
             </g>
             …
@@ -74,7 +74,8 @@ its own nested `<svg>`, which clips, so text never reaches a neighbour.
 contrast, per fill and per theme. `Support\Ink` computes it from the shipped
 tokens (the same OKLab mix the heat utilities use); the recipe keeps the
 answers as literal classes so a consumer's Tailwind sees them:
-`text-zinc-950` (dark in both themes), `text-white` (light in both),
+`text-ink-dark` (dark in both themes), `text-ink-light` (light in both:
+the semantic pair for zinc-950 and white, since 2.0),
 `text-fg` (dark, then light) and `text-on-inverse` (light, then dark).
 `tests/InkTest.php` recomputes every entry from `dist/tokens.json` and fails
 when one is no longer the better ink, or when any pairing falls under 4.5:1.

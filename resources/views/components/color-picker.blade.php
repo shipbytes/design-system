@@ -52,7 +52,7 @@
             $c[3] = 1.0;
         }
         $out = Colour::write($c, $format, $alpha);
-        $presets[] = ['hex' => Colour::hex($c, $c[3] < 1), 'value' => $out, 'name' => $word ?? strtoupper(Colour::hex($c, $c[3] < 1)), 'checked' => $out === $posted, 'ink' => \Shipbytes\BladeUi\Support\Ink::pick(Colour::hex($c)) === 'dark' ? 'text-zinc-950' : 'text-white'];
+        $presets[] = ['hex' => Colour::hex($c, $c[3] < 1), 'value' => $out, 'name' => $word ?? strtoupper(Colour::hex($c, $c[3] < 1)), 'checked' => $out === $posted, 'ink' => \Shipbytes\BladeUi\Support\Ink::pick(Colour::hex($c)) === 'dark' ? 'text-ink-dark' : 'text-ink-light'];
     }
 
     $isModel = fn ($v, $key) => str_starts_with($key, 'wire:model') || str_starts_with($key, 'x-model');

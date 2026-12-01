@@ -21,7 +21,7 @@ namespace Shipbytes\BladeUi\Support;
  */
 final class Ink
 {
-    /** The two inks, the same in both themes: zinc-950 and white. */
+    /** The two inks, the same in both themes: the ink-dark and ink-light tokens (zinc-950 and white). */
     public const DARK = 'oklch(14.1% 0.005 285.823)';
 
     public const LIGHT = '#ffffff';

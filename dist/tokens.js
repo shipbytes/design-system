@@ -283,6 +283,14 @@ export const tokens = {
     "series-8": {
       "light": "#e34948",
       "dark": "#e66767"
+    },
+    "ink-dark": {
+      "light": "oklch(14.1% 0.005 285.823)",
+      "dark": "oklch(14.1% 0.005 285.823)"
+    },
+    "ink-light": {
+      "light": "#ffffff",
+      "dark": "#ffffff"
     }
   },
   "radius": {

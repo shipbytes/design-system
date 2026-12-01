@@ -737,6 +737,8 @@
   --color-series-6: var(--ds-series-6);
   --color-series-7: var(--ds-series-7);
   --color-series-8: var(--ds-series-8);
+  --color-ink-dark: var(--ds-ink-dark);
+  --color-ink-light: var(--ds-ink-light);
   --radius-chip: var(--ds-radius-chip);
   --radius-control: var(--ds-radius-control);
   --radius-panel: var(--ds-radius-panel);
@@ -839,6 +841,8 @@
   --color-series-6: var(--ds-series-6);
   --color-series-7: var(--ds-series-7);
   --color-series-8: var(--ds-series-8);
+  --color-ink-dark: var(--ds-ink-dark);
+  --color-ink-light: var(--ds-ink-light);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -888,5 +892,7 @@
     --color-series-6: var(--ds-series-6);
     --color-series-7: var(--ds-series-7);
     --color-series-8: var(--ds-series-8);
+    --color-ink-dark: var(--ds-ink-dark);
+    --color-ink-light: var(--ds-ink-light);
   }
 }
