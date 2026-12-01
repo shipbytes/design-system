@@ -63,7 +63,7 @@ return [
         'roles' => ['data' => $data],
         'changed' => [
             'data' => $data,
-            'steps' => [['click', '[data-group-all][data-role="viewer"]']],
+            'steps' => [['click', '[data-ds-check-all="viewer"]']],
         ],
         'create' => [
             'data' => $data,

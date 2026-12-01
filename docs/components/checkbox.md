@@ -1,12 +1,14 @@
 # Checkbox
 
-One independent yes/no. Not one of a set — that is [radio](radio.md).
+One independent yes/no. Not one of a set — that is [radio](radio.md). Several
+boxes that answer one question go in a [`checkbox-group`](#checkbox-group).
+
 
 ![Checkbox](../images/checkbox.png)
 
-> `indeterminate` is the one prop here that needs
-> [Alpine](../getting-started.md#alpine). Everything else on this page works in a
-> plain Blade view with no JavaScript at all.
+> `indeterminate` and a group's `all` box are the two things here that need
+> [Alpine](../getting-started.md#alpine) and the core script. Everything else on
+> this page works in a plain Blade view with no JavaScript at all.
 
 ## Use it
 
@@ -18,8 +20,8 @@ One independent yes/no. Not one of a set — that is [radio](radio.md).
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `label` | string | *required* | The clickable label. |
-| `help` | string | — | Guidance under the label. |
+| `label` | string \| slot | *required* | The clickable label. A `label` slot holds markup, such as a link. |
+| `help` | string \| slot | — | Guidance under the label. A `help` slot holds markup. |
 | `error` | string | — | Validation message. |
 | `checked` | bool | `false` | |
 | `indeterminate` | bool | `false` | The "some children are checked" state. |
@@ -27,6 +29,20 @@ One independent yes/no. Not one of a set — that is [radio](radio.md).
 | `disabled` | bool | `false` | |
 
 `name`, `value`, `wire:model` and anything else pass through to the input.
+
+## A label with a link
+
+Pass `label` (and `help`) as a slot when it holds markup. Strings keep working.
+The box sits on the label's first line however far the label wraps.
+
+```blade
+<x-ds::checkbox name="terms">
+    <x-slot:label>I agree to the <a href="{{ route('terms') }}" class="underline">terms</a></x-slot:label>
+</x-ds::checkbox>
+```
+
+A link inside a label is its own target: pressing it follows the link and does
+not tick the box.
 
 ## The label is the touch target
 
@@ -100,10 +116,57 @@ a question with no words.
 />
 ```
 
-`indeterminate` is a DOM property with no attribute form, so the component sets
-it with `x-init` — which needs Alpine and an `x-data` scope above it. Without
-one the box renders **unchecked**, which is exactly what a screen reader
+`indeterminate` is a DOM property with no attribute form, so the component
+renders `x-ds-indeterminate`, and the core script sets the property from it —
+which needs Alpine and an `x-data` scope above it (a Livewire component is
+one). A Livewire morph that drops the attribute clears the mixed state, and one
+that adds it sets it, so the box follows the server. **With no script** the box
+shows **unchecked**, which is what it posts and exactly what a screen reader
 announces: the feature is absent rather than lying about the state.
+
+## `checkbox-group`
+
+Several boxes that answer one question: a fieldset whose legend is the
+question, with the group's help and error said as it is entered.
+
+```blade
+<x-ds::checkbox-group label="It can" all="Everything" :error="$errors->first('scopes')">
+    @foreach ($scopes as $value => $label)
+        <x-ds::checkbox name="scopes[]" :value="$value" :label="$label" :checked="in_array($value, old('scopes', []))" />
+    @endforeach
+</x-ds::checkbox-group>
+```
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `label` | string | *required* | The question. Becomes the legend. |
+| `hideLabel` | bool | `false` | Keep `label` as the accessible name only. |
+| `help` | string | — | Guidance under the legend. Replaced by `error`, never stacked with it. |
+| `error` | string | — | The group's validation message ("Choose at least one"), under the boxes, tied to the fieldset by `aria-describedby`. |
+| `all` | string | — | The label of a box above the others that sets them all and shows checked, unchecked or mixed as they change. |
+
+The `all` box has no name, so it never posts; each box posts as it is checked.
+It needs the core script, so it is drawn hidden and shown when the script runs:
+**with no script there is no `all` box**, and the boxes still work and post. A
+form reset puts the boxes back natively and the `all` box is worked out again.
+
+### The same sync anywhere: `x-ds-check-all`
+
+The group's sync is a directive you can put on any container, such as a
+table's `tbody`, where a fieldset cannot go. Mark the box that sets the others
+`data-ds-check-all="key"` and the boxes it sets `data-ds-check-item="key"`; the
+key pairs them, so one container holds several sets (a column per role):
+
+```blade
+<tbody x-data x-ds-check-all>
+    <tr><td><x-ds::checkbox label="Editors can do everything" :hideLabel="true" data-ds-check-all="editor" /></td></tr>
+    <tr><td><x-ds::checkbox name="editor[]" value="edit" label="Editors can edit" :hideLabel="true" data-ds-check-item="editor" /></td></tr>
+</tbody>
+```
+
+The boxes it sets dispatch nothing; the `all` box's own `change` bubbles on to
+the form, after the boxes are set, so a [save bar](save-bar.md) compares them
+as they are left.
 
 ## Accessibility
 

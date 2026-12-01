@@ -48,24 +48,7 @@
                 id="permissions"
                 method="POST"
                 action="{{ route('permissions.update') }}"
-                x-data="{
-                    shown: 'editor',
-                    {{-- An area's box sets every box under it; any box sets its area's box: on, off or mixed. --}}
-                    sync(box) {
-                        const area = box.closest('tbody');
-                        const all = area.querySelector('[data-group-all][data-role=' + box.dataset.role + ']');
-                        if (box === all) area.querySelectorAll('[data-permission][data-role=' + box.dataset.role + ']').forEach((b) => b.checked = all.checked);
-                        this.recount(all);
-                    },
-                    recount(all) {
-                        const boxes = [...all.closest('tbody').querySelectorAll('[data-permission][data-role=' + all.dataset.role + ']')];
-                        const on = boxes.filter((b) => b.checked).length;
-                        all.checked = on === boxes.length;
-                        all.indeterminate = on > 0 && on < boxes.length;
-                    },
-                }"
-                {{-- Discard resets the boxes natively, which cannot put an area's mixed mark back. --}}
-                x-on:discard="$el.querySelectorAll('[data-group-all]:not(:disabled)').forEach((all) => recount(all))"
+                x-data="{ shown: 'editor' }"
             >
                 @csrf
                 @method('PUT')
@@ -77,10 +60,8 @@
                         @endforeach
                     </x-ds::input>
 
-                    {{-- Each box's change reaches here before the save bar, so it compares the boxes as sync left them. --}}
-                    <div x-on:change="$event.target.dataset.role && $event.target.dataset.role !== 'owner' && sync($event.target)">
-                        <x-roles.matrix :roles="$roles" :permissions="$permissions" :grants="$grants" shown="editor" />
-                    </div>
+                    {{-- Each area's tbody syncs its boxes (x-ds-check-all, in the matrix) before the change reaches the save bar. --}}
+                    <x-roles.matrix :roles="$roles" :permissions="$permissions" :grants="$grants" shown="editor" />
                 </x-ds::panel>
                 <x-ds::save-bar message="Permissions not saved yet" />
             </form>

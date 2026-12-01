@@ -112,18 +112,11 @@
                     @csrf
                     <x-ds::input name="name" label="Name" help="What uses it, like “Deploy bot”." required :value="old('name')" :error="$create->first('name')" />
 
-                    {{-- No checkbox group in the package: a fieldset names the boxes, and its error is said with them. --}}
-                    <fieldset @if ($create->has('scopes')) aria-describedby="scopes-error" @endif>
-                        <legend class="text-body font-medium text-fg">It can</legend>
-                        <div class="mt-3 flex flex-col gap-3">
-                            @foreach ($scopes as $value => [$label, $help])
-                                <x-ds::checkbox name="scopes[]" :value="$value" :label="$label" :help="$help" :checked="in_array($value, old('scopes', []), true)" />
-                            @endforeach
-                        </div>
-                        @if ($create->has('scopes'))
-                            <p id="scopes-error" class="mt-2 text-meta text-danger">{{ $create->first('scopes') }}</p>
-                        @endif
-                    </fieldset>
+                    <x-ds::checkbox-group label="It can" :error="$create->first('scopes')">
+                        @foreach ($scopes as $value => [$label, $help])
+                            <x-ds::checkbox name="scopes[]" :value="$value" :label="$label" :help="$help" :checked="in_array($value, old('scopes', []), true)" />
+                        @endforeach
+                    </x-ds::checkbox-group>
 
                     <x-ds::select name="expires" label="Expires" :options="['30' => 'In 30 days', '90' => 'In 90 days', '365' => 'In a year', 'never' => 'Never']" :value="old('expires', '90')" help="An expired key stops working; create a new one to carry on." />
                 </form>

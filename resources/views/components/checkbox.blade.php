@@ -1,7 +1,7 @@
 @props([
-    /** Label text. Always required — an unlabelled checkbox is unusable and untappable. */
+    /** Label text, or a `label` slot for one that holds a link. Always required — an unlabelled checkbox is unusable and untappable. */
     'label',
-    /** Guidance under the label. Replaced by `error`, never stacked with it. */
+    /** Guidance under the label, or a `help` slot. Replaced by `error`, never stacked with it. */
     'help' => null,
     /** Validation message. Its presence styles the control and sets aria-invalid. */
     'error' => null,
@@ -57,7 +57,9 @@
         // The top padding lines the box up with the first line of a visible
         // label. With the label hidden there is no line to meet, and the cell
         // must be exactly the box so the hit area below centres on it.
-        'pt-0.5' => ! $hideLabel,
+        // One line of the label tall, so the box sits on the label's first
+        // line, not centred against a label and help that run longer.
+        'h-[1lh] text-body' => ! $hideLabel,
         // isolate: the hidden label's -z-10 must sink below the box, not below
         // the table cell or panel the checkbox sits in.
         'relative isolate' => $hideLabel,
@@ -71,18 +73,15 @@
             @if ($error) aria-invalid="true" @endif
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
             @if ($indeterminate)
-                {{-- `indeterminate` is a DOM PROPERTY. There is no attribute that
-                     sets it, so this needs a line of script — x-init where the host
-                     has Alpine, or one line of their own where it does not.
-
-                     Note what the styling keys off: the `:indeterminate` pseudo-
-                     class, i.e. the property itself, NOT this prop. So in a host
-                     where nothing sets it, the box renders unchecked — which is
-                     exactly what a screen reader announces. The feature is absent
-                     rather than lying, and a developer testing it sees that at
-                     once. Styling it from the prop instead would draw a mixed mark
-                     over a control reporting "unchecked". --}}
-                x-init="$el.indeterminate = true"
+                {{-- `indeterminate` is a DOM PROPERTY, with no attribute to
+                     set it. x-ds-indeterminate (core script) sets it, and a
+                     Livewire morph that drops or adds the attribute clears or
+                     sets it again. The styling keys off the `:indeterminate`
+                     pseudo-class, the property itself, not this prop: with no
+                     script the box shows unchecked, which is what it posts
+                     and what a screen reader announces, rather than a mixed
+                     mark over a control reporting "unchecked". --}}
+                x-ds-indeterminate
             @endif
         />
 

@@ -964,11 +964,11 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 166 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 167 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, agent-handoff, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, api-key-field, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
-bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
+bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, checkbox-group, chip,
 button-group, checklist, checklist-item, chip-group, citation, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
 context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, file-upload-item, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
 inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,

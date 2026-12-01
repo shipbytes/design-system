@@ -58,7 +58,7 @@ the nav the [settings page](block-settings-page.md) block draws.
 - [Confirm button](confirm-button.md): Revoke
 - [Empty state](empty-state.md): no keys yet
 - [Button](button.md) and [Modal](modal.md): creating a key
-- [Checkbox](checkbox.md): the scopes, in a fieldset of the page's own
+- [Checkbox](checkbox.md) and its group: the scopes, a `checkbox-group` whose error is said with them
 - [Select](select.md): when it expires
 
 ## The markup
@@ -180,18 +180,11 @@ the nav the [settings page](block-settings-page.md) block draws.
                     @csrf
                     <x-ds::input name="name" label="Name" help="What uses it, like “Deploy bot”." required :value="old('name')" :error="$create->first('name')" />
 
-                    {{-- No checkbox group in the package: a fieldset names the boxes, and its error is said with them. --}}
-                    <fieldset @if ($create->has('scopes')) aria-describedby="scopes-error" @endif>
-                        <legend class="text-body font-medium text-fg">It can</legend>
-                        <div class="mt-3 flex flex-col gap-3">
-                            @foreach ($scopes as $value => [$label, $help])
-                                <x-ds::checkbox name="scopes[]" :value="$value" :label="$label" :help="$help" :checked="in_array($value, old('scopes', []), true)" />
-                            @endforeach
-                        </div>
-                        @if ($create->has('scopes'))
-                            <p id="scopes-error" class="mt-2 text-meta text-danger">{{ $create->first('scopes') }}</p>
-                        @endif
-                    </fieldset>
+                    <x-ds::checkbox-group label="It can" :error="$create->first('scopes')">
+                        @foreach ($scopes as $value => [$label, $help])
+                            <x-ds::checkbox name="scopes[]" :value="$value" :label="$label" :help="$help" :checked="in_array($value, old('scopes', []), true)" />
+                        @endforeach
+                    </x-ds::checkbox-group>
 
                     <x-ds::select name="expires" label="Expires" :options="['30' => 'In 30 days', '90' => 'In 90 days', '365' => 'In a year', 'never' => 'Never']" :value="old('expires', '90')" help="An expired key stops working; create a new one to carry on." />
                 </form>
@@ -485,13 +478,11 @@ class ApiKeys extends Component
 <x-ds::modal open="createOpen" title="Create an API key" size="md">
     <form id="create-key" wire:submit="create" class="flex flex-col gap-5">
         <x-ds::input name="name" label="Name" wire:model="name" :error="$errors->first('name')" />
-        <fieldset @if ($errors->has('scopes')) aria-describedby="scopes-error" @endif>
-            <legend class="text-body font-medium text-fg">It can</legend>
+        <x-ds::checkbox-group label="It can" :error="$errors->first('scopes')">
             @foreach ($scopes as $value => [$label, $help])
                 <x-ds::checkbox name="scopes[]" :value="$value" :label="$label" :help="$help" wire:model="scopes" />
             @endforeach
-            @error('scopes') <p id="scopes-error" class="mt-2 text-meta text-danger">{{ $message }}</p> @enderror
-        </fieldset>
+        </x-ds::checkbox-group>
         <x-ds::input as="select" name="expires" label="Expires" wire:model="expires">
             <option value="30">In 30 days</option>
             <option value="90">In 90 days</option>

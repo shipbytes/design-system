@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-166 Blade components for Laravel, plus two pagination views. Presentation
+167 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
