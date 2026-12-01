@@ -1454,6 +1454,18 @@ final class Specimens
                 <x-ds::code-block :html="'<span class=&quot;c&quot;>/* a' . PHP_EOL . ' b */</span>'" :maxHeight="0" highlight="nonsense,9-7" />
                 BLADE,
 
+            'link/all' => <<<'BLADE'
+                <p>Read the <x-ds::link href="/terms">terms</x-ds::link> (and the <x-ds::link href="/privacy" variant="muted">privacy policy</x-ds::link>).</p>
+                <x-ds::link href="/delete" variant="danger" size="sm">Delete the workspace instead</x-ds::link>
+                <x-ds::link href="https://status.example.com" :external="true" size="md" class="ms-1">Status page</x-ds::link>
+                <x-ds::link href="https://docs.example.com" external externalLabel="(nouvel onglet)">Docs</x-ds::link>
+                BLADE,
+            'divider/all' => <<<'BLADE'
+                <x-ds::divider />
+                <x-ds::divider label="or" class="mt-4" />
+                <x-ds::divider :decorative="false" />
+                <div class="flex"><x-ds::divider orientation="vertical" /><x-ds::divider orientation="vertical" :decorative="false" /><x-ds::divider orientation="vertical" label="or" /></div>
+                BLADE,
             'kbd/all' => <<<'BLADE'
                 <p>Press <x-ds::kbd>Esc</x-ds::kbd> to close.</p>
                 <x-ds::kbd :keys="['Ctrl', 'Shift', 'P']" />

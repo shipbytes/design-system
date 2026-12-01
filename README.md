@@ -12,7 +12,7 @@
 A design system for Laravel and Blade, with design tokens any other stack can
 use from plain CSS or JavaScript.
 
-**168 Blade components**, a spec and a documentation page for each, design tokens
+**170 Blade components**, a spec and a documentation page for each, design tokens
 with light and dark values, and three test suites — including one that drives
 every interactive component in a real browser.
 
@@ -38,7 +38,7 @@ compiled CSS; the install is one `composer require` and three lines of CSS. Add
 `@shipbytes/design-tokens` only if your own JavaScript needs the token *values*
 — a chart palette reading `tokens.js` rather than repeating hex literals.
 
-**Laravel with Inertia + React?** Skip `blade-ui` — 168 Blade components you
+**Laravel with Inertia + React?** Skip `blade-ui` — 170 Blade components you
 cannot render are not useful — and take `@shipbytes/design-tokens`: the same
 `tokens.css` and `theme.css`, so your own React components draw from the same
 values. If you have both, Blade marketing pages and a React app behind login,
@@ -183,12 +183,12 @@ source, in both themes.
 
 ### What you get
 
-168 Blade components, plus the pagination views.
+170 Blade components, plus the pagination views.
 
 **Layout & content** — `panel` `panel-row` `table` `table-cell` `table-row`
 `stat-tile` `empty-state` `skeleton` `skeleton-swap` `loader` `shimmer`
 `progress` `usage-meter` `upgrade-prompt` `checklist` `checklist-item` `accordion`
-`accordion-item` `code-block` `kbd` `expandable-text` `scroll-area` `split`
+`accordion-item` `code-block` `kbd` `divider` `expandable-text` `scroll-area` `split`
 `split-pane` `swipe-actions` `swipe-action` `pull-refresh` `page-header`
 `selection-bar` `notification-list` `notification-group` `notification-item`
 **Forms** — `input` `select` `combobox` `checkbox` `checkbox-group` `radio` `radio-group`
@@ -200,7 +200,7 @@ source, in both themes.
 `toggle-group` `toggle` `toolbar` `toolbar-button` `toolbar-separator`
 `theme-switcher` `filter-bar` `filter-chip`
 **Navigation** — `top-nav` `top-nav-item` `sidebar` `nav-item` `sub-nav` `bottom-nav` `bottom-nav-item` `tabs` `tab`
-`tab-panel` `breadcrumb` `breadcrumb-item` `stepper` `step` `tree` `tree-item`
+`tab-panel` `link` `breadcrumb` `breadcrumb-item` `stepper` `step` `tree` `tree-item`
 `user-menu` `team-switcher`
 **Overlays** — `modal` `drawer` `sheet` `sheet-item` `dropdown` `dropdown-item`
 `popover` `confirm-popover` `hover-card` `context-menu` `tooltip` `toast`

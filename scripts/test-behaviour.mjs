@@ -1730,6 +1730,65 @@ await check('readonly is one image, named for the value, half a star drawn as ha
 
 // ---------------------------------------------------------------- chip group
 
+group('link and divider (pure CSS)');
+
+await check('link: underlined, 4.5:1 or more on the app ground in each variant, and no space before the full stop', async () => {
+    const s = await page.evaluate(() => {
+        // Through a canvas, so a colour the browser reports as oklch() or
+        // color(srgb …) reads as sRGB bytes like any other.
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+        const rgb = (c) => {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = c;
+            ctx.fillRect(0, 0, 1, 1);
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        };
+        const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const ground = lum(rgb(getComputedStyle(document.getElementById('ln-row')).backgroundColor));
+        return {
+            ratios: ['ln-default', 'ln-muted', 'ln-danger'].map((id) => {
+                const l = lum(rgb(getComputedStyle(document.getElementById(id)).color));
+                return Math.round(((Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05)) * 100) / 100;
+            }),
+            underlined: ['ln-default', 'ln-muted', 'ln-danger'].every((id) => getComputedStyle(document.getElementById(id)).textDecorationLine === 'underline'),
+            prose: document.getElementById('ln-prose').textContent,
+        };
+    });
+    return (s.ratios.every((r) => r >= 4.5) && s.underlined && s.prose === 'Read the terms.') || JSON.stringify(s);
+});
+
+await check('link: keyboard focus draws the ring; external opens a new tab and says so', async () => {
+    await page.focus('#ln-muted');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const s = await page.evaluate(() => {
+        const a = document.getElementById('ln-external');
+        return {
+            ring: getComputedStyle(document.getElementById('ln-muted')).outlineStyle,
+            target: a.target, rel: a.rel,
+            spoken: a.querySelector('.sr-only')?.textContent.trim(),
+            icon: a.querySelector('svg')?.getAttribute('aria-hidden'),
+        };
+    });
+    return (s.ring === 'solid' && s.target === '_blank' && s.rel === 'noopener noreferrer' && s.spoken === '(opens in a new tab)' && s.icon === 'true') || JSON.stringify(s);
+});
+
+await check('divider: a hairline across, a labelled one with its word centred, a vertical one as tall as its row and a separator', async () => {
+    const s = await page.evaluate(() => {
+        const box = (id) => document.getElementById(id).getBoundingClientRect();
+        const label = document.querySelector('#dv-label > span:nth-child(2)').getBoundingClientRect();
+        const row = box('dv-label');
+        return {
+            plain: [Math.round(box('dv-plain').height), Math.round(box('dv-plain').width) === Math.round(box('ln-row').width - 32)],
+            centred: Math.abs((label.left + label.width / 2) - (row.left + row.width / 2)) < 2,
+            vertical: [Math.round(box('dv-vertical').width), Math.round(box('dv-vertical').height)],
+            role: document.getElementById('dv-vertical').getAttribute('role'),
+            hidden: document.getElementById('dv-plain').getAttribute('aria-hidden'),
+        };
+    });
+    return (s.plain[0] === 1 && s.plain[1] && s.centred && s.vertical[0] === 1 && s.vertical[1] === 40 && s.role === 'separator' && s.hidden === 'true') || JSON.stringify(s);
+});
+
 group('chip group (inputs and CSS, no script)');
 
 const checkWidths = (scope) => page.evaluate((sel) =>

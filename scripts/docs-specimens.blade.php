@@ -2148,6 +2148,45 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── link --}}
+<div data-shot="link" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-3 text-body text-fg-body">
+                <p>By signing up you agree to the <x-ds::link href="#">terms</x-ds::link> and the <x-ds::link href="#">privacy policy</x-ds::link>.</p>
+                <p>Something wrong? Check the <x-ds::link href="#" external>status page</x-ds::link>.</p>
+                <div class="flex gap-4">
+                    <x-ds::link href="#" variant="muted" size="sm">Terms</x-ds::link>
+                    <x-ds::link href="#" variant="muted" size="sm">Privacy</x-ds::link>
+                    <x-ds::link href="#" variant="danger" size="sm">Delete the workspace</x-ds::link>
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- ─────────────────────────── divider --}}
+<div data-shot="divider" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::panel body="plain">
+                <div class="flex flex-col gap-4">
+                    <x-ds::button class="w-full">Continue with email</x-ds::button>
+                    <x-ds::divider label="or" />
+                    <x-ds::button variant="secondary" class="w-full">Harbor ID</x-ds::button>
+                    <x-ds::divider />
+                    <div class="flex items-center gap-2">
+                        <x-ds::button variant="ghost" size="sm" icon="bold" :iconOnly="true" aria-label="Bold" />
+                        <x-ds::button variant="ghost" size="sm" icon="italic" :iconOnly="true" aria-label="Italic" />
+                        <x-ds::divider orientation="vertical" :decorative="false" class="my-1" />
+                        <x-ds::button variant="ghost" size="sm" icon="link" :iconOnly="true" aria-label="Link" />
+                    </div>
+                </div>
+            </x-ds::panel>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── kbd --}}
 <div data-shot="kbd" class="shot">
     @foreach ($themes as $t)

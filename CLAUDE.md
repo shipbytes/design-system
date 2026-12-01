@@ -976,14 +976,14 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 168 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 170 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, agent-handoff, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, api-key-field, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, checkbox-group, chip,
 button-group, checklist, checklist-item, chip-group, citation, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
-context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, file-upload-item, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
-inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,
+context-menu, dictation-button, divider, dropdown-item, empty-state, expandable-text, file-upload, file-upload-item, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
+inline-edit, input, json-viewer, kbd, lightbox, line-chart, link, link-preview, loader, mention-input, metric-ticker, modal, money-input,
 nav-item, notification-group, notification-item, notification-list, number-field, otp-input, page-header, panel, panel-row, password-strength, phone-input, photo-grid,
 popover, presence-stack, progress, provider-keys, provider-status, provider-status-item, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating, reasoning, response-feedback,
 save-bar, scroll-area, segment, segmented-control, select, selection-bar, share-sheet, sheet, sheet-item, shimmer, shortcut-input, sidebar, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, source-card, sources, sparkline, split, split-bar, split-pane, starter-prompts, stat-tile,

@@ -488,6 +488,17 @@
         <button type="button" id="sub-rail-toggle" @click="subRailCollapsed = ! subRailCollapsed">Collapse the rail</button>
     </nav>
 
+    {{-- ── link and divider (pure CSS) ── --}}
+    <div id="ln-row" class="mt-6 flex flex-col gap-2 bg-surface-sunken p-4 text-body text-fg-body">
+        <p id="ln-prose">Read the <x-ds::link id="ln-default" href="#ln-row">terms</x-ds::link>.</p>
+        <x-ds::link id="ln-muted" href="#ln-row" variant="muted" size="sm">Privacy</x-ds::link>
+        <x-ds::link id="ln-danger" href="#ln-row" variant="danger" size="sm">Delete</x-ds::link>
+        <x-ds::link id="ln-external" href="https://example.com" external>Status page</x-ds::link>
+        <x-ds::divider id="dv-plain" />
+        <x-ds::divider id="dv-label" label="or" />
+        <div id="dv-row" class="flex h-10 items-center gap-2"><span>A</span><x-ds::divider id="dv-vertical" orientation="vertical" :decorative="false" /><span>B</span></div>
+    </div>
+
     {{-- ── sidebar (dsSidebar) ──
          A rail at this page's width (1200px is above lg): the toggle, the
          cookie, the items folding with it. Its drawer is driven on the

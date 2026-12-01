@@ -193,6 +193,12 @@ const REQUIRED = [
     ['on-accent', 'accent', 4.5, 'filled accent; bottom-nav count'],
     ['on-danger', 'danger', 4.5, 'destructive button label'],
     ['accent', 'surface', 4.5, 'links'],
+    // ds::link, on every ground a page has: its default, muted and danger.
+    ['accent', 'surface-subtle', 4.5, 'link on a hovered row'],
+    ['accent', 'surface-sunken', 4.5, 'link on the app ground'],
+    ['fg-body', 'surface-subtle', 4.5, 'muted link on a hovered row'],
+    ['on-danger-tint', 'surface', 4.5, 'danger link'],
+    ['on-danger-tint', 'surface-sunken', 4.5, 'danger link on the app ground'],
     ['danger', 'surface', 4.5, 'danger-toned control'],
     // NOT `danger` on the wash: that is 4.36:1 in light and 4.37:1 in dark.
     // A hovered danger control darkens its label, the way the alert does.

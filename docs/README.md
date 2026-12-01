@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-168 Blade components for Laravel, plus two pagination views. Presentation
+170 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -77,6 +77,7 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [JSON viewer](components/json-viewer.md) | A JSON document as a tree that opens and closes; keys, Expand all and node copying need Alpine and the script |
 | [Code block](components/code-block.md) | Code to read and copy, with line numbers and highlighted lines; bring your own highlighter |
 | [Kbd](components/kbd.md) | A key on the keyboard, inline in text |
+| [Divider](components/divider.md) | A line across or up, with an optional word in the middle |
 | [Expandable text](components/expandable-text.md) | Text held to a few lines with Read more — needs Alpine and the script |
 | [Scroll area](components/scroll-area.md) | A bounded box that scrolls natively, with a quiet scrollbar and edge shadows |
 | [Split](components/split.md) | Panes with a divider to drag between them, nested if need be — needs Alpine and the script |
@@ -131,6 +132,7 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Sidebar](components/sidebar.md) | The app's nav column: a rail that folds to icons and remembers it, a drawer on a phone, one nav in both — needs Alpine and the script |
 | [Bottom nav](components/bottom-nav.md) | The phone's primary navigation |
 | [Tabs](components/tabs.md) | One row, several views |
+| [Link](components/link.md) | Words you follow: underlined, in three colours that pass on every surface, external ones saying so |
 | [Breadcrumb](components/breadcrumb.md) | Where this page sits |
 | [Page header](components/page-header.md) | A page's title as its `h1`, with breadcrumb, status, description, actions that fold into More, and tabs |
 | [Stepper](components/stepper.md) | Where someone is in an ordered flow |

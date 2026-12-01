@@ -3535,6 +3535,43 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Link --}}
+<section class="ds-spec" id="link">
+    <header class="ds-spec-head">
+        <h2>Link</h2>
+        <p>Words you follow, underlined, in three colours that pass on every surface; external ones say they open a new tab.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">In prose, external, and the quiet and danger variants</div>
+        <div class="flex flex-col gap-2 text-body text-fg-body">
+            <p>By signing up you agree to the <x-ds::link href="#">terms</x-ds::link>.</p>
+            <p>Check the <x-ds::link href="#" external>status page</x-ds::link>.</p>
+            <div class="flex gap-4">
+                <x-ds::link href="#" variant="muted" size="sm">Privacy</x-ds::link>
+                <x-ds::link href="#" variant="danger" size="sm">Delete the workspace</x-ds::link>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- ─────────────────────────────────────────── Divider --}}
+<section class="ds-spec" id="divider">
+    <header class="ds-spec-head">
+        <h2>Divider</h2>
+        <p>A line across or up, decorative unless it separates groups, with an optional word in the middle.</p>
+    </header>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Plain, labelled, and vertical in a row</div>
+        <div class="flex flex-col gap-4">
+            <x-ds::divider />
+            <x-ds::divider label="or" />
+            <div class="flex h-8 items-center gap-3 text-body text-fg-body">Bold <x-ds::divider orientation="vertical" :decorative="false" /> Italic</div>
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Kbd --}}
 <section class="ds-spec" id="kbd">
     <header class="ds-spec-head">
