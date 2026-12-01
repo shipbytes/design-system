@@ -69,8 +69,10 @@
     $rest = $attributes->filter(fn ($v, $key) => ! $isModel($v, $key));
 
     // Hashed from the list, not random and not from `current`: Livewire keys
-    // a morph by id, and choosing must patch the list, not replace it.
-    $id = 'ds-team-'.substr(md5(json_encode([$teams, $name, $label])), 0, 8);
+    // a morph by id, and choosing must patch the list, not replace it. An
+    // `id` passed in names them instead (it stays on the root too), so a
+    // shell can draw the switcher in its rail and in a phone's drawer.
+    $id = $rest->get('id') ?? 'ds-team-'.substr(md5(json_encode([$teams, $name, $label])), 0, 8);
 
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsTeamSwitcher', ['submit' => $action !== null && ! $links]);
 

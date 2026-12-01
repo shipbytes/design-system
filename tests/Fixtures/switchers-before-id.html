@@ -1,0 +1,1107 @@
+<!-- team-switcher specimen -->
+<div
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:true}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    data-ds-team-switcher
+    class="block w-full min-w-0"
+>
+            <form method="POST" action="/teams/switch" data-ds-team-form>
+                        <input type="hidden" name="_method" value="PATCH" />    
+    
+    <div data-ds-team-fallback x-bind:hidden="$data.dsReady">
+                    <div class="flex items-end gap-2">
+                <div >
+            <label for="ds-team-5ee1b43b-select" class="block text-body font-medium text-fg">Switch team</label>
+    
+    <span class="relative block w-full before:absolute before:inset-px before:rounded-[calc(var(--ds-radius-control)-1px)] before:bg-surface before:shadow-raised after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:ring-transparent after:ring-inset focus-within:after:ring-2 focus-within:after:ring-focus-ring  mt-1.5">
+        
+                    <select id="ds-team-5ee1b43b-select" class="relative block w-full appearance-none rounded-control bg-transparent px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch text-fg placeholder:text-fg-muted sm:text-body border focus:outline-hidden border-border hover:border-fg/20   pr-9 sm:pr-8" name="team" data-ds-team-select="data-ds-team-select" ><option value="1" >Acme Inc</option>
+                                            <option value="2" selected>Globex</option>
+                                            <option value="3" >Initech</option></select>
+            
+            <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-fg-muted">
+                
+                <svg aria-hidden="true" class="size-5 shrink-0 sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>            </span>
+            </span>
+
+    </div>
+                                    <button
+    class="relative isolate inline-flex items-center justify-center gap-2 rounded-control border font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50 disabled:cursor-not-allowed h-control-lg px-[calc(--spacing(3.5)-1px)] text-body-touch sm:h-control-md sm:px-[calc(--spacing(3)-1px)] sm:text-body border-border bg-surface text-fg shadow-raised hover:bg-surface-subtle hover:border-fg/20" type="submit"
+        >
+        Switch
+</button>
+                            </div>
+            </div>
+
+    <div hidden x-bind:hidden="! $data.dsReady">
+        <div
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+        data-ds-popover
+    
+    class="relative inline-block h-fit w-full"
+>
+    <div class="contents" data-ds-popover-trigger><button type="button" aria-haspopup="dialog" class="flex min-w-0 items-center rounded-control text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring w-full gap-2.5 p-1.5 hover:bg-fg/5" data-ds-team-trigger>
+                    <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <img
+            src="/globex.png"
+            alt=""
+            class="size-full object-cover"
+            loading="lazy"
+            decoding="async"
+        />
+    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Globex</span>
+                        <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Free</span>
+                    </span>
+                                            <svg aria-hidden="true" class="size-4 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" clip-rule="evenodd"/>
+</svg>                                    </button></div>
+    <div id="ds-popover-313658aa" role="dialog" aria-label="Switch team" tabindex="-1" data-ds-popover-panel="data-ds-popover-panel" data-side="bottom" x-show="dsOpen" x-cloak="x-cloak" x-ds-anchor="{ open: dsOpen, reference: $el.previousElementSibling, placement: 'bottom-start' }" x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute top-full left-0 mt-2 z-50 rounded-panel border border-border bg-surface p-4 text-start text-body text-fg-body shadow-float outline-hidden origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left w-72 max-w-[calc(100vw-1rem)]"><div class="-m-4">
+                
+                <ul role="listbox" id="ds-team-5ee1b43b-list" aria-label="Switch team" class="flex max-h-72 flex-col overflow-y-auto py-1" data-ds-team-list>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="1"
+                            data-ds-label="Acme Inc"
+                            data-ds-keywords="Pro plan"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">AI</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Acme Inc</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro plan</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="true"
+                             data-ds-autofocus                             data-ds-team-option
+                            data-value="2"
+                            data-ds-label="Globex"
+                            data-ds-keywords="Free"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <img
+            src="/globex.png"
+            alt=""
+            class="size-full object-cover"
+            loading="lazy"
+            decoding="async"
+        />
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Globex</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Free</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="3"
+                            data-ds-label="Initech"
+                            data-ds-keywords=""
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">IT</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Initech</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta></span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                    </ul>
+
+                <div role="status">
+                    <p class="px-3 py-2 text-body text-fg-muted" hidden data-ds-team-empty>No teams match</p>
+                </div>
+
+                                    <div class="border-t border-divider p-1"><a
+    class="relative isolate inline-flex items-center justify-center gap-2 rounded-control border font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50 disabled:cursor-not-allowed h-control-sm px-[calc(--spacing(2.5)-1px)] text-meta border-transparent bg-transparent text-fg-body hover:bg-fg/5 hover:text-fg" href="/teams/create"
+        >
+            <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+</svg>        Create team
+</a></div>
+                            </div></div>
+</div>
+    </div>
+
+            </form>
+    </div>
+<div
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    data-ds-team-switcher
+    class="inline-block"
+>
+    
+    
+    <div data-ds-team-fallback x-bind:hidden="$data.dsReady">
+                    <nav aria-label="Switch workspace">
+                <ul class="space-y-0.5">
+                                            <li>
+                            <a
+                                href="/t/acme"
+                                                                class="flex items-center gap-2 rounded-control px-2 py-1.5 text-body text-fg-body hover:bg-fg/5 aria-[current=page]:font-medium aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
+                            >
+                                <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-6 text-[0.625rem]"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">AI</span>
+    </span>
+                                <span class="min-w-0 truncate">Acme Inc</span>
+                            </a>
+                        </li>
+                                            <li>
+                            <a
+                                href="/t/umbrella"
+                                 aria-current="page"                                 class="flex items-center gap-2 rounded-control px-2 py-1.5 text-body text-fg-body hover:bg-fg/5 aria-[current=page]:font-medium aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
+                            >
+                                <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-6 text-[0.625rem]"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">U</span>
+    </span>
+                                <span class="min-w-0 truncate">Umbrella</span>
+                            </a>
+                        </li>
+                                    </ul>
+            </nav>
+            </div>
+
+    <div hidden x-bind:hidden="! $data.dsReady">
+        <div
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+        data-ds-popover
+    
+    class="relative inline-block h-fit"
+>
+    <div class="contents" data-ds-popover-trigger><button type="button" aria-haspopup="dialog" class="flex min-w-0 items-center rounded-control text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring " data-ds-team-trigger>
+                    <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">U</span>
+    </span>
+                    <span class="min-w-0 flex-1 sr-only">
+                        <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Umbrella</span>
+                        <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Member</span>
+                    </span>
+                                    </button></div>
+    <div id="ds-popover-08573269" role="dialog" aria-label="Switch workspace" tabindex="-1" data-ds-popover-panel="data-ds-popover-panel" data-side="bottom" x-show="dsOpen" x-cloak="x-cloak" x-ds-anchor="{ open: dsOpen, reference: $el.previousElementSibling, placement: 'bottom-start' }" x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute top-full left-0 mt-2 z-50 rounded-panel border border-border bg-surface p-4 text-start text-body text-fg-body shadow-float outline-hidden origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left w-72 max-w-[calc(100vw-1rem)]"><div class="-m-4">
+                
+                <ul role="listbox" id="ds-team-c5cf8214-list" aria-label="Switch workspace" class="flex max-h-72 flex-col overflow-y-auto py-1" data-ds-team-list>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <a
+                            role="option"
+                            tabindex="-1"
+                             href="/t/acme"                             aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="a"
+                            data-ds-label="Acme Inc"
+                            data-ds-keywords="Owner"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">AI</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Acme Inc</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Owner</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </a>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <a
+                            role="option"
+                            tabindex="-1"
+                             href="/t/umbrella"                             aria-selected="true"
+                             data-ds-autofocus                             data-ds-team-option
+                            data-value="b"
+                            data-ds-label="Umbrella"
+                            data-ds-keywords="Member"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">U</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Umbrella</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Member</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </a>
+                        </li>
+                                    </ul>
+
+                <div role="status">
+                    <p class="px-3 py-2 text-body text-fg-muted" hidden data-ds-team-empty>No teams match</p>
+                </div>
+
+                            </div></div>
+</div>
+    </div>
+
+    </div>
+<div
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    data-ds-team-switcher
+    class="block w-full min-w-0"
+>
+    
+    
+    <div data-ds-team-fallback x-bind:hidden="$data.dsReady">
+                    <div class="flex items-end gap-2">
+                <div >
+            <label for="ds-team-b40d34dd-select" class="block text-body font-medium text-fg">Switch team</label>
+    
+    <span class="relative block w-full before:absolute before:inset-px before:rounded-[calc(var(--ds-radius-control)-1px)] before:bg-surface before:shadow-raised after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:ring-transparent after:ring-inset focus-within:after:ring-2 focus-within:after:ring-focus-ring  mt-1.5">
+        
+                    <select id="ds-team-b40d34dd-select" class="relative block w-full appearance-none rounded-control bg-transparent px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch text-fg placeholder:text-fg-muted sm:text-body border focus:outline-hidden border-border hover:border-fg/20   pr-9 sm:pr-8" name="team_id" data-ds-team-select="data-ds-team-select" wire:model.live="teamId" ><option value="1" selected>Team 1</option>
+                                            <option value="2" >Team 2</option>
+                                            <option value="3" >Team 3</option>
+                                            <option value="4" >Team 4</option>
+                                            <option value="5" >Team 5</option>
+                                            <option value="6" >Team 6</option>
+                                            <option value="7" >Team 7</option>
+                                            <option value="8" >Team 8</option></select>
+            
+            <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-fg-muted">
+                
+                <svg aria-hidden="true" class="size-5 shrink-0 sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>            </span>
+            </span>
+
+    </div>
+                            </div>
+            </div>
+
+    <div hidden x-bind:hidden="! $data.dsReady">
+        <div
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+        data-ds-popover
+    
+    class="relative inline-block h-fit w-full"
+>
+    <div class="contents" data-ds-popover-trigger><button type="button" aria-haspopup="dialog" class="flex min-w-0 items-center rounded-control text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring w-full gap-2.5 p-1.5 hover:bg-fg/5" data-ds-team-trigger>
+                    <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T1</span>
+    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 1</span>
+                        <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro</span>
+                    </span>
+                                            <svg aria-hidden="true" class="size-4 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" clip-rule="evenodd"/>
+</svg>                                    </button></div>
+    <div id="ds-popover-65e34e7b" role="dialog" aria-label="Switch team" tabindex="-1" data-ds-popover-panel="data-ds-popover-panel" data-side="bottom" x-show="dsOpen" x-cloak="x-cloak" x-ds-anchor="{ open: dsOpen, reference: $el.previousElementSibling, placement: 'bottom-start' }" x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute top-full left-0 mt-2 z-50 rounded-panel border border-border bg-surface p-4 text-start text-body text-fg-body shadow-float outline-hidden origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left w-72 max-w-[calc(100vw-1rem)]"><div class="-m-4">
+                                    <div class="border-b border-divider p-2">
+                        <span class="relative block w-full before:absolute before:inset-px before:rounded-[calc(var(--ds-radius-control)-1px)] before:bg-surface before:shadow-raised after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:ring-transparent after:ring-inset focus-within:after:ring-2 focus-within:after:ring-focus-ring ">
+                            <input
+                                type="search"
+                                aria-label="Search teams"
+                                aria-controls="ds-team-b40d34dd-list"
+                                placeholder="Search teams"
+                                autocomplete="off"
+                                data-ds-team-search
+                                data-ds-autofocus
+                                
+                                x-on:change.stop
+                                class="relative block w-full appearance-none rounded-control bg-transparent px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)] text-body-touch text-fg placeholder:text-fg-muted sm:text-body border focus:outline-hidden border-border hover:border-fg/20 "
+                            />
+                        </span>
+                    </div>
+                
+                <ul role="listbox" id="ds-team-b40d34dd-list" aria-label="Switch team" class="flex max-h-72 flex-col overflow-y-auto py-1" data-ds-team-list>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="true"
+                                                        data-ds-team-option
+                            data-value="1"
+                            data-ds-label="Team 1"
+                            data-ds-keywords="Pro"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T1</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 1</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="2"
+                            data-ds-label="Team 2"
+                            data-ds-keywords=""
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T2</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 2</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta></span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="3"
+                            data-ds-label="Team 3"
+                            data-ds-keywords="Pro"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T3</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 3</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="4"
+                            data-ds-label="Team 4"
+                            data-ds-keywords=""
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T4</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 4</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta></span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="5"
+                            data-ds-label="Team 5"
+                            data-ds-keywords="Pro"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T5</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 5</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="6"
+                            data-ds-label="Team 6"
+                            data-ds-keywords=""
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T6</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 6</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta></span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="7"
+                            data-ds-label="Team 7"
+                            data-ds-keywords="Pro"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T7</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 7</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="8"
+                            data-ds-label="Team 8"
+                            data-ds-keywords=""
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">T8</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Team 8</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta></span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                    </ul>
+
+                <div role="status">
+                    <p class="px-3 py-2 text-body text-fg-muted" hidden data-ds-team-empty>Nothing here</p>
+                </div>
+
+                            </div></div>
+</div>
+    </div>
+
+    </div>
+<div
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    data-ds-team-switcher
+    class="block w-full min-w-0"
+>
+    
+    
+    <div data-ds-team-fallback x-bind:hidden="$data.dsReady">
+                    <div class="flex items-end gap-2">
+                <div >
+            <label for="ds-team-e36944c1-select" class="block text-body font-medium text-fg">Switch team</label>
+    
+    <span class="relative block w-full before:absolute before:inset-px before:rounded-[calc(var(--ds-radius-control)-1px)] before:bg-surface before:shadow-raised after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:ring-transparent after:ring-inset focus-within:after:ring-2 focus-within:after:ring-focus-ring  mt-1.5">
+        
+                    <select id="ds-team-e36944c1-select" class="relative block w-full appearance-none rounded-control bg-transparent px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch text-fg placeholder:text-fg-muted sm:text-body border focus:outline-hidden border-border hover:border-fg/20   pr-9 sm:pr-8" data-ds-team-select="data-ds-team-select" ><option value="1" selected>Acme Inc</option>
+                                            <option value="2" >Globex</option>
+                                            <option value="3" >Initech</option></select>
+            
+            <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-fg-muted">
+                
+                <svg aria-hidden="true" class="size-5 shrink-0 sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>            </span>
+            </span>
+
+    </div>
+                            </div>
+            </div>
+
+    <div hidden x-bind:hidden="! $data.dsReady">
+        <div
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+        data-ds-popover
+    
+    class="relative inline-block h-fit w-full"
+>
+    <div class="contents" data-ds-popover-trigger><button type="button" aria-haspopup="dialog" class="flex min-w-0 items-center rounded-control text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring w-full gap-2.5 p-1.5 hover:bg-fg/5" data-ds-team-trigger>
+                    <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">AI</span>
+    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Acme Inc</span>
+                        <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro plan</span>
+                    </span>
+                                            <svg aria-hidden="true" class="size-4 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" clip-rule="evenodd"/>
+</svg>                                    </button></div>
+    <div id="ds-popover-c18494b0" role="dialog" aria-label="Switch team" tabindex="-1" data-ds-popover-panel="data-ds-popover-panel" data-side="bottom" x-show="dsOpen" x-cloak="x-cloak" x-ds-anchor="{ open: dsOpen, reference: $el.previousElementSibling, placement: 'bottom-start' }" x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute top-full left-0 mt-2 z-50 rounded-panel border border-border bg-surface p-4 text-start text-body text-fg-body shadow-float outline-hidden origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left w-72 max-w-[calc(100vw-1rem)]"><div class="-m-4">
+                
+                <ul role="listbox" id="ds-team-e36944c1-list" aria-label="Switch team" class="flex max-h-72 flex-col overflow-y-auto py-1" data-ds-team-list>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="true"
+                             data-ds-autofocus                             data-ds-team-option
+                            data-value="1"
+                            data-ds-label="Acme Inc"
+                            data-ds-keywords="Pro plan"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">AI</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Acme Inc</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Pro plan</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="2"
+                            data-ds-label="Globex"
+                            data-ds-keywords="Free"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <img
+            src="/globex.png"
+            alt=""
+            class="size-full object-cover"
+            loading="lazy"
+            decoding="async"
+        />
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Globex</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Free</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="3"
+                            data-ds-label="Initech"
+                            data-ds-keywords=""
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">IT</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Initech</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta></span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                    </ul>
+
+                <div role="status">
+                    <p class="px-3 py-2 text-body text-fg-muted" hidden data-ds-team-empty>No teams match</p>
+                </div>
+
+                            </div></div>
+</div>
+    </div>
+
+    </div>
+
+<!-- team-switcher with a class -->
+<div
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:true}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    data-ds-team-switcher
+    class="block w-full min-w-0 w-full"
+>
+            <form method="POST" action="/current-team" data-ds-team-form>
+                        <input type="hidden" name="_method" value="PUT" />    
+    
+    <div data-ds-team-fallback x-bind:hidden="$data.dsReady">
+                    <div class="flex items-end gap-2">
+                <div >
+            <label for="ds-team-77e5ebe5-select" class="block text-body font-medium text-fg">Switch team</label>
+    
+    <span class="relative block w-full before:absolute before:inset-px before:rounded-[calc(var(--ds-radius-control)-1px)] before:bg-surface before:shadow-raised after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:ring-transparent after:ring-inset focus-within:after:ring-2 focus-within:after:ring-focus-ring  mt-1.5">
+        
+                    <select id="ds-team-77e5ebe5-select" class="relative block w-full appearance-none rounded-control bg-transparent px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] text-body-touch text-fg placeholder:text-fg-muted sm:text-body border focus:outline-hidden border-border hover:border-fg/20   pr-9 sm:pr-8" name="team_id" data-ds-team-select="data-ds-team-select" ><option value="1" selected>Tidewater Ferries</option>
+                                            <option value="2" >Island Lines</option></select>
+            
+            <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-fg-muted">
+                
+                <svg aria-hidden="true" class="size-5 shrink-0 sm:size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>            </span>
+            </span>
+
+    </div>
+                                    <button
+    class="relative isolate inline-flex items-center justify-center gap-2 rounded-control border font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50 disabled:cursor-not-allowed h-control-lg px-[calc(--spacing(3.5)-1px)] text-body-touch sm:h-control-md sm:px-[calc(--spacing(3)-1px)] sm:text-body border-border bg-surface text-fg shadow-raised hover:bg-surface-subtle hover:border-fg/20" type="submit"
+        >
+        Switch
+</button>
+                            </div>
+            </div>
+
+    <div hidden x-bind:hidden="! $data.dsReady">
+        <div
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+        data-ds-popover
+    
+    class="relative inline-block h-fit w-full"
+>
+    <div class="contents" data-ds-popover-trigger><button type="button" aria-haspopup="dialog" class="flex min-w-0 items-center rounded-control text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring w-full gap-2.5 p-1.5 hover:bg-fg/5" data-ds-team-trigger>
+                    <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">TF</span>
+    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Tidewater Ferries</span>
+                        <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Team plan</span>
+                    </span>
+                                            <svg aria-hidden="true" class="size-4 shrink-0 text-fg-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" clip-rule="evenodd"/>
+</svg>                                    </button></div>
+    <div id="ds-popover-78716ace" role="dialog" aria-label="Switch team" tabindex="-1" data-ds-popover-panel="data-ds-popover-panel" data-side="bottom" x-show="dsOpen" x-cloak="x-cloak" x-ds-anchor="{ open: dsOpen, reference: $el.previousElementSibling, placement: 'bottom-start' }" x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute top-full left-0 mt-2 z-50 rounded-panel border border-border bg-surface p-4 text-start text-body text-fg-body shadow-float outline-hidden origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left w-72 max-w-[calc(100vw-1rem)]"><div class="-m-4">
+                
+                <ul role="listbox" id="ds-team-77e5ebe5-list" aria-label="Switch team" class="flex max-h-72 flex-col overflow-y-auto py-1" data-ds-team-list>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="true"
+                             data-ds-autofocus                             data-ds-team-option
+                            data-value="1"
+                            data-ds-label="Tidewater Ferries"
+                            data-ds-keywords="Team plan"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">TF</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Tidewater Ferries</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Team plan</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                                                    
+                        <li role="none" class="flex flex-col">
+                        <div
+                            role="option"
+                            tabindex="-1"
+                                                        aria-selected="false"
+                                                        data-ds-team-option
+                            data-value="2"
+                            data-ds-label="Island Lines"
+                            data-ds-keywords="Starter"
+                            class="group/team flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-body text-fg-body motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle focus-visible:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-selected:font-medium aria-selected:text-fg"
+                        >
+                            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-control size-8 text-meta" data-ds-team-avatar="data-ds-team-avatar"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">IL</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body font-medium text-fg" data-ds-team-name>Island Lines</span>
+                                <span class="block truncate text-meta text-fg-muted empty:hidden" data-ds-team-meta>Starter</span>
+                            </span>
+                            <svg aria-hidden="true" class="size-4 shrink-0 invisible text-accent group-aria-selected/team:visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>                        </div>
+                        </li>
+                                    </ul>
+
+                <div role="status">
+                    <p class="px-3 py-2 text-body text-fg-muted" hidden data-ds-team-empty>No teams match</p>
+                </div>
+
+                            </div></div>
+</div>
+    </div>
+
+            </form>
+    </div>
+
+<!-- user-menu -->
+<div
+     x-data="{ dsDropdownOpen: false }"     data-ds-dropdown
+    
+    class="relative inline-block h-fit text-left"
+>
+    
+    <div
+        class="contents"
+        @click="dsDropdownOpen = ! dsDropdownOpen"
+        x-effect="    const trigger = $el.querySelector(&#039;button, a, [role=&quot;button&quot;]&#039;);
+    if (trigger) {
+        trigger.setAttribute(&#039;aria-haspopup&#039;, &#039;menu&#039;);
+        trigger.setAttribute(&#039;aria-expanded&#039;, dsDropdownOpen);
+    }"
+    >
+        <button type="button" class="flex min-w-0 items-center text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring w-full gap-2.5 rounded-control p-1.5 hover:bg-fg/5"  data-ds-user-menu-trigger>
+            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-full size-8 text-meta"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">MO</span>
+    </span>
+                            <span class="min-w-0 flex-1">
+                    <span class="block truncate text-body font-medium text-fg">Mara Okafor</span>
+                                            <span class="block truncate text-meta text-fg-muted">mara@example.com</span>
+                                    </span>
+                <span aria-hidden="true" data-ds-icon-swap data-preset="rotate" class="relative inline-grid shrink-0 place-items-center size-4 text-[1rem] in-[:is([aria-expanded=true],[aria-pressed=true],[aria-checked=true],[data-state=open],[data-state=on],[data-state=checked],[data-state=active])]:[--ds-on:1]   text-fg-muted">
+            <span class="col-start-1 row-start-1 motion-safe:transition-[opacity,scale,rotate,translate,transform] motion-safe:duration-popover-enter motion-safe:ease-enter flex rotate-[calc(var(--ds-on,0)*180deg)]"><svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+</svg></span>
+            </span>
+                    </button>
+    </div>
+
+    <div
+        x-show="dsDropdownOpen"
+        x-cloak
+        
+        x-ds-anchor="{ open: dsDropdownOpen, reference: $el.previousElementSibling, placement: &#039;bottom-end&#039; }"
+        x-effect="    if (dsDropdownOpen) {
+        $nextTick(() =&gt; $el.querySelector(&#039;[role=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)?.focus());
+    } else if ($el.contains(document.activeElement)) {
+        $el.closest(&#039;[data-ds-dropdown]&#039;)?.querySelector(&#039;button, a, [role=&quot;button&quot;]&#039;)?.focus();
+    }"
+        
+        @click.outside="dsDropdownOpen = false"
+        
+        @click="dsDropdownOpen = false"
+        @keydown.escape.stop="dsDropdownOpen = false"
+        
+        @keydown.tab="dsDropdownOpen = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="absolute top-full right-0 mt-2 origin-top-right data-[side=top]:origin-bottom-right z-50 min-w-52 overflow-hidden rounded-control border border-border bg-surface py-1 shadow-float"
+        role="menu"
+        aria-orientation="vertical"
+    >
+        <div role="group" aria-labelledby="ds-user-menu-9b2728e1-who" class="w-64 max-w-[calc(100vw-1rem)]">
+        <div id="ds-user-menu-9b2728e1-who" class="flex items-center gap-3 px-3 pt-2 pb-3">
+            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-full size-10 text-body"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">MO</span>
+    </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-body font-medium text-fg">Mara Okafor</p>
+                                    <p class="truncate text-meta text-fg-muted">mara@example.com</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-meta font-medium whitespace-nowrap bg-accent-tint text-on-accent-tint">
+        Team
+</span>
+                    </div>
+
+                    <div class="border-t border-divider py-1 *:[[role=group]+[role=group]]:mt-1 *:[[role=group]+[role=group]]:border-t *:[[role=group]+[role=group]]:border-divider *:[[role=group]+[role=group]]:pt-1"><a
+     href="/profile"         class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring text-fg-body hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle"
+    
+    role="menuitem"
+    
+    tabindex="-1"
+    >
+    
+    <span class="min-w-0 flex-1 truncate">Profile</span>
+</a></div>
+        
+        
+                    <form method="POST" action="/logout" class="border-t border-divider pt-1" data-ds-user-menu-sign-out>
+                                    <input type="hidden" name="_token" value="…" />
+                                <button
+         type="submit"     class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring text-fg-body hover:bg-surface-subtle hover:text-fg focus-visible:bg-surface-subtle"
+    
+    role="menuitem"
+    
+    tabindex="-1"
+    >
+            
+        <svg aria-hidden="true" class="size-4 shrink-0 text-fg-subtle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/>
+</svg>    
+    <span class="min-w-0 flex-1 truncate">Sign out</span>
+</button>
+            </form>
+            </div>
+    </div>
+</div>
+<div
+     x-data="{ dsDropdownOpen: false }"     data-ds-dropdown
+    
+    class="relative inline-block h-fit text-left"
+>
+    
+    <div
+        class="contents"
+        @click="dsDropdownOpen = ! dsDropdownOpen"
+        x-effect="    const trigger = $el.querySelector(&#039;button, a, [role=&quot;button&quot;]&#039;);
+    if (trigger) {
+        trigger.setAttribute(&#039;aria-haspopup&#039;, &#039;menu&#039;);
+        trigger.setAttribute(&#039;aria-expanded&#039;, dsDropdownOpen);
+    }"
+    >
+        <button type="button" class="flex min-w-0 items-center text-start motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full"  aria-label="Ines Duarte"  data-ds-user-menu-trigger>
+            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-full size-8 text-meta"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">ID</span>
+    </span>
+                    </button>
+    </div>
+
+    <div
+        x-show="dsDropdownOpen"
+        x-cloak
+        
+        x-ds-anchor="{ open: dsDropdownOpen, reference: $el.previousElementSibling, placement: &#039;bottom-start&#039; }"
+        x-effect="    if (dsDropdownOpen) {
+        $nextTick(() =&gt; $el.querySelector(&#039;[role=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)?.focus());
+    } else if ($el.contains(document.activeElement)) {
+        $el.closest(&#039;[data-ds-dropdown]&#039;)?.querySelector(&#039;button, a, [role=&quot;button&quot;]&#039;)?.focus();
+    }"
+        
+        @click.outside="dsDropdownOpen = false"
+        
+        @click="dsDropdownOpen = false"
+        @keydown.escape.stop="dsDropdownOpen = false"
+        
+        @keydown.tab="dsDropdownOpen = false"
+        @keydown.arrow-down.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.arrow-up.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.home.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        @keydown.end.prevent="    const items = [...$el.querySelectorAll(&#039;[role^=&quot;menuitem&quot;]:not([aria-disabled=&quot;true&quot;])&#039;)];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    const to = $event.key === &#039;Home&#039; ? 0
+        : $event.key === &#039;End&#039; ? items.length - 1
+        : $event.key === &#039;ArrowUp&#039; ? (at &lt;= 0 ? items.length - 1 : at - 1)
+        : (at === items.length - 1 ? 0 : at + 1);
+    items[to].focus();"
+        x-transition:enter="motion-safe:transition motion-safe:duration-popover-enter motion-safe:ease-enter"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="motion-safe:transition motion-safe:duration-popover-leave motion-safe:ease-leave"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="absolute top-full left-0 mt-2 origin-top-left data-[side=top]:origin-bottom-left z-50 min-w-52 overflow-hidden rounded-control border border-border bg-surface py-1 shadow-float"
+        role="menu"
+        aria-orientation="vertical"
+    >
+        <div role="group" aria-labelledby="ds-user-menu-6cb8e741-who" class="w-64 max-w-[calc(100vw-1rem)]">
+        <div id="ds-user-menu-6cb8e741-who" class="flex items-center gap-3 px-3 pt-2 pb-3">
+            <span
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-neutral-tint font-medium text-on-neutral-tint select-none rounded-full size-10 text-body"
+     aria-hidden="true" >
+            
+        <span class="-tracking-[0.02em]">ID</span>
+    </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-body font-medium text-fg">Ines Duarte</p>
+                            </div>
+                    </div>
+
+        
+        
+            </div>
+    </div>
+</div>
+

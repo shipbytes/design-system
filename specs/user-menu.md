@@ -27,6 +27,10 @@ ds::dropdown-item, ds::badge and, in its slot, ds::theme-switcher.
   and a `chevron-down` ds::icon-swap (`rotate`) that turns on the trigger's
   `aria-expanded`. Compact: the avatar alone, `rounded-full`,
   `aria-label` = `name`.
+- **Ids**: the header's is `{id}-who`, where `id` is the one passed in (it
+  stays on the dropdown's root) or a hash of the name and email. Passing one
+  is what lets a shell draw the menu in its rail and its phone drawer
+  (SwitcherIdTest holds both, and the output without an id unchanged).
 - **Panel**: one `div[role=group]` labelled by the header, `w-64`, capped at
   `100vw - 1rem`.
 - **Groups**: `*:[[role=group]+[role=group]]:` adds `mt-1 pt-1 border-t` to a

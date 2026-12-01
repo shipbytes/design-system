@@ -60,7 +60,9 @@ alone.
 | `theme` | A row under the items, made for `<x-ds::theme-switcher variant="menu" />`. |
 | `csrf` | The sign-out form's token field, when it is not the session's `csrf_token()`. Left out, the view adds `_token` itself. |
 
-Anything else (`id`, `class`) goes on the dropdown's root.
+Anything else (`id`, `class`) goes on the dropdown's root. An `id` also
+names the ids inside, so the menu can be on a page twice, as in an app
+shell's rail and its phone drawer.
 
 ## What it does
 
