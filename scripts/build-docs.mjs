@@ -232,23 +232,29 @@ console.log(`photographing with ${CHROME}…\n`);
 
 const dropTmp = await useDiskTmp(ROOT);
 /*
-  --disable-partial-raster: every tile is rasterised whole, never just the
-  part of it that changed since the last frame.
+  Two flags, so the same page always rasterises to the same pixels. Batch 31
+  found each by rendering one block twenty times on a loaded machine; without
+  them two builds in a row rewrote a handful of block images.
 
-  Batch 31 found this was why two builds disagreed. Chromium repaints only
-  the invalidated rectangle of a tile and keeps the rest, and an
-  anti-aliased edge drawn under that clip can land one colour level off the
-  same edge drawn whole. Which rectangles get repainted depends on timing:
-  Alpine starting, a frame growing, a click's hover, all racing the
-  compositor. So on a loaded machine the rounded corners of the selects in
-  block-team-members and block-every-input, the bell's badge in
-  block-notification-center and the indeterminate boxes under the modal's
-  dim in block-roles-permissions-create-errors came out differently on
-  roughly half of the renders (one to 51 levels, 1 to 69 pixels). With
-  whole tiles, 10 of 10 renders of each were byte-identical. The images
-  look the same; they are now the same.
+  --disable-partial-raster: every tile is rasterised whole, never just the
+  part that changed since the last frame. An anti-aliased edge drawn under
+  that clip can land a colour level off the same edge drawn whole, and which
+  parts get repainted depends on timing (Alpine starting, a frame growing, a
+  click's hover). The rounded selects in block-team-members and
+  block-every-input, the bell's badge in block-notification-center, and the
+  indeterminate boxes under the dim in block-roles-permissions-create-errors
+  differed on up to 7 renders in 10 (1 to 69 pixels, 1 to 51 levels); with
+  whole tiles, none in 20, under twice the usual load.
+
+  --disable-lcd-text: text is anti-aliased in grey, never in colour per
+  subpixel. Chromium turns subpixel text off for a layer while something
+  over it animates (a modal's dim fading in) and turns it back on only when
+  it next happens to re-raster, so the text under an open modal came out in
+  either form: block-roles-permissions-create-errors, 2 renders in 20 under
+  load, 4,000+ pixels. Grey text is also what a reader's screen gets right
+  whatever its subpixel order, and what survives the image being scaled.
 */
-const browser = await chromium.launch({ executablePath: CHROME, args: ['--disable-partial-raster'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--disable-partial-raster', '--disable-lcd-text'] });
 const tab = await browser.newPage({
     viewport: { width: 1000, height: 900 },
     deviceScaleFactor: 2,
@@ -549,10 +555,27 @@ const OPERATE = {
   transition caught half-way (a theme class applied on load, a hover state
   let go) made the same specimen a different image on two runs.
 */
+/*
+  Asked again after each wait, because a transition can start late: Alpine's
+  x-transition swaps enter-start for enter-end a frame after it begins, and
+  one that ends can hand over to another. Whatever is still running after
+  the wait is finished, jumped to its end, so the picture is the end state
+  however slow the machine is (batch 31). Only animations on the document's
+  clock: the scroll area's edge shadows run on a scroll timeline, never
+  finish, and are already where the scroll put them.
+*/
 const settle = (where) => where.evaluate(async () => {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const timed = () => document.getAnimations().filter((a) =>
+        a.timeline === document.timeline && a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+    await frames();
+    for (let pass = 0; pass < 5; pass++) {
+        const running = timed();
+        if (!running.length) return;
+        await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
+        for (const a of timed()) a.finish();
+        await frames();
+    }
 });
 
 const ONLY = (process.env.DS_SHOTS ?? '').split(',');
