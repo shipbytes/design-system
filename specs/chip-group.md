@@ -80,6 +80,18 @@ The colour change is `motion-safe:transition-colors`, the check
 | Not colour alone | The check |
 | Motion | Width and colour transitions, `motion-safe` only |
 
+## Help and error
+
+Since batch 30B, `help` and `error` in the one field pattern every control
+shares (`partials/field-message`, the markup ds::input draws): the help as
+muted meta text, or in its place the error with its icon in the danger
+colour, never both. The message's id (`{id}-help`, `{id}-error`) is named by
+the control's `aria-describedby`, after anything the host passed. With
+neither prop the control renders exactly as before
+(`tests/FieldMessagesUnchangedTest.php`).
+
+The label is drawn in the field label's style (`text-body font-medium text-fg`, `mb-1.5`) since 30B, as every other control's; it was smaller and muted (`text-meta text-fg-muted`, `mb-2`). The message describes the fieldset or nav.
+
 ## Do not
 
 - **Do not use for actions.** That is a button.

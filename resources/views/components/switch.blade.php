@@ -1,8 +1,10 @@
 @props([
     /** What the setting is. Always required. */
     'label',
-    /** Guidance under the label. */
+    /** Guidance under the label. Replaced by `error`, never stacked with it. */
     'help' => null,
+    /** Validation message, under the label in help's place. Sets aria-invalid. */
+    'error' => null,
     /** Submitted field name. */
     'name' => null,
     'checked' => false,
@@ -21,7 +23,7 @@
 @php
     // Stable under wire:model, random otherwise: see Support\ControlId.
     $id = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name);
-    $describedBy = $help ? "{$id}-help" : null;
+    $describedBy = \Shipbytes\BladeUi\Support\Field::describedBy($id, $error, $help);
 
     /*
      * The real input IS the track — appearance-none, not a hidden input beside a
@@ -53,7 +55,9 @@
             ])
         >{{ $label }}</label>
 
-        @if ($help)
+        @if ($error)
+            @include('ds::partials.field-message', ['id' => $id, 'error' => $error, 'tight' => true])
+        @elseif ($help)
             <p id="{{ $id }}-help" class="mt-0.5 text-meta text-fg-muted">{{ $help }}</p>
         @endif
     </div>
@@ -75,7 +79,7 @@
             {{ $attributes->except(['class', 'id'])->merge(['class' => $track, 'name' => $name]) }}
             @checked($checked)
             @disabled($disabled)
-            @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+            @if ($describedBy) aria-describedby="{{ $describedBy }}"@if ($error) aria-invalid="true"@endif @endif
         />
 
         {{-- The knob is a sibling rather than a pseudo-element: ::before does not

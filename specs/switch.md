@@ -68,6 +68,18 @@ assembled in JavaScript — where a stray `0` in the form data would be noise.
 - `disabled` is the real attribute, so the field genuinely does not submit —
   which is also why the hidden `0` is skipped when disabled.
 
+## Help and error
+
+Since batch 30B, `help` and `error` in the one field pattern every control
+shares (`partials/field-message`, the markup ds::input draws): the help as
+muted meta text, or in its place the error with its icon in the danger
+colour, never both. The message's id (`{id}-help`, `{id}-error`) is named by
+the control's `aria-describedby`, after anything the host passed. With
+neither prop the control renders exactly as before
+(`tests/FieldMessagesUnchangedTest.php`).
+
+The message sits under the label, at the label's gap (`mt-0.5`), where `help` always was; `error` also sets `aria-invalid` on the input.
+
 ## Do not
 
 - **Do not use one inside a form the reader must submit** without making it clear

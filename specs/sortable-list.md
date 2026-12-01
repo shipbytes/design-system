@@ -91,6 +91,18 @@ rewrites their attributes keeps them shown.
 - Moving between two lists, horizontal lists and grids.
 - Dragging several rows at once.
 
+## Help and error
+
+Since batch 30B, `help` and `error` in the one field pattern every control
+shares (`partials/field-message`, the markup ds::input draws): the help as
+muted meta text, or in its place the error with its icon in the danger
+colour, never both. The message's id (`{id}-help`, `{id}-error`) is named by
+the control's `aria-describedby`, after anything the host passed. With
+neither prop the control renders exactly as before
+(`tests/FieldMessagesUnchangedTest.php`).
+
+The list's own keyboard instructions already have `{id}-help`, so the field message's ids are `{id}-field-help` and `{id}-field-error`. `hideLabel` (default `true`, so 1.x-era markup is unchanged) set to `false` shows `label` above the list in the field label's style, and the list is then named by it (`aria-labelledby`).
+
 ## Do not
 
 - **Do not leave out `value`.** It is what posts and what `reorder` reports;

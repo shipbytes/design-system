@@ -42,11 +42,12 @@ writing the same parser and getting the separator wrong.
 | `value` | date\|array | — | `Y-m-d`, a `DateTimeInterface`, or an array of two for a range. |
 | `range` | bool | `false` | Pick a start and an end. |
 | `min` / `max` | date | — | Earliest / latest selectable day. |
-| `label` | string | — | |
+| `label` | string | — | Shown above the field, and names it. Without one, pass `aria-label`: it is then a hidden label. |
+| `hideLabel` | bool | `false` | Keep `label` as the accessible name but do not show it: a picker in a filter row, level with the fields beside it. |
 | `placeholder` | string | `Choose a date` | |
 | `weekStartsOn` | `0` \| `1` | `1` | Sunday or Monday. |
-| `help` | string | — | |
-| `error` | string | — | |
+| `help` | string | — | Guidance under the field. Replaced by `error`, never stacked with it. |
+| `error` | string | — | Validation message; marks the field invalid. |
 | `disabled` | bool | `false` | |
 | `months` | `1` \| `2` | `1` | Two months side by side in the popover; one on a phone. |
 | `presets` | bool\|array | `false` | With `range`: `true` for Today, Yesterday, Last 7 days, Last 30 days, This month, Last month and This year, or `label => [from, to]` worked out by you. |

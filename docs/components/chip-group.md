@@ -66,6 +66,8 @@ Livewire or Alpine starts.
 | `name` | string | — | Shared by every chip. With `multiple`, `[]` is added. Not needed for links. |
 | `label` | string | — | What the chips choose. The group's legend, or the nav's name. Required. |
 | `hideLabel` | bool | `false` | Keep `label` as the accessible name only, for a row that is plain from what is around it. |
+| `help` | string | — | Guidance under the chips, tied to the group by `aria-describedby`. Replaced by `error`, never stacked with it. |
+| `error` | string | — | Validation message under the chips, in help's place. |
 | `multiple` | bool | `false` | Checkboxes instead of radios. |
 | `size` | string | `md` | `sm` (28px), `md` (32px), `lg` (40px), for every chip. |
 
