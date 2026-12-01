@@ -805,6 +805,9 @@ composer update shipbytes/blade-ui
   announced only as "dialog". Without a title there is no longer an empty
   header bar with a Close button in it: the button sits in the top corner,
   so leave the first row room for it.
+- **`ds::panel`'s subtitle wraps** (`text-pretty`) where it was cut with an
+  ellipsis, in a feature panel and a collapsible one; a long one is a line
+  taller. New: `titleId`.
 
 ## Troubleshooting
 
