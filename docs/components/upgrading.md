@@ -35,10 +35,12 @@ Read mechanically from the 1.x views (the last 1.x tag) against these:
 
 - **No prop, slot or event of a 1.x component was removed or renamed.**
   `tests/OneXApiTest.php` holds every 1.x prop and slot from a fixture.
-- **No token or utility was removed or changed value.** 2.0 adds tokens (the
+- **No token or utility was removed or renamed.** 2.0 adds tokens (the
   chart series, the heat ramp, `ink-dark` / `ink-light`, the motion tokens)
   and utilities (`loader-*`, `shimmer`, `marquee`, `progress-indeterminate`,
-  `heat-*`); the existing ones are byte for byte the same.
+  `heat-*`). Two existing tokens changed value, in the light theme only:
+  `fg-muted` and `danger`, a shade darker (see below); the rest are byte for
+  byte the same.
 - **Config:** one key added, `script` (`prefix`, `all`). A published 1.x
   `config/blade-ui.php` still works: Laravel merges the new key in.
 - **Still no Livewire.** The package depends on `illuminate/support`,
@@ -80,6 +82,12 @@ component without a row here.
 
 ## Everywhere
 
+- **Muted text and the danger colour are a shade darker in the light
+  theme**, so they reach AA on the app's sunken ground as well as on a card:
+  `fg-muted` `#71717b` → `#6e6e78` (4.39:1 → 4.60:1 on `surface-sunken`),
+  `danger` `#e7000b` → `#df000a` (4.33:1 → 4.62:1). The same class names, a
+  visual change only; dark is unchanged. If your own CSS paired `fg-muted`
+  with a hard-coded zinc-500 to match it, use the token instead.
 - **Motion respects reduced motion.** Every transition and animation is
   `motion-safe:` and timed by the motion tokens (`duration-popover-enter`,
   `ease-enter` and the rest), where 1.x wrote `transition ease-out

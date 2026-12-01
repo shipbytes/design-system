@@ -91,7 +91,7 @@
   --ds-border-strong: oklch(92% 0.004 286.32);
   --ds-fg: oklch(14.1% 0.005 285.823);
   --ds-fg-body: oklch(37% 0.013 285.805);
-  --ds-fg-muted: oklch(55.2% 0.016 285.938);
+  --ds-fg-muted: oklch(54.1% 0.016 285.938);
   --ds-fg-subtle: oklch(70.5% 0.015 286.067);
   --ds-accent: oklch(54.6% 0.245 262.881);
   --ds-accent-hover: oklch(48.8% 0.243 264.376);
@@ -105,7 +105,7 @@
   --ds-warning-tint: oklch(96.2% 0.059 95.617);
   --ds-warning-wash: oklch(98.7% 0.022 95.277);
   --ds-on-warning-tint: oklch(55.5% 0.163 48.998);
-  --ds-danger: oklch(57.7% 0.245 27.325);
+  --ds-danger: oklch(56.1% 0.238 27.4);
   --ds-danger-hover: oklch(50.5% 0.213 27.518);
   --ds-danger-tint: oklch(93.6% 0.032 17.717);
   --ds-danger-wash: oklch(97.1% 0.013 17.38);

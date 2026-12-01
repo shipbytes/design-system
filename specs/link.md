@@ -26,8 +26,9 @@ it.
 
 Every colour is 4.5:1 or more on `surface`, `surface-subtle` and
 `surface-sunken`, in both themes (`npm run test:tokens` checks the pairs).
-Two shades one would expect do not pass on the app's ground and are not
-used: `fg-muted` (4.39:1 on `surface-sunken`) and `danger` (4.33:1).
+`fg-muted` and `danger` were under AA on the app's ground until 2.0 (4.39:1
+and 4.33:1), which is why the muted and danger links use `fg-body` and
+`on-danger-tint`; both tokens now pass there too (4.60:1 and 4.62:1).
 
 The underline is always there, at 40% of the text colour, and full strength
 on hover: colour alone does not mark a link (WCAG 1.4.1), and a link set in

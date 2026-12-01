@@ -153,7 +153,7 @@ export const tokens = {
       "dark": "oklch(87.1% 0.006 286.286)"
     },
     "fg-muted": {
-      "light": "oklch(55.2% 0.016 285.938)",
+      "light": "oklch(54.1% 0.016 285.938)",
       "dark": "oklch(70.5% 0.015 286.067)"
     },
     "fg-subtle": {
@@ -209,7 +209,7 @@ export const tokens = {
       "dark": "oklch(87.9% 0.169 91.605)"
     },
     "danger": {
-      "light": "oklch(57.7% 0.245 27.325)",
+      "light": "oklch(56.1% 0.238 27.4)",
       "dark": "oklch(70.4% 0.191 22.216)"
     },
     "danger-hover": {

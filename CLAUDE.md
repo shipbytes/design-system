@@ -1308,14 +1308,14 @@ on the registry, so the `import { tokens } from '@shipbytes/design-tokens'` path
 in the README does not work yet. Irrelevant to Blade consumers — the composer
 package ships `dist/` — and only blocks a JS project.
 
-**3. `fg-muted` and `danger` are under AA on the app's own ground.** 4.39:1 and
-4.33:1 on `surface-sunken`, against the 4.5 they need; both are comfortable in
-dark (7.56, 6.93). It matters for help text, a breadcrumb, or a form that sits on
-the page rather than inside a panel.
-
-Recorded as ADVISORY in `test-tokens.mjs` rather than fixed, because closing it
-means moving `fg-muted` off zinc-500 — the most-used colour in the system. A
-deliberate decision with a wide blast radius, not a quiet fix.
+**3. Closed in batch 30D: `fg-muted` and `danger` reach AA on the app's own
+ground.** They were 4.39:1 and 4.33:1 on `surface-sunken` in light. The owner
+chose to darken the two text tokens rather than lighten the ground: `fg-muted`
+is zinc-500 at 54.1% lightness (`#6e6e78`, 4.60:1), `danger` is red-600 a
+quarter of the way to red-700 (`#df000a`, 4.62:1); dark is unchanged (7.56,
+6.93). Both pairs are REQUIRED in `test-tokens.mjs` now. They are literal
+oklch values in color.semantic.json, not primitives, on purpose: the next
+primitive (zinc-600, red-700) is far darker than AA needs.
 
 **4. Closed in batch 06: every view is on the motion tokens.** The components
 built before 2.0 had plain `transition ease-out duration-150` and the like, not

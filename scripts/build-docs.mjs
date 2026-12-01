@@ -916,10 +916,10 @@ for (const [name, slug, state, view] of blockShots) {
 
   The split is the difference between broken and marginal. The panel's inherited
   black was 1.4:1 — text that is simply not there, and no image should ever ship
-  carrying it. The known shortfalls are `fg-muted` and `danger` on the app's
-  sunken ground at ~4.39, which are a palette decision recorded as advisory in
-  test-tokens.mjs; blocking every docs build on them would just teach whoever
-  hits it to skip the check.
+  carrying it. `fg-muted` and `danger` on the app's sunken ground were the
+  known shortfalls (~4.39) until batch 30D darkened both tokens; they are now
+  required pairs in test-tokens.mjs, which fails below 4.5. What is left
+  between 3:1 and AA here is listed by the run (chart marks and the like).
 */
 const seen = new Set();
 let broken = 0;
