@@ -214,7 +214,9 @@ page.
 **Every block assumes a [base layout](getting-started.md#a-base-layout)**,
 a component that writes the document around it: the CSS, the theme script,
 the package's script and Alpine in the head, and the app's ground on the
-body. Each block's view is wrapped in `<x-layouts.base title="…">`.
+body. Each block's view is wrapped in `<x-layouts.base title="…">`, or,
+for a screen inside the app, in `<x-layouts.app title="…">`: one of the two
+app shells below, which wraps the base layout in the app's frame.
 
 The blocks draw their own landmarks (header, `main`, footer), so the layout
 draws none. Icons are Heroicons through [Icon](components/icon.md), which the
@@ -227,6 +229,9 @@ package already requires.
 | [Two-factor setup](components/block-two-factor-setup.md) | Scan a QR code or type the key, confirm with a code, save the recovery codes; wired to Laravel Fortify |
 | [Multi-step form](components/block-multi-step-form.md) | A four-step wizard: per-step validation, progress in the heading and focus moved to it, a review with Edit links, success; no script needed |
 | [Every input type](components/block-every-input.md) | Every form control, as it starts and with an error, with required and disabled in each section, section links and the save bar; the package's tests keep it complete |
+| [App shell with sidebar](components/block-app-shell-sidebar.md) | The app's layout: workspace, pages and account in a sidebar that collapses to icons (remembered by a cookie) and is a drawer on a phone; search, notifications and the theme above the page |
+| [Command palette](components/block-command-palette.md) | Ctrl+K or Cmd+K anywhere: pages and actions from a config array, recent issues, empty and loading states; searching on the server with Livewire |
+| [Notification center](components/block-notification-center.md) | The bell and its unread count, a popover on a desktop and a drawer on a phone, mark as read, invitations answered in place, and a page of them all with All and Unread |
 
 ## See everything at once
 
