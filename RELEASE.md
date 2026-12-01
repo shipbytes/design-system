@@ -10,6 +10,9 @@ rebuild, which a push to `master` triggers.
       behaviour suite actually run (it skips with a warning without Chromium).
 - [ ] `git diff` is empty after `npm run build` (dist/ is committed and current).
 - [ ] `npm run build:docs` twice in a row leaves `docs/images/` unchanged.
+      `npm run check:docs-stable` is the quick form of the same question (two
+      or three minutes): it builds a subset of shots twice into
+      `.docs-stable/` and fails on any byte that differs.
 - [ ] `CHANGELOG.md`: change `## 2.0.0 — unreleased` to `## 2.0.0 — YYYY-MM-DD`.
 - [ ] Skim [docs/components/upgrading.md](docs/components/upgrading.md) once
       more against the "Left for after 2.0" list in the last batch's PR.
