@@ -13,12 +13,12 @@
     $row = 'flex flex-wrap items-center gap-3';
 @endphp
 
-{{-- The package's script, as a host's layout includes it. The gallery loads no
-     Alpine on purpose (see the select section), so here it registers nothing;
-     it is included so the page carries what a consumer's does, and so a
-     gallery that ever does load Alpine gets the behaviours with it. Inline,
-     because dist/gallery.html is a file opened from disk, with no route to
-     fetch the script from: the case the prop exists for. --}}
+{{-- The package's script, as a host's layout includes it, and Alpine, which
+     build-gallery.mjs writes at the end of the page from node_modules (since
+     batch 30A; before, the gallery loaded no Alpine, and every cloaked
+     overlay stayed shut). Inline, because dist/gallery.html is a file opened
+     from disk, with no route to fetch the script from: the case the prop
+     exists for. --}}
 <x-ds::scripts inline />
 
 {{-- ─────────────────────────────────────────── Button --}}
@@ -227,7 +227,7 @@
         <p>A one-time code, one box per character, posted as <em>one</em> field. Every box is drawn from the input&rsquo;s own recipe.</p>
     </header>
 
-    <div class="ds-note">The boxes carry no name. A hidden input carries the joined code, so the form posts <code>code=482193</code> and nothing else. Typing, pasting and the browser&rsquo;s autofill need the package&rsquo;s script; the gallery loads none, so what is here is the server&rsquo;s render.</div>
+    <div class="ds-note">The boxes carry no name. A hidden input carries the joined code, so the form posts <code>code=482193</code> and nothing else. Typing, pasting and the browser&rsquo;s autofill need the package&rsquo;s script, which this page loads; the value shown first is the server&rsquo;s render.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">States <span>&middot; rendered from <code>value</code> before any script runs</span></div>
@@ -255,7 +255,7 @@
         <p>A ds::button that copies a value and confirms in place. Both labels sit in one cell from the first paint, so the button is as wide as &ldquo;Copied&rdquo; before anything is pressed and never jumps.</p>
     </header>
 
-    <div class="ds-note">Copying needs the package&rsquo;s script; the gallery loads none, so these are the server&rsquo;s render, at rest. A refused clipboard changes nothing on the button and dispatches <code>copy-failed</code> instead.</div>
+    <div class="ds-note">Copying needs the package&rsquo;s script, which this page loads; at rest each is the server&rsquo;s render. A refused clipboard changes nothing on the button and dispatches <code>copy-failed</code> instead.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Variants and sizes <span>&middot; <code>secondary</code> by default</span></div>
@@ -285,7 +285,7 @@
         <p>A button that answers in place: &ldquo;Save&rdquo; becomes &ldquo;Saved&rdquo;, &ldquo;Follow&rdquo; becomes &ldquo;Following&rdquo;. Both faces share one grid cell from the first paint, so the button is as wide as the wider face and never jumps. The copy button runs on the same recipe.</p>
     </header>
 
-    <div class="ds-note">Swapping needs the package&rsquo;s script; the gallery loads none, so each pair below is the server&rsquo;s render, at rest and with <code>swapped</code> set. <code>revert="0"</code> makes a toggle with <code>aria-pressed</code>; any other value swaps back after that many milliseconds.</div>
+    <div class="ds-note">Swapping needs the package&rsquo;s script, which this page loads; each pair below starts as the server&rsquo;s render, at rest and with <code>swapped</code> set. <code>revert="0"</code> makes a toggle with <code>aria-pressed</code>; any other value swaps back after that many milliseconds.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Toggle <span>&middot; <code>revert="0"</code>, at rest and swapped</span></div>
@@ -400,7 +400,7 @@
         <p>One of a few views or modes, side by side in a track. Each segment is a real radio, so the control posts with the form, takes the arrow keys and binds with <code>wire:model</code> on the control. Or each is a link, for switching views by URL.</p>
     </header>
 
-    <div class="ds-note">No script needed. With the package's script and Alpine, one highlight slides between segments; this page loads no Alpine, so what you see is the face CSS draws on the chosen segment, which is also what every page shows before the script runs.</div>
+    <div class="ds-note">No script needed. With the package's script and Alpine, as on this page, one highlight slides between segments; without them CSS draws the same face on the chosen segment, which is also what every page shows before the script runs.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Radios <span>&middot; <code>sm</code>, <code>md</code>, <code>lg</code>, with icons, one disabled</span></div>
@@ -550,7 +550,7 @@
         <p>A row of tools that is one stop in the tab order: the arrow keys move between its buttons, Home and End jump to the ends. With the script, a highlight follows the pointer and the keyboard from button to button, and darkens while one is pressed.</p>
     </header>
 
-    <div class="ds-note">Needs Alpine and the package's script for the keyboard and the highlight. This page loads no Alpine, so the buttons show their static faces; the pressed ones are drawn from PHP.</div>
+    <div class="ds-note">Needs Alpine and the package's script for the keyboard and the highlight, which this page loads. The pressed buttons are drawn from PHP, so they are right before the script runs too.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Muted <span>&middot; <code>md</code>, with a separator and a toggle group</span></div>
@@ -600,7 +600,7 @@
         <p>Buttons that stay pressed. <code>single</code> is a radio group: one is on, and pressing another moves it. <code>multiple</code> is a set of on/off buttons. With a <code>name</code> it posts like the radios or checkboxes it stands in for.</p>
     </header>
 
-    <div class="ds-note">Needs Alpine and the package's script to press. The state is rendered from PHP, so this page, which loads no Alpine, shows it exactly.</div>
+    <div class="ds-note">Needs Alpine and the package's script to press, which this page loads. The state is rendered from PHP, so it is exact before the script runs too.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Single <span>&middot; icon only, <code>sm</code> and <code>md</code></span></div>
@@ -690,7 +690,7 @@
         <p>Short values typed into a field and kept as removable chips. Each chip carries the hidden input it posts, so what is on screen and what is submitted cannot disagree.</p>
     </header>
 
-    <div class="ds-note">An entry that cannot be added stays in the box with a message under it, in the help line&rsquo;s place. Nothing typed is ever dropped. The gallery loads no script, so the chips here are the server&rsquo;s.</div>
+    <div class="ds-note">An entry that cannot be added stays in the box with a message under it, in the help line&rsquo;s place. Nothing typed is ever dropped. The chips here are the server&rsquo;s until you add one.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">States</div>
@@ -739,7 +739,7 @@
         <p><code>reveal</code> on <code>ds::input</code> adds a show/hide toggle; <code>ds::password-strength</code> is a meter bound to the field by its id. The score is a hint for the person typing, not a security control.</p>
     </header>
 
-    <div class="ds-note">The level is spoken in words through a polite live region and shown by how many bars are lit, never by colour alone. The gallery loads no script, so the meter here is empty; the documentation image shows it scored.</div>
+    <div class="ds-note">The level is spoken in words through a polite live region and shown by how many bars are lit, never by colour alone. Type in the field to see the meter score it; without the script it stays empty.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Reveal and meter</div>
@@ -1107,7 +1107,7 @@
         <p>A rail item that holds the pages belonging to it. The children are ordinary nav items, indented under a guide line.</p>
     </header>
 
-    <div class="ds-note">Two different facts, two different marks: the page you are on is the raised card; the section it sits in is drawn at full strength, no card. The open and closed states are rendered by the server, which is why this page shows them without Alpine.</div>
+    <div class="ds-note">Two different facts, two different marks: the page you are on is the raised card; the section it sits in is drawn at full strength, no card. The open and closed states are rendered by the server, so they are right before Alpine starts.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Expanded <span>&middot; the current page&rsquo;s section open, another closed</span></div>
@@ -1217,16 +1217,17 @@
         <p>The surface that blocks the page until the reader deals with it. The desktop form of what the sheet does on a phone.</p>
     </header>
 
-    <div class="ds-note">Shown <em>as it really renders</em> &mdash; the specimen plate carries a <code>transform</code>, which makes it the containing block for a <code>fixed</code> child. So this is the actual component with its actual scrim, boxed rather than redrawn.</div>
+    <div class="ds-note">Press <em>Open</em> to show each one <em>as it really renders</em> &mdash; the specimen plate carries a <code>transform</code>, which makes it the containing block for a <code>fixed</code> child, so this is the actual component with its actual scrim, boxed rather than redrawn. Its footer buttons close it here.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Confirmation <span>&middot; size sm &middot; the way out on the left, the answer on the right</span></div>
-        <div class="relative h-80 [transform:translateZ(0)]">
-            <x-ds::modal open="true" size="sm" title="Delete report?" description="This cannot be undone.">
+        <div class="relative h-80 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::modal open="shown" size="sm" title="Delete report?" description="This cannot be undone.">
                 The report and every export made from it are removed immediately.
                 <x-slot:footer>
-                    <x-ds::button variant="ghost" size="sm">Cancel</x-ds::button>
-                    <x-ds::button variant="danger" size="sm">Delete report</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="ghost" size="sm">Cancel</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="danger" size="sm">Delete report</x-ds::button>
                 </x-slot:footer>
             </x-ds::modal>
         </div>
@@ -1234,15 +1235,16 @@
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Scrolling body <span>&middot; the BODY scrolls, not the panel &mdash; the title keeps naming it and the footer keeps its actions</span></div>
-        <div class="relative h-96 [transform:translateZ(0)]">
-            <x-ds::modal open="true" size="lg" title="Release notes" description="v0.3.0 · every change since v0.2.1">
+        <div class="relative h-96 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::modal open="shown" size="lg" title="Release notes" description="v0.3.0 · every change since v0.2.1">
                 <div class="space-y-3 pb-2">
                     @foreach (['Modal and dropdown', 'Four missing specs written', 'Render tests that instantiate Blade', 'Focus trap without a plugin', 'Arrow-key menu navigation', 'Scanner-safe class maps'] as $line)
                         <p><span class="font-semibold text-fg">{{ $line }}</span> &mdash; every class a component emits is now asserted to exist in the compiled CSS, which is the check the icon-size bug walked straight past.</p>
                     @endforeach
                 </div>
                 <x-slot:footer>
-                    <x-ds::button variant="secondary" size="sm">Close</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="secondary" size="sm">Close</x-ds::button>
                 </x-slot:footer>
             </x-ds::modal>
         </div>
@@ -1250,8 +1252,9 @@
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Wide <span>&middot; size 3xl &middot; for content whose natural measure is HORIZONTAL &mdash; a table at 28rem is a column of wrapped cells, not a preview</span></div>
-        <div class="relative h-96 [transform:translateZ(0)]">
-            <x-ds::modal open="true" size="3xl" title="invoice-2026-08.csv" description="First 4 of 1,204 rows">
+        <div class="relative h-96 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::modal open="shown" size="3xl" title="invoice-2026-08.csv" description="First 4 of 1,204 rows">
                 <x-ds::table :columns="[
                     ['label' => 'Reference', 'width' => 'w-32'],
                     'Account',
@@ -1273,8 +1276,8 @@
                     @endforeach
                 </x-ds::table>
                 <x-slot:footer>
-                    <x-ds::button variant="secondary" size="sm">Close</x-ds::button>
-                    <x-ds::button size="sm">Import</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="secondary" size="sm">Close</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" size="sm">Import</x-ds::button>
                 </x-slot:footer>
             </x-ds::modal>
         </div>
@@ -1295,12 +1298,13 @@
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Not dismissible <span>&middot; no close button, no backdrop dismiss &mdash; so the footer MUST offer a way out</span></div>
-        <div class="relative h-72 [transform:translateZ(0)]">
-            <x-ds::modal open="true" size="sm" title="Session expired" :dismissible="false">
+        <div class="relative h-72 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::modal open="shown" size="sm" title="Session expired" :dismissible="false">
                 You were signed out because the session ended. Anything unsaved is still here.
                 <x-slot:footer>
-                    <x-ds::button variant="ghost" size="sm">Discard</x-ds::button>
-                    <x-ds::button size="sm">Sign back in</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="ghost" size="sm">Discard</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" size="sm">Sign back in</x-ds::button>
                 </x-slot:footer>
             </x-ds::modal>
         </div>
@@ -1316,12 +1320,12 @@
 
     <div class="ds-note">Elevation is <em>float, not overlay</em>. The shadow scale is where the system says whether a surface hovers over the page or blocks it, and this one hovers.</div>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>, so every menu here renders open. That is the state worth reviewing anyway &mdash; the closed state is just the trigger.</div>
+    <div class="ds-note">Press a trigger to open its menu: the gallery loads Alpine and the package's script, as a host's page does, and each plate leaves room for its menu. Until Alpine starts a menu is <em>x-cloak</em>ed, so a page never shows one open by mistake.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">bottom-end <span>&middot; the default, because a trigger on the right runs off the page any other way</span></div>
         <div class="flex h-80 items-start justify-center pt-2">
-            <x-ds::dropdown open="true">
+            <x-ds::dropdown>
                 <x-slot:trigger>
                     <x-ds::button variant="secondary" size="sm">
                         Actions
@@ -1341,7 +1345,7 @@
     <div class="{{ $plate }}">
         <div class="ds-plate-label">top-start <span>&middot; position, margin AND transform origin together, so it grows from the corner it is pinned by</span></div>
         <div class="flex h-64 items-end justify-center pb-2">
-            <x-ds::dropdown open="true" placement="top-start">
+            <x-ds::dropdown placement="top-start">
                 <x-slot:trigger>
                     <x-ds::button variant="secondary" size="sm" iconOnly aria-label="Row actions">
                         <x-ds::icon name="ellipsis-vertical" size="4" />
@@ -1360,7 +1364,7 @@
         <div class="flex h-72 items-center gap-2 px-4">
             <x-ds::button variant="secondary" size="sm">Filter</x-ds::button>
             <x-ds::button variant="secondary" size="sm">Sort</x-ds::button>
-            <x-ds::dropdown open="true" placement="bottom-start">
+            <x-ds::dropdown placement="bottom-start">
                 <x-slot:trigger>
                     <x-ds::button variant="secondary" size="sm">
                         Export
@@ -1382,7 +1386,7 @@
         <p>A small panel of anything, anchored to the button that opened it: filters, a share form, a few settings. A non-modal dialog &mdash; the dropdown stays a menu.</p>
     </header>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>, so these panels stay closed: they are <em>x-cloak</em>ed until Alpine shows them, and placed by the package's script. The open panel, flipped and on screen, is in the documentation screenshot and driven by the behaviour suite.</div>
+    <div class="ds-note">Press a trigger to open its panel, placed by the package's script: flipped when there is no room, and kept on screen. The panels are <em>x-cloak</em>ed until Alpine shows them, so without the script they stay closed.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Triggers <span>&middot; your own button; the popover gives it aria-expanded and aria-controls</span></div>
@@ -1421,7 +1425,7 @@
         <p>A look at where a link goes, on hover or keyboard focus, after half a second. Supplementary by contract: the trigger is untouched, a tap still follows it, and nothing in the card is only in the card.</p>
     </header>
 
-    <div class="ds-note">With <em>no Alpine</em> here the cards stay closed; the triggers are your own links, unchanged. The open card is in the documentation screenshot.</div>
+    <div class="ds-note">Hover or focus a trigger to open its card. The triggers are your own links, unchanged; without the script the cards stay closed and the links still go where they say.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">In running text <span>&middot; spans throughout, so it can sit inside a paragraph</span></div>
@@ -1500,7 +1504,7 @@
         <p>A destructive button that asks in its own place: &ldquo;Are you sure? Cancel Delete&rdquo;. The confirm control is hidden from the server and shown only by the script, so without it the action cannot be reached.</p>
     </header>
 
-    <div class="ds-note">With <em>no Alpine</em> here they stay at rest, which is also how they fail: safe. The question in place is in the documentation screenshot.</div>
+    <div class="ds-note">Press one to ask the question in place. Without the script they stay at rest, which is also how they fail: safe.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Variants and sizes <span>&middot; danger by default; secondary and ghost are drawn in the danger tone</span></div>
@@ -1544,7 +1548,7 @@
         <p>An anchored confirmation card on the popover: the question, its consequence, Cancel and Confirm, and optionally a name to type first. An alertdialog, so the consequence is read with the question.</p>
     </header>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>, so the cards stay closed, as the popover&rsquo;s do. The open card, with type-to-confirm, is in the documentation screenshot.</div>
+    <div class="ds-note">Press a trigger to open its card, with type-to-confirm where it asks for it. Without the script the cards stay closed, as the popover&rsquo;s do.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Triggers <span>&middot; your own button</span></div>
@@ -1569,7 +1573,7 @@
         <p>Light, dark or the system&rsquo;s, remembered in the browser and applied to the page. Its partner, <code>&lt;x-ds::theme-script /&gt;</code>, goes in the head before the CSS so the first paint is already right.</p>
     </header>
 
-    <div class="ds-note">With <em>no Alpine</em> here both show <em>System</em>, which is what the server draws: it cannot read the browser&rsquo;s storage. Pressing them does nothing on this page.</div>
+    <div class="ds-note">The server draws <em>System</em>, because it cannot read the browser&rsquo;s storage; the script then shows the theme this browser chose. Pressing one here changes the theme of the specimens it governs, and is remembered in this browser.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">segmented and button <span>&middot; three choices side by side for a settings page; one icon that steps through them for a header</span></div>
@@ -1589,7 +1593,7 @@
         <p>The dropdown&rsquo;s menu, opened where the reader points: a right-click, a long press, or Shift+F10 on the focused row. The browser&rsquo;s own menu stays on fields and links inside.</p>
     </header>
 
-    <div class="ds-note">With <em>no Alpine</em> here the menu stays closed, and a right-click shows the browser&rsquo;s menu: that is the component without its script. The open menu is in the documentation screenshot and driven by the behaviour suite.</div>
+    <div class="ds-note">Right-click the area, or press the context-menu key on it, to open the menu. Without the script a right-click shows the browser&rsquo;s own menu instead.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">A region <span>&middot; the default slot; the items go in <code>menu</code>, and every one of them must be reachable some other way too</span></div>
@@ -1612,7 +1616,7 @@
         <p>The account menu in an app shell: an avatar trigger, a header that says who is signed in, the host&rsquo;s groups of items, a theme row, and a sign-out that is a real POST form &mdash; never a link a prefetcher can follow.</p>
     </header>
 
-    <div class="ds-note">Built on <code>ds::dropdown</code>, so it needs Alpine; the gallery loads none, so only the triggers show here and the docs page has the open panel. On a phone it stays a dropdown, sized to the screen.</div>
+    <div class="ds-note">Built on <code>ds::dropdown</code>, so it needs Alpine: press a trigger to open the panel. On a phone it stays a dropdown, sized to the screen.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Full and compact <span>&middot; name and email beside the avatar, or the avatar alone for a narrow header</span></div>
@@ -1649,7 +1653,7 @@
         <p>Switch workspace, team or account: a square avatar, the team&rsquo;s name and plan, and a list with a check on the current one. Past six teams it grows a search field ranked like the command palette.</p>
     </header>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>, so what you see is the no-script form, which is a real one: a native select and a Switch button that posts it, or plain links when every team has an <code>href</code>. With the script the same markup becomes a trigger and a listbox; the docs page shows that.</div>
+    <div class="ds-note">With the script, as here, the markup is a trigger and a listbox. The no-script form underneath is a real one: a native select and a Switch button that posts it, or plain links when every team has an <code>href</code>.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Without the script <span>&middot; a form with <code>action</code>, and links when every row has <code>href</code></span></div>
@@ -2035,7 +2039,7 @@
 <section class="ds-spec" id="counter">
     <header class="ds-spec-head">
         <h2>Counter</h2>
-        <p>A number that rolls its digits when it changes, from a Livewire re-render or Alpine state. At rest it is plain text from the server, as here: the gallery has no script, and the roll is an enhancement. Instant under reduced motion.</p>
+        <p>A number that rolls its digits when it changes, from a Livewire re-render or Alpine state. At rest it is plain text from the server, and the roll is an enhancement: without the script the new number simply appears. Instant under reduced motion.</p>
     </header>
 
     <div class="{{ $plate }}">
@@ -3148,7 +3152,7 @@
         <p>A listbox, for where the native popup&rsquo;s unstyleable chrome is the problem. The native one is still right on anything phone-first &mdash; it gets typeahead and the platform&rsquo;s own scrolling for free.</p>
     </header>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>, so every list renders open &mdash; and the ticks and the trigger label are still right, because the component renders its selected state in PHP rather than waiting for Alpine.</div>
+    <div class="ds-note">Press a trigger to open its list. The ticks and the trigger label are right before Alpine starts, because the component renders its selected state in PHP rather than waiting for Alpine.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Open <span>&middot; the selected option carries a tick AND the weight change &mdash; weight alone is not reliable when comparing two rows</span></div>
@@ -3239,18 +3243,21 @@
         <p>The third blocking overlay. A modal is <em>answered</em>; a drawer is <em>worked in</em>. The tell is how long the reader stays.</p>
     </header>
 
+    <div class="ds-note">Press <em>Open</em> to show each one as it really renders, boxed by its plate as the modals are. Its footer buttons, the close button and Escape close it.</div>
+
     <div class="{{ $plate }}">
         <div class="ds-plate-label">From the right <span>&middot; filters &mdash; the body scrolls, the footer keeps Apply reachable</span></div>
-        <div class="relative h-96 [transform:translateZ(0)]">
-            <x-ds::drawer open="true" title="Filters" side="right" size="sm">
+        <div class="relative h-96 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::drawer open="shown" title="Filters" side="right" size="sm">
                 <div class="flex flex-col gap-3">
                     <x-ds::checkbox name="d1" label="Only failed runs" />
                     <x-ds::checkbox name="d2" label="Include archived" :checked="true" />
                     <x-ds::checkbox name="d3" label="Mine only" />
                 </div>
                 <x-slot:footer>
-                    <x-ds::button variant="ghost" size="sm">Reset</x-ds::button>
-                    <x-ds::button size="sm">Apply</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="ghost" size="sm">Reset</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" size="sm">Apply</x-ds::button>
                 </x-slot:footer>
             </x-ds::drawer>
         </div>
@@ -3271,8 +3278,9 @@
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Wide <span>&middot; size 2xl &middot; a drawer used to READ a record rather than filter one</span></div>
-        <div class="relative h-96 [transform:translateZ(0)]">
-            <x-ds::drawer open="true" title="Run #4821" side="right" size="2xl">
+        <div class="relative h-96 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::drawer open="shown" title="Run #4821" side="right" size="2xl">
                 <x-ds::panel title="Summary">
                     @foreach ([['Started', '26 Aug 2026, 09:14'], ['Duration', '4m 08s'], ['Steps', '31 of 31']] as [$k, $v])
                         <x-ds::panel-row>
@@ -3286,7 +3294,7 @@
                     </x-ds::panel-row>
                 </x-ds::panel>
                 <x-slot:footer>
-                    <x-ds::button variant="secondary" size="sm">Download log</x-ds::button>
+                    <x-ds::button x-on:click="shown = false" variant="secondary" size="sm">Download log</x-ds::button>
                 </x-slot:footer>
             </x-ds::drawer>
         </div>
@@ -3294,8 +3302,9 @@
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">From the left <span>&middot; navigation lives on the left, so its drawer does too</span></div>
-        <div class="relative h-80 [transform:translateZ(0)]">
-            <x-ds::drawer open="true" title="Menu" side="left" size="sm">
+        <div class="relative h-80 [transform:translateZ(0)]" x-data="{ shown: false }">
+            <x-ds::button variant="secondary" size="sm" class="m-4" x-on:click="shown = true">Open</x-ds::button>
+            <x-ds::drawer open="shown" title="Menu" side="left" size="sm">
                 Navigation content.
             </x-ds::drawer>
         </div>
@@ -3502,7 +3511,7 @@
         <p>Text held to a few lines with a fade and Read more, the button shown only when the text really overflows, measured.</p>
     </header>
 
-    <div class="ds-note">It fails open: the clamp is the script's, so here, with no Alpine, the text is all there and no button shows. That is what a reader the script never reached gets.</div>
+    <div class="ds-note">It fails open: the clamp is the script's, so without it the text is all there and no button shows. That is what a reader the script never reached gets.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Without the script <span>&middot; full text</span></div>
@@ -3545,7 +3554,7 @@
     <div class="ds-note">Chips sit <em>inside</em> the field. A list of choices below the control reads as results, and people click them expecting to select rather than to remove.</div>
 
     <div class="{{ $plate }}">
-        <div class="ds-plate-label">Multiple <span>&middot; shown open; the gallery loads no Alpine</span></div>
+        <div class="ds-plate-label">Multiple <span>&middot; focus the field to open its list</span></div>
         <div class="mx-auto max-w-sm">
             <x-ds::combobox
                 name="g-tags"
@@ -3567,7 +3576,7 @@
         <p>A calendar for one date or a range. Every value is a <code>Y-m-d</code> string, never a <code>Date</code> &mdash; <code>new Date('2026-03-29')</code> is UTC midnight, which west of Greenwich is the 28th.</p>
     </header>
 
-    <div class="ds-note">A range posts <em>two fields</em>. Two dates are two values, and squeezing them into one string means every consumer writing the same parser. The calendar in the popover is the <a href="#calendar">calendar</a>&rsquo;s grid, which needs the package&rsquo;s script; the gallery loads none, so these are what a page without it gets: the browser&rsquo;s own date fields, posting the same names.</div>
+    <div class="ds-note">A range posts <em>two fields</em>. Two dates are two values, and squeezing them into one string means every consumer writing the same parser. The calendar in the popover is the <a href="#calendar">calendar</a>&rsquo;s grid, which needs the package&rsquo;s script. Without it a page gets the browser&rsquo;s own date fields, posting the same names.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">One day, and a range <span>&middot; without the script: native date fields</span></div>
@@ -3585,7 +3594,7 @@
         <p>The month grid on its own, always visible. One day, a range or several, with markers for the days that have something on. The same grid the date picker opens.</p>
     </header>
 
-    <div class="ds-note">Drawn by the server, so it is right before any script runs; without the script, native date fields under it post the value. Today is the server&rsquo;s, never the browser&rsquo;s clock. The gallery loads no script, so these are the server&rsquo;s drawing.</div>
+    <div class="ds-note">Drawn by the server, so it is right before any script runs; without the script, native date fields under it post the value. Today is the server&rsquo;s, never the browser&rsquo;s clock. What shows first is the server&rsquo;s drawing; the script takes over from it.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">One day <span>&middot; weekends off, markers, week numbers</span></div>
@@ -3611,7 +3620,7 @@
         <p>A profile photo or a logo: the avatar, Change and Remove, and a crop dialog that makes whatever was chosen a square of a known size. It chooses and crops; the host&rsquo;s form or Livewire uploads.</p>
     </header>
 
-    <div class="ds-note">The gallery loads no script, so these are what a page without it gets: a plain file input posting the original photo, for the server to crop, and a Remove checkbox. With the script both are hidden behind Change and Remove, and the crop goes into the same input.</div>
+    <div class="ds-note">With the script, as here, the file input and the Remove checkbox are hidden behind Change and Remove, and the crop goes into the same input. Without it a page gets a plain file input posting the original photo, for the server to crop, and a Remove checkbox.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">No photo yet <span>&middot; a square logo, uploading, an error</span></div>
@@ -3631,7 +3640,7 @@
         <p>Who has access and how to send the link: people with their roles, general access, the link with a copy button, and the device&rsquo;s own share sheet where the browser has one. It lays out and reports; the host keeps who has access.</p>
     </header>
 
-    <div class="ds-note">Every control is a named form control, so with no script it posts: <code>roles[id]</code>, <code>access</code>, and a <code>remove</code> button carrying the id. With Alpine each change is also dispatched for a Livewire host. The device share button stays hidden here: the gallery loads no Alpine to look for one.</div>
+    <div class="ds-note">Every control is a named form control, so with no script it posts: <code>roles[id]</code>, <code>access</code>, and a <code>remove</code> button carrying the id. With Alpine each change is also dispatched for a Livewire host. The device share button shows only where the browser offers sharing.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">A report shared with three people <span>&middot; the owner&rsquo;s role locked</span></div>
@@ -3651,7 +3660,7 @@
         <p>A list row that slides sideways to show the actions under it. The swipe is a shortcut: every action is also a button, reached by the More button or the keyboard.</p>
     </header>
 
-    <div class="ds-note">The gallery loads no script, so these rows are what a page without it gets: the actions sit after the content as ordinary buttons, and there is no More button, because nothing is hidden.</div>
+    <div class="ds-note">Drag a row sideways, or press its More button, to reveal its actions. Without the script the actions sit after the content as ordinary buttons, and there is no More button, because nothing is hidden.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">An inbox <span>&middot; Archive at the start, Flag and Delete at the end</span></div>
@@ -3764,7 +3773,7 @@
         <p>An amount grouped the way the locale groups it, Indian lakhs included, posted as a plain decimal string. Digits all the way through, never a float.</p>
     </header>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>: this is the no-script field, a text field with <code>inputmode=&quot;decimal&quot;</code> and a <code>pattern</code>, posting what was typed. The grouping shown is the server&rsquo;s first paint; the script regroups as you type and posts the digits from a hidden input.</div>
+    <div class="ds-note">Without the script this is a text field with <code>inputmode=&quot;decimal&quot;</code> and a <code>pattern</code>, posting what was typed, grouped as the server first painted it. With the script, as here, it regroups as you type and posts the digits from a hidden input.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Without the script <span>&middot; USD in en, INR in en-IN, a currency select in de</span></div>
@@ -3820,7 +3829,7 @@
         <p>A plain textarea that suggests people after <code>@</code>, or anything else after a trigger of your choosing, under the trigger as it is typed. The text posts as written; the ids of the mentions post beside it.</p>
     </header>
 
-    <div class="ds-note">The gallery loads <em>no Alpine</em>: this is an ordinary textarea. The hidden <code>body_mentions[]</code> inputs are the server&rsquo;s, for the mention it found in the value. With the script, typing <code>@</code> opens the list.</div>
+    <div class="ds-note">Type <code>@</code> to open the list. Without the script this is an ordinary textarea; the hidden <code>body_mentions[]</code> inputs are the server&rsquo;s, for the mention it found in the value.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">Without the script <span>&middot; a textarea, and a one-line field</span></div>
@@ -3928,7 +3937,7 @@
         <p>Actions and destinations, searched from a shortcut (Cmd+K or Ctrl+K), in the modal's layer. Focus stays in the field; the arrows move through the options and Enter runs one.</p>
     </header>
 
-    <div class="ds-note">The palette is on this page, closed: it opens only with Alpine and the package's script, which the gallery does not load, and without them it stays closed and does nothing. Below is the trigger recipe from its docs; the open palette is in the documentation screenshot.</div>
+    <div class="ds-note">The palette is on this page, closed: press its trigger, or Ctrl+K (⌘K on a Mac), to open it. Without Alpine and the package's script it stays closed and does nothing. Below is the trigger recipe from its docs.</div>
 
     <div class="{{ $plate }}">
         <div class="ds-plate-label">The trigger <span>&middot; a button that names the shortcut</span></div>

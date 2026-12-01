@@ -32,6 +32,7 @@
 ])
 
 @php
+    if ($lightbox !== false && $lightbox !== null) \Shipbytes\BladeUi\Support\Behaviour::needs('ds-lightbox');
     $layout = in_array($layout, ['grid', 'masonry', 'justified'], true) ? $layout : 'grid';
     $columns = is_numeric($columns) ? max(1, min(6, (int) $columns)) : 3;
     $gap = in_array($gap, ['sm', 'md', 'lg'], true) ? $gap : 'sm';

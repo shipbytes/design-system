@@ -37,6 +37,7 @@
 @use('Shipbytes\BladeUi\Support\Chart')
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-chart');
     $format = is_array($format) ? $format : [];
     $set = Chart::dataset(is_iterable($data) ? $data : [], $series);
     [$labels, $names, $rows] = [$set['labels'], $set['series'], $set['rows']];

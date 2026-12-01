@@ -87,13 +87,14 @@ In your layout's `head`, **above** Alpine's script tag:
 </head>
 ```
 
-The package ships one small script of its own: the behaviours that several
+The package ships a script of its own: the behaviours that several
 components share, registered with Alpine under a `ds` prefix. `ds::scripts`
 writes a script tag pointing at a route the package registers, at a URL that
 carries a hash of the file:
 
 ```html
-<script src="https://your-app.test/blade-ui/blade-ui.0f3c9a1e5b7d2c48.js" data-ds-scripts></script>
+<script src="https://your-app.test/blade-ui/blade-ui.core.0f3c9a1e5b7d2c48.js" data-ds-scripts …></script>
+<script src="https://your-app.test/blade-ui/blade-ui.calendar.5b7d2c480f3c9a1e.js" data-ds-part="calendar"></script>
 ```
 
 The browser caches it for a year and never asks again, and a `composer update`
@@ -101,6 +102,35 @@ that changes the script changes the URL, so nobody keeps running the old one.
 There is nothing to publish and no build step. A component that needs it says
 so at the top of its page; put the include in the layout once and it is there
 for all of them.
+
+### How the script loads
+
+The script comes in pieces, and a page loads only the ones it uses: a
+**core** that every page gets, about 53 kB (18 kB compressed), and a **part**
+for each larger or rarer behaviour (the calendar, the colour picker, the
+charts, the sortable list and so on), each between 2 and 12 kB. All of it
+together is about 175 kB (58 kB compressed).
+
+- **On a page rendered in a layout** (a component layout or `@extends`), the
+  layout's head renders after the page, so `ds::scripts` already knows which
+  components are on it and writes a tag for each part they need, after the
+  core. Everything is ready before Alpine starts, exactly as with one file.
+- **For what arrives later** (a component a Livewire update or
+  `wire:navigate` brings, HTML your own script inserts, or a page that writes
+  the include above its body in the same template), the core fetches the part
+  the moment Alpine meets an element that needs it, from the same route with
+  the same nonce, and starts the element once it has arrived. Until then the
+  element is exactly what the server rendered, which is also what a page
+  without JavaScript shows.
+
+The parts need Alpine 3.11 or later (January 2023; Livewire 3 and 4 bring a
+later one). To load everything as one file instead, write
+`<x-ds::scripts all />`, or set it once for the app:
+
+```php
+// config/blade-ui.php
+'script' => ['all' => true],
+```
 
 **The route needs nothing from you.** It sits outside the `web` middleware
 group, so it starts no session and sets no cookie, and it works under
@@ -115,7 +145,8 @@ group, so it starts no session and sets no cookie, and it works under
 
 **A page that cannot reach the route** (a static export, an HTML email
 preview, a host whose routing will not take a package's) can carry the script
-in the page instead, about 268 kB (68 kB compressed), uncached:
+in the page instead, all of it as one file, about 175 kB (58 kB compressed),
+uncached:
 
 ```blade
 <x-ds::scripts inline />
@@ -128,8 +159,8 @@ already on the page. The tag carries no `defer` or `async`, so the browser runs
 it where it stands, before the deferred Alpine below it; do not add either.
 
 **Loading it twice is harmless** — two layouts that both include it, or the
-include plus the Vite import below. The second copy sees the first and does
-nothing.
+include plus the Vite import below. Each behaviour is registered once, by
+whichever copy gets there first.
 
 ### With Livewire
 
@@ -355,7 +386,7 @@ lets them choose light, dark or system, and remembers it:
 `illuminate/view` and `blade-heroicons`, and nothing else. Every component works
 in a plain Blade view.
 
-Forty-five need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
+Fifty-one need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
 framework: **modal, drawer, sheet, dropdown, select, combobox, date-picker,
 accordion, file-upload, tooltip, sub-nav, user-menu, otp-input, tag-input, number-field,
 password-strength, copy-button, toolbar, toggle-group, popover, hover-card,
@@ -363,7 +394,8 @@ context-menu, theme-switcher, confirm-button, hold-button, confirm-popover,
 tree, expandable-text, slider, time-picker, inline-edit, command-palette,
 sortable-list, split, swap-button, team-switcher, money-input, phone-input,
 shortcut-input, mention-input, color-picker, calendar, avatar-upload,
-save-bar, selection-bar**. `save-bar` without them is a row of Save and
+swipe-actions, pull-refresh, presence-stack, lightbox, audio-player,
+dictation-button, save-bar, selection-bar**. `save-bar` without them is a row of Save and
 Discard at the end of its form, and `selection-bar` a row of actions that
 post the rows checked in the table. `top-nav` uses Alpine to fold into its
 drawer and to close a link group on Escape; without it the links wrap and a

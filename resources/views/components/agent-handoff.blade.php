@@ -26,6 +26,7 @@
 ])
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-keep-toggle');
     use Shipbytes\BladeUi\Support\AgentState;
 
     $party = function ($who, string $fallback) {

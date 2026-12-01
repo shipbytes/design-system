@@ -720,15 +720,26 @@ inline and the package shipped no JavaScript.
   `function <name>(Alpine)` that makes the registration(s). Module-level helpers
   are private to the file (the build wraps each module in its own function).
 - `resources/js/blade-ui.js` — the plugin. A new behaviour is one import and
-  one entry in `BEHAVIOURS`. Nothing else in here.
-- `resources/js/global.js` — the classic entry. Do not add behaviour to it.
-- `scripts/build-js.mjs` turns those into `dist/blade-ui.js` (ESM, readable)
-  and `dist/blade-ui.global.js` (classic, whole-line comments and leading
-  indentation stripped, safe because no string spans lines). It
-  accepts a deliberately small set of module shapes — `import { a } from
-  './x.js'`, `import x from './x.js'`, `export function`, `export default
-  function`, `export const` — and refuses anything else by name. Relative
-  imports only: **zero dependencies**, and no bundler.
+  one entry in the `BEHAVIOURS` object (its key is the name `register()`
+  marks it by). Nothing else in here.
+- `resources/js/parts.json` — which behaviours are left out of the core and
+  fetched only by a page that uses them (see "The core and the parts").
+- `resources/js/loader.js` and `shared/register.js` — how the core gets its
+  parts, and how every copy and piece registers each behaviour once.
+- `resources/js/global.js` — the classic single-file entry. Do not add
+  behaviour to it.
+- `scripts/build-js.mjs` turns those into `dist/blade-ui.js` (ESM, readable,
+  for `Alpine.plugin(bladeUi)`), `dist/blade-ui.global.js` (the classic
+  script as one file) and `dist/js/` (the core, a file per part, and
+  `parts.json`, which PHP reads), each classic file minified with a source map
+  beside it. It joins modules itself and accepts a deliberately small set of
+  module shapes — `import { a } from './x.js'`, `import x from './x.js'`,
+  `export function`, `export default function`, `export const` — and refuses
+  anything else by name. Relative imports only: **zero runtime
+  dependencies**. The one build-time tool is esbuild (pinned exactly in
+  `package.json`), used only to minify text the build has already joined; it
+  never bundles and never reaches a host. `npm run size:js` prints what each
+  behaviour costs, which is the table the core / part cut is made from.
 - No template literal may span lines (the comment stripper is line-based, and
   the build refuses one), and nothing may contain the sequences that end an
   inline script element (the build refuses those too).
@@ -826,7 +837,11 @@ by `scripts/request.php`.
 
 An array becomes a JSON object; a string is a JavaScript expression, inserted
 as written. The helper is what turns a missing include into an error naming it
-(see Traps).
+(see Traps), and it records the behaviour's part for this request (below). A
+view that uses a part's DIRECTIVE without a `Behaviour::data()` from the same
+part (a chart's `x-ds-chart`, `x-ds-keep-toggle` on the agent views) says so
+in its `@php` block with `Behaviour::needs('ds-chart');`, which writes
+nothing; `test-js.mjs` fails a view that forgets.
 
 **When inline Alpine is still right.** State that is one or two keys and a
 toggle, read by that one component and no other: the tooltip's `tipOpen`, the
@@ -834,11 +849,66 @@ dropdown's scoped flag. The line is roughly ten lines of Alpine, or a second
 component wanting the same thing; past either, it is a behaviour. Behaviour
 that has to be right before Alpine boots is PHP, not either of these.
 
-**Delivery.** `<x-ds::scripts />` writes a classic script element whose src is
-a route the package registers, `/{prefix}/blade-ui.{hash}.js` (prefix
-`blade-ui`, from `config('blade-ui.script.prefix')`), where the hash is the
-first 16 hex characters of the built file's xxh128. `Http\ScriptController`
-serves it as `text/javascript` with `Cache-Control: public, max-age=31536000,
+**The core and the parts** (batch 30A). The classic script is split: a core
+every page loads (the loader, the shared helpers, and the small, common
+behaviours: about 54 kB minified, 19 kB gzip, against 179 / 60 kB for
+everything) and a part per heavy or rarely used behaviour, 2.5 to 12 kB each.
+`resources/js/parts.json` names the parts; a shared helper used by the core
+or by two parts is put in the core, one used by a single part goes in it.
+Modules live on one registry (`window[Symbol.for('shipbytes.blade-ui.modules')]`),
+so a part reuses the core's copy of a helper, and a part that finds a core
+older than itself (a page rendered before a deploy) says "reload" rather than
+running against it.
+
+How a part reaches a page:
+
+1. **Hinted, the normal case.** `Behaviour::data()` and `Behaviour::needs()`
+   record the part in a scoped, per-request registry
+   (`Support\ScriptParts`, binding `blade-ui.script-parts`). In a layout,
+   Blade renders the page (the slot, or the child's sections) before the
+   layout's head, so when `<x-ds::scripts />` renders it knows every part
+   the page uses and writes a blocking script element for each, after the
+   core. Everything is registered before Alpine starts, exactly as with one
+   file: no flash, no deferral.
+2. **Fetched, for what the server could not know**: a Livewire morph or
+   `wire:navigate` that brings a component the page never had, HTML a script
+   inserted, or an include written above the body in a single flat template.
+   The core's loader (`loader.js`) installs one `Alpine.interceptInit`; an
+   element whose `x-data` names, or which carries a directive from, a part
+   that is not registered is set aside the way `x-ignore` sets one aside
+   (`_x_ignore` plus `skip()`), the part is fetched once with the include's
+   nonce, from the URL template the include wrote (`data-ds-src`,
+   `data-ds-parts`), and the element is handed to `Alpine.initTree` when the
+   part has registered. Until then it is the server-rendered markup, the
+   no-script state every component already gets right.
+
+`Alpine.interceptInit` arrived in Alpine 3.11 (January 2023); Livewire 3 and 4
+bundle a later one. With an older Alpine the loader logs one error naming
+`<x-ds::scripts all />`. The behaviour suite runs all of its checks on the
+fetched path (its pages are flat, so the include asks for no part), and has a
+group for the hinted path, a morph that brings a new part, and a part fetched
+under a nonce policy. `test-js.mjs` runs the core and parts in a sandbox:
+together they register exactly what the single file does, each name once
+however often each file runs, and `parts.json` agrees with them.
+
+**Adding a behaviour.** To the core: import it in `blade-ui.js`, add it to
+`BEHAVIOURS`, done. As a part: the same, plus an entry in `parts.json` (a new
+part, or an existing one whose behaviours go together, like `agent`). Put a
+behaviour in a part when it is large (`npm run size:js`) or used by a few
+screens; keep it in the core when it is small and common, or when a
+component with no `Behaviour::data()` call needs it at first paint. A
+directive in a part needs `Behaviour::needs()` in every view that uses it.
+
+**Delivery.** `<x-ds::scripts />` writes the core as a classic script element
+whose src is a route the package registers,
+`/{prefix}/blade-ui.core.{hash}.js`, then one per hinted part at
+`/{prefix}/blade-ui.{part}.{hash}.js`, and links the single file at
+`/{prefix}/blade-ui.{hash}.js` with `all` (or
+`config('blade-ui.script.all')`). Each file's map is at its URL plus `.map`,
+named by a `SourceMap` header. The prefix is `blade-ui`, from
+`config('blade-ui.script.prefix')`, and each hash is the first 16 hex
+characters of that built file's xxh128 (an unknown part is a 404).
+`Http\ScriptController` serves each as `text/javascript` with `Cache-Control: public, max-age=31536000,
 immutable` and an ETag (a matching `If-None-Match` gets a 304); a request for a
 hash that is not the current one, from a page rendered before a deploy, gets
 today's file marked `no-cache`, so it works and the new file is never pinned to
@@ -856,7 +926,7 @@ Livewire's script at the end of the body, which is what lets it register on
 asking at `alpine:init` whether the plugin has already registered, and the
 check fails if the include is moved behind Alpine with `defer`.
 
-`inline` (`<x-ds::scripts inline />`) writes the file into the page instead:
+`inline` (`<x-ds::scripts inline />`) writes the single file into the page instead:
 the escape hatch for a page that cannot reach the route, such as the gallery
 and the documentation screenshots, which are files opened from disk. The
 `nonce` prop sets a CSP nonce in both forms, defaulting to the one given to
@@ -878,9 +948,12 @@ published to `public/` is still not an option: it goes stale on
 contain `export`, and a module script is always deferred, so it runs after a
 non-deferred Alpine or Livewire script above it and registers too late.
 
-**Loading twice is harmless**, by design and by test: the plugin marks the Alpine
-it registered on with `Symbol.for('shipbytes.blade-ui')`, which two separate
-copies of the script (the include's and a Vite import) both see.
+**Loading twice is harmless**, by design and by test: `shared/register.js`
+marks each behaviour on the Alpine it registered with by its own
+`Symbol.for('shipbytes.blade-ui:<key>')`, which every copy and piece of the
+script (the include's core and parts, and a Vite import) sees, so whichever
+gets there first registers it. The 1.x mark, `Symbol.for('shipbytes.blade-ui')`,
+is still set.
 
 **Testing a behaviour.** Drive it in `test-behaviour.mjs` on the main page (host
 setup a); the setup (b) and (c) pages and the no-include page reuse the

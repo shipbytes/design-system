@@ -21,7 +21,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { bundle, sizes } from './build-js.mjs';
+import { outputs, sizes } from './build-js.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -41,15 +41,17 @@ const DIRECTIVE_NAME = /^ds-[a-z][a-z0-9-]*$/;
 head('build output');
 
 let built;
+let files;
 try {
-    built = await bundle();
+    files = await outputs();
+    built = { esm: files['blade-ui.js'], classic: files['blade-ui.global.js'] };
     pass('resources/js/ builds');
 } catch (error) {
     fail(`resources/js/ does not build: ${error.message}`);
     finish();
 }
 
-for (const [file, fresh] of [['blade-ui.js', built.esm], ['blade-ui.global.js', built.classic]]) {
+for (const [file, fresh] of Object.entries(files)) {
     let shipped = null;
     try {
         shipped = await readFile(join(ROOT, 'dist', file), 'utf8');
@@ -67,21 +69,36 @@ try {
 }
 
 /*
-  The size getting-started tells a reader the inline script costs. It said
+  The sizes getting-started tells a reader the script costs. It once said
   "about 18 kB (6 kB compressed)" while the file grew to 71 and 18, because
   nothing read it. Within a tenth, so a small behaviour does not mean an edit
-  and a large one does.
+  and a large one does. "How the script loads" states the core first, then
+  the parts' range, then everything; the inline paragraph states everything
+  again.
 */
 {
     const guide = await readFile(join(ROOT, 'docs/getting-started.md'), 'utf8');
-    const stated = guide.match(/about (\d+(?:\.\d+)?) kB \((\d+(?:\.\d+)?) kB compressed\)/);
-    const real = sizes(built.classic);
+    const stated = [...guide.matchAll(/about (\d+(?:\.\d+)?) kB \((\d+(?:\.\d+)?) kB compressed\)/g)];
     const near = (said, is) => Math.abs(Number(said) - is) <= is * 0.1;
-    expect(stated && near(stated[1], real.raw) && near(stated[2], real.compressed),
-        `getting-started states the script's size: about ${stated?.[1]} kB (${stated?.[2]} kB compressed)`,
-        stated
-            ? `getting-started says "about ${stated[1]} kB (${stated[2]} kB compressed)"; the file is ${real.raw.toFixed(1)} kB, ${real.compressed.toFixed(1)} kB gzipped`
-            : 'getting-started no longer states the script\'s size as "about N kB (M kB compressed)"');
+
+    const against = [['the core', sizes(files['js/core.js'])], ['the whole script', sizes(built.classic)], ['the inline script', sizes(built.classic)]];
+    expect(stated.length === against.length, `getting-started states ${against.length} sizes as "about N kB (M kB compressed)"`,
+        `it states ${stated.length}: ${stated.map((m) => m[0]).join('; ')}`);
+    against.forEach(([what, real], i) => {
+        const said = stated[i];
+        expect(said && near(said[1], real.raw) && near(said[2], real.compressed),
+            `getting-started states ${what}'s size: about ${said?.[1]} kB (${said?.[2]} kB compressed)`,
+            said
+                ? `getting-started says "about ${said[1]} kB (${said[2]} kB compressed)" for ${what}; it is ${real.raw.toFixed(1)} kB, ${real.compressed.toFixed(1)} kB gzipped`
+                : `getting-started does not state ${what}'s size`);
+    });
+    const range = guide.match(/each between (\d+) and (\d+) kB/);
+    const partSizes = Object.keys(files).filter((f) => /^js\/[\w-]+\.js$/.test(f) && f !== 'js/core.js').map((f) => sizes(files[f]).raw);
+    const [low, high] = [Math.min(...partSizes), Math.max(...partSizes)];
+    const roughly = (said, is) => Math.abs(Number(said) - is) <= Math.max(1, is * 0.1);
+    expect(range && roughly(range[1], low) && roughly(range[2], high),
+        `getting-started gives the parts' range: between ${range?.[1]} and ${range?.[2]} kB`,
+        `getting-started says ${range ? `between ${range[1]} and ${range[2]}` : 'no range'}; the parts are ${low.toFixed(1)} to ${high.toFixed(1)} kB`);
 }
 
 // ------------------------------------------------------------ 2. what it registers
@@ -174,6 +191,191 @@ function sandbox() {
         `registered ${atOnce} at once and ${early.calls.length} in total, for ${registered.length} names`);
 }
 
+// ------------------------------------------------------------ 2b. the split build
+
+/*
+  The core and the parts, run as a page runs them: the core first, then any
+  parts, each a classic script, with Alpine arriving before or after. Between
+  them they must register exactly what the single file registers, each name
+  once, however often each runs; and the core's loader must set aside an
+  element whose part is missing, fetch that part with the include's nonce,
+  and hand the element back to Alpine once it has registered.
+*/
+head('the split build (core and parts)');
+
+const manifest = JSON.parse(files['js/parts.json']);
+const partFiles = Object.keys(files).filter((f) => /^js\/[\w-]+\.js$/.test(f)).map((f) => f.slice(3, -3));
+expect(partFiles.includes('core') && manifest.parts.every((p) => partFiles.includes(p)) && partFiles.length === manifest.parts.length + 1,
+    `a core and ${manifest.parts.length} parts, each with its file and source map`,
+    `files ${partFiles.join(', ')} against parts ${manifest.parts.join(', ')}`);
+
+/** An Alpine that records registrations and the loader's two hooks. */
+function loaderAlpine() {
+    const { alpine, calls } = recordingAlpine();
+    const hooks = { intercept: [], initTree: [] };
+    const target = new Proxy(alpine, {
+        get(t, key) {
+            if (key === 'interceptInit') return (fn) => hooks.intercept.push(fn);
+            if (key === 'initTree') return (el) => hooks.initTree.push(el);
+            return t[key];
+        },
+        set(t, key, value) {
+            t[key] = value;
+            return true;
+        },
+    });
+    return { alpine: target, calls, hooks };
+}
+
+function splitSandbox() {
+    const listeners = [];
+    const appended = [];
+    const errors = [];
+    const script = {
+        dataset: { dsSrc: 'https://app.test/blade-ui/blade-ui.{part}.{hash}.js', dsParts: JSON.stringify(Object.fromEntries(manifest.parts.map((p) => [p, `h${p.length}`]))) },
+        nonce: 'n0nce',
+        getAttribute: () => null,
+    };
+    const context = vm.createContext({
+        console: { error: (m) => errors.push(String(m)), log() {}, warn() {} },
+        CustomEvent: class { constructor(type, init) { this.type = type; this.bubbles = Boolean(init?.bubbles); } },
+        document: {
+            addEventListener: (type, fn) => listeners.push({ type, fn }),
+            currentScript: script,
+            head: { append: (el) => appended.push(el) },
+            createElement: () => ({ dataset: {}, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } }),
+        },
+    });
+    context.window = context;
+    const run = (name) => vm.runInContext(files[`js/${name}.js`], context, { filename: `js/${name}.js` });
+    const dispatch = (type) => listeners.filter((l) => l.type === type).forEach((l) => l.fn());
+    return { context, run, dispatch, appended, errors };
+}
+
+const single = new Set(registered.map((c) => `${c.kind}:${c.name}`));
+const summary = (calls) => {
+    const seen = new Map();
+    for (const c of calls) seen.set(`${c.kind}:${c.name}`, (seen.get(`${c.kind}:${c.name}`) ?? 0) + 1);
+    const missing = [...single].filter((k) => !seen.has(k));
+    const extra = [...seen.keys()].filter((k) => !single.has(k));
+    const twice = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
+    return { missing, extra, twice, ok: !missing.length && !extra.length && !twice.length };
+};
+
+{
+    // Every part written into the head after the core, Alpine from a CDN after both.
+    const box = splitSandbox();
+    box.run('core');
+    for (const part of manifest.parts) box.run(part);
+    const late = loaderAlpine();
+    box.context.Alpine = late.alpine;
+    box.dispatch('alpine:init');
+    const s = summary(late.calls);
+    expect(s.ok && late.hooks.intercept.length === 1,
+        `the core and every part register what the single file does, each once, on alpine:init (${single.size} names)`,
+        `missing ${s.missing.join(', ') || 'none'}; extra ${s.extra.join(', ') || 'none'}; twice ${s.twice.join(', ') || 'none'}; ${late.hooks.intercept.length} interceptors`);
+    expect(!box.appended.length && !box.errors.length, 'with every part in the page the loader fetches nothing and says nothing',
+        `fetched ${box.appended.map((e) => e.src).join(', ')}; said ${box.errors.join(' | ')}`);
+}
+
+{
+    // Livewire's Alpine already defined; the core and the parts run twice each.
+    const box = splitSandbox();
+    const early = loaderAlpine();
+    box.context.Alpine = early.alpine;
+    for (let i = 0; i < 2; i++) {
+        box.run('core');
+        for (const part of manifest.parts) box.run(part);
+    }
+    box.dispatch('alpine:init');
+    const s = summary(early.calls);
+    expect(s.ok && early.hooks.intercept.length === 1,
+        'and at once when window.Alpine already exists — core and parts loaded twice, still once each, one loader',
+        `missing ${s.missing.join(', ') || 'none'}; extra ${s.extra.join(', ') || 'none'}; twice ${s.twice.join(', ') || 'none'}; ${early.hooks.intercept.length} interceptors`);
+}
+
+{
+    // The names the server looks parts up by are the names each part registers.
+    const box = splitSandbox();
+    box.run('core');
+    const a = loaderAlpine();
+    box.context.Alpine = a.alpine;
+    box.dispatch('alpine:init');
+    const coreNames = new Set(a.calls.map((c) => c.name));
+    const wrong = [];
+    for (const part of manifest.parts) {
+        const before = a.calls.length;
+        box.run(part);
+        const mine = a.calls.slice(before).map((c) => c.name);
+        for (const name of mine) if (manifest.names[name] !== part) wrong.push(`${name} registered by ${part}, listed under ${manifest.names[name]}`);
+    }
+    for (const [name, part] of Object.entries(manifest.names)) {
+        if (coreNames.has(name)) wrong.push(`${name} is listed under ${part} and registered by the core`);
+        if (!a.calls.some((c) => c.name === name)) wrong.push(`${name} is listed under ${part} and registered by nothing`);
+    }
+    expect(!wrong.length, `dist/js/parts.json names the part of each of the ${Object.keys(manifest.names).length} names the parts register, and the core registers none of them`, wrong.join('; '));
+}
+
+{
+    // The lazy path: core only, then an element that needs a part.
+    const box = splitSandbox();
+    box.run('core');
+    const a = loaderAlpine();
+    box.context.Alpine = a.alpine;
+    box.dispatch('alpine:init');
+    const [intercept] = a.hooks.intercept;
+    const el = (attrs) => ({
+        attributes: Object.entries(attrs).map(([name, value]) => ({ name, value })),
+        isConnected: true,
+        events: [],
+        dispatchEvent(e) { this.events.push(`${e.type}${e.bubbles ? ' (bubbles)' : ''}`); },
+    });
+
+    const plain = el({ 'x-data': "typeof dsClipboard === 'function' ? dsClipboard({}) : 0", class: 'x' });
+    let skipped = 0;
+    intercept(plain, () => skipped++);
+    const waiting = el({ 'x-data': "typeof dsCalendar === 'function' ? dsCalendar() : (() => { throw new Error('') })()" });
+    intercept(waiting, () => skipped++);
+    const twin = el({ 'x-data': "typeof dsCalendar === 'function' ? dsCalendar() : 0" });
+    intercept(twin, () => skipped++);
+    const directive = el({ 'x-ds-chart.toggles': '' });
+    intercept(directive, () => skipped++);
+
+    const [tag, chartTag] = box.appended;
+    const setAside = waiting._x_ignore === true && twin._x_ignore === true && plain._x_ignore === undefined && skipped === 3;
+    expect(setAside && box.appended.length === 2 && tag.src === `https://app.test/blade-ui/blade-ui.calendar.h${'calendar'.length}.js` && tag.nonce === 'n0nce' && chartTag.dataset.dsPart === 'chart',
+        'an element whose part is missing is set aside like x-ignore, and the part is fetched once, from the include\'s URL with its nonce',
+        JSON.stringify({ setAside, skipped, fetched: box.appended.map((e) => [e.src, e.nonce]) }));
+
+    box.run('calendar');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(a.hooks.initTree.includes(waiting) && a.hooks.initTree.includes(twin) && !a.hooks.initTree.includes(directive) && waiting._x_ignore === undefined
+        && waiting.events.join() === 'ds-started (bubbles)' && !directive.events.length,
+        'when it has registered, the elements waiting on it are handed back to Alpine, each then dispatching ds-started; one waiting on another part is not',
+        `initTree on ${a.hooks.initTree.length} element(s)`);
+
+    const after = el({ 'x-data': "typeof dsCalendar === 'function' ? dsCalendar() : 0" });
+    skipped = 0;
+    intercept(after, () => skipped++);
+    expect(!skipped && box.appended.length === 2, 'once a part is here, a new element that needs it starts at once',
+        `skipped ${skipped}, fetched ${box.appended.length}`);
+
+    chartTag.listeners.error();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(box.errors.some((m) => m.includes('"chart" part') && m.includes(chartTag.src)), 'a part that fails to load is named in the console with its URL, and its element is left as the server drew it',
+        `said ${box.errors.join(' | ')}`);
+}
+
+{
+    // A part run with no core on the page says so and registers nothing.
+    const box = splitSandbox();
+    const a = loaderAlpine();
+    box.context.Alpine = a.alpine;
+    box.run('calendar');
+    expect(!a.calls.length && box.errors.some((m) => m.includes('ran before its core')), 'a part with no core says so and registers nothing',
+        `registered ${a.calls.length}; said ${box.errors.join(' | ')}`);
+}
+
 // ------------------------------------------------------------ 3. components and docs agree
 
 head('components ↔ script');
@@ -225,6 +427,8 @@ const ENHANCEMENTS = new Set(['ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'd
 const used = new Map(); // "data:dsX" -> [files]
 const rawData = [];
 const loneDirectives = [];
+const unhinted = [];
+const viewSources = new Map();
 
 for (const file of await bladeFiles(join(ROOT, 'resources/views'))) {
     const src = await readFile(file, 'utf8');
@@ -242,7 +446,28 @@ for (const file of await bladeFiles(join(ROOT, 'resources/views'))) {
     const directives = [...src.matchAll(/\bx-(ds-[a-z][a-z0-9-]*)/g)].map((m) => m[1]);
     directives.forEach((name) => note(`directive:${name}`));
     if (directives.some((name) => !ENHANCEMENTS.has(name)) && !viaHelper.length) loneDirectives.push(rel);
+    viewSources.set(rel, src);
+
+    // A directive from a part must be asked for, so the include writes its
+    // part: through a Behaviour::data() from the same part, or needs().
+    const asked = new Set([...viaHelper, ...[...src.matchAll(/Behaviour::needs\(([^)]*)\)/g)]
+        .flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]))].map((n) => manifest.names[n]).filter(Boolean));
+    for (const name of new Set(directives)) {
+        const part = manifest.names[name];
+        if (part && !asked.has(part)) unhinted.push({ rel, name, part });
+    }
 }
+
+// A partial counts as asking when every view that includes it does.
+const stillUnhinted = unhinted.filter(({ rel, part, name }) => {
+    if (!rel.startsWith('resources/views/partials/')) return true;
+    const include = `ds::partials.${rel.split('/').pop().replace('.blade.php', '')}`;
+    const includers = [...viewSources].filter(([, src]) => src.includes(`'${include}'`));
+    return !includers.length || includers.some(([r]) => unhinted.some((u) => u.rel === r && u.part === part))
+        || includers.some(([, src]) => !new RegExp(`Behaviour::needs\\([^)]*'${name}'`).test(src) && !src.includes(`'${name}'`) && !src.includes(`x-${name}`));
+});
+expect(!stillUnhinted.length, 'every view using a directive from a part of the script asks for that part (Behaviour::needs or data)',
+    `the include would not write the part, so the element waits for it to be fetched:\n      ${stillUnhinted.map((u) => `${u.rel}: x-${u.name} (${u.part})`).join('\n      ')}`);
 
 expect(!rawData.length, 'every component asks for a behaviour through Support\\Behaviour::data()',
     `written as a bare x-data, so a missing script reports only "is not defined":\n      ${rawData.join('\n      ')}`);

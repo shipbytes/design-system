@@ -69,6 +69,9 @@ Route::get('/_ds/{page}', function (string $page) {
 
     return view()->file($file);
 });
+// A page may @extends('pages::<layout>') another page, so the layout's head
+// renders after the page, as in an app.
+view()->addNamespace('pages', (string) getenv('DS_PAGES'));
 app('router')->getRoutes()->refreshNameLookups();
 
 $request = Request::create($url, 'GET');

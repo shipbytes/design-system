@@ -32,6 +32,7 @@
 @use('Shipbytes\BladeUi\Support\Chart')
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-chart');
     $format = is_array($format) ? $format : [];
     $f = fn (float $v) => Chart::format($v, $format);
 

@@ -9,9 +9,34 @@
  * browser is a failure (build:docs) or a skip (test:behaviour).
  */
 import { existsSync } from 'node:fs';
-import { readdir } from 'node:fs/promises';
+import { readdir, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+
+/**
+ * Point the browser's temporary files at a folder on disk, for one run.
+ *
+ * Chromium writes its profile and caches under TMPDIR, and on a machine whose
+ * /tmp is a small tmpfs a long run filled it (batch 19: the quota was hit and
+ * every later test failed for reasons that named nothing). So a browser run
+ * never uses /tmp unless asked to: DS_TMPDIR names the parent folder,
+ * default `.browser-tmp/` in the checkout (git-ignored), and a fresh folder is
+ * made inside it per run. Call before launching; await what it returns once
+ * the browser is closed, which deletes the folder and restores TMPDIR.
+ */
+export async function useDiskTmp(root) {
+    const parent = process.env.DS_TMPDIR || join(root, '.browser-tmp');
+    await mkdir(parent, { recursive: true });
+    const dir = await mkdtemp(join(parent, 'run-'));
+    const before = process.env.TMPDIR;
+    process.env.TMPDIR = dir;
+
+    return async () => {
+        if (before === undefined) delete process.env.TMPDIR;
+        else process.env.TMPDIR = before;
+        await rm(dir, { recursive: true, force: true });
+    };
+}
 
 export async function findChromium() {
     // Checked, not trusted: a DS_CHROME pointing at nothing should read as "no

@@ -1,0 +1,33 @@
+{
+    "about": "Which behaviours are left out of the core file and fetched only by a page that uses them: part name -> behaviour files (resources/js/behaviours/<name>.js). Every behaviour not named here is in the core. Chosen from `npm run size:js`: the large ones, and the small ones only a few screens use. A shared helper used by the core, or by two parts, is put in the core by the build; one used by a single part goes in that part. See CLAUDE.md, The shared script.",
+    "parts": {
+        "audio": ["audio"],
+        "avatar-upload": ["avatar-upload"],
+        "calendar": ["calendar"],
+        "chart": ["chart"],
+        "colour": ["colour"],
+        "command-palette": ["command-palette"],
+        "context-menu": ["context-menu"],
+        "dictation": ["dictation"],
+        "hold": ["hold"],
+        "inline-edit": ["inline-edit"],
+        "lightbox": ["lightbox"],
+        "mention": ["mention"],
+        "money": ["money-input"],
+        "number-field": ["number-field"],
+        "otp": ["otp"],
+        "phone": ["phone-input"],
+        "pull-refresh": ["pull-refresh"],
+        "roll": ["roll"],
+        "sheet": ["sheet"],
+        "shortcut-input": ["shortcut-input"],
+        "slider": ["slider"],
+        "sortable": ["sortable"],
+        "split": ["split"],
+        "swipe": ["swipe"],
+        "tag-input": ["tag-input"],
+        "time-picker": ["time-picker"],
+        "tree": ["tree", "treegrid", "json-view"],
+        "agent": ["keep-toggle", "prompt", "feedback"]
+    }
+}

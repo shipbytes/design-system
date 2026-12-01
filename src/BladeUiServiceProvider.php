@@ -26,6 +26,10 @@ final class BladeUiServiceProvider extends ServiceProvider
         // Scoped, not a singleton: Octane and queue workers flush scoped
         // instances between requests, so "once per request" stays true there.
         $this->app->scoped('blade-ui.missing-icons', fn () => new \ArrayObject());
+
+        // The parts of the script this request's components asked for, which
+        // ds::scripts writes after the core (Support\ScriptParts).
+        $this->app->scoped('blade-ui.script-parts', fn () => new \ArrayObject());
     }
 
     public function boot(): void
@@ -48,7 +52,8 @@ final class BladeUiServiceProvider extends ServiceProvider
     }
 
     /**
-     * The route ds::scripts links: GET {prefix}/blade-ui.{hash}.js.
+     * The route ds::scripts links: GET {prefix}/blade-ui.{hash}.js, and its
+     * source map beside it (the minified file's readable text).
      *
      * Registered straight on the router, in no group, so none of the `web`
      * group's middleware runs: no session, no cookie, no CSRF, no auth. A
@@ -69,5 +74,23 @@ final class BladeUiServiceProvider extends ServiceProvider
             ->get(ltrim($prefix.'/blade-ui.{hash}.js', '/'), Http\ScriptController::class)
             ->where('hash', '[A-Za-z0-9]+')
             ->name('blade-ui.script');
+
+        $this->app['router']
+            ->get(ltrim($prefix.'/blade-ui.{hash}.js.map', '/'), [Http\ScriptController::class, 'map'])
+            ->where('hash', '[A-Za-z0-9]+')
+            ->name('blade-ui.script.map');
+
+        // The core and each part of the split script, and their maps. A part's
+        // name is lower-case words joined by hyphens, so it can never be read
+        // as a hash, and the single file's URLs above never match these.
+        $this->app['router']
+            ->get(ltrim($prefix.'/blade-ui.{part}.{hash}.js', '/'), [Http\ScriptController::class, 'part'])
+            ->where(['part' => '[a-z]+(?:-[a-z]+)*', 'hash' => '[A-Za-z0-9]+'])
+            ->name('blade-ui.script.part');
+
+        $this->app['router']
+            ->get(ltrim($prefix.'/blade-ui.{part}.{hash}.js.map', '/'), [Http\ScriptController::class, 'partMap'])
+            ->where(['part' => '[a-z]+(?:-[a-z]+)*', 'hash' => '[A-Za-z0-9]+'])
+            ->name('blade-ui.script.part.map');
     }
 }

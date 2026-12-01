@@ -23,7 +23,7 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { findChromium, NO_BROWSER } from './chromium.mjs';
+import { findChromium, NO_BROWSER, useDiskTmp } from './chromium.mjs';
 
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -228,6 +228,7 @@ await writeFile(join(TMP, 'page.html'), page);
 
 console.log(`photographing with ${CHROME}…\n`);
 
+const dropTmp = await useDiskTmp(ROOT);
 const browser = await chromium.launch({ executablePath: CHROME });
 const tab = await browser.newPage({
     viewport: { width: 1000, height: 900 },
@@ -522,6 +523,18 @@ const OPERATE = {
 */
 // DS_SHOTS=<prefix> photographs only the shots whose name starts with it
 // (`DS_SHOTS=block-` for the blocks alone), for a quick look while working.
+/*
+  Before a picture: two frames, then every transition and finite animation
+  still running in the document has finished (3 s at most). A colour
+  transition caught half-way (a theme class applied on load, a hover state
+  let go) made the same specimen a different image on two runs.
+*/
+const settle = (where) => where.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
+});
+
 const ONLY = process.env.DS_SHOTS ?? '';
 const order = [...names].filter((n) => n.startsWith(ONLY)).sort((a, b) => Boolean(OPERATE[a]) - Boolean(OPERATE[b]));
 
@@ -582,6 +595,7 @@ for (const name of order) {
         continue;
     }
 
+    await settle(tab);
     await target.screenshot({ path: join(OUT, `${name}.png`) });
     const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
     total += size;
@@ -760,6 +774,18 @@ const BLOCK_VIEW = {
 };
 
 /*
+  A phone shot is taken at 2x, as a phone draws it, until the page is taller
+  than this many CSS pixels; past that it is written at 1x (Playwright's
+  `scale: 'css'`). A whole-page phone shot of a long block at 2x ran to more
+  than a megabyte (block-metrics-dashboard-phone, 1,562 by 8,040), for detail
+  nobody reading the docs zooms into, and a lossless re-encode saves nothing on
+  what Chromium already writes. BLOCK_IMAGE_BUDGET is the ceiling every block
+  image is held to here and by tests/DocsImagesTest.php.
+*/
+const TALL_PHONE = 2400;
+const BLOCK_IMAGE_BUDGET = 1.25 * 1024 * 1024;
+
+/*
   A state's steps (tests/Blocks.php) open what the state is about, a
   palette, a popover, the phone's drawer, the way a reader would: each on
   the first VISIBLE match, since a shell draws some controls only at one
@@ -862,10 +888,13 @@ for (const [name, slug, state, view] of blockShots) {
         lowContrast.push(...(await frame.evaluate(auditText, { scope: 'body *', shot: name, theme })));
     }
 
-    await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`) });
+    for (const frame of frames) await settle(frame);
+    const atScale = view === 'phone' && tallest > TALL_PHONE ? 1 : scale;
+    await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`), scale: atScale === scale ? 'device' : 'css' });
     const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
     total += size;
-    console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${scale}x  ${(size / 1024).toFixed(0)} kB`);
+    if (size > BLOCK_IMAGE_BUDGET) problems.push(`${name}: ${(size / 1024).toFixed(0)} kB is over the block image budget of ${(BLOCK_IMAGE_BUDGET / 1024).toFixed(0)} kB`);
+    console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${atScale}x  ${(size / 1024).toFixed(0)} kB`);
     names.push(name);
     await shotTab.close();
 
@@ -917,6 +946,7 @@ if (!seen.size) {
 }
 
 await browser.close();
+await dropTmp();
 
 // DS_KEEP_PAGE leaves the assembled page behind, for probing computed styles —
 // which is how the panel's invisible text was found.

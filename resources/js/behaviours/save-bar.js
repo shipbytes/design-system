@@ -22,6 +22,13 @@
  *            submit). Browsers show their own words, and only after the
  *            reader has interacted with the page.
  *
+ * "What it posted on load" waits for the form's controls to start. A control
+ * from a part of the script that the page fetched later (the loader hands
+ * it to Alpine with a `ds-started` event) may rewrite its hidden input as
+ * it starts; until the reader has typed or chosen something, each such
+ * start takes the baseline again, a frame later, so a control starting is
+ * never read as an edit.
+ *
  * Whoever sets data-ds-dirty, the bar's message is put into its polite
  * status (data-ds-save-bar-status) once per appearance, and focus is never
  * moved. A reset (Discard) dispatches `discard` from the form, after the
@@ -52,7 +59,8 @@ function wire(root, options) {
     const form = (options.form && document.getElementById(options.form)) || root.closest('form');
     const status = root.querySelector('[data-ds-save-bar-status]');
     const watching = options.watch !== false && form instanceof HTMLFormElement;
-    const initial = watching ? snapshot(form) : null;
+    let initial = watching ? snapshot(form) : null;
+    let touched = false;
     let submitting = false;
     let frame = 0;
 
@@ -84,6 +92,20 @@ function wire(root, options) {
         });
     }
 
+    // The reader's own edits, as against a script writing a field.
+    function onTouch(event) {
+        if (event.isTrusted) touched = true;
+    }
+
+    function onStarted() {
+        if (touched) return;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (touched) return;
+            initial = snapshot(form);
+            check();
+        }));
+    }
+
     function onSubmit() {
         submitting = true;
     }
@@ -101,6 +123,9 @@ function wire(root, options) {
     if (watching) {
         form.addEventListener('input', check);
         form.addEventListener('change', check);
+        form.addEventListener('input', onTouch, true);
+        form.addEventListener('change', onTouch, true);
+        form.addEventListener('ds-started', onStarted);
         fields.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'name', 'disabled'] });
     }
     form?.addEventListener('reset', onReset);
@@ -113,6 +138,9 @@ function wire(root, options) {
         fields?.disconnect();
         form?.removeEventListener('input', check);
         form?.removeEventListener('change', check);
+        form?.removeEventListener('input', onTouch, true);
+        form?.removeEventListener('change', onTouch, true);
+        form?.removeEventListener('ds-started', onStarted);
         form?.removeEventListener('reset', onReset);
         form?.removeEventListener('submit', onSubmit);
         window.removeEventListener('beforeunload', onBeforeUnload);

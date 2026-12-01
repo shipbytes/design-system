@@ -117,6 +117,46 @@ final class ComponentListsTest extends PlainTestCase
         $this->assertSame([], $wrong, implode("\n", $wrong));
     }
 
+    /**
+     * The components that always need Alpine, named in two places and counted
+     * in two. getting-started said "Forty-five" and listed forty-five while
+     * docs/README.md said fifty-one, which CLAUDE.md's list (the one counted
+     * from the views) agreed with: six components from batches 19 and 22 had
+     * reached one list and not the other.
+     */
+    #[Test]
+    public function the_lists_of_components_that_need_alpine_agree_and_so_do_their_counts(): void
+    {
+        $names = static function (string $list): array {
+            $list = preg_replace('/\([^)]*\)/', '', $list);
+            $out = array_values(array_filter(array_map(
+                fn ($n) => trim($n, " \n*—`"),
+                explode(',', $list),
+            )));
+            sort($out);
+
+            return $out;
+        };
+
+        $claude = file_get_contents(self::ROOT.'/CLAUDE.md');
+        $this->assertMatchesRegularExpression('/\*\*Needs Alpine:\*\*(.*?)—\s*always/s', $claude);
+        preg_match('/\*\*Needs Alpine:\*\*(.*?)—\s*always/s', $claude, $m);
+        $source = $names($m[1]);
+
+        $guide = file_get_contents(self::ROOT.'/docs/getting-started.md');
+        $this->assertMatchesRegularExpression('/(\S+) need \[Alpine\]\([^)]*\)[^*]*\*\*([^*]+)\*\*/', $guide);
+        preg_match('/(\S+) need \[Alpine\]\([^)]*\)[^*]*\*\*([^*]+)\*\*/', $guide, $g);
+
+        $this->assertSame([], array_values(array_diff($source, $names($g[2]))), 'named in CLAUDE.md\'s Needs Alpine list and not in getting-started\'s');
+        $this->assertSame([], array_values(array_diff($names($g[2]), $source)), 'named in getting-started\'s list and not in CLAUDE.md\'s');
+        $this->assertSame(count($source), self::number($g[1]), "getting-started says \"{$g[1]} need Alpine\"; the list names ".count($source));
+
+        $index = file_get_contents(self::ROOT.'/docs/README.md');
+        $this->assertMatchesRegularExpression('/needed by (\S+) components/', $index);
+        preg_match('/needed by (\S+) components/', $index, $i);
+        $this->assertSame(count($source), self::number($i[1]), "docs/README.md says Alpine is \"needed by {$i[1]} components\"; the list names ".count($source));
+    }
+
     #[Test]
     public function the_number_reader_reads_what_the_docs_write(): void
     {
