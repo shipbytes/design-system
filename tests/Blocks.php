@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shipbytes\BladeUi\Tests;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -44,7 +45,9 @@ use Illuminate\Support\ViewErrorBag;
  *           error bags, bag => errors), the old input and the flashed
  *           session values for one state of the screen; and optionally
  *           view (another view, e.g. a second page of the same block),
- *           cookies (the request's, name => value), share (merged over the
+ *           route (the page's route name, or [name, parameters], so
+ *           request()->routeIs() answers as there; default the block's
+ *           `route`, else none), cookies (the request's, name => value), share (merged over the
  *           block's) and steps (what the screenshot does first, each on the
  *           first visible match: ['click', selector], ['fill', selector,
  *           text], ['press', key] — opening the overlay a state is about)
@@ -195,6 +198,18 @@ final class Blocks
         }
         $app['router']->getRoutes()->refreshNameLookups();
         $app['url']->setRoutes($app['router']->getRoutes());
+
+        // The page the state is on, so request()->routeIs() and
+        // request()->route('project') answer as they would there: a fresh
+        // request for every render, matched to its route when one is named.
+        $page = $given['route'] ?? $manifest['route'] ?? null;
+        $request = Request::create($page === null ? 'http://localhost/' : route(...(array) $page));
+        if ($page !== null) {
+            $matched = $app['router']->getRoutes()->match($request);
+            $request->setRouteResolver(fn () => $matched);
+        }
+        $app->instance('request', $request);
+        $app['url']->setRequest($request);
 
         $session = $app['session']->driver();
         $session->flush();

@@ -631,7 +631,8 @@ into the block as a pile of utilities or a one-off script.
   `shot` (the state photographed), `extra` (more states photographed, desktop
   only), `phoneExtra` (more, phone width only), `phone` (a phone-width image
   too; default `page`) and `width` (the desktop window; default 1024). A
-  state may also name its own `view`, `cookies`, `share` and `steps` (what
+  state may also name its own `view`, `route` (the page it is on, so
+  `request()->routeIs()` answers), `cookies`, `share` and `steps` (what
   the screenshot clicks or types first, to open the overlay the state is
   about). `with` names other blocks the views use and `share` the variables
   a host's view composer would hand the layout (see Shells, below). A
