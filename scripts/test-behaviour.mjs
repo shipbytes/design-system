@@ -24,7 +24,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { findChromium, NO_BROWSER } from './chromium.mjs';
+import { findChromium, NO_BROWSER, useDiskTmp } from './chromium.mjs';
 
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -409,6 +409,7 @@ ${include}
 
 // ------------------------------------------------------------ 2. drive it
 
+const dropTmp = await useDiskTmp(ROOT);
 const browser = await chromium.launch({ executablePath: CHROME });
 const context = await browser.newContext({
     viewport: { width: 1200, height: 1000 },
@@ -1849,10 +1850,14 @@ await check('three columns on a wide screen, one on a phone', async () => {
 // ---------------------------------------------------------------- glide
 
 /** Where a container's highlight is, against where an item is: true, or what is off. */
-const glideOn = (container, item) => page.evaluate(([c, i]) => {
+const glideOn = (container, item) => page.evaluate(async ([c, i]) => {
     const root = document.querySelector(c);
     const h = [...root.querySelectorAll('[data-ds-glide-highlight]')].find((x) => x.closest('[data-ds-glide]') === root);
     const target = typeof i === 'string' ? document.querySelector(i) : null;
+    // A slide still under way on a loaded machine is not a wrong place: this
+    // reads where the highlight comes to rest, by the slide's own end rather
+    // than by a guess at how long the machine needs.
+    if (h) await Promise.race([Promise.all(h.getAnimations().map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
     if (!h || h.hidden || getComputedStyle(h).display === 'none') return 'the highlight is hidden';
     if (getComputedStyle(h).opacity === '0') return 'the highlight is transparent';
     const a = h.getBoundingClientRect();
@@ -2641,42 +2646,82 @@ await check('the highlight follows the pointer, and holds over the gap between i
     return glideOn('#tb', '#tb-italic');
 });
 
+/*
+  Watch the highlight's `translate` transitions from the page itself: each one
+  that starts, with its keyframes and duration, and whether it ended. Reading
+  the transition rather than sampling the position some milliseconds later is
+  what keeps these checks true on a loaded machine (the batch 25 glide check
+  is the model): the sample landed after the slide on a slow run and before
+  it on a fast one.
+*/
+const watchSlides = (container) => page.evaluate((c) => {
+    const root = document.querySelector(c);
+    const h = [...root.querySelectorAll('[data-ds-glide-highlight]')].find((x) => x.closest('[data-ds-glide]') === root);
+    const seen = window.dsSlides = { runs: [], ended: 0 };
+    const off = new AbortController();
+    window.dsSlidesOff = () => off.abort();
+    h.addEventListener('transitionrun', (e) => {
+        if (e.propertyName !== 'translate') return;
+        const a = h.getAnimations().find((x) => x.transitionProperty === 'translate');
+        seen.runs.push({ duration: a?.effect.getTiming().duration, frames: a?.effect.getKeyframes().map((k) => parseFloat(k.translate)) });
+    }, { signal: off.signal });
+    h.addEventListener('transitionend', (e) => { if (e.propertyName === 'translate') seen.ended++; }, { signal: off.signal });
+}, container);
+const slides = () => page.evaluate(() => { window.dsSlidesOff(); return window.dsSlides; });
+
 await check('it hides when the pointer leaves, and appears in place rather than sliding in', async () => {
     await page.mouse.move(5, 5);
     await settle(250);
     if (await glideShown('#tb')) return 'still shown after the pointer left';
+    await watchSlides('#tb');
     await page.hover('#tb-share');
-    await settle(40);
-    const x = await glideX('#tb');
+    await page.waitForFunction(() => {
+        const h = document.querySelector('#tb > [data-ds-glide-highlight]');
+        return !h.hidden && getComputedStyle(h).opacity !== '0';
+    }, null, { timeout: 3000 }).catch(() => {});
+    const placed = await glideOn('#tb', '#tb-share');
     const target = await itemX('#tb', '#tb-share');
-    return Math.abs(x - target) < 1 || `40 ms after appearing it was at ${x}, the item is at ${target}: it slid in`;
+    const seen = await slides();
+    // A slide that starts and ends on the item is no slide at all.
+    const moved = seen.runs.filter((r) => !(r.frames?.every((x) => Math.abs(x - target) <= 1)));
+    if (moved.length) return `it slid in: ${JSON.stringify(moved)}`;
+    return placed;
 });
 
 await check('between two items it slides', async () => {
     await page.hover('#tb-share');
     await settle(250);
     const from = await glideX('#tb');
-    await page.hover('#tb-undo');
-    await settle(40);
-    const mid = await glideX('#tb');
     const to = await itemX('#tb', '#tb-undo');
-    await settle(250);
-    return (mid < from && mid > to) || `mid-way at ${mid}, from ${from} to ${to}`;
+    await watchSlides('#tb');
+    await page.hover('#tb-undo');
+    await page.waitForFunction(() => window.dsSlides.ended > 0, null, { timeout: 3000 }).catch(() => {});
+    const seen = await slides();
+    const run = seen.runs[0];
+    if (!run) return 'no transition on translate started: it jumped';
+    if (!(run.duration > 0)) return `the slide lasts ${run.duration} ms`;
+    const [a, b] = run.frames ?? [];
+    if (!(Math.abs(a - from) <= 1 && Math.abs(b - to) <= 1)) return `it slid from ${a} to ${b}, not from ${from} to ${to}`;
+    if (!seen.ended) return 'the slide never ended';
+    return glideOn('#tb', '#tb-undo');
 });
 
 await check('a press darkens and shrinks the highlight, never the button', async () => {
     await page.hover('#tb-star');
     await settle(250);
     await page.mouse.down();
-    await settle(250);
-    const during = await page.evaluate(() => {
+    // Read the press once its shrink has run to its end, however long the
+    // machine takes to get there, instead of 250 ms on.
+    const during = await page.evaluate(async () => {
         const h = document.querySelector('#tb > [data-ds-glide-highlight]');
         const b = document.getElementById('tb-star');
+        for (let i = 0; i < 100 && !h.hasAttribute('data-pressing'); i++) await new Promise((r) => requestAnimationFrame(r));
+        await Promise.race([Promise.all(h.getAnimations().map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
         return { pressing: h.hasAttribute('data-pressing'), scale: getComputedStyle(h).scale, button: getComputedStyle(b).scale + ' ' + getComputedStyle(b).transform };
     });
     await page.mouse.up();
-    await settle(250);
-    const after = await page.evaluate(() => document.querySelector('#tb > [data-ds-glide-highlight]').hasAttribute('data-pressing'));
+    const after = await page.waitForFunction(() => !document.querySelector('#tb > [data-ds-glide-highlight]').hasAttribute('data-pressing'), null, { timeout: 3000 })
+        .then(() => false, () => true);
     return (during.pressing && parseFloat(during.scale) === 0.95 && during.button === 'none none' && !after) || JSON.stringify({ during, after });
 });
 
@@ -3738,24 +3783,32 @@ await check('a form that would refuse the submit: nothing confirmed, and the bro
     return (!r.sent && !r.confirmed && r.focus === 'hb-required') || JSON.stringify(r);
 });
 
+// Every value the fill is given is recorded in the page as it is written,
+// rather than sampled every 40 ms from here: on a loaded machine ten samples
+// could all land in one quarter, and the check failed with nothing wrong.
 await check('with reduced motion the fill moves in quarters, not a sweep', async () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const box = await page.locator('#hb-quick').boundingBox();
     await settle(300);
+    await page.evaluate(() => {
+        const button = document.getElementById('hb-quick');
+        const seen = window.hbRest = [];
+        window.hbRestWatch = new MutationObserver(() => seen.push(button.style.getPropertyValue('--ds-hold-rest') || '100%'));
+        window.hbRestWatch.observe(button, { attributes: true, attributeFilter: ['style'] });
+    });
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    const seen = new Set();
-    for (let i = 0; i < 10; i++) {
-        seen.add(await rest('hb-quick'));
-        await settle(40);
-    }
+    // Held until the fill has taken two steps, whenever that is.
+    await page.waitForFunction(() => new Set(window.hbRest.filter((v) => v !== '100.00%')).size >= 2, null, { timeout: 5000 }).catch(() => {});
     await page.mouse.up();
-    await settle(50);
+    await page.waitForFunction(() => document.getElementById('hb-quick').style.getPropertyValue('--ds-hold-rest') === '100.00%', null, { timeout: 3000 }).catch(() => {});
+    const seen = await page.evaluate(() => { window.hbRestWatch.disconnect(); return [...new Set(window.hbRest)]; });
     const after = await rest('hb-quick');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    const allowed = ['100.00%', '75.00%', '50.00%', '25.00%', '100%'];
-    const odd = [...seen].filter((v) => !allowed.includes(v));
-    return (!odd.length && seen.size > 1 && after === '100.00%') || `values ${[...seen].join(', ')}, then ${after}`;
+    const allowed = ['100.00%', '75.00%', '50.00%', '25.00%', '0.00%', '100%'];
+    const odd = seen.filter((v) => !allowed.includes(v));
+    const steps = seen.filter((v) => v !== '100.00%' && v !== '100%');
+    return (!odd.length && steps.length >= 2 && after === '100.00%') || `values ${seen.join(', ')}, then ${after}`;
 });
 
 // ---------------------------------------------------------------- confirm popover
@@ -10432,22 +10485,43 @@ async function openPhone(name) {
     await tab.goto(`${ORIGIN}/${name}`, { waitUntil: 'networkidle' });
     await tab.waitForTimeout(400);
     const cdp = await phone.newCDPSession(tab);
-    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-    // A finger from one point to another in `steps` moves `ms` apart.
+    const touch = (type, x, y, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }], ...(at ? { timestamp: at } : {}) });
+    /*
+      A finger from one point to another in `steps` moves `ms` apart. Each
+      event carries its time (the protocol's `timestamp`, which becomes the
+      event's timeStamp), so the speed the components read, and with it a
+      flick against a slow drag, is the gesture's and not the machine's: on
+      a loaded run the moves still reach the page later, but 16 ms apart.
+    */
     const swipe = async (from, to, { steps = 10, ms = 16 } = {}) => {
-        await touch('touchStart', from[0], from[1]);
+        const t0 = Date.now() / 1000;
+        await touch('touchStart', from[0], from[1], t0);
         for (let i = 1; i <= steps; i++) {
-            await touch('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
+            await touch('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps, t0 + (i * ms) / 1000);
             await tab.waitForTimeout(ms);
         }
-        await touch('touchEnd');
+        await touch('touchEnd', 0, 0, t0 + (steps * ms) / 1000);
     };
-    return { tab, errors, swipe };
+    /*
+      After a gesture: the wait it always had (a timer may be what it is
+      for), and then until no transition or animation that ends is still
+      running, so on a loaded machine a sheet still settling is waited out
+      rather than measured mid-way.
+    */
+    const rest = async (ms) => {
+        await tab.waitForTimeout(ms);
+        await tab.evaluate(async () => {
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+            await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]);
+        });
+    };
+    return { tab, errors, swipe, rest };
 }
 
 group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, touch)');
 {
-    const { tab, errors, swipe } = await openPhone('b19.html');
+    const { tab, errors, swipe, rest } = await openPhone('b19.html');
     const log = () => tab.evaluate(() => Alpine.$data(document.getElementById('b19')).b19log.slice());
     const sheet = (id = 'sh') => tab.evaluate((id) => {
         const p = document.getElementById(id);
@@ -10484,7 +10558,7 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
     });
 
     await tab.click('#sh-open');
-    await tab.waitForTimeout(500);
+    await rest(500);
 
     await check('the modal sheet opens at initialSnap (60% of the window), takes focus, locks the page; the handle is a button now', async () => {
         const s = await sheet();
@@ -10494,7 +10568,7 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
     await check('the handle: ArrowUp to the top (85vh, the maxHeight), spoken "Expanded", and `snap` with its index and value', async () => {
         await tab.focus('#sh [data-ds-sheet-handle]');
         await tab.keyboard.press('ArrowUp');
-        await tab.waitForTimeout(400);
+        await rest(400);
         const s = await sheet();
         const l = await log();
         return (Math.abs(s.seen - 680) <= 2 && s.status === 'Expanded' && l.at(-1) === 'snap:2:full' && s.overflow === 'auto' && s.touch === 'pan-x pan-down') || JSON.stringify({ ...s, l });
@@ -10503,10 +10577,10 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
     await check('ArrowDown twice: "Collapsed" at 25%; Enter steps up again: "Half"', async () => {
         await tab.keyboard.press('ArrowDown');
         await tab.keyboard.press('ArrowDown');
-        await tab.waitForTimeout(400);
+        await rest(400);
         const low = await sheet();
         await tab.keyboard.press('Enter');
-        await tab.waitForTimeout(400);
+        await rest(400);
         const half = await sheet();
         return (Math.abs(low.seen - 200) <= 2 && low.status === 'Collapsed' && low.overflow === 'hidden' && low.touch === 'pan-x'
             && Math.abs(half.seen - 480) <= 2 && half.status === 'Half') || JSON.stringify({ low, half });
@@ -10514,14 +10588,14 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
 
     await check('below the top, a finger on the content moves the sheet, and the content does not scroll', async () => {
         await swipe([195, 600], [195, 300]);
-        await tab.waitForTimeout(450);
+        await rest(450);
         const s = await sheet();
         return (Math.abs(s.seen - 680) <= 2 && s.scrolled === 0 && s.status === 'Expanded') || JSON.stringify(s);
     });
 
     await check('at the top the content scrolls under a finger, and the sheet stays where it is', async () => {
         await swipe([195, 700], [195, 350]);
-        await tab.waitForTimeout(500);
+        await rest(500);
         const s = await sheet();
         return (Math.abs(s.seen - 680) <= 2 && s.scrolled > 100 && s.touch === 'auto') || JSON.stringify(s);
     });
@@ -10530,10 +10604,10 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
         // Twice, apart: a fling from the last check may still be scrolling it.
         for (let i = 0; i < 2; i++) {
             await tab.evaluate(() => document.querySelector('#sh [data-ds-sheet-body]').scrollTo(0, 0));
-            await tab.waitForTimeout(400);
+            await rest(400);
         }
         await swipe([195, 300], [195, 520]);
-        await tab.waitForTimeout(600);
+        await rest(600);
         const s = await sheet();
         return (s.seen < 680 && s.open && s.touch !== 'auto') || JSON.stringify(s);
     });
@@ -10542,23 +10616,23 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
         // From the top point, put there by the keyboard, whatever the last check left.
         await tab.focus('#sh [data-ds-sheet-handle]');
         for (let i = 0; i < 2; i++) await tab.keyboard.press('ArrowUp');
-        await tab.waitForTimeout(600);
+        await rest(600);
         const [x, y] = await handleAt();
         await swipe([x, y], [x, 800 - 470], { steps: 12, ms: 40 });
-        await tab.waitForTimeout(600);
+        await rest(600);
         const s = await sheet();
         return (Math.abs(s.seen - 480) <= 2 && s.status === 'Half') || JSON.stringify(s);
     });
 
     await check('a sheet opened from a sheet: the one below is covered and scaled; Escape closes only the top one', async () => {
         await tab.click('#sh-open-details');
-        await tab.waitForTimeout(500);
+        await rest(500);
         const covered = await tab.evaluate(() => {
             const p = document.getElementById('sh');
             return { covered: p.hasAttribute('data-ds-covered'), scale: p.style.scale, top: document.getElementById('sh-details').closest('[x-effect]').dataset.dsLayer };
         });
         await tab.keyboard.press('Escape');
-        await tab.waitForTimeout(500);
+        await rest(500);
         const s = await sheet();
         const d = await sheet('sh-details');
         return (covered.covered && covered.scale === '0.94' && covered.top === '1' && s.open && !d.open && s.focus === 'sh-open-details'
@@ -10568,7 +10642,7 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
     await check('a flick down from the handle past the lowest point closes it: focus back on the trigger, the lock released', async () => {
         const [x, y] = await handleAt();
         await swipe([x, y], [x, 780], { steps: 4, ms: 16 });
-        await tab.waitForTimeout(500);
+        await rest(500);
         const s = await sheet();
         const open = await tab.evaluate(() => Alpine.$data(document.getElementById('b19')).sh.places);
         return (!open && !s.lock && s.focus === 'sh-open') || JSON.stringify({ ...s, open });
@@ -10576,14 +10650,14 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
 
     await check('without snap points it opens at its natural height; dragged down, it closes', async () => {
         await tab.click('#sh-open-plain');
-        await tab.waitForTimeout(500);
+        await rest(500);
         const s = await tab.evaluate(() => {
             const p = document.getElementById('sh-plain');
             return { height: p.style.height, seen: Math.round(innerHeight - p.getBoundingClientRect().top), natural: p.scrollHeight, handle: p.querySelector('[data-ds-sheet-handle]') === null };
         });
         const [x, y] = await handleAt('sh-plain');
         await swipe([x, y], [x, 790], { steps: 6 });
-        await tab.waitForTimeout(500);
+        await rest(500);
         const open = await tab.evaluate(() => Alpine.$data(document.getElementById('b19')).sh.plain);
         return (s.height === '' && Math.abs(s.seen - s.natural) <= 2 && s.handle && !open) || JSON.stringify({ ...s, open });
     });
@@ -10594,7 +10668,7 @@ group('sheet: snap points, drag, the handle, the stack (x-ds-sheet, phone size, 
 
 group('swipe actions (dsSwipe, phone size, touch)');
 {
-    const { tab, errors, swipe } = await openPhone('b19.html');
+    const { tab, errors, swipe, rest } = await openPhone('b19.html');
     const log = () => tab.evaluate(() => Alpine.$data(document.getElementById('b19')).b19log.slice());
     const row = (id) => tab.evaluate((id) => {
         const el = document.getElementById(id);
@@ -10610,7 +10684,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
     }, id);
     const middle = (s, dx = 0) => [s.box[0] + s.box[2] / 2 + dx, s.box[1] + s.box[3] / 2];
     await tab.evaluate(() => document.getElementById('sw-list').scrollIntoView());
-    await tab.waitForTimeout(100);
+    await rest(100);
 
     await check('ready: the actions under the content, More shown and collapsed, each action still a button in the tab order', async () => {
         const s = await tab.evaluate(() => {
@@ -10624,7 +10698,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
     await check('a swipe toward the start opens the end actions, as wide as they are', async () => {
         const s0 = await row('sw-one');
         await swipe(middle(s0, 80), middle(s0, -60), { steps: 8 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await row('sw-one');
         return (s.open && s.x === -s.end && s.more === 'true') || JSON.stringify(s);
     });
@@ -10632,7 +10706,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
     await check('opening another row of the list closes the first; toward the end opens start', async () => {
         const s0 = await row('sw-two');
         await swipe(middle(s0, -80), middle(s0, 40), { steps: 8 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const a = await row('sw-one');
         const b = await row('sw-two');
         return (!a.open && a.x === 0 && b.open && b.x === b.start) || JSON.stringify({ a, b });
@@ -10641,7 +10715,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
     await check('a tap on the content of an open row closes it, and goes no further', async () => {
         const s0 = await row('sw-two');
         await tab.touchscreen.tap(...middle(s0, 40));
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await row('sw-two');
         const hash = await tab.evaluate(() => location.hash);
         return (!s.open && s.x === 0 && hash === '') || JSON.stringify({ ...s, hash });
@@ -10651,7 +10725,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
         const s0 = await row('sw-one');
         const before = await tab.evaluate(() => scrollY);
         await swipe(middle(s0), [middle(s0)[0] + 15, middle(s0)[1] - 120], { steps: 8 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await row('sw-one');
         const after = await tab.evaluate(() => scrollY);
         await tab.evaluate(() => document.getElementById('sw-list').scrollIntoView());
@@ -10662,7 +10736,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
         const seen = [];
         for (let i = 0; i < 3; i++) {
             await tab.click('#sw-one [data-ds-swipe-more]');
-            await tab.waitForTimeout(250);
+            await rest(250);
             const s = await row('sw-one');
             seen.push(s.x === 0 ? 'closed' : s.x < 0 ? 'end' : 'start');
         }
@@ -10671,10 +10745,10 @@ group('swipe actions (dsSwipe, phone size, touch)');
 
     await check('keyboard focus on an action opens its side; Escape closes and puts focus on More', async () => {
         await tab.focus('#sw-one-flag');
-        await tab.waitForTimeout(250);
+        await rest(250);
         const open = await row('sw-one');
         await tab.keyboard.press('Escape');
-        await tab.waitForTimeout(250);
+        await rest(250);
         const s = await row('sw-one');
         const more = await tab.evaluate(() => document.activeElement?.matches('#sw-one [data-ds-swipe-more]'));
         return (open.open && open.x === -open.end && !s.open && more) || JSON.stringify({ open, s, more });
@@ -10683,7 +10757,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
     await check('a full swipe dispatches `swipe` and presses the action at the outer edge', async () => {
         const s0 = await row('sw-one');
         await swipe([s0.box[0] + s0.box[2] - 20, middle(s0)[1]], [s0.box[0] + 10, middle(s0)[1]], { steps: 12 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const l = await log();
         const s = await row('sw-one');
         return (l.slice(-2).join(',') === 'swipe:end,delete:one' && !s.open) || JSON.stringify({ l, s });
@@ -10692,7 +10766,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
     await check('right to left: the start actions are revealed by a swipe toward the left', async () => {
         const s0 = await row('sw-rtl');
         await swipe(middle(s0, 60), middle(s0, -60), { steps: 8 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await row('sw-rtl');
         return (s.open && s.x === -s.start) || JSON.stringify(s);
     });
@@ -10704,7 +10778,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
         await tab.mouse.down();
         for (let i = 1; i <= 8; i++) await tab.mouse.move(x - i * 15, y);
         await tab.mouse.up();
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await row('sw-two');
         return (s.open && (await tab.evaluate(() => location.hash)) === '') || JSON.stringify(s);
     });
@@ -10715,7 +10789,7 @@ group('swipe actions (dsSwipe, phone size, touch)');
 
 group('pull to refresh (dsPullRefresh, phone size, touch)');
 {
-    const { tab, errors, swipe } = await openPhone('b19.html');
+    const { tab, errors, swipe, rest } = await openPhone('b19.html');
     const log = () => tab.evaluate(() => Alpine.$data(document.getElementById('b19')).b19log.slice());
     const pr = (id = 'pr') => tab.evaluate((id) => {
         const el = document.getElementById(id);
@@ -10728,7 +10802,7 @@ group('pull to refresh (dsPullRefresh, phone size, touch)');
         };
     }, id);
     await tab.evaluate(() => document.getElementById('pr').scrollIntoView());
-    await tab.waitForTimeout(100);
+    await rest(100);
 
     await check('at its top the box hands a downward pull to the script (pan-x pan-down) and keeps the browser\'s own out (overscroll contain)', async () => {
         const s = await pr();
@@ -10739,7 +10813,7 @@ group('pull to refresh (dsPullRefresh, phone size, touch)');
     await check('a short pull springs back and refreshes nothing', async () => {
         const s0 = await pr();
         await swipe(s0.box, [s0.box[0], s0.box[1] + 50], { steps: 6 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await pr();
         return (!(await log()).includes('refresh') && s.y === 0 && !s.refreshing) || JSON.stringify(s);
     });
@@ -10747,25 +10821,25 @@ group('pull to refresh (dsPullRefresh, phone size, touch)');
     await check('a long pull refreshes: `refresh`, busy, the content held down while it lasts', async () => {
         const s0 = await pr();
         await swipe(s0.box, [s0.box[0], s0.box[1] + 220], { steps: 12 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await pr();
         return ((await log()).filter((l) => l === 'refresh').length === 1 && s.busy === 'true' && s.refreshing && s.y > 0) || JSON.stringify(s);
     });
 
     await check('`refreshed` from the host ends it, and "Updated" is said', async () => {
         await tab.evaluate(() => document.getElementById('pr').dispatchEvent(new Event('refreshed')));
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await pr();
         return (s.busy === 'false' && !s.refreshing && s.y === 0 && s.status === 'Updated') || JSON.stringify(s);
     });
 
     await check('scrolled down, a pull scrolls the box back up instead (pan-y is the browser\'s)', async () => {
         await tab.evaluate(() => document.getElementById('pr').scrollTo(0, 300));
-        await tab.waitForTimeout(150);
+        await rest(150);
         const s0 = await pr();
         const before = (await log()).length;
         await swipe(s0.box, [s0.box[0], s0.box[1] + 150], { steps: 8 });
-        await tab.waitForTimeout(350);
+        await rest(350);
         const s = await pr();
         return (s0.touch === 'auto' && s.top < 300 && (await log()).length === before && !s.refreshing) || JSON.stringify({ s0, s });
     });
@@ -10773,19 +10847,19 @@ group('pull to refresh (dsPullRefresh, phone size, touch)');
     await check('the Refresh button does the same for every other pointer; a re-render without the flag ends it', async () => {
         await tab.evaluate(() => document.getElementById('pr').scrollTo(0, 0));
         await tab.click('#pr [data-ds-pull-button]');
-        await tab.waitForTimeout(100);
+        await rest(100);
         const during = await pr();
         await tab.evaluate(() => document.getElementById('pr').removeAttribute('data-refreshing'));
-        await tab.waitForTimeout(300);
+        await rest(300);
         const s = await pr();
         return (during.refreshing && during.busy === 'true' && (await log()).filter((l) => l === 'refresh').length === 2 && !s.refreshing && s.busy === 'false') || JSON.stringify({ during, s });
     });
 
     await check('no host answering: the button follows its link, and the timeout ends the wait', async () => {
         await tab.click('#pr-link [data-ds-pull-button]');
-        await tab.waitForTimeout(100);
+        await rest(100);
         const during = await pr('pr-link');
-        await tab.waitForTimeout(500);
+        await rest(500);
         const s = await pr('pr-link');
         return (during.hash === '#pr-followed' && during.refreshing && !s.refreshing) || JSON.stringify({ during, s });
     });
@@ -11990,16 +12064,26 @@ group('blocks (how a block\'s components work together; each component has its o
             const b = document.querySelector('#every-input [data-ds-save-bar-status]').closest('[role="region"]');
             return { floating: b.dataset.dsSaveBar, dirty: b.hasAttribute('data-ds-dirty'), shown: b.checkVisibility({ visibilityProperty: true }) };
         });
+        // The bar's slide, run to its end: a wait for the transition itself,
+        // not a number of milliseconds a loaded machine can overrun.
+        const barAtRest = () => tab.evaluate(async () => {
+            const b = document.querySelector('#every-input [data-ds-save-bar-status]').closest('[role="region"]');
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            await Promise.race([Promise.all(b.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]);
+        });
         await check('every input type: with every control started, the form is still clean and the save bar out of sight', async () => {
-            // A long page of components: give Alpine and the bar's slide time to finish.
-            await tab.waitForFunction(() => document.querySelector('form#every-input [data-ds-save-bar="floating"]'), null, { timeout: 3000 }).catch(() => {});
-            await tab.waitForTimeout(800);
+            // A long page of components: wait until Alpine has started every
+            // one of them, then for the bar to come to rest.
+            await tab.waitForFunction(() => document.querySelector('form#every-input [data-ds-save-bar="floating"]')
+                && [...document.querySelectorAll('[x-data]')].every((el) => el._x_dataStack), null, { timeout: 10000 }).catch(() => {});
+            await barAtRest();
             const s = await bar();
             return (s.floating === 'floating' && !s.dirty && !s.shown) || JSON.stringify(s);
         });
         await check('every input type: a change brings the save bar up', async () => {
             await tab.fill('input[name="workspace"]', 'Tidewater Ferries Ltd');
-            await tab.waitForTimeout(450);
+            await tab.waitForFunction(() => document.querySelector('#every-input [data-ds-save-bar-status]').closest('[role="region"]').hasAttribute('data-ds-dirty'), null, { timeout: 5000 }).catch(() => {});
+            await barAtRest();
             const s = await bar();
             return (s.floating === 'floating' && s.dirty && s.shown) || JSON.stringify(s);
         });
@@ -12386,6 +12470,7 @@ group('blocks (how a block\'s components work together; each component has its o
 // ---------------------------------------------------------------- summary
 
 await browser.close();
+await dropTmp();
 await rm(TMP, { recursive: true, force: true });
 
 if (jsErrors.length) {
