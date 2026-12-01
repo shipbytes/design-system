@@ -5522,6 +5522,18 @@ group('expandable text (dsClamp)');
         const narrow = await clampState('et');
         return (wide.state === 'fits' && wide.hidden && narrow.state === 'clamped' && !narrow.hidden) || JSON.stringify({ wide, narrow });
     });
+    await check('a link on a visible line is a Tab stop; links in the clipped part are not, until let out', async () => {
+        const tabs = () => page.evaluate(() => ['et-link-top', 'et-link-hidden', 'et-link-own'].map((id) => document.getElementById(id).getAttribute('tabindex')).join(','));
+        const held = await tabs();
+        await page.click('#et-links [data-ds-clamp-toggle]');
+        await settle(500);
+        const open = await tabs();
+        await page.click('#et-links [data-ds-clamp-toggle]');
+        await settle(500);
+        const again = await tabs();
+        // null is no tabindex at all: the link's own, restored as it was.
+        return (held === ',-1,-1' && open === ',,0' && again === ',-1,-1') || JSON.stringify({ held, open, again });
+    });
 }
 
 group('panel collapsible');

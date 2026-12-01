@@ -1020,6 +1020,9 @@
             Every invoice is checked against its order before it is sent, and anything that does not match is held back for a person to look at, with the reason written beside it so nobody has to guess.
         </x-ds::expandable-text>
         <x-ds::expandable-text id="et-short" :lines="3">Short enough.</x-ds::expandable-text>
+        <x-ds::expandable-text id="et-links" :lines="2">
+            See <a href="#et-a" id="et-link-top">the order</a> first. Every invoice is checked against its order before it is sent, and anything that does not match is held back, with <a href="#et-b" id="et-link-hidden">the reason</a> and <a href="#et-c" id="et-link-own" tabindex="0">a note</a> beside it.
+        </x-ds::expandable-text>
     </div>
 
     {{-- ── collapsible panel ── --}}

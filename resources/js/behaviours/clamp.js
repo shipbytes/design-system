@@ -22,6 +22,12 @@
  *   clamped    held to the limit; the button says `more`
  *   expanded   let out; the button says `less`
  *
+ * While held, a link or control that starts below the limit is out of the
+ * Tab order (tabindex -1, the one it had kept in data-ds-clamp-tabindex and
+ * put back when the box is let out or fits): it is clipped, so a keyboard
+ * stopping on it would land on something nobody can see. One that starts on
+ * a visible line stays a stop.
+ *
  * Pressing moves no focus. Closing again can move the button a long way up
  * the page, so once the box has closed the button is scrolled back into view
  * if it went out of it. The height animates by the view's own transition
@@ -45,6 +51,8 @@ export function clamp(Alpine) {
         };
     });
 }
+
+const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]';
 
 function hold(root, options) {
     const own = (selector) => [...root.querySelectorAll(selector)].find((el) => el.closest('[data-ds-clamp], [data-ds-code]') === root) ?? null;
@@ -91,6 +99,26 @@ function hold(root, options) {
         // Px both ways, so the transition has two numbers to run between.
         // Nothing to hide is no limit at all: the box is its own height.
         body.style.maxHeight = !overflowing ? '' : `${expanded ? body.scrollHeight : limit()}px`;
+        fence();
+    }
+
+    // The clipped part's stops, out of the Tab order while it is clipped.
+    function fence() {
+        const held = overflowing && !expanded;
+        const cut = held ? body.getBoundingClientRect().top + limit() - 1 : Infinity;
+        for (const el of body.querySelectorAll(FOCUSABLE)) {
+            const kept = el.hasAttribute('data-ds-clamp-tabindex');
+            const below = held && el.getBoundingClientRect().top >= cut;
+            if (below && !kept) {
+                el.setAttribute('data-ds-clamp-tabindex', el.getAttribute('tabindex') ?? '');
+                el.setAttribute('tabindex', '-1');
+            } else if (!below && kept) {
+                const was = el.getAttribute('data-ds-clamp-tabindex');
+                el.removeAttribute('data-ds-clamp-tabindex');
+                if (was === '') el.removeAttribute('tabindex');
+                else el.setAttribute('tabindex', was);
+            }
+        }
     }
 
     function backIntoView() {
@@ -136,6 +164,7 @@ function hold(root, options) {
     if (!resized) window.addEventListener('resize', later);
 
     // A Livewire morph or a host's script changing the text.
+    // Only text and nodes: the tabindex fence() writes must not wake it.
     const changed = new MutationObserver(later);
     changed.observe(body, { childList: true, subtree: true, characterData: true });
 

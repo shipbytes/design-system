@@ -46,6 +46,9 @@ background, in both themes.
   error: show them whole.
 - **Do not clamp to one line.** One line is a truncation with a tooltip, or a
   link to the full text.
-- **Do not put interactive things in the hidden part.** A link below the clamp
-  is still in the Tab order, and focus lands on something the reader cannot
-  see.
+- **Interactive things in the hidden part are fenced off.** While the box is
+  held, dsClamp gives a link or control that starts below the limit
+  `tabindex="-1"` (keeping its own in `data-ds-clamp-tabindex`) and restores
+  it when the box is let out or fits, so Tab never lands on something
+  clipped. A screen reader's reading order still reaches the text, as it
+  always did. Without the script nothing is clipped, so nothing is fenced.

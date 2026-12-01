@@ -41,7 +41,10 @@ text changes, so a card that widens loses its button when the text fits.
 ## Don't
 
 - **Don't clamp what the reader must read to act**: terms, warnings, errors.
-- **Don't put links in the part that hides.** They stay in the Tab order.
+- **Links in the part that hides are taken out of the Tab order** while it
+  is held (and put back when it is let out), so focus never lands on
+  something clipped. Still, a link the reader needs belongs on a line they
+  can see.
 - **Don't clamp to one line.** Truncate, or link to the full text.
 
 More in [specs/expandable-text.md](../../specs/expandable-text.md).
