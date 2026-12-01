@@ -93,6 +93,21 @@ somewhere. Pass `:hover="false"` for a genuinely inert row — a hover affordanc
 on something that does nothing is a lie, and the empty-state row is the usual
 case.
 
+## Selection
+
+`selectable` (batch 25): rows given a `value` draw a first cell holding a
+`ds::checkbox` (hidden label `selectLabel`, `name` = `selectName`,
+`data-ds-select-row`, `x-model` = `selectModel` when set, a stable id hashed
+from field and value), and tint when checked
+(`has-[[data-ds-select-row]:checked]:bg-accent-wash`). With `columns` the
+header starts with a select-all cell, rendered `hidden` and shown by
+dsRowSelect, which keeps it mixed or full and adds Shift-press ranges. The
+rows read the table's settings through `@aware` (`selectable`,
+`selectName`, `selectModel`). A table without `selectable`, and a row
+without a `value`, render exactly as before. Not with `tree` (it throws:
+both want the first cell). The bulk actions are ds::selection-bar; see
+specs/selection-bar.md.
+
 ## Tree table
 
 `tree` on the table, `level` (and `expandable`, `open`, `parent`) on each

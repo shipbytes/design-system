@@ -25,6 +25,7 @@ import { contextMenu } from './behaviours/context-menu.js';
 import { confirmDialog } from './behaviours/confirm-dialog.js';
 import { dictation } from './behaviours/dictation.js';
 import { dismiss } from './behaviours/dismiss.js';
+import { emit } from './behaviours/emit.js';
 import { feedback } from './behaviours/feedback.js';
 import { hold } from './behaviours/hold.js';
 import { inlineConfirm } from './behaviours/confirm.js';
@@ -46,8 +47,10 @@ import { presence } from './behaviours/presence.js';
 import { prompt } from './behaviours/prompt.js';
 import { pullRefresh } from './behaviours/pull-refresh.js';
 import { roll } from './behaviours/roll.js';
+import { saveBar } from './behaviours/save-bar.js';
 import { scrollShadows } from './behaviours/scroll-shadows.js';
 import { search } from './behaviours/search.js';
+import { selection } from './behaviours/selection.js';
 import { sheet } from './behaviours/sheet.js';
 import { shortcutInput } from './behaviours/shortcut-input.js';
 import { slider } from './behaviours/slider.js';
@@ -64,7 +67,7 @@ import { toolbar } from './behaviours/toolbar.js';
 import { tree } from './behaviours/tree.js';
 import { treegrid } from './behaviours/treegrid.js';
 
-const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback];
+const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection];
 
 // Symbol.for, not a module-level flag. Two copies of this script, say the
 // inlined one AND a Vite import, are two separate modules with two separate

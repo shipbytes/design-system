@@ -2808,4 +2808,136 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── Batch 25: the app shell --}}
+<div data-shot="top-nav" class="shot shot-widest">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-6">
+                @foreach (['overflow-hidden rounded-panel border border-border', 'w-80 overflow-hidden rounded-panel border border-border'] as $frame)
+                    <div class="{{ $frame }}">
+                        <x-ds::top-nav :bordered="false">
+                            <x-slot:brand>
+                                <span class="flex items-center gap-2 font-semibold text-fg"><x-ds::icon name="cube" class="size-5 text-accent" />Acme</span>
+                            </x-slot:brand>
+                            <x-ds::top-nav-item href="#" label="Dashboard" :active="true" />
+                            <x-ds::top-nav-item href="#" label="Inbox" badge="3" />
+                            <x-ds::top-nav-item label="Reports">
+                                <x-ds::top-nav-item href="#" label="Sales" />
+                                <x-ds::top-nav-item href="#" label="Costs" />
+                            </x-ds::top-nav-item>
+                            <x-ds::top-nav-item href="#" label="Settings" />
+                            <x-slot:actions>
+                                <x-ds::button variant="ghost" icon="bell" :iconOnly="true" badge="3" aria-label="Notifications, 3 unread" />
+                                <x-ds::avatar name="Ada Lovelace" size="sm" />
+                            </x-slot:actions>
+                        </x-ds::top-nav>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="page-header" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::page-header title="Q3 revenue report" description="Every invoice paid between July and September." :collapseActions="true" :secondary="[['label' => 'Export', 'href' => '#', 'icon' => 'arrow-down-tray'], ['label' => 'Share', 'href' => '#']]">
+                <x-slot:breadcrumb>
+                    <x-ds::breadcrumb>
+                        <x-ds::breadcrumb-item href="#">Home</x-ds::breadcrumb-item>
+                        <x-ds::breadcrumb-item href="#">Reports</x-ds::breadcrumb-item>
+                        <x-ds::breadcrumb-item>Q3 revenue</x-ds::breadcrumb-item>
+                    </x-ds::breadcrumb>
+                </x-slot:breadcrumb>
+                <x-slot:meta>
+                    <x-ds::badge tone="success" :dot="true">Published</x-ds::badge>
+                </x-slot:meta>
+                <x-slot:actions>
+                    <x-ds::button href="#">Edit</x-ds::button>
+                </x-slot:actions>
+                <x-slot:tabs>
+                    <x-ds::tabs label="Report" :navigation="true">
+                        <x-ds::tab href="#" :active="true">Overview</x-ds::tab>
+                        <x-ds::tab href="#" :count="42">Invoices</x-ds::tab>
+                        <x-ds::tab href="#">Settings</x-ds::tab>
+                    </x-ds::tabs>
+                </x-slot:tabs>
+            </x-ds::page-header>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="save-bar" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <form id="sb-shot-{{ $loop->index }}" class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-5" onsubmit="return false">
+                <x-ds::input name="name" label="Workspace name" value="Acme Ltd" />
+                <x-ds::switch name="public" label="Public workspace" :checked="true" />
+                <x-ds::save-bar form="sb-shot-{{ $loop->index }}" :dirty="true" />
+            </form>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="selection-bar" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <form class="flex flex-col gap-3" onsubmit="return false">
+                <x-ds::selection-bar for="sel-shot-{{ $loop->index }}" :count="2" :total="240">
+                    <x-ds::button size="sm" variant="secondary" icon="archive-box">Archive</x-ds::button>
+                    <x-ds::button size="sm" variant="secondary" tone="danger" icon="trash">Delete</x-ds::button>
+                </x-ds::selection-bar>
+                <x-ds::table id="sel-shot-{{ $loop->index }}" selectable :columns="['Invoice', 'Customer', ['label' => 'Total', 'align' => 'right']]">
+                    @foreach ([['1041', 'Northwind', '1,200.00', true], ['1042', 'Globex', '310.50', true], ['1043', 'Initech', '2,045.00', false], ['1044', 'Umbrella', '89.90', false]] as [$n, $c, $amount, $on])
+                        <x-ds::table-row :value="$n" :selected="$on" :selectLabel="'Select invoice '.$n">
+                            <x-ds::table-cell class="font-medium text-fg">INV-{{ $n }}</x-ds::table-cell>
+                            <x-ds::table-cell>{{ $c }}</x-ds::table-cell>
+                            <x-ds::table-cell align="right" class="tabular-nums">{{ $amount }}</x-ds::table-cell>
+                        </x-ds::table-row>
+                    @endforeach
+                </x-ds::table>
+            </form>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="notification-list" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::notification-list :unread="2" footerHref="#" class="rounded-panel border border-border bg-surface shadow-float">
+                <x-slot:actions>
+                    <x-ds::button variant="ghost" size="sm">Mark all as read</x-ds::button>
+                </x-slot:actions>
+                <x-ds::notification-group label="Today">
+                    <x-ds::notification-item id="1" title="Maya Chen invited you to Design" href="#" :time="now()->subMinutes(5)" :unread="true">
+                        <x-slot:avatar><x-ds::avatar name="Maya Chen" size="sm" /></x-slot:avatar>
+                        Join the workspace to see its projects.
+                        <x-slot:actions>
+                            <x-ds::button size="sm">Accept</x-ds::button>
+                            <x-ds::button size="sm" variant="secondary">Decline</x-ds::button>
+                        </x-slot:actions>
+                    </x-ds::notification-item>
+                    <x-ds::notification-item id="2" title="Export finished" href="#" :time="now()->subHours(2)" :unread="true" icon="arrow-down-tray" tone="success">invoices-q3.csv is ready.</x-ds::notification-item>
+                </x-ds::notification-group>
+                <x-ds::notification-group label="Earlier">
+                    <x-ds::notification-item id="3" title="Card payment failed" href="#" :time="now()->subDays(3)" icon="exclamation-triangle" tone="danger" :dismissible="true">Update the card on file before 14 December.</x-ds::notification-item>
+                </x-ds::notification-group>
+            </x-ds::notification-list>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="file-upload-rows" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::file-upload name="fur{{ $loop->index }}[]" label="Documents" :multiple="true" :files="[
+                ['id' => 1, 'name' => 'report.pdf', 'size' => 482000, 'status' => 'uploading', 'progress' => 40],
+                ['id' => 2, 'name' => 'q3.csv', 'size' => 15800000, 'status' => 'failed', 'error' => 'Over 10 MB.'],
+            ]">
+                <x-ds::file-upload-item id="3" name="contract.pdf" :size="96000" status="done" href="#" />
+            </x-ds::file-upload>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── In situ --}}

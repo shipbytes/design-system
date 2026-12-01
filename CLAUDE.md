@@ -791,23 +791,23 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 157 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 166 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, agent-handoff, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, api-key-field, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
 bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
 button-group, checklist, checklist-item, chip-group, citation, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
-context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
+context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, file-upload-item, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
 inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,
-nav-item, number-field, otp-input, panel, panel-row, password-strength, phone-input, photo-grid,
+nav-item, notification-group, notification-item, notification-list, number-field, otp-input, page-header, panel, panel-row, password-strength, phone-input, photo-grid,
 popover, presence-stack, progress, provider-keys, provider-status, provider-status-item, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating, reasoning, response-feedback,
-scroll-area, segment, segmented-control, select, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, source-card, sources, sparkline, split, split-bar, split-pane, starter-prompts, stat-tile,
+save-bar, scroll-area, segment, segmented-control, select, selection-bar, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, source-card, sources, sparkline, split, split-bar, split-pane, starter-prompts, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
 tab-panel, table, table-cell, table-row, tabs, tag-input, team-switcher, theme-switcher,
 time-picker, timeline, timeline-group, timeline-item,
 toast, toast-region, tool-call, tool-call-group,
 toggle, toggle-group, toolbar, toolbar-button, toolbar-separator, tooltip,
-tree, tree-item, treemap, trial-banner, upgrade-prompt, usage-meter, user-menu, waffle-chart.
+top-nav, top-nav-item, tree, tree-item, treemap, trial-banner, upgrade-prompt, usage-meter, user-menu, waffle-chart.
 
 **Every built component has a spec.**
 
@@ -825,7 +825,7 @@ command-group and command-item), sortable-list (with sortable-item), split
 shortcut-input, mention-input, color-picker (but not with `presetsOnly`, native
 radios), swipe-actions (with swipe-action), pull-refresh, user-menu (a
 dropdown), presence-stack (its tooltips and the "+K" popover), lightbox,
-audio-player, dictation-button, sub-nav —
+audio-player, dictation-button, sub-nav, save-bar, selection-bar —
 always (sub-nav only to toggle: its open state is rendered from PHP; tree's
 structure, selection and open folders are rendered from PHP too). Plus ONE optional prop each on
 checkbox (`indeterminate`), nav-item (`collapsedWhen`),
@@ -838,7 +838,11 @@ and `actionLabel`, inline Alpine: the timer is the countdown bar's CSS
 animation, ended on `animationend`), THREE on input (`reveal`, `clearable`, and `expanding`, whose
 opening is CSS and whose Escape and `shortcut` are the script's), kbd's
 `shortcut` (its Mac drawing only), code-block's copy button
-(on by default) and `expandable`, table's `tree`, json-viewer's copy (on by
+(on by default) and `expandable`, table's `tree` and `selectable` (its select-all box and Shift ranges),
+top-nav's `collapseAt` (on by default: the drawer) and its groups' light
+dismiss (inline Alpine over native details), page-header's
+`collapseActions` (a dropdown), file-upload-item's and notification-item's
+buttons, json-viewer's copy (on by
 default; its nodes are native details), stat-tile's `roll` (the counter's), counter when its `value` is bound to Alpine state (`::value`; its
 roll is otherwise an enhancement), and the pagination views' Livewire variants, whose scroll to
 the top is an `x-on:click` that Livewire's bundled Alpine runs. Everything else
@@ -913,7 +917,10 @@ are otherwise plain Blade and CSS. Batch 24: response-feedback without an
 `action` (`dsFeedback`, on `dsToolbar` and copy-button's `dsClipboard`),
 starter-prompts' `for` and `select` (`x-ds-prompt`, an enhancement, so in
 `ENHANCEMENTS`), citation's preview (`dsHoverCard`) and api-key-field's
-reveal (`dsPassword`) and Remove (`dsConfirm`). metric-ticker is plain Blade and
+reveal (`dsPassword`) and Remove (`dsConfirm`). Batch 25: save-bar
+(`dsSaveBar`), selection-bar (`dsSelectionBar`), table's `selectable`
+(`dsRowSelect`), and file-upload-item's and notification-item's buttons
+(`dsEmit`). metric-ticker is plain Blade and
 CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
 shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
@@ -960,6 +967,28 @@ overall state's words only. Support\Url (link-preview's URL rules) and
 Support\Moment (timeline-item's time) were extracted with output
 unchanged. ds::toolbar gained a `ghost` variant and ds::input a
 `revealLabel`, both additive.
+Batch 25 (app shell): top-nav (with top-nav-item) is a header and a named
+nav; below `collapseAt` (a container query on its inner bar, which is the
+container so the header is not the drawer's containing block) inline Alpine
+swaps the items for a menu button and a ds::drawer that draws the items
+only while open (`x-if`); a group is a native `details` disclosure with
+inline Alpine light dismiss and `x-ds-anchor`, not a menu. page-header is
+plain Blade on container queries; its `secondary` actions are data so they
+can be drawn as buttons and as ds::dropdown items (`collapseActions`).
+save-bar (`dsSaveBar`, behaviours/save-bar.js): sticky not fixed, a FormData
+snapshot compared on input/change/reset and attribute mutations, or the
+host's `data-ds-dirty` when `dirty` is a bool (Livewire's
+`wire:dirty.attr`); native submit and reset with `form`; `discard` after a
+reset; `guard`. selection-bar (`dsSelectionBar`) and table's `selectable`
+(`dsRowSelect`, behaviours/selection.js): row boxes with stable ids, a
+select-all cell rendered in PHP so a plain table is unchanged
+(TableUnchangedTest), native `change` Events, a debounced status, select all
+across pages through a disabled hidden input. file-upload's `files` and
+file-upload-item (host-driven rows; FileUploadUnchangedTest) and
+notification-item (with notification-group and notification-list; a
+stretched link, Support\Moment times) dispatch their buttons' events through
+`dsEmit` (behaviours/emit.js: `data-ds-emit` and `data-ds-emit-detail`,
+in place of inline handlers). button gained `badge`, additive.
 `<x-ds::theme-script />` is a class component like
 `ds::scripts`, plain inline JavaScript with no Alpine and no script. segmented-control
 uses `x-ds-glide` as an enhancement only, and dropdown, select, combobox

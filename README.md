@@ -12,7 +12,7 @@
 A design system for Laravel and Blade, with design tokens any other stack can
 use from plain CSS or JavaScript.
 
-**157 Blade components**, a spec and a documentation page for each, design tokens
+**166 Blade components**, a spec and a documentation page for each, design tokens
 with light and dark values, and three test suites — including one that drives
 every interactive component in a real browser.
 
@@ -38,7 +38,7 @@ compiled CSS; the install is one `composer require` and three lines of CSS. Add
 `@shipbytes/design-tokens` only if your own JavaScript needs the token *values*
 — a chart palette reading `tokens.js` rather than repeating hex literals.
 
-**Laravel with Inertia + React?** Skip `blade-ui` — 157 Blade components you
+**Laravel with Inertia + React?** Skip `blade-ui` — 166 Blade components you
 cannot render are not useful — and take `@shipbytes/design-tokens`: the same
 `tokens.css` and `theme.css`, so your own React components draw from the same
 values. If you have both, Blade marketing pages and a React app behind login,
@@ -182,22 +182,23 @@ source, in both themes.
 
 ### What you get
 
-157 Blade components, plus the pagination views.
+166 Blade components, plus the pagination views.
 
 **Layout & content** — `panel` `panel-row` `table` `table-cell` `table-row`
 `stat-tile` `empty-state` `skeleton` `skeleton-swap` `loader` `shimmer`
 `progress` `usage-meter` `upgrade-prompt` `checklist` `checklist-item` `accordion`
 `accordion-item` `code-block` `kbd` `expandable-text` `scroll-area` `split`
-`split-pane` `swipe-actions` `swipe-action` `pull-refresh`
+`split-pane` `swipe-actions` `swipe-action` `pull-refresh` `page-header`
+`selection-bar` `notification-list` `notification-group` `notification-item`
 **Forms** — `input` `select` `combobox` `checkbox` `radio` `radio-group`
 `radio-cards` `radio-card` `chip-group` `chip` `rating` `switch` `date-picker`
-`calendar` `file-upload` `avatar-upload` `otp-input` `tag-input` `number-field` `password-strength`
+`calendar` `file-upload` `file-upload-item` `save-bar` `avatar-upload` `otp-input` `tag-input` `number-field` `password-strength`
 `slider` `time-picker` `inline-edit` `sortable-list` `sortable-item`
 `money-input` `phone-input` `shortcut-input` `mention-input` `color-picker`
 `button` `copy-button` `swap-button` `confirm-button` `hold-button` `button-group` `segmented-control` `segment`
 `toggle-group` `toggle` `toolbar` `toolbar-button` `toolbar-separator`
 `theme-switcher` `filter-bar` `filter-chip`
-**Navigation** — `nav-item` `sub-nav` `bottom-nav` `bottom-nav-item` `tabs` `tab`
+**Navigation** — `top-nav` `top-nav-item` `nav-item` `sub-nav` `bottom-nav` `bottom-nav-item` `tabs` `tab`
 `tab-panel` `breadcrumb` `breadcrumb-item` `stepper` `step` `tree` `tree-item`
 `user-menu` `team-switcher`
 **Overlays** — `modal` `drawer` `sheet` `sheet-item` `dropdown` `dropdown-item`
@@ -232,7 +233,7 @@ changes call the component instead of reloading the page.
 `illuminate/view` and `blade-heroicons`, and nothing else. It works the same in a
 plain Blade view or inside a Livewire component.
 
-Forty-three need [Alpine](https://alpinejs.dev) — `modal`, `drawer`, `sheet`,
+Forty-five need [Alpine](https://alpinejs.dev) — `modal`, `drawer`, `sheet`,
 `dropdown`, `select`, `combobox`, `accordion`, `file-upload`,
 `tooltip`, `sub-nav`, `user-menu`, `otp-input`, `tag-input`, `number-field`,
 `password-strength`, `copy-button`, `toolbar`, `toggle-group`, `popover`,
@@ -242,7 +243,7 @@ Forty-three need [Alpine](https://alpinejs.dev) — `modal`, `drawer`, `sheet`,
 `swap-button`, `team-switcher`, `money-input`, `phone-input`,
 `shortcut-input`, `mention-input`, `color-picker` (but for its
 `presetsOnly`, a radio group), `date-picker`, `calendar` and
-`avatar-upload`, `swipe-actions` and `pull-refresh`, the last thirty-four with the package's own script as well
+`avatar-upload`, `swipe-actions`, `pull-refresh`, `save-bar` and `selection-bar`, the last thirty-six with the package's own script as well
 (without them the date picker and the calendar post from native date fields,
 and the avatar upload is a plain file input) — plus one optional prop each on
 `checkbox`, `nav-item`, `panel` (`collapsible`), `skeleton-swap` (`event`),
@@ -252,7 +253,7 @@ and the avatar upload is a plain file input) — plus one optional prop each on
 (`dismiss`, and the undo toast's `duration` and `actionLabel`), three on `input` (`reveal` and `clearable`, with the script, and
 `expanding`, whose Escape and `shortcut` use the script and which opens and
 closes without it), `kbd`'s `shortcut` (drawn for a Mac with the script),
-`code-block`'s copy button and Show more (with the script), and the pagination views' Livewire variants, which get it
+`code-block`'s copy button and Show more (with the script), `top-nav`'s fold into a drawer, `page-header`'s `collapseActions`, `table`'s `selectable` select-all box (with the script), the buttons on `file-upload-item` and `notification-item` (with the script), and the pagination views' Livewire variants, which get it
 from Livewire. `segmented-control` slides its highlight when Alpine and the
 script are there and works the same without them, and the dropdown, select,
 combobox and tooltip use the script to stay on screen, opening at

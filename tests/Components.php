@@ -30,7 +30,10 @@ final class Components
         'command-group' => 'command-palette',
         'command-item' => 'command-palette',
         'dropdown-item' => 'dropdown',
+        'file-upload-item' => 'file-upload',
         'filter-chip' => 'filter-bar',
+        'notification-group' => 'notification-list',
+        'notification-item' => 'notification-list',
         'panel-row' => 'panel',
         'provider-keys' => 'api-key-field',
         'provider-status-item' => 'provider-status',
@@ -53,6 +56,7 @@ final class Components
         'toggle' => 'toggle-group',
         'toolbar-button' => 'toolbar',
         'tool-call-group' => 'tool-call',
+        'top-nav-item' => 'top-nav',
         'toolbar-separator' => 'toolbar',
         'tree-item' => 'tree',
     ];

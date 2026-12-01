@@ -2622,6 +2622,35 @@ localStorage.setItem(key, '1');
 }
 return { dismiss };
 })();
+const __ds_behaviours_emit = (() => {
+function emit(Alpine) {
+Alpine.data('dsEmit', () => {
+let off = null;
+return {
+init() {
+const root = this.$el;
+const onClick = (event) => {
+const button = event.target.closest('[data-ds-emit]');
+if (!button || !root.contains(button) || button.disabled) return;
+let detail = null;
+try {
+detail = JSON.parse(button.dataset.dsEmitDetail ?? 'null');
+} catch {
+detail = null;
+}
+button.dispatchEvent(new CustomEvent(button.dataset.dsEmit, { bubbles: true, detail }));
+};
+root.addEventListener('click', onClick);
+off = () => root.removeEventListener('click', onClick);
+},
+destroy() {
+off?.();
+},
+};
+});
+}
+return { emit };
+})();
 const __ds_behaviours_feedback = (() => {
 function feedback(Alpine) {
 Alpine.data('dsFeedback', () => {
@@ -6083,6 +6112,82 @@ return {};
 }
 return { roll };
 })();
+const __ds_behaviours_save_bar = (() => {
+function saveBar(Alpine) {
+Alpine.data('dsSaveBar', (options = {}) => {
+let teardown = null;
+return {
+init() {
+teardown = wire(this.$el, options);
+},
+destroy() {
+teardown?.();
+},
+};
+});
+}
+function snapshot(form) {
+return JSON.stringify([...new FormData(form)].map(([key, value]) => [key, typeof value === 'string' ? value : `${value.name}:${value.size}`]));
+}
+function wire(root, options) {
+const form = (options.form && document.getElementById(options.form)) || root.closest('form');
+const status = root.querySelector('[data-ds-save-bar-status]');
+const watching = options.watch !== false && form instanceof HTMLFormElement;
+const initial = watching ? snapshot(form) : null;
+let submitting = false;
+let frame = 0;
+root.setAttribute('data-ds-save-bar', 'floating');
+const dirty = () => root.hasAttribute('data-ds-dirty');
+function check() {
+cancelAnimationFrame(frame);
+frame = requestAnimationFrame(() => {
+if (!watching || options.pinned) return;
+root.toggleAttribute('data-ds-dirty', snapshot(form) !== initial);
+});
+}
+function speak() {
+if (!status) return;
+status.textContent = '';
+if (dirty()) requestAnimationFrame(() => (status.textContent = status.dataset.dsMessage ?? ''));
+}
+function onReset() {
+setTimeout(() => {
+form.dispatchEvent(new CustomEvent('discard', { bubbles: true }));
+check();
+});
+}
+function onSubmit() {
+submitting = true;
+}
+function onBeforeUnload(event) {
+if (!dirty() || submitting) return;
+event.preventDefault();
+event.returnValue = '';
+}
+const self = new MutationObserver(speak);
+self.observe(root, { attributes: true, attributeFilter: ['data-ds-dirty'] });
+const fields = watching ? new MutationObserver(check) : null;
+if (watching) {
+form.addEventListener('input', check);
+form.addEventListener('change', check);
+fields.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'name', 'disabled'] });
+}
+form?.addEventListener('reset', onReset);
+form?.addEventListener('submit', onSubmit);
+if (options.guard) window.addEventListener('beforeunload', onBeforeUnload);
+return () => {
+cancelAnimationFrame(frame);
+self.disconnect();
+fields?.disconnect();
+form?.removeEventListener('input', check);
+form?.removeEventListener('change', check);
+form?.removeEventListener('reset', onReset);
+form?.removeEventListener('submit', onSubmit);
+window.removeEventListener('beforeunload', onBeforeUnload);
+};
+}
+return { saveBar };
+})();
 const __ds_behaviours_scroll_shadows = (() => {
 const SLACK = 1;
 function scrollShadows(Alpine) {
@@ -6182,6 +6287,138 @@ window.removeEventListener('keydown', onShortcut);
 };
 }
 return { search };
+})();
+const __ds_behaviours_selection = (() => {
+const fire = (box) => box.dispatchEvent(new Event('change', { bubbles: true }));
+function selection(Alpine) {
+Alpine.data('dsRowSelect', () => {
+let teardown = null;
+return {
+init() {
+teardown = rows(this.$el);
+},
+destroy() {
+teardown?.();
+},
+};
+});
+Alpine.data('dsSelectionBar', (options = {}) => {
+let teardown = null;
+return {
+init() {
+teardown = bar(this.$el, options);
+},
+destroy() {
+teardown?.();
+},
+};
+});
+}
+function rows(table) {
+const own = (el) => el.closest('table') === table;
+const boxes = () => [...table.querySelectorAll('[data-ds-select-row]')].filter((box) => own(box) && !box.disabled);
+const all = [...table.querySelectorAll('[data-ds-select-all]')].find(own) ?? null;
+let last = null;
+all?.closest('[data-ds-select-all-wrap]')?.removeAttribute('hidden');
+function sync() {
+if (!all) return;
+const list = boxes();
+const on = list.filter((box) => box.checked).length;
+all.checked = on > 0 && on === list.length;
+all.indeterminate = on > 0 && on < list.length;
+}
+function set(list, checked) {
+for (const box of list) {
+if (box.checked === checked) continue;
+box.checked = checked;
+fire(box);
+}
+}
+function onClick(event) {
+const box = event.target;
+if (!(box instanceof HTMLInputElement) || !own(box)) return;
+if (box === all) {
+set(boxes(), all.checked);
+last = null;
+} else if (box.hasAttribute('data-ds-select-row')) {
+const list = boxes();
+if (event.shiftKey && last && list.includes(last) && last !== box) {
+const [a, b] = [list.indexOf(last), list.indexOf(box)].sort((x, y) => x - y);
+set(list.slice(a, b + 1).filter((other) => other !== box), box.checked);
+}
+last = box;
+}
+sync();
+}
+const onChange = (event) => {
+if (event.target !== all) sync();
+};
+table.addEventListener('click', onClick);
+table.addEventListener('change', onChange);
+sync();
+return () => {
+table.removeEventListener('click', onClick);
+table.removeEventListener('change', onChange);
+};
+}
+function bar(root, options) {
+const own = (selector) => root.querySelector(selector);
+const target = (options.for && document.getElementById(options.for)) || root.closest('form') || root.parentElement;
+const words = own('[data-ds-selection-count]');
+const status = own('[data-ds-selection-status]');
+const clear = own('[data-ds-selection-clear]');
+const everything = own('[data-ds-selection-all]');
+const input = own('[data-ds-selection-all-input]');
+const total = Number(options.total) || 0;
+let wide = false;
+let timer = 0;
+const boxes = () => [...target.querySelectorAll('[data-ds-select-row]')].filter((box) => !box.disabled);
+const fill = (template, n) => (template ?? '').replace(':count', n).replace(':total', total);
+function draw(announce) {
+const list = boxes();
+const on = list.filter((box) => box.checked).length;
+const text = wide ? fill(words?.dataset.dsAllTemplate, on) : fill(words?.dataset.dsTemplate, on);
+if (words) words.textContent = text;
+root.dataset.dsSelection = on ? 'some' : 'none';
+if (everything) everything.hidden = wide || !(total > on && on > 0 && on === list.length);
+if (input) input.disabled = !wide;
+if (!announce || !status) return;
+clearTimeout(timer);
+timer = setTimeout(() => (status.textContent = on ? text : ''), 400);
+}
+function onChange(event) {
+if (!event.target.matches?.('[data-ds-select-row], [data-ds-select-all]')) return;
+wide = false;
+draw(true);
+}
+function onClick(event) {
+if (clear && clear.contains(event.target)) {
+wide = false;
+for (const box of boxes()) {
+if (!box.checked) continue;
+box.checked = false;
+fire(box);
+}
+draw(true);
+(target.querySelector('[data-ds-select-all]:not([disabled])') ?? boxes()[0])?.focus();
+} else if (everything && everything.contains(event.target)) {
+wide = true;
+draw(true);
+root.dispatchEvent(new CustomEvent('select-all', { bubbles: true, detail: { total } }));
+clear?.focus();
+}
+}
+clear?.removeAttribute('hidden');
+target.addEventListener('change', onChange);
+root.addEventListener('click', onClick);
+draw(false);
+return () => {
+clearTimeout(timer);
+target.removeEventListener('change', onChange);
+root.removeEventListener('click', onClick);
+};
+}
+return { selection };
 })();
 const __ds_behaviours_sheet = (() => {
 const { drag } = __ds_shared_drag;
@@ -8444,6 +8681,7 @@ const { contextMenu } = __ds_behaviours_context_menu;
 const { confirmDialog } = __ds_behaviours_confirm_dialog;
 const { dictation } = __ds_behaviours_dictation;
 const { dismiss } = __ds_behaviours_dismiss;
+const { emit } = __ds_behaviours_emit;
 const { feedback } = __ds_behaviours_feedback;
 const { hold } = __ds_behaviours_hold;
 const { inlineConfirm } = __ds_behaviours_confirm;
@@ -8465,8 +8703,10 @@ const { presence } = __ds_behaviours_presence;
 const { prompt } = __ds_behaviours_prompt;
 const { pullRefresh } = __ds_behaviours_pull_refresh;
 const { roll } = __ds_behaviours_roll;
+const { saveBar } = __ds_behaviours_save_bar;
 const { scrollShadows } = __ds_behaviours_scroll_shadows;
 const { search } = __ds_behaviours_search;
+const { selection } = __ds_behaviours_selection;
 const { sheet } = __ds_behaviours_sheet;
 const { shortcutInput } = __ds_behaviours_shortcut_input;
 const { slider } = __ds_behaviours_slider;
@@ -8482,7 +8722,7 @@ const { toggleGroup } = __ds_behaviours_toggle_group;
 const { toolbar } = __ds_behaviours_toolbar;
 const { tree } = __ds_behaviours_tree;
 const { treegrid } = __ds_behaviours_treegrid;
-const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback];
+const BEHAVIOURS = [clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection];
 const REGISTERED = Symbol.for('shipbytes.blade-ui');
 function bladeUi(Alpine) {
 if (!Alpine || Alpine[REGISTERED]) return;
