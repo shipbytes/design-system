@@ -892,6 +892,43 @@
     @endforeach
 </div>
 
+{{-- ─────────────────────────── sidebar
+     The rail open and folded, side by side; drawerBelow false so the
+     screenshot's width cannot turn it into a drawer. The block shows the
+     drawer. --}}
+<div data-shot="sidebar" class="shot">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }} flex items-start gap-4 [--ds-sidebar-height:26rem]">
+            @foreach ([false, true] as $folded)
+                <div class="overflow-hidden rounded-panel border-y border-s border-border">
+                <x-ds::sidebar :id="'shot-sidebar-'.$t.($folded ? '-folded' : '')" :drawerBelow="false" :collapsible="true" :collapsed="$folded">
+                    <x-slot:header>
+                        <x-ds::team-switcher :id="'shot-team-'.$t.($folded ? '-folded' : '')" :teams="[['id' => 1, 'name' => 'Tidewater', 'meta' => 'Team plan'], ['id' => 2, 'name' => 'Island Lines']]" current="1" />
+                    </x-slot:header>
+                    <x-ds::nav-item href="#" label="Home" :active="true">
+                        <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::nav-item href="#" label="Inbox" badge="4">
+                        <x-slot:icon><x-ds::icon name="inbox" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::sub-nav :id="'shot-projects-'.$t.($folded ? '-folded' : '')" label="Projects" :open="true">
+                        <x-slot:icon><x-ds::icon name="folder" /></x-slot:icon>
+                        <x-ds::nav-item href="#" label="Harbour app" />
+                        <x-ds::nav-item href="#" label="Timetable sync" />
+                    </x-ds::sub-nav>
+                    <x-ds::nav-item href="#" label="Reports">
+                        <x-slot:icon><x-ds::icon name="chart-bar" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-slot:footer>
+                        <x-ds::user-menu :id="'shot-account-'.$t.($folded ? '-folded' : '')" name="Mara Okafor" email="mara@example.com" align="start" />
+                    </x-slot:footer>
+                </x-ds::sidebar>
+                </div>
+            @endforeach
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── empty-state --}}
 <div data-shot="empty-state" class="shot">
     @foreach ($themes as $t)

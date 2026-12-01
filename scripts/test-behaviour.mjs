@@ -2515,6 +2515,60 @@ await check('expanded again, each section is as it was left', async () => {
     return (reports.pagesShown && !settings.pagesShown) || `Reports ${reports.pagesShown}, Settings ${settings.pagesShown}`;
 });
 
+// ---------------------------------------------------------------- sidebar
+
+group('sidebar (dsSidebar; the drawer is checked on the sidebar shell block)');
+
+const sidebar = () => page.evaluate(() => {
+    const root = document.querySelector('#sb').closest('[data-ds-sidebar]');
+    const home = document.querySelector('#sb a[href="#sb-home"]');
+    return {
+        width: Math.round(root.getBoundingClientRect().width),
+        folded: root.hasAttribute('data-ds-sidebar-collapsed'),
+        role: document.querySelector('#sb').getAttribute('role'),
+        homeWidth: Math.round(home.getBoundingClientRect().width),
+        homeLabel: home.querySelector('span.truncate').checkVisibility(),
+        teamName: getComputedStyle(document.querySelector('#sb-team [data-ds-team-name]').parentElement).position,
+        account: document.querySelector('#sb-account [data-ds-user-menu-trigger]').getAttribute('aria-label'),
+        pressed: document.querySelector('#sb [data-ds-sidebar-collapse]').getAttribute('aria-pressed'),
+        toggleShown: document.querySelector('#sb [data-ds-sidebar-collapse]').checkVisibility(),
+    };
+});
+
+await page.evaluate(() => document.getElementById('sb-row').scrollIntoView({ block: 'center' }));
+await settle(100);
+
+await check('above its breakpoint it is a rail in the row: one nav, named, no dialog, the toggle at its foot', async () => {
+    const s = await sidebar();
+    const navs = await page.evaluate(() => [...document.querySelectorAll('#sb nav')].map((n) => n.getAttribute('aria-label')));
+    return (s.width === 240 && !s.folded && s.role === null && s.toggleShown && s.pressed === 'false' && s.homeLabel
+        && JSON.stringify(navs) === '["Sidebar specimen"]') || JSON.stringify({ ...s, navs });
+});
+
+await check('Tab walks through the rail and out of it: no trap while it is not a drawer', async () => {
+    await page.focus('#sb [data-ds-sidebar-collapse]');
+    await page.keyboard.press('Tab');
+    return (await page.evaluate(() => document.activeElement.id)) === 'sb-after' || `Tab went to ${await active()}`;
+});
+
+await check('the toggle folds it to icons as you watch: items, switchers, pressed (the cookie: on the shell block, served over http)', async () => {
+    await page.click('#sb [data-ds-sidebar-collapse]');
+    await settle(150);
+    const s = await sidebar();
+    return (s.width === 56 && s.folded && s.homeWidth === 32 && !s.homeLabel && s.teamName === 'absolute'
+        && s.account === 'Ada Lovelace' && s.pressed === 'true') || JSON.stringify(s);
+});
+
+await check('pressed again, it unfolds', async () => {
+    await page.click('#sb [data-ds-sidebar-collapse]');
+    await settle(150);
+    const s = await sidebar();
+    return (s.width === 240 && !s.folded && s.homeLabel && s.teamName !== 'absolute' && s.account === null
+        && s.pressed === 'false') || JSON.stringify(s);
+});
+// The pointer off the specimen: left over the toasts' corner it would pause them.
+await page.mouse.move(0, 0);
+
 // ---------------------------------------------------------------- segmented control
 
 group('segmented control (radios and CSS; x-ds-glide when the script is there)');
@@ -10123,7 +10177,7 @@ group('host setup (b): Alpine bundled by the host, Alpine.plugin(bladeUi)');
     await check('the plugin works', () => copiesOn(tab));
     await check('plugin twice plus the include: each name registered exactly once', async () => {
         const names = await tab.evaluate(() => window.dsRegistered);
-        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback', 'dsEmit', 'dsSaveBar', 'dsRowSelect', 'dsSelectionBar'];
+        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback', 'dsEmit', 'dsSaveBar', 'dsRowSelect', 'dsSelectionBar', 'dsSidebar'];
         return JSON.stringify(names) === JSON.stringify(expected) || `registered ${JSON.stringify(names)}`;
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));

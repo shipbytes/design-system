@@ -488,6 +488,29 @@
         <button type="button" id="sub-rail-toggle" @click="subRailCollapsed = ! subRailCollapsed">Collapse the rail</button>
     </nav>
 
+    {{-- ── sidebar (dsSidebar) ──
+         A rail at this page's width (1200px is above lg): the toggle, the
+         cookie, the items folding with it. Its drawer is driven on the
+         sidebar shell block, at a phone's width. --}}
+    <div id="sb-row" class="mt-6 flex [--ds-sidebar-height:22rem]">
+        <x-ds::sidebar id="sb" label="Sidebar specimen" :collapsible="true" cookie="sb-test">
+            <x-slot:header>
+                <x-ds::team-switcher id="sb-team" :teams="[['id' => 1, 'name' => 'Tidewater', 'meta' => 'Team plan'], ['id' => 2, 'name' => 'Island Lines']]" current="1" />
+            </x-slot:header>
+            <x-ds::nav-item href="#sb-home" label="Home" :active="true">
+                <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+            </x-ds::nav-item>
+            <x-ds::sub-nav id="sb-projects" label="Projects" :open="true">
+                <x-slot:icon><x-ds::icon name="folder" /></x-slot:icon>
+                <x-ds::nav-item href="#sb-harbour" label="Harbour app" />
+            </x-ds::sub-nav>
+            <x-slot:footer>
+                <x-ds::user-menu id="sb-account" name="Ada Lovelace" email="ada@example.com" align="start" />
+            </x-slot:footer>
+        </x-ds::sidebar>
+        <button type="button" id="sb-after">After the sidebar</button>
+    </div>
+
     {{-- ── hover card (dsHoverCard, x-ds-anchor) ──
          Inside running text, as a name in a sentence, with a link in the
          card for Tab to reach; and one at the right edge of a clipping box,

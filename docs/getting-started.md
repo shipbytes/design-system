@@ -277,6 +277,7 @@ use the component.
 | `dsSaveBar` | Behind `ds::save-bar`. Floats the bar; with `dirty` left `null`, compares what the form would post with what it posted on load after every `input`, `change` and `reset` and when a field's value attribute changes, and sets `data-ds-dirty`; says the message once each time the bar appears, whoever set it; dispatches `discard` from the form after its reset; with `guard`, asks before the page is left while dirty. |
 | `dsRowSelect` | Behind `ds::table`'s `selectable`. Shows the header's select-all box and keeps it checked or mixed; a press on it sets every row; Shift with a press sets the run since the last row pressed. Each box it changes fires a native `change`. |
 | `dsSelectionBar` | Behind `ds::selection-bar`. Counts the checked rows, shows or hides the bar, says the count politely after a pause; Clear unchecks them all and focuses the select-all box; offers "Select all N" when the page is checked, which enables the bar's hidden field and dispatches `select-all` with `{ total }`. |
+| `dsSidebar` | Behind `ds::sidebar`. Exposes `collapsed` and `dsSidebarOpen`. Opens the sidebar as a drawer from any element with `aria-controls` naming it (keeping its `aria-expanded`), closes it on a link, the Close button, the backdrop or a resize past the breakpoint (read from the CSS); folds the rail from its toggle and writes the cookie. The drawer's trap, Escape and focus are the modal layer's. |
 
 ### When it is missing
 
@@ -388,7 +389,7 @@ lets them choose light, dark or system, and remembers it:
 `illuminate/view` and `blade-heroicons`, and nothing else. Every component works
 in a plain Blade view.
 
-Fifty-one need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
+Fifty-two need [Alpine](https://alpinejs.dev) — a single 15 kB script, not a
 framework: **modal, drawer, sheet, dropdown, select, combobox, date-picker,
 accordion, file-upload, tooltip, sub-nav, user-menu, otp-input, tag-input, number-field,
 password-strength, copy-button, toolbar, toggle-group, popover, hover-card,
@@ -397,7 +398,7 @@ tree, expandable-text, slider, time-picker, inline-edit, command-palette,
 sortable-list, split, swap-button, team-switcher, money-input, phone-input,
 shortcut-input, mention-input, color-picker, calendar, avatar-upload,
 swipe-actions, pull-refresh, presence-stack, lightbox, audio-player,
-dictation-button, save-bar, selection-bar**. `save-bar` without them is a row of Save and
+dictation-button, save-bar, selection-bar, sidebar**. `save-bar` without them is a row of Save and
 Discard at the end of its form, and `selection-bar` a row of actions that
 post the rows checked in the table. `top-nav` uses Alpine to fold into its
 drawer and to close a link group on Escape; without it the links wrap and a
@@ -790,6 +791,11 @@ composer update shipbytes/blade-ui
   `x-init="$el.indeterminate = true"`, so it needs the package's script as
   well as Alpine, and a Livewire morph that drops it clears the mixed mark.
   `label` and `help` take slots.
+- **`ds::nav-item` with `collapsedWhen`** is drawn by the server in the
+  state the rail starts in (expanded unless `collapsed`), where 1.x drew
+  neither and left the item unpadded until Alpine started. Its `:class`
+  binding is now the object form. Nothing to change unless you matched those
+  attributes.
 
 ## Troubleshooting
 

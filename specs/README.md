@@ -32,6 +32,7 @@ independent implementations the same component rather than three lookalikes.
 | [stat-tile.md](stat-tile.md) | Metric tile, delta, caption, the counter roll |
 | [table.md](table.md) | Table, row, cell, alignment and density, the tree table (treegrid) |
 | [nav-item.md](nav-item.md) | Sidebar item, active state, collapsed state, chip |
+| [sidebar.md](sidebar.md) | One element as rail and drawer, the breakpoint read from the CSS, state handed to the items through @aware, the cookie |
 | [sheet.md](sheet.md) | Mobile sheet, rows, the three tones, snap points and drag |
 | [modal.md](modal.md) | Modal, sizes, the focus contract |
 | [drawer.md](drawer.md) | Edge panel, and which of the three overlays to reach for |

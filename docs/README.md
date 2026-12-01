@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-167 Blade components for Laravel, plus two pagination views. Presentation
+168 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -128,6 +128,7 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Top nav](components/top-nav.md) | The horizontal app bar: brand, links, link groups, actions; folds into a drawer on a narrow bar |
 | [Nav item](components/nav-item.md) | A row in the sidebar rail |
 | [Sub-nav](components/sub-nav.md) | A rail section holding its pages — needs Alpine |
+| [Sidebar](components/sidebar.md) | The app's nav column: a rail that folds to icons and remembers it, a drawer on a phone, one nav in both — needs Alpine and the script |
 | [Bottom nav](components/bottom-nav.md) | The phone's primary navigation |
 | [Tabs](components/tabs.md) | One row, several views |
 | [Breadcrumb](components/breadcrumb.md) | Where this page sits |
@@ -258,7 +259,7 @@ plain Blade view. The one opt-in exception is the pagination views' Livewire
 variants, which emit `wire:click` for a component that uses `WithPagination`.
 
 [Alpine](https://alpinejs.dev) — a single 15 kB script, not a framework — is
-needed by fifty-one components, and by optional props on others:
+needed by fifty-two components, and by optional props on others:
 
 | | Needs Alpine |
 |---|---|
@@ -308,6 +309,7 @@ needed by fifty-one components, and by optional props on others:
 | `panel` | Only for `collapsible`. Without it the body shows as `open` says. |
 | `checkbox` | Only for `indeterminate`. Without it the box renders unchecked — which is what a screen reader announces, so the feature is absent rather than lying. |
 | `nav-item` | Only for `collapsedWhen`. Omit it for a permanently expanded rail. |
+| `sidebar` | **Always, and the package's script too.** Without them it is a column of links: beside the page from `drawerBelow` up, above it below that; it neither folds nor opens as a drawer. |
 | `toast` | Only for `dismiss`, which takes an expression that removes the toast, and `duration` and `actionLabel`, the undo toast's timer and action. |
 | `skeleton-swap` | Only for `event`. Its swap is CSS on `aria-busy`, which the server, Livewire's `wire:loading` or your own binding can set with no script. |
 | `checklist` | Only for `collapsible`, and `dismissKey`, which also needs the package's script. Its items open and close natively. |

@@ -12,7 +12,7 @@
 A design system for Laravel and Blade, with design tokens any other stack can
 use from plain CSS or JavaScript.
 
-**167 Blade components**, a spec and a documentation page for each, design tokens
+**168 Blade components**, a spec and a documentation page for each, design tokens
 with light and dark values, and three test suites — including one that drives
 every interactive component in a real browser.
 
@@ -38,7 +38,7 @@ compiled CSS; the install is one `composer require` and three lines of CSS. Add
 `@shipbytes/design-tokens` only if your own JavaScript needs the token *values*
 — a chart palette reading `tokens.js` rather than repeating hex literals.
 
-**Laravel with Inertia + React?** Skip `blade-ui` — 167 Blade components you
+**Laravel with Inertia + React?** Skip `blade-ui` — 168 Blade components you
 cannot render are not useful — and take `@shipbytes/design-tokens`: the same
 `tokens.css` and `theme.css`, so your own React components draw from the same
 values. If you have both, Blade marketing pages and a React app behind login,
@@ -183,7 +183,7 @@ source, in both themes.
 
 ### What you get
 
-167 Blade components, plus the pagination views.
+168 Blade components, plus the pagination views.
 
 **Layout & content** — `panel` `panel-row` `table` `table-cell` `table-row`
 `stat-tile` `empty-state` `skeleton` `skeleton-swap` `loader` `shimmer`
@@ -199,7 +199,7 @@ source, in both themes.
 `button` `copy-button` `swap-button` `confirm-button` `hold-button` `button-group` `segmented-control` `segment`
 `toggle-group` `toggle` `toolbar` `toolbar-button` `toolbar-separator`
 `theme-switcher` `filter-bar` `filter-chip`
-**Navigation** — `top-nav` `top-nav-item` `nav-item` `sub-nav` `bottom-nav` `bottom-nav-item` `tabs` `tab`
+**Navigation** — `top-nav` `top-nav-item` `sidebar` `nav-item` `sub-nav` `bottom-nav` `bottom-nav-item` `tabs` `tab`
 `tab-panel` `breadcrumb` `breadcrumb-item` `stepper` `step` `tree` `tree-item`
 `user-menu` `team-switcher`
 **Overlays** — `modal` `drawer` `sheet` `sheet-item` `dropdown` `dropdown-item`
@@ -244,7 +244,7 @@ Forty-five need [Alpine](https://alpinejs.dev) — `modal`, `drawer`, `sheet`,
 `swap-button`, `team-switcher`, `money-input`, `phone-input`,
 `shortcut-input`, `mention-input`, `color-picker` (but for its
 `presetsOnly`, a radio group), `date-picker`, `calendar` and
-`avatar-upload`, `swipe-actions`, `pull-refresh`, `save-bar` and `selection-bar`, the last thirty-six with the package's own script as well
+`avatar-upload`, `swipe-actions`, `pull-refresh`, `save-bar`, `selection-bar` and `sidebar`, the last thirty-seven with the package's own script as well
 (without them the date picker and the calendar post from native date fields,
 and the avatar upload is a plain file input) — plus one optional prop each on
 `checkbox`, `nav-item`, `panel` (`collapsible`), `skeleton-swap` (`event`),

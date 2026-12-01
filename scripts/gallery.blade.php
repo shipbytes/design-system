@@ -1100,6 +1100,43 @@
     </div>
 </section>
 
+{{-- ─────────────────────────────────────────── Sidebar --}}
+<section class="ds-spec" id="sidebar">
+    <header class="ds-spec-head">
+        <h2>Sidebar</h2>
+        <p>The app's nav column: a rail beside the page, a drawer below a breakpoint, one copy of the nav in both. Collapsible to icons, remembered in a cookie.</p>
+    </header>
+
+    <div class="ds-note">The items inside fold with it on their own: a collapsible sidebar hands its state to nav items, sub-navs, the team switcher and the user menu, and the server draws them at the starting width. Shown here as a rail at every width, open and folded.</div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Open and folded <span>&middot; drawerBelow false, in a 24rem frame</span></div>
+        <div class="flex items-start gap-4 [--ds-sidebar-height:24rem]">
+            @foreach ([false, true] as $folded)
+                <div class="overflow-hidden rounded-panel border-y border-s border-border">
+                <x-ds::sidebar :id="'gallery-sidebar'.($folded ? '-folded' : '')" :drawerBelow="false" :collapsible="true" :collapsed="$folded">
+                    <x-slot:header>
+                        <x-ds::team-switcher :id="'gallery-team'.($folded ? '-folded' : '')" :teams="[['id' => 1, 'name' => 'Tidewater', 'meta' => 'Team plan']]" />
+                    </x-slot:header>
+                    <x-ds::nav-item href="#sidebar" label="Home" :active="true">
+                        <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::nav-item href="#sidebar" label="Inbox" badge="4">
+                        <x-slot:icon><x-ds::icon name="inbox" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-ds::nav-item href="#sidebar" label="Reports">
+                        <x-slot:icon><x-ds::icon name="chart-bar" /></x-slot:icon>
+                    </x-ds::nav-item>
+                    <x-slot:footer>
+                        <x-ds::user-menu :id="'gallery-account'.($folded ? '-folded' : '')" name="Mara Okafor" email="mara@example.com" align="start" />
+                    </x-slot:footer>
+                </x-ds::sidebar>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
 {{-- ─────────────────────────────────────────── Sub-nav --}}
 <section class="ds-spec" id="sub-nav">
     <header class="ds-spec-head">

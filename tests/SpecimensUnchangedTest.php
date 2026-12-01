@@ -102,8 +102,12 @@ final class SpecimensUnchangedTest extends TestCase
 
         $this->assertSame(self::KEYS, array_keys($before));
 
+        // A relative time is the clock's, not the markup's: "5 hours ago"
+        // at one run is "6 hours ago" at the next.
+        $clock = fn (string $html) => preg_replace('/>\s*(?:about )?\d+ (?:second|minute|hour|day|week|month|year)s? (?:ago|from now)\s*</', '>RELATIVE<', $html);
+
         foreach (self::KEYS as $key) {
-            $this->assertSame($before[$key], $now[$key], "{$key} renders differently");
+            $this->assertSame($clock($before[$key]), $clock($now[$key]), "{$key} renders differently");
         }
     }
 }

@@ -51,6 +51,8 @@ src/              the service provider
                                 @aware `dsSortable` (name, disabled, words)
   View/Components/Split.php     ds::split's props: the panes @aware `dsSplit`
                                 (orientation, stackBelow, label)
+  View/Components/Sidebar.php   ds::sidebar's props and cookie: nav-item,
+                                sub-nav and the switchers @aware `dsSidebar`
   Http/ScriptController.php     serves the script at the route the include links
   Support/Behaviour.php         the x-data expression for a shared behaviour
   Support/Field.php             reads the field recipe (partials/field.php)
@@ -974,7 +976,7 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 167 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 168 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, agent-handoff, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, api-key-field, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
@@ -984,7 +986,7 @@ context-menu, dictation-button, dropdown-item, empty-state, expandable-text, fil
 inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,
 nav-item, notification-group, notification-item, notification-list, number-field, otp-input, page-header, panel, panel-row, password-strength, phone-input, photo-grid,
 popover, presence-stack, progress, provider-keys, provider-status, provider-status-item, pull-refresh, radar-chart, radio, radio-card, radio-cards, radio-group, rating, reasoning, response-feedback,
-save-bar, scroll-area, segment, segmented-control, select, selection-bar, share-sheet, sheet, sheet-item, shimmer, shortcut-input, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, source-card, sources, sparkline, split, split-bar, split-pane, starter-prompts, stat-tile,
+save-bar, scroll-area, segment, segmented-control, select, selection-bar, share-sheet, sheet, sheet-item, shimmer, shortcut-input, sidebar, skeleton, skeleton-swap, slider, slope-chart, sortable-item, sortable-list, source-card, sources, sparkline, split, split-bar, split-pane, starter-prompts, stat-tile,
 step, stepper, sub-nav, swap-button, swipe-action, swipe-actions, switch, tab,
 tab-panel, table, table-cell, table-row, tabs, tag-input, team-switcher, theme-switcher,
 time-picker, timeline, timeline-group, timeline-item,
@@ -1008,7 +1010,7 @@ command-group and command-item), sortable-list (with sortable-item), split
 shortcut-input, mention-input, color-picker (but not with `presetsOnly`, native
 radios), swipe-actions (with swipe-action), pull-refresh, user-menu (a
 dropdown), presence-stack (its tooltips and the "+K" popover), lightbox,
-audio-player, dictation-button, sub-nav, save-bar, selection-bar —
+audio-player, dictation-button, sub-nav, save-bar, selection-bar, sidebar —
 always (sub-nav only to toggle: its open state is rendered from PHP; tree's
 structure, selection and open folders are rendered from PHP too). Plus ONE optional prop each on
 checkbox (`indeterminate`), nav-item (`collapsedWhen`),
@@ -1103,7 +1105,9 @@ starter-prompts' `for` and `select` (`x-ds-prompt`, an enhancement, so in
 reveal (`dsPassword`) and Remove (`dsConfirm`). Batch 25: save-bar
 (`dsSaveBar`), selection-bar (`dsSelectionBar`), table's `selectable`
 (`dsRowSelect`), and file-upload-item's and notification-item's buttons
-(`dsEmit`). metric-ticker is plain Blade and
+(`dsEmit`). Batch 30C: sidebar (`dsSidebar`, in the core; one element as
+rail and drawer, the drawer on the modal layer; its children read
+`@aware(['dsSidebar'])` from View/Components/Sidebar.php). metric-ticker is plain Blade and
 CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
 shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
