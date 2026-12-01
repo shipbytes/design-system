@@ -29,10 +29,13 @@ use Illuminate\Support\ViewErrorBag;
  *   routes  name => 'METHOD uri' (GET when no method) for every route() the
  *           views call, as the docs page's routes file declares them;
  *           registered as routes that answer nothing, so route() resolves
- *   states  name => [data, errors, old, session]: the variables the
- *           controller passes, the validation errors, the old input and the
- *           flashed session values for one state of the screen
+ *   states  name => [data, errors, bags, old, session]: the variables the
+ *           controller passes, the validation errors (and those in named
+ *           error bags, bag => errors), the old input and the flashed
+ *           session values for one state of the screen
  *   shot    the state photographed for the docs (default: the first)
+ *   extra   more states photographed, desktop width only, as
+ *           block-<slug>-<state>.png (default: none)
  *   phone   whether a phone-width image is taken too (default: `page`)
  *
  * scripts/blocks/_host/views holds what every block assumes the host already
@@ -71,6 +74,7 @@ final class Blocks
         $manifest['files'] ??= [$manifest['view']];
         $manifest['shot'] ??= array_key_first($manifest['states']);
         $manifest['phone'] ??= $manifest['page'];
+        $manifest['extra'] ??= [];
         $manifest['slug'] = $slug;
 
         return $manifest;
@@ -136,7 +140,11 @@ final class Blocks
         }
         $app['request']->setLaravelSession($session);
 
-        $app['view']->share('errors', (new ViewErrorBag)->put('default', new MessageBag($given['errors'] ?? [])));
+        $errors = (new ViewErrorBag)->put('default', new MessageBag($given['errors'] ?? []));
+        foreach ($given['bags'] ?? [] as $bag => $messages) {
+            $errors->put($bag, new MessageBag($messages));
+        }
+        $app['view']->share('errors', $errors);
 
         return $app['view']->make($manifest['view'], $given['data'] ?? [])->render();
     }

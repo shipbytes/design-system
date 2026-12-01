@@ -74,6 +74,7 @@ foreach (Blocks::all() as $slug => $manifest) {
         'page' => $manifest['page'],
         'shot' => $manifest['shot'],
         'phone' => $manifest['phone'],
+        'extra' => $manifest['extra'],
         'states' => $states,
     ];
 }

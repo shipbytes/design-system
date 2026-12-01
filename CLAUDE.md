@@ -626,9 +626,10 @@ into the block as a pile of utilities or a one-off script.
   one main), `view` (the dotted name its controller returns), `files` (the
   views its docs page shows, in order; default `view`), `routes` (name =>
   `'POST uri'` for every `route()` the views call), `states` (name =>
-  `data`, `errors`, `old`, `session`: what the controller and the session
-  hand the view for one state of the screen), `shot` (the state
-  photographed) and `phone` (a phone-width image too; default `page`).
+  `data`, `errors`, `bags` (named error bags), `old`, `session`: what the
+  controller and the session hand the view for one state of the screen),
+  `shot` (the state photographed), `extra` (more states photographed, desktop
+  only) and `phone` (a phone-width image too; default `page`).
   `tests/Blocks.php` documents the keys and does the rendering.
 - `views/` holds the host's views at the paths a host keeps them under
   `resources/views`, wrapped in `<x-layouts.base title="…">`, the base layout
@@ -651,7 +652,9 @@ page of every component the views use, and only those, and that
 **Screenshots.** `npm run build:docs` photographs each block's `shot` state in
 its own document, in iframes at 1024px (1x) light and dark side by side, and
 at 390px (2x) for a page, into `docs/images/block-<slug>.png` and
-`block-<slug>-phone.png`, with the contrast audit run inside each frame.
+`block-<slug>-phone.png`, and each `extra` state at 1024px into
+`block-<slug>-<state>.png`, with the contrast audit run inside each frame.
+The page must show every image it is given (BlocksTest checks).
 `DS_SHOTS=block- npm run build:docs` photographs only the blocks.
 
 **Behaviour.** `test-behaviour.mjs` writes every state as a host page,

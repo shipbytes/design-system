@@ -784,58 +784,62 @@ const missingInter = async () => {
 
 console.log('\nphotographing the blocks…');
 
-for (const [slug, block] of Object.entries(blocks)) {
-    await writeFile(join(TMP, `block-${slug}.html`), blockPage(block.states[block.shot]));
+// Each shot: [image name, block, state, view]. The main state at both widths, the
+// extra states at desktop width.
+const blockShots = Object.entries(blocks).flatMap(([slug, block]) => [
+    [`block-${slug}`, slug, block.shot, 'desktop'],
+    ...(block.phone ? [[`block-${slug}-phone`, slug, block.shot, 'phone']] : []),
+    ...block.extra.map((state) => [`block-${slug}-${state}`, slug, state, 'desktop']),
+]);
 
-    for (const view of block.phone ? ['desktop', 'phone'] : ['desktop']) {
-        const name = view === 'phone' ? `block-${slug}-phone` : `block-${slug}`;
-        if (!name.startsWith(ONLY)) continue;
-        const { width, height, scale } = BLOCK_VIEW[view];
+for (const [name, slug, state, view] of blockShots) {
+    if (!name.startsWith(ONLY)) continue;
+    await writeFile(join(TMP, `${name}.html`), blockPage(blocks[slug].states[state]));
+    const { width, height, scale } = BLOCK_VIEW[view];
 
-        await writeFile(join(TMP, `${name}.frames.html`), `<!doctype html><meta charset="utf-8">
+    await writeFile(join(TMP, `${name}.frames.html`), `<!doctype html><meta charset="utf-8">
 <style>
   body { margin: 0; background: #fff; }
   #shot { display: flex; gap: 1px; width: max-content; background: rgb(128 128 128 / 0.35); }
   iframe { display: block; border: 0; width: ${width}px; height: ${height}px; }
 </style>
-<div id="shot"><iframe src="block-${slug}.html" title="light"></iframe><iframe src="block-${slug}.html#dark" title="dark"></iframe></div>`);
+<div id="shot"><iframe src="${name}.html" title="light"></iframe><iframe src="${name}.html#dark" title="dark"></iframe></div>`);
 
-        const shotTab = await browser.newPage({ viewport: { width: width * 2 + 1, height }, deviceScaleFactor: scale });
-        shotTab.on('pageerror', (e) => problems.push(`${name}: ${e}`));
-        // A frame is cross-origin to the page around it (file://), so the
-        // browser refuses autofocus there and says so; that is the harness,
-        // not the block.
-        shotTab.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Blocked autofocusing') && problems.push(`${name}: ${m.text()}`));
-        await shotTab.goto('file://' + join(TMP, `${name}.frames.html`), { waitUntil: 'networkidle' });
-        await shotTab.waitForTimeout(600);
+    const shotTab = await browser.newPage({ viewport: { width: width * 2 + 1, height }, deviceScaleFactor: scale });
+    shotTab.on('pageerror', (e) => problems.push(`${name}: ${e}`));
+    // A frame is cross-origin to the page around it (file://), so the
+    // browser refuses autofocus there and says so; that is the harness,
+    // not the block.
+    shotTab.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Blocked autofocusing') && problems.push(`${name}: ${m.text()}`));
+    await shotTab.goto('file://' + join(TMP, `${name}.frames.html`), { waitUntil: 'networkidle' });
+    await shotTab.waitForTimeout(600);
 
-        const frames = shotTab.frames().filter((f) => f !== shotTab.mainFrame());
-        let tallest = height;
-        for (const frame of frames) {
-            const missing = await frame.evaluate(missingInter);
-            if (missing.length) problems.push(`${name}: Inter did not load (weights ${missing.join(', ')})`);
-            // Autofocus lands in one frame and not the other; neither pane
-            // should draw a ring the reader did not put there.
-            await frame.evaluate(() => document.activeElement?.blur());
-            tallest = Math.max(tallest, await frame.evaluate(() => document.documentElement.scrollHeight));
-        }
-        await shotTab.evaluate((px) => {
-            for (const frame of document.querySelectorAll('iframe')) frame.style.height = `${px}px`;
-        }, tallest);
-        await shotTab.waitForTimeout(300);
-
-        for (const frame of frames) {
-            const theme = frame.url().endsWith('#dark') ? 'dark' : 'light';
-            lowContrast.push(...(await frame.evaluate(auditText, { scope: 'body *', shot: name, theme })));
-        }
-
-        await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`) });
-        const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
-        total += size;
-        console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${scale}x  ${(size / 1024).toFixed(0)} kB`);
-        names.push(name);
-        await shotTab.close();
+    const frames = shotTab.frames().filter((f) => f !== shotTab.mainFrame());
+    let tallest = height;
+    for (const frame of frames) {
+        const missing = await frame.evaluate(missingInter);
+        if (missing.length) problems.push(`${name}: Inter did not load (weights ${missing.join(', ')})`);
+        // Autofocus lands in one frame and not the other; neither pane
+        // should draw a ring the reader did not put there.
+        await frame.evaluate(() => document.activeElement?.blur());
+        tallest = Math.max(tallest, await frame.evaluate(() => document.documentElement.scrollHeight));
     }
+    await shotTab.evaluate((px) => {
+        for (const frame of document.querySelectorAll('iframe')) frame.style.height = `${px}px`;
+    }, tallest);
+    await shotTab.waitForTimeout(300);
+
+    for (const frame of frames) {
+        const theme = frame.url().endsWith('#dark') ? 'dark' : 'light';
+        lowContrast.push(...(await frame.evaluate(auditText, { scope: 'body *', shot: name, theme })));
+    }
+
+    await shotTab.locator('#shot').screenshot({ path: join(OUT, `${name}.png`) });
+    const { size } = await readFile(join(OUT, `${name}.png`)).then((b) => ({ size: b.length }));
+    total += size;
+    console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${scale}x  ${(size / 1024).toFixed(0)} kB`);
+    names.push(name);
+    await shotTab.close();
 }
 
 /*
