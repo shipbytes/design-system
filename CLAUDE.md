@@ -1344,7 +1344,7 @@ until a screen needs it more than a trailing View button.
 | `docs/components/<slug>.md` | `/docs/design-system/components/<slug>` |
 | `specs/README.md`, `specs/<slug>.md` | `/docs/design-system/specs`, `/specs/<slug>` |
 | `docs/images/<slug>.png` | the screenshot on that component's page |
-| git tags | `/docs/design-system/changelog` (there is no CHANGELOG.md here, so the GitHub release notes are the changelog people read: write them) |
+| `CHANGELOG.md` | `/docs/design-system/changelog` (the site reads it when it exists, and falls back to the git tags; a release's section is also its GitHub release notes) |
 
 Nothing on the site is written by the site. It converts these files, so the "seven
 things" above are what the public documentation is made of, and a stale number here
@@ -1405,4 +1405,8 @@ breaking change to a prop or a token name bumps the major.
 **2.0.0 is the next release**, and it is assembled on `next-2.0`, one batch
 branch and one PR at a time. Nothing on `next-2.0` is tagged or merged to master
 until the owner says so; master stays on 1.x and keeps feeding the docs site
-in the meantime.
+in the meantime. `RELEASE.md` is the owner's checklist for the merge, the tag,
+Packagist and the docs site; `CHANGELOG.md` has a section per release, and
+`docs/components/upgrading.md` is what a 1.x app reads (`OneXApiTest` holds
+the 1.x props and slots, and fails on a prop added to a 1.x component that
+the page does not list).

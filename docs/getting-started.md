@@ -478,13 +478,15 @@ the top on a page change, and get it from Livewire.
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
 ```
 
-Thirty-two of them, **otp-input, tag-input, number-field, password-strength,
+Forty-one of them, **otp-input, tag-input, number-field, password-strength,
 copy-button, toolbar, toggle-group, popover, hover-card, context-menu,
 theme-switcher, confirm-button, hold-button, confirm-popover, tree,
 expandable-text, slider, time-picker, inline-edit, command-palette,
 sortable-list, split, swap-button, team-switcher, money-input, phone-input,
-shortcut-input, mention-input, color-picker, date-picker, calendar and
-avatar-upload**, and
+shortcut-input, mention-input, color-picker, date-picker, calendar,
+avatar-upload, swipe-actions, pull-refresh, presence-stack (for its "+K"),
+lightbox, audio-player, dictation-button, save-bar, selection-bar and
+sidebar**, and
 `input`'s `reveal` and the dismissal of `announcement-bar`, `trial-banner` and
 `checklist`, need Alpine **and** [`<x-ds::scripts />`](#3-add-the-script)
 above it, and say so on their page.
@@ -755,63 +757,11 @@ composer update shipbytes/blade-ui
 
 ### From 1.x to 2.0
 
-- **`ds::date-picker` needs the package's script.** Put
-  [`<x-ds::scripts />`](#3-add-the-script) in the layout, above Alpine. Its
-  calendar is now the one `ds::calendar` draws, rendered by the server, so it
-  is right before any script runs (the day marked today is the server's, not
-  the browser's). Without the script it is the browser's own date field, or
-  two for a range, and posts the same names: `{name}`, or `{name}_start` and
-  `{name}_end`, as `Y-m-d`.
-- **Its keys follow the ARIA date grid:** Home and End go to the start and
-  end of the **week** (they went to the ends of the month), and
-  Shift+PageUp / Shift+PageDown move a **year**.
-- **A second pick before a range's start swaps the ends**, where 1.x started
-  the range again from there.
-- `wire:model` and `x-model` on the date picker now bind the value (`Y-m-d`,
-  or `[from, to]`).
-- **`ds::date-picker`'s root is no longer `w-full`**, so it sits in a filter
-  row like a select. In a column (a form) it is as wide as before; inside a
-  flex row, give it a width with `class` (`class="w-64"`, `class="w-full"`).
-  New: `hideLabel`, and `aria-label` with no `label`.
-- **`ds::select` passes on what you write on it.** `wire:model` and `x-model`
-  go on its root and bind the value; `aria-*`, `autofocus` and `title` go on
-  the trigger (an `aria-label` with no `label` also names the list); `form`
-  on the input that posts; `required` adds a field the browser validates. Any
-  other attribute goes on the root, as in 1.x. While bound, its own state is
-  named `dsOpen`, `dsValue` and `dsLabel`, so your `value` is yours. New:
-  `hideLabel`.
-- **`ds::combobox` posts the reader's choice without Alpine.** A native select
-  of the same options is drawn in the filter field's place until Alpine runs
-  (which disables and hides it), and the hidden input that posts is drawn
-  disabled until Alpine enables it. In 1.x a page without Alpine posted the
-  initial value. `wire:model` and `x-model` now bind it.
-- **`ds::checkbox`**: the box sits on the label's first line (its cell is one
-  line tall; it was centred against the label and help together), and
-  `indeterminate` renders `x-ds-indeterminate` in place of
-  `x-init="$el.indeterminate = true"`, so it needs the package's script as
-  well as Alpine, and a Livewire morph that drops it clears the mixed mark.
-  `label` and `help` take slots.
-- **`ds::nav-item` with `collapsedWhen`** is drawn by the server in the
-  state the rail starts in (expanded unless `collapsed`), where 1.x drew
-  neither and left the item unpadded until Alpine started. Its `:class`
-  binding is now the object form. Nothing to change unless you matched those
-  attributes.
-- **`ds::bottom-nav` takes `label`**, still "Primary" by default. An
-  `aria-label` you passed used to print a second attribute, which the browser
-  ignored; it now names the bar.
-- **`ds::drawer` needs a name.** Without a `title` it takes `label` (an
-  `aria-label` attribute still works, and is read as it), and with none of
-  `title`, `label` or `aria-labelledby` it throws: 1.x drew a dialog
-  announced only as "dialog". Without a title there is no longer an empty
-  header bar with a Close button in it: the button sits in the top corner,
-  so leave the first row room for it.
-- **`ds::panel`'s subtitle wraps** (`text-pretty`) where it was cut with an
-  ellipsis, in a feature panel and a collapsible one; a long one is a line
-  taller. New: `titleId`.
-- **`ds::select` fires `change`** when a different option is picked: a
-  bubbling CustomEvent from its hidden input, `detail` the value. A listener
-  for `change` around a select (a form that submits on change) now hears it;
-  1.x fired nothing.
+Nothing was removed: every 1.x prop, slot, token and utility is still there.
+Add `<x-ds::scripts />` above Alpine, use Alpine 3.11 or later, and if you
+published the views, publish them again. Everything else, including the
+attribute names 2.0 now reads as props and each 1.x component whose output
+changed, is on [upgrading from 1.x](components/upgrading.md).
 
 ## Troubleshooting
 

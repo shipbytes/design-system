@@ -55,6 +55,8 @@ take both, and the two share one set of tokens.
 | | |
 |---|---|
 | **[docs/getting-started.md](docs/getting-started.md)** | Install, three lines of CSS, dark mode, Alpine |
+| **[Upgrading from 1.x](docs/components/upgrading.md)** | What to add, and every change a 1.x app can notice |
+| **[CHANGELOG.md](CHANGELOG.md)** | What each release changed |
 | **[docs/](docs/)** | A page per component: screenshot, props, examples |
 | **[Blocks](docs/README.md#blocks)** | Seventeen whole screens to copy, from sign in and the app shell to settings, a data table and a dashboard |
 | **[specs/](specs/)** | Why each component works the way it does |
@@ -90,7 +92,7 @@ composer.json     shipbytes/blade-ui  — lives at the ROOT, because that is
 package.json      @shipbytes/design-tokens   where Composer looks for it
 
 src/              the service provider, and the ds::scripts include
-config/           blade-ui.php (icon aliases, default icon size)
+config/           blade-ui.php (icon aliases, default icon size, the script's route)
 resources/views/  the Blade components, and the pagination views
 resources/js/     the source of the package's script (built into dist/)
 
@@ -119,9 +121,19 @@ composer require shipbytes/blade-ui
 The service provider is auto-discovered. `blade-ui-kit/blade-heroicons` comes
 along as a dependency — nothing else to install.
 
-> **Verified end to end.** `composer require` from GitHub into a `laravel new`
-> app, three lines of CSS, built with the app's own Vite: 41 components render
-> styled in both themes, with no JavaScript errors and nothing else configured.
+> **Verified end to end for 1.x**: `composer require` from GitHub into a
+> `laravel new` app, three lines of CSS, built with the app's own Vite: every
+> component rendered styled in both themes, with no JavaScript errors and
+> nothing else configured. 2.0 installs the same way, plus the script include
+> below; its components are rendered through a real Laravel (testbench) and
+> driven in a real browser by the test suites.
+
+**Requires** PHP 8.2+, Laravel 11, 12 or 13, and Tailwind CSS v4. **Browsers:**
+the ones Tailwind CSS v4 supports (Chrome and Edge 111+, Safari 16.4+,
+Firefox 128+). A few touches are progressive on top of that, and fall back
+quietly where missing: scroll-driven shadows, view transitions on a theme
+change, the `scripting` media query (older Safari shows the no-script layout
+of the sidebar and the tree table), the EyeDropper and speech recognition.
 
 ### 2. Three lines in `resources/css/app.css`
 
@@ -152,7 +164,10 @@ setting. Nothing to add for that.
 The package's own script: the behaviours several components share, registered
 with Alpine. It is served from a route the package registers, at a URL carrying a hash of the
 file, so browsers cache it for a year and an update is a new URL: nothing to publish and no
-build step. With Livewire, which brings its own Alpine, the include alone. If
+build step. A page loads a core of about 57 kB (20 kB compressed) and only
+the parts its components use, 1 to 4 kB compressed each; everything together
+is about 179 kB (59 kB compressed). The parts need **Alpine 3.11 or later**.
+With Livewire, which brings its own Alpine, the include alone. If
 you bundle Alpine yourself, `Alpine.plugin()` the ES module instead; see
 [getting started](docs/getting-started.md#3-add-the-script).
 
@@ -234,33 +249,33 @@ changes call the component instead of reloading the page.
 `illuminate/view` and `blade-heroicons`, and nothing else. It works the same in a
 plain Blade view or inside a Livewire component.
 
-Forty-five need [Alpine](https://alpinejs.dev) — `modal`, `drawer`, `sheet`,
-`dropdown`, `select`, `combobox`, `accordion`, `file-upload`,
-`tooltip`, `sub-nav`, `user-menu`, `otp-input`, `tag-input`, `number-field`,
-`password-strength`, `copy-button`, `toolbar`, `toggle-group`, `popover`,
-`hover-card`, `context-menu`, `theme-switcher`, `confirm-button`,
-`hold-button`, `confirm-popover`, `tree`, `expandable-text`, `slider`,
-`time-picker`, `inline-edit`, `command-palette`, `sortable-list`, `split`,
-`swap-button`, `team-switcher`, `money-input`, `phone-input`,
-`shortcut-input`, `mention-input`, `color-picker` (but for its
-`presetsOnly`, a radio group), `date-picker`, `calendar` and
-`avatar-upload`, `swipe-actions`, `pull-refresh`, `save-bar`, `selection-bar` and `sidebar`, the last thirty-seven with the package's own script as well
-(without them the date picker and the calendar post from native date fields,
-and the avatar upload is a plain file input) — plus one optional prop each on
-`checkbox`, `nav-item`, `panel` (`collapsible`), `skeleton-swap` (`event`),
-`filter-bar` (`collapsible`, with the script), and `announcement-bar` and
-`trial-banner` (whose dismissal also needs the script), two on `checklist`
-(`collapsible`, and `dismissKey` with the script), three on `toast`
-(`dismiss`, and the undo toast's `duration` and `actionLabel`), three on `input` (`reveal` and `clearable`, with the script, and
-`expanding`, whose Escape and `shortcut` use the script and which opens and
-closes without it), `kbd`'s `shortcut` (drawn for a Mac with the script),
-`code-block`'s copy button and Show more (with the script), `top-nav`'s fold into a drawer, `page-header`'s `collapseActions`, `table`'s `selectable` select-all box (with the script), the buttons on `file-upload-item` and `notification-item` (with the script), and the pagination views' Livewire variants, which get it
-from Livewire. `segmented-control` slides its highlight when Alpine and the
-script are there and works the same without them, and the dropdown, select,
-combobox and tooltip use the script to stay on screen, opening at
-their placement without it. `scroll-area` draws its edge shadows from CSS,
-and with the script where the browser cannot. Everything else is plain Blade
-and CSS.
+Fifty-two need [Alpine](https://alpinejs.dev) (3.11 or later) — **`modal`,
+`drawer`, `sheet`, `dropdown`, `select`, `combobox`, `date-picker`,
+`accordion`, `file-upload`, `tooltip`, `sub-nav`, `user-menu`, `otp-input`,
+`tag-input`, `number-field`, `password-strength`, `copy-button`, `toolbar`,
+`toggle-group`, `popover`, `hover-card`, `context-menu`, `theme-switcher`,
+`confirm-button`, `hold-button`, `confirm-popover`, `tree`,
+`expandable-text`, `slider`, `time-picker`, `inline-edit`, `command-palette`,
+`sortable-list`, `split`, `swap-button`, `team-switcher`, `money-input`,
+`phone-input`, `shortcut-input`, `mention-input`, `color-picker`, `calendar`,
+`avatar-upload`, `swipe-actions`, `pull-refresh`, `presence-stack`,
+`lightbox`, `audio-player`, `dictation-button`, `save-bar`, `selection-bar`,
+`sidebar`** — and all but eleven of those (the 1.x overlays, `accordion`,
+`file-upload`, `tooltip`, `sub-nav` and `user-menu`) need the package's
+script as well. Each is drawn complete by the server first, so without
+JavaScript most still work: the date picker and calendar post from native
+date fields, the avatar upload is a plain file input, the sortable list posts
+the server's order. A few more components use Alpine for one optional prop
+(a checkbox's `indeterminate`, an input's `reveal`, a panel's
+`collapsible`…); the charts, `segmented-control`, `counter`, `scroll-area` and
+the dropdown, select, combobox and tooltip use the script only as an
+enhancement. Everything else is plain Blade and CSS. The full list, prop by
+prop, is in [getting started](docs/getting-started.md#alpine).
+
+**The JavaScript rule:** the package's script is its own code and core Alpine,
+nothing else at runtime: no Alpine plugin (no `focus`, `anchor`, `collapse`),
+no other library. It uses native browser APIs, with a fallback where support
+is partial. Alpine itself is never bundled; your page (or Livewire) brings it.
 
 They hold no state of their own — the host declares it and the component reads
 it, which is what keeps the same markup usable from plain Blade, Livewire or

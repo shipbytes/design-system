@@ -40,7 +40,7 @@ was retired in batch 18 (the owner's decision), so the date picker **needs the
 script**. What a consumer relies on is pinned by `DatePickerContractTest`: the
 props, the posted names and values, the trigger, the popover's role, the label
 and the error and help wiring. Upgrade notes are in
-[getting started](../docs/getting-started.md#from-1x-to-20).
+[getting started](../docs/components/upgrading.md).
 
 ## Anatomy
 

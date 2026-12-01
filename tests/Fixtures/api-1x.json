@@ -1,0 +1,406 @@
+{
+    "accordion-item": {
+        "props": [
+            "title",
+            "name",
+            "as"
+        ],
+        "slots": []
+    },
+    "accordion": {
+        "props": [
+            "multiple",
+            "open"
+        ],
+        "slots": []
+    },
+    "alert": {
+        "props": [
+            "tone",
+            "title",
+            "icon",
+            "dismissible"
+        ],
+        "slots": []
+    },
+    "avatar": {
+        "props": [
+            "src",
+            "name",
+            "size",
+            "square",
+            "decorative"
+        ],
+        "slots": []
+    },
+    "badge": {
+        "props": [
+            "tone",
+            "variant",
+            "dot"
+        ],
+        "slots": []
+    },
+    "bottom-nav-item": {
+        "props": [
+            "label",
+            "href",
+            "active",
+            "badge"
+        ],
+        "slots": [
+            "icon"
+        ]
+    },
+    "bottom-nav": {
+        "props": [
+            "hidden"
+        ],
+        "slots": []
+    },
+    "breadcrumb-item": {
+        "props": [
+            "href",
+            "current"
+        ],
+        "slots": []
+    },
+    "breadcrumb": {
+        "props": [
+            "label"
+        ],
+        "slots": []
+    },
+    "button": {
+        "props": [
+            "variant",
+            "size",
+            "href",
+            "iconOnly",
+            "loading",
+            "disabled",
+            "pill",
+            "tone"
+        ],
+        "slots": []
+    },
+    "checkbox": {
+        "props": [
+            "label",
+            "help",
+            "error",
+            "indeterminate",
+            "hideLabel",
+            "checked",
+            "disabled"
+        ],
+        "slots": []
+    },
+    "combobox": {
+        "props": [
+            "name",
+            "options",
+            "value",
+            "label",
+            "placeholder",
+            "multiple",
+            "help",
+            "error",
+            "disabled",
+            "emptyText"
+        ],
+        "slots": []
+    },
+    "date-picker": {
+        "props": [
+            "name",
+            "label",
+            "value",
+            "range",
+            "min",
+            "max",
+            "placeholder",
+            "help",
+            "error",
+            "disabled",
+            "weekStartsOn"
+        ],
+        "slots": []
+    },
+    "drawer": {
+        "props": [
+            "open",
+            "title",
+            "side",
+            "size",
+            "dismissible"
+        ],
+        "slots": [
+            "footer"
+        ]
+    },
+    "dropdown-item": {
+        "props": [
+            "icon",
+            "href",
+            "tone",
+            "disabled",
+            "as"
+        ],
+        "slots": []
+    },
+    "dropdown": {
+        "props": [
+            "open",
+            "placement"
+        ],
+        "slots": [
+            "trigger"
+        ]
+    },
+    "empty-state": {
+        "props": [
+            "title",
+            "description",
+            "icon",
+            "tone",
+            "bare"
+        ],
+        "slots": [
+            "action"
+        ]
+    },
+    "file-upload": {
+        "props": [
+            "name",
+            "label",
+            "multiple",
+            "accept",
+            "maxSize",
+            "help",
+            "error",
+            "disabled",
+            "preview"
+        ],
+        "slots": []
+    },
+    "icon": {
+        "props": [
+            "name",
+            "variant",
+            "size",
+            "label",
+            "fallback"
+        ],
+        "slots": []
+    },
+    "input": {
+        "props": [
+            "as",
+            "type",
+            "label",
+            "help",
+            "error",
+            "icon",
+            "rows",
+            "disabled"
+        ],
+        "slots": []
+    },
+    "modal": {
+        "props": [
+            "open",
+            "title",
+            "description",
+            "size",
+            "dismissible"
+        ],
+        "slots": [
+            "footer"
+        ]
+    },
+    "nav-item": {
+        "props": [
+            "href",
+            "label",
+            "active",
+            "collapsedWhen",
+            "chip",
+            "badge"
+        ],
+        "slots": [
+            "icon"
+        ]
+    },
+    "panel-row": {
+        "props": [
+            "href"
+        ],
+        "slots": []
+    },
+    "panel": {
+        "props": [
+            "title",
+            "subtitle",
+            "icon",
+            "iconTone",
+            "action",
+            "actionHref",
+            "body"
+        ],
+        "slots": [
+            "header"
+        ]
+    },
+    "radio-group": {
+        "props": [
+            "label",
+            "help",
+            "error"
+        ],
+        "slots": []
+    },
+    "radio": {
+        "props": [
+            "label",
+            "help",
+            "checked",
+            "disabled"
+        ],
+        "slots": []
+    },
+    "select": {
+        "props": [
+            "name",
+            "label",
+            "options",
+            "value",
+            "placeholder",
+            "help",
+            "error",
+            "disabled"
+        ],
+        "slots": []
+    },
+    "sheet-item": {
+        "props": [
+            "label",
+            "description",
+            "href",
+            "tone",
+            "disabled",
+            "as",
+            "chevron"
+        ],
+        "slots": [
+            "icon"
+        ]
+    },
+    "sheet": {
+        "props": [
+            "open",
+            "title",
+            "maxHeight"
+        ],
+        "slots": []
+    },
+    "skeleton": {
+        "props": [
+            "variant",
+            "lines",
+            "size"
+        ],
+        "slots": []
+    },
+    "stat-tile": {
+        "props": [
+            "label",
+            "value",
+            "delta",
+            "caption",
+            "href",
+            "countUp"
+        ],
+        "slots": []
+    },
+    "switch": {
+        "props": [
+            "label",
+            "help",
+            "name",
+            "checked",
+            "disabled",
+            "submitUnchecked"
+        ],
+        "slots": []
+    },
+    "tab-panel": {
+        "props": [
+            "id",
+            "labelledby",
+            "active"
+        ],
+        "slots": []
+    },
+    "tab": {
+        "props": [
+            "href",
+            "active",
+            "controls",
+            "count",
+            "disabled"
+        ],
+        "slots": []
+    },
+    "table-cell": {
+        "props": [
+            "align",
+            "nowrap"
+        ],
+        "slots": []
+    },
+    "table-row": {
+        "props": [
+            "hover"
+        ],
+        "slots": []
+    },
+    "table": {
+        "props": [
+            "columns"
+        ],
+        "slots": []
+    },
+    "tabs": {
+        "props": [
+            "label",
+            "navigation"
+        ],
+        "slots": []
+    },
+    "toast-region": {
+        "props": [
+            "position",
+            "label"
+        ],
+        "slots": []
+    },
+    "toast": {
+        "props": [
+            "tone",
+            "title",
+            "icon",
+            "dismiss"
+        ],
+        "slots": [
+            "action"
+        ]
+    },
+    "tooltip": {
+        "props": [
+            "text",
+            "placement"
+        ],
+        "slots": []
+    }
+}

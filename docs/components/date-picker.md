@@ -6,7 +6,7 @@ A calendar popover for one date or a range.
 
 > **Needs Alpine** and the package's script. See [getting started](../getting-started.md#3-add-the-script).
 > Without them it is the browser's own date field (two for a range), posting the same names.
-> New in 2.0: the calendar is the [calendar](calendar.md)'s grid; see [upgrading from 1.x](../getting-started.md#from-1x-to-20).
+> New in 2.0: the calendar is the [calendar](calendar.md)'s grid; see [upgrading from 1.x](upgrading.md).
 
 ## The native field may be what you want
 
