@@ -243,7 +243,7 @@ and [API keys](block-api-keys.md) blocks share.
         <tr>
             <th scope="col" class="px-4 py-3 text-left text-overline uppercase text-fg-muted">Event</th>
             @foreach ($channels as $channel)
-                <th scope="col" class="whitespace-nowrap px-4 py-3 text-center text-overline uppercase text-fg-muted sm:w-28">{{ $channel }}</th>
+                <th scope="col" class="whitespace-nowrap px-2 py-3 text-center text-overline uppercase text-fg-muted sm:w-28 sm:px-4">{{ $channel }}</th>
             @endforeach
         </tr>
     </thead>
@@ -252,7 +252,8 @@ and [API keys](block-api-keys.md) blocks share.
             <x-ds::table-row :hover="false">
                 <th scope="row" class="px-4 py-3 text-left text-body font-normal text-fg">{{ $title }}</th>
                 @foreach ($channels as $channel => $heading)
-                    <x-ds::table-cell align="center">
+                    {{-- Narrower on a phone, so the events keep the room. --}}
+                    <x-ds::table-cell align="center" class="max-sm:px-2">
                         <x-ds::checkbox
                             :name="'notify['.$event.'][]'"
                             :value="$channel"
