@@ -90,7 +90,7 @@ list of your own before they reach a query, as above.
 |---|---|---|---|
 | `sort` | string | — | The `key` of the column the rows are sorted by. |
 | `direction` | string | `asc` | `asc` or `desc`. |
-| `sortUrl` | string, Closure | — | Where a header links instead of the default: a pattern such as `/reports?order={key}&dir={direction}`, or `fn ($key, $direction) => route('reports.index', [...])`. `{direction}` is the one the press asks for. |
+| `sortUrl` | string, Closure | — | Where a header links instead of the default: a pattern such as `/reports?order={key}&dir={direction}`, or `fn ($key, $direction) => route('reports.index', [...])`. `{direction}` is the one the press asks for. Without either, the current URL with `sort` and `direction` (and no `page`); inside a Livewire update that is the page's URL, not Livewire's endpoint. |
 | `sortAction` | string, Closure | — | For Livewire: the header becomes a button with this `wire:click`, a pattern such as `sortBy('{key}')` or a closure. Wins over `sortUrl`. |
 
 ### With Livewire
@@ -191,6 +191,11 @@ cells are Tab stops of their own.
 
 **Sorting is yours.** Sort the siblings in your query and keep each child
 after its parent; a sortable column on a tree table sorts nothing by itself.
+
+**Without the script every row shows.** With JavaScript off, and with Alpine
+but no `<x-ds::scripts />`, nothing could open a closed row again, so the rows
+under closed rows show and the chevrons are hidden (their space kept). Only
+where the script runs are closed rows hidden.
 
 ### Loading children, with Livewire
 

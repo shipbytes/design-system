@@ -102,7 +102,11 @@ stops with `{ trigger, query }`, and render the rows that match:
 
 - With the script the field is a combobox: a screen reader says the list is
   open, and reads each row as the arrows reach it, while focus stays in the
-  text.
+  text. That is `role="combobox"` on a `textarea`: WAI-ARIA 1.2 allows it
+  (the combobox is the input that controls the list), ARIA in HTML's table of
+  allowed roles does not, so an HTML validator flags it. Kept on purpose; the
+  reasons are in the [spec](../../specs/mention-input.md). Without the script
+  the field is a plain, valid textarea.
 - "No matches" and "Loading…" are announced.
 - The list sits under the `@` you typed, wherever it is in the text.
 

@@ -70,7 +70,11 @@ the block scrolls and no button shows.
   right in every language.
 - The scroll box is `role="region"`, named by `label`, else the filename, else
   "PHP code" from the language, else "Code", with `tabindex="0"`: a box that scrolls must be
-  reachable by keyboard to be scrolled.
+  reachable by keyboard to be scrolled. That is the server's answer, because
+  it cannot know the width a block lands at. With the script,
+  `x-ds-scroll-region` measures the box and keeps the role, the name and the
+  stop only while it actually scrolls, so a page of short snippets is not a
+  page of landmarks (batch 30D).
 - The copy button is named "Copy code" and says "Copied" in a live region
   (ds::copy-button). It copies the code as written, not the rendered text.
 - Show more has `aria-expanded` and `aria-controls`; pressing it moves no focus.

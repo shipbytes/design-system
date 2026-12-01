@@ -126,13 +126,7 @@
         }
         $ratio = $against && $colour ? Colour::ratio(Colour::contrast($colour, $against)) : null;
 
-        $words = [
-            'saturation' => 'Saturation',
-            'brightness' => 'Brightness',
-            'hue' => 'Hue',
-            'alpha' => 'Opacity',
-            'none' => 'No colour',
-        ];
+        $words = \Shipbytes\BladeUi\Support\Words::of('forms.color-picker.words');
 
         $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsColour', array_filter([
             'alpha' => $alpha,
@@ -143,7 +137,7 @@
         ], fn ($v) => $v !== null && $v !== false));
 
         $js = fn ($v) => \Illuminate\Support\Js::from($v);
-        $pick = ($label ?? 'Colour').' picker';
+        $pick = __('ds::forms.color-picker.picker', ['name' => $label ?? __('ds::forms.color-picker.colour')]);
 
         $textField = $others->merge((new \Illuminate\View\ComponentAttributeBag(array_filter([
             'type' => 'text',
@@ -175,8 +169,8 @@
         $tab = 'flex-1 rounded-[calc(var(--ds-radius-control)-2px)] px-2 py-1 text-meta font-medium text-fg-muted hover:text-fg aria-selected:bg-surface aria-selected:text-fg aria-selected:shadow-raised focus-visible:outline-2 focus-visible:outline-focus-ring motion-safe:transition-colors motion-safe:duration-hint-enter motion-safe:ease-enter';
         $part = $field['control'](false, false, (bool) $disabled, 'sm').' tabular-nums [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
         $parts = [
-            'rgb' => [['r', 'R', 'Red', 255], ['g', 'G', 'Green', 255], ['b', 'B', 'Blue', 255]],
-            'hsl' => [['h', 'H', 'Hue', 360], ['s', 'S', 'Saturation', 100], ['l', 'L', 'Lightness', 100]],
+            'rgb' => [['r', 'R', __('ds::forms.color-picker.red'), 255], ['g', 'G', __('ds::forms.color-picker.green'), 255], ['b', 'B', __('ds::forms.color-picker.blue'), 255]],
+            'hsl' => [['h', 'H', $words['hue'], 360], ['s', 'S', $words['saturation'], 100], ['l', 'L', __('ds::forms.color-picker.lightness'), 100]],
         ];
         $partValues = [
             'r' => $colour[0] ?? '', 'g' => $colour[1] ?? '', 'b' => $colour[2] ?? '',
@@ -194,10 +188,11 @@
         <input {{ $hidden }} data-ds-colour-value />
 
         <div @class(['flex items-center gap-2', 'mt-1.5' => (bool) $label])>
-            {{-- Without the script the browser's own picker, which posts
+            {{-- Without the colour part the browser's own picker, which posts
                  #rrggbb under the name and copies into the text field; with
                  it, hidden and nameless. The text field copies a valid hex
-                 back, so either can be used with no script at all. --}}
+                 back, so either can be used before the part arrives. The
+                 copying is the core's document listener (press.js). --}}
             <input
                 type="color"
                 @if ($colour) name="{{ $name }}" @endif
@@ -205,7 +200,6 @@
                 aria-label="{{ $pick }}"
                 x-bind:name="$data.dsReady || {{ $colour ? 'false' : 'true' }} ? null : {{ $js((string) $name) }}"
                 x-bind:hidden="$data.dsReady"
-                oninput="this.parentNode.querySelector('[data-ds-colour-text=field]').value = this.value"
                 class="h-11 w-12 shrink-0 cursor-pointer rounded-control border border-border bg-surface p-1 sm:h-9 sm:w-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed"
                 data-ds-colour-native
                 @disabled($disabled)
@@ -273,14 +267,14 @@
                         @endif
 
                         <div class="flex items-center gap-2">
-                            <div role="tablist" aria-label="Format" class="flex flex-1 gap-0.5 rounded-control bg-surface-subtle p-0.5" data-ds-colour-tabs>
+                            <div role="tablist" aria-label="{{ __('ds::forms.color-picker.format') }}" class="flex flex-1 gap-0.5 rounded-control bg-surface-subtle p-0.5" data-ds-colour-tabs>
                                 @foreach (['hex' => 'HEX', 'rgb' => 'RGB', 'hsl' => 'HSL'] as $key => $word)
                                     <button type="button" role="tab" id="{{ $id }}-tab-{{ $key }}" aria-controls="{{ $id }}-pane-{{ $key }}" aria-selected="{{ $key === $format ? 'true' : 'false' }}" tabindex="{{ $key === $format ? '0' : '-1' }}" class="{{ $tab }}" data-ds-colour-tab="{{ $key }}">{{ $word }}</button>
                                 @endforeach
                             </div>
                             @if ($eyedropper)
                                 {{-- Shown where the browser has EyeDropper, by a binding a morph keeps. --}}
-                                <button type="button" hidden x-bind:hidden="! ($data.dsReady &amp;&amp; typeof window.EyeDropper === 'function')" aria-label="Pick a colour from the screen" class="flex size-8 shrink-0 items-center justify-center rounded-control text-fg-muted hover:bg-fg/5 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring motion-safe:transition-colors motion-safe:duration-hint-enter motion-safe:ease-enter" data-ds-colour-eyedropper>
+                                <button type="button" hidden x-bind:hidden="! ($data.dsReady &amp;&amp; typeof window.EyeDropper === 'function')" aria-label="{{ __('ds::forms.color-picker.eyedropper') }}" class="flex size-8 shrink-0 items-center justify-center rounded-control text-fg-muted hover:bg-fg/5 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring motion-safe:transition-colors motion-safe:duration-hint-enter motion-safe:ease-enter" data-ds-colour-eyedropper>
                                     <x-ds::icon name="eye-dropper" size="4" />
                                 </button>
                             @endif
@@ -288,7 +282,7 @@
 
                         <div role="tabpanel" id="{{ $id }}-pane-hex" aria-labelledby="{{ $id }}-tab-hex" @if ($format !== 'hex') hidden @endif data-ds-colour-pane="hex">
                             <span class="{{ $field['shell']((bool) $disabled) }}">
-                                <input type="text" aria-label="Hex" value="{{ $text }}" autocomplete="off" spellcheck="false" class="{{ $field['control'](false, false, (bool) $disabled, 'sm') }} font-mono" data-ds-colour-text="panel" @disabled($disabled) />
+                                <input type="text" aria-label="{{ __('ds::forms.color-picker.hex') }}" value="{{ $text }}" autocomplete="off" spellcheck="false" class="{{ $field['control'](false, false, (bool) $disabled, 'sm') }} font-mono" data-ds-colour-text="panel" @disabled($disabled) />
                             </span>
                         </div>
                         @foreach ($parts as $key => $row)
@@ -308,7 +302,7 @@
                             {{-- Radios for the arrows, kept out of the form by a
                                  form attribute naming no form: the colour posts
                                  once, from the hidden input. --}}
-                            <div role="radiogroup" aria-label="Presets" class="flex flex-wrap gap-2.5 p-1">
+                            <div role="radiogroup" aria-label="{{ __('ds::forms.color-picker.presets') }}" class="flex flex-wrap gap-2.5 p-1">
                                 @foreach ($presets as $preset)
                                     <label class="{{ $swatch }} {{ $preset['ink'] }} size-6" style="background-color: {{ $preset['hex'] }}">
                                         <input type="radio" class="peer sr-only" name="{{ $id }}-preset" form="{{ $id }}-no-form" value="{{ $preset['hex'] }}" data-ds-colour-preset @checked($preset['checked']) @disabled($disabled) />
@@ -323,7 +317,7 @@
             </span>
 
             <span class="{{ $field['shell']((bool) $disabled) }}">
-                <input {{ $textField }} data-ds-colour-text="field" oninput="/^#[\da-f]{6}$/i.test(this.value) &amp;&amp; (this.closest('[data-ds-colour]').querySelector('[data-ds-colour-native]').value = this.value)" />
+                <input {{ $textField }} data-ds-colour-text="field" />
             </span>
         </div>
 
@@ -332,7 +326,7 @@
                  disagree. Not a live region: it changes with every pixel of
                  a drag. The text field is described by it. --}}
             <p id="{{ $id }}-contrast" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-fg-muted" data-ds-colour-contrast>
-                <span>Contrast with {{ strtoupper(Colour::hex($against)) }}: <span class="font-medium text-fg tabular-nums" data-ds-colour-ratio>{{ $ratio !== null ? "{$ratio}:1" : '–' }}</span></span>
+                <span>{{ __('ds::forms.color-picker.contrast', ['colour' => strtoupper(Colour::hex($against))]) }}: <span class="font-medium text-fg tabular-nums" data-ds-colour-ratio>{{ $ratio !== null ? "{$ratio}:1" : '–' }}</span></span>
                 @foreach (['AA' => 4.5, 'AAA' => 7] as $level => $needs)
                     @php $passes = $ratio !== null && (float) $ratio >= $needs; @endphp
                     <span class="group/mark inline-flex items-center gap-0.5 rounded-chip bg-danger-tint px-1.5 py-px font-medium text-on-danger-tint data-pass:bg-success-tint data-pass:text-on-success-tint" data-ds-colour-mark="{{ $needs }}" @if ($passes) data-pass @endif>

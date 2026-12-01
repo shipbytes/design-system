@@ -80,6 +80,28 @@ final class TableSortTest extends TestCase
     }
 
     #[Test]
+    public function in_a_livewire_update_the_link_goes_back_to_the_page_not_to_livewire(): void
+    {
+        $update = Request::create('http://localhost/livewire-abc/update', 'POST');
+        $update->headers->set('X-Livewire', '1');
+        $update->headers->set('Referer', 'http://localhost/reports?q=churn&page=3');
+        $this->app->instance('request', $update);
+
+        $h = $this->headers($this->render('sort="total" direction="asc"'));
+
+        $this->assertSame('http://localhost/reports?q=churn&sort=name&direction=asc', $h[0]['href']);
+
+        // A Referer from another host is not trusted: Livewire's record of
+        // the page's path (its query is not in the snapshot) is used instead.
+        $update = Request::create('http://localhost/livewire-abc/update', 'POST', ['components' => [['snapshot' => json_encode(['memo' => ['path' => 'reports']])]]]);
+        $update->headers->set('X-Livewire', '1');
+        $update->headers->set('Referer', 'https://elsewhere.example/reports?q=x');
+        $this->app->instance('request', $update);
+        $h = $this->headers($this->render('sort="total" direction="asc"'));
+        $this->assertSame('http://localhost/reports?sort=name&direction=asc', $h[0]['href']);
+    }
+
+    #[Test]
     public function sort_url_as_a_pattern(): void
     {
         $h = $this->headers($this->render('sort="name" direction="desc" sortUrl="/reports?order={key}&dir={direction}"'));

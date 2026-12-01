@@ -76,9 +76,9 @@
       "$extensions": { "shipbytes.dark": "{color.zinc.300}" }
     },
     "fg-muted": {
-      "$description": "Labels, meta, subtitles. 850 uses — the single most-used class in the app.",
+      "$description": "Labels, meta, subtitles. 850 uses — the single most-used class in the app. Light is zinc-500 with its lightness lowered from 55.2% to 54.1% (2.0.0): zinc-500 was 4.39:1 on surface-sunken, under AA; this is 4.60:1 there and 5.06:1 on surface. Not zinc-600, which is 7:1 and reads as body text.",
       "$type": "color",
-      "$value": "{color.zinc.500}",
+      "$value": "oklch(54.1% 0.016 285.938)",
       "$extensions": { "shipbytes.dark": "{color.zinc.400}" }
     },
     "fg-subtle": {
@@ -157,8 +157,9 @@
     },
 
     "danger": {
+      "$description": "The danger tone: error text, a destructive button's fill, a danger-toned control. Light is red-600 moved a quarter of the way towards red-700 (2.0.0): red-600 was 4.33:1 on surface-sunken, under AA for error text; this is 4.63:1 there. Still lighter than danger-hover (red-700), and white on it only gains.",
       "$type": "color",
-      "$value": "{color.red.600}",
+      "$value": "oklch(56.1% 0.238 27.4)",
       "$extensions": { "shipbytes.dark": "{color.red.400}" }
     },
     "danger-hover": {

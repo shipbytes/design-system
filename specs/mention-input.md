@@ -112,10 +112,33 @@ server's `{name}_mentions[]` inputs post for the value it was given.
 | Rows | The label is the name; avatars are decorative |
 | Focus | The field's shell ring; the active row draws the same ring inward on `aria-selected` (the listbox recipe's `activeOption`) |
 
-`role=combobox` on a `textarea` is what this pattern needs and what the
-brief asked for, but ARIA in HTML lists no role but `textbox` for a
-textarea, so an HTML validator flags it. Screen readers announce it as an
-editable combobox and read the active row.
+`role=combobox` on a `textarea`, checked against the specifications
+(batch 30D):
+
+- **WAI-ARIA 1.2 allows it.** Since 1.2 the combobox is the focusable input
+  itself, which "controls another element" that pops up (here the listbox,
+  through `aria-controls`), with `aria-expanded` saying whether it shows and
+  `aria-activedescendant` naming the active option while focus stays in the
+  field. Nothing in the role restricts it to one line, and every property
+  the field carries (`aria-autocomplete`, `aria-expanded`, `aria-controls`,
+  `aria-activedescendant`) is supported on it.
+- **ARIA in HTML does not.** Its table of allowed roles gives `textarea` no
+  role at all, so an HTML validator flags the attribute. That table is a
+  conformance rule for authors, not a statement that assistive technology
+  ignores the role.
+- **What is lost:** `aria-multiline` is not a property of combobox, so a
+  screen reader may announce the field as a single-line combo box. The text
+  still wraps and Enter still makes a new line whenever the list is closed;
+  only while it is open do Enter and Tab choose.
+- **The alternative was worse.** Without the role the field is a textbox,
+  and a textbox supports neither `aria-expanded` nor `aria-haspopup`, so a
+  reader would hear neither that suggestions opened nor how many there are.
+  The common mention fields in the wild make the same choice.
+- Without the script the role is never written: the field is the plain
+  textarea it is, and valid.
+
+Checked against the specifications' text, not with a screen reader in this
+batch.
 
 ## Do not
 

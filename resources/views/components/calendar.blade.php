@@ -69,20 +69,7 @@
         ? "{$month}-01"
         : substr($selected[0] ?? $today ?? \Illuminate\Support\Carbon::now()->format('Y-m-d'), 0, 7).'-01';
 
-    $words = [
-        'previous' => 'Previous month',
-        'next' => 'Next month',
-        'month' => 'Month',
-        'year' => 'Year',
-        'week' => 'Week',
-        'weekShort' => 'Wk',
-        'event' => ':count event',
-        'events' => ':count events',
-        'marked' => 'marked',
-        'date' => 'Date',
-        'from' => 'From',
-        'to' => 'To',
-    ];
+    $words = \Shipbytes\BladeUi\Support\Words::of('forms.calendar');
 
     $options = [
         'mode' => $mode,

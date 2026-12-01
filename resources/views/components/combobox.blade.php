@@ -7,14 +7,14 @@
     'value' => null,
     'label' => null,
     /** Shown in the field before anything is typed or chosen. */
-    'placeholder' => 'Search…',
+    'placeholder' => __('ds::forms.combobox.placeholder'),
     /** Pick several. Chosen values render as removable chips in the field. */
     'multiple' => false,
     'help' => null,
     'error' => null,
     'disabled' => false,
     /** Shown when the filter matches nothing. */
-    'emptyText' => 'No matches',
+    'emptyText' => __('ds::forms.no_matches'),
 ])
 
 @php

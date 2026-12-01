@@ -1,15 +1,15 @@
 @props([
     /** What the bar filters, as its landmark's name and the summary's word. */
-    'label' => 'Filters',
+    'label' => __('ds::forms.filter-bar.label'),
     /** How many filters are applied: shown beside the summary, and 0 hides the reset. */
     'active' => null,
     /** A link that resets every filter: usually the page with no query. */
     'resetHref' => null,
     /** A reset button that dispatches `reset`, bubbling, for a host that clears the filters itself. */
     'reset' => false,
-    'resetLabel' => 'Clear all',
+    'resetLabel' => __('ds::forms.filter-bar.reset'),
     /** The applied-filter row's accessible name. */
-    'appliedLabel' => 'Applied filters',
+    'appliedLabel' => __('ds::forms.filter-bar.applied'),
     /**
      * Below `md` the controls fold behind a "Filters" button into a popover,
      * so a phone sees the search and one button. Needs Alpine and the
@@ -130,7 +130,7 @@
             @if ($resetHref !== null)
                 <a href="{{ $resetHref }}" class="{{ $resetClass }}">{{ $resetLabel }}</a>
             @else
-                <button type="button" class="{{ $resetClass }}" onclick="this.dispatchEvent(new CustomEvent('reset', { bubbles: true }))">{{ $resetLabel }}</button>
+                <button type="button" class="{{ $resetClass }}" data-ds-emit="reset">{{ $resetLabel }}</button>
             @endif
         @endif
 
@@ -146,7 +146,7 @@
                 @if ($resetHref !== null)
                     <a href="{{ $resetHref }}" class="{{ $resetClass }} ms-1">{{ $resetLabel }}</a>
                 @else
-                    <button type="button" class="{{ $resetClass }} ms-1" onclick="this.dispatchEvent(new CustomEvent('reset', { bubbles: true }))">{{ $resetLabel }}</button>
+                    <button type="button" class="{{ $resetClass }} ms-1" data-ds-emit="reset">{{ $resetLabel }}</button>
                 @endif
             @endif
         </div>

@@ -97,6 +97,8 @@ final class DatePickerContractTest extends TestCase
         $html = Blade::render('<x-ds::date-picker name="period" :range="true" wire:model.live="period" />');
 
         $this->assertMatchesRegularExpression('/x-modelable="dsValue"\s+wire:model.live="period"/', $html);
-        $this->assertStringContainsString('dsCalendar is not registered: add &lt;x-ds::scripts /&gt;', $html);
+        // Named once per page, with every other missing behaviour (batch 30D).
+        $this->assertStringContainsString('m.add(&#039;dsCalendar&#039;)', $html);
+        $this->assertStringContainsString('not registered: add &lt;x-ds::scripts /&gt;', $html);
     }
 }

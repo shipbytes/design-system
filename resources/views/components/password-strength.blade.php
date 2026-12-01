@@ -11,7 +11,7 @@
     // A hint for the person choosing a password, not a security control: the
     // score is a small heuristic in the package's script, and the server's own
     // rules are the ones that decide. The docs say so in as many words.
-    $labels = array_replace(['Weak', 'Fair', 'Good', 'Strong'], array_slice(array_values((array) $labels), 0, 4));
+    $labels = array_replace(\Shipbytes\BladeUi\Support\Words::of('forms.password-strength.levels'), array_slice(array_values((array) $labels), 0, 4));
 
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsPasswordStrength', [
         'for' => (string) $for,

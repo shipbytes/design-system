@@ -40,7 +40,7 @@ was retired in batch 18 (the owner's decision), so the date picker **needs the
 script**. What a consumer relies on is pinned by `DatePickerContractTest`: the
 props, the posted names and values, the trigger, the popover's role, the label
 and the error and help wiring. Upgrade notes are in
-[getting started](../docs/getting-started.md#from-1x-to-20).
+[getting started](../docs/components/upgrading.md).
 
 ## Anatomy
 
@@ -93,7 +93,8 @@ The trigger is rendered `hidden` and shown by the script, as the colour and
 time pickers swap their native fields: without the script there is no button
 that opens nothing. The cost is that the native field shows until Alpine
 starts. With Alpine and no script the console names the missing include
-(`dsCalendar is not registered: add <x-ds::scripts />…`).
+(`dsCalendar is not registered: add <x-ds::scripts />…`, once for the page,
+with any other missing behaviour named in the same message).
 
 ## Range behaviour
 

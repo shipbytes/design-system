@@ -86,17 +86,7 @@
     $presetList = $range && $presets ? $calendar::presetList($presets, $todayIso) : [];
     $mode = $range ? 'range' : 'single';
 
-    $words = [
-        'previous' => 'Previous month',
-        'next' => 'Next month',
-        'month' => 'Month',
-        'year' => 'Year',
-        'week' => 'Week',
-        'weekShort' => 'Wk',
-        'event' => ':count event',
-        'events' => ':count events',
-        'marked' => 'marked',
-    ];
+    $words = array_diff_key(\Shipbytes\BladeUi\Support\Words::of('forms.calendar'), array_flip(['date', 'from', 'to']));
 
     $options = [
         'mode' => $mode,
@@ -136,7 +126,7 @@
 
     $model = $attributes->filter(fn ($v, $key) => str_starts_with($key, 'wire:model') || str_starts_with($key, 'x-model'));
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsCalendar');
-    $placeholderText = $placeholder ?? ($range ? 'Choose a period' : 'Choose a date');
+    $placeholderText = $placeholder ?? ($range ? __('ds::forms.date-picker.choose_period') : __('ds::forms.date-picker.choose_date'));
     $quiet = 'rounded-control px-2 py-1 text-meta font-medium motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring';
     $back = "dsOpen = false; \$el.closest('[x-data]').querySelector('[data-ds-date-trigger]').focus()";
 @endphp
@@ -175,7 +165,7 @@
                 class="{{ $field }} min-w-0"
             />
             @if ($end)
-                <span id="{{ $id }}-{{ $end }}" hidden>{{ $end === 'start' ? 'Start' : 'End' }}</span>
+                <span id="{{ $id }}-{{ $end }}" hidden>{{ $end === 'start' ? __('ds::forms.date-picker.start') : __('ds::forms.date-picker.end') }}</span>
             @endif
         @endforeach
     </div>
@@ -220,7 +210,7 @@
         <div class="flex flex-col gap-3 sm:flex-row">
             @if ($presetList)
                 {{-- Above the grid on a phone, wrapping to its width; beside it from sm. --}}
-                <div role="group" aria-label="Presets" class="flex flex-wrap gap-1 max-sm:max-w-66 sm:w-32 sm:flex-col sm:border-e sm:border-divider sm:pe-3">
+                <div role="group" aria-label="{{ __('ds::forms.date-picker.presets') }}" class="flex flex-wrap gap-1 max-sm:max-w-66 sm:w-32 sm:flex-col sm:border-e sm:border-divider sm:pe-3">
                     @foreach ($presetList as $preset)
                         <button
                             type="button"
@@ -238,15 +228,15 @@
         </div>
 
         <div class="mt-2 flex items-center justify-between gap-2 border-t border-divider pt-2">
-            <button type="button" data-ds-cal-clear class="{{ $quiet }} text-fg-muted hover:text-fg">Clear</button>
+            <button type="button" data-ds-cal-clear class="{{ $quiet }} text-fg-muted hover:text-fg">{{ __('ds::forms.clear') }}</button>
 
             @if ($confirm)
                 <span class="flex items-center gap-1">
-                    <button type="button" data-ds-cal-cancel class="{{ $quiet }} text-fg-muted hover:text-fg">Cancel</button>
-                    <button type="button" data-ds-cal-apply class="{{ $quiet }} bg-surface-inverse text-on-inverse hover:bg-surface-inverse-hover">Apply</button>
+                    <button type="button" data-ds-cal-cancel class="{{ $quiet }} text-fg-muted hover:text-fg">{{ __('ds::forms.cancel') }}</button>
+                    <button type="button" data-ds-cal-apply class="{{ $quiet }} bg-surface-inverse text-on-inverse hover:bg-surface-inverse-hover">{{ __('ds::forms.apply') }}</button>
                 </span>
             @else
-                <button type="button" @click="{{ $back }}" class="{{ $quiet }} text-fg hover:bg-surface-subtle">Done</button>
+                <button type="button" @click="{{ $back }}" class="{{ $quiet }} text-fg hover:bg-surface-subtle">{{ __('ds::forms.date-picker.done') }}</button>
             @endif
         </div>
     </div>

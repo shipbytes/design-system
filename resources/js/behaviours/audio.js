@@ -124,20 +124,20 @@ function wire(root, options) {
             for (const other of playing) if (other !== me && !other.independent && !me.independent) other.media.pause();
             playing.add(me);
             root.setAttribute('data-ds-playing', '');
-            play.setAttribute('aria-label', words.pause ?? 'Pause');
+            play.setAttribute('aria-label', words.pause ?? '');
             if (options.title && 'mediaSession' in navigator && typeof MediaMetadata === 'function') {
                 navigator.mediaSession.metadata = new MediaMetadata({ title: options.title, artist: options.artist ?? '' });
             }
         } else if (type === 'pause') {
             playing.delete(me);
             root.removeAttribute('data-ds-playing');
-            play.setAttribute('aria-label', words.play ?? 'Play');
+            play.setAttribute('aria-label', words.play ?? '');
         } else if (type === 'timeupdate') {
             draw();
             if (event.timeStamp - sent < 1000) return;
             sent = event.timeStamp;
         } else if (type === 'error') {
-            set('[data-ds-audio-error]', words.error ?? 'This recording could not be played.');
+            set('[data-ds-audio-error]', words.error ?? '');
             return;
         } else if (type === 'volumechange') {
             q('[data-ds-audio-mute]')?.setAttribute('aria-pressed', String(media.muted || media.volume === 0));

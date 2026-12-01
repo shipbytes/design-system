@@ -3,9 +3,9 @@
      * The instruction, which is also the button's words and name: "Hold to
      * delete". The component writes it so no host can leave it out.
      */
-    'label' => 'Hold to confirm',
+    'label' => __('ds::forms.hold-button.label'),
     /** Shown in its place, and announced, after a first press that did not hold. */
-    'armedLabel' => 'Press again to confirm',
+    'armedLabel' => __('ds::forms.hold-button.armed'),
     /** Milliseconds of holding that confirm. */
     'duration' => 1500,
     /** danger | neutral: the outline at rest and the colour it fills with. */

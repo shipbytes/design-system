@@ -8,9 +8,9 @@
      */
     'target' => null,
     /** The button's words, and its accessible name when `iconOnly`. */
-    'label' => 'Copy',
+    'label' => __('ds::forms.copy-button.label'),
     /** Shown in the label's place, and announced, for a moment after a copy. */
-    'copiedLabel' => 'Copied',
+    'copiedLabel' => __('ds::forms.copy-button.copied'),
     /** Square, the clipboard icon alone. `label` stays its accessible name. */
     'iconOnly' => false,
     /** primary | secondary | ghost | danger, as ds::button. */

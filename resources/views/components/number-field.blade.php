@@ -96,10 +96,10 @@
              more stops per field would double the Tab presses through a form.
              A screen reader still finds them, by the names below. --}}
         <span class="absolute inset-y-px right-px flex">
-            <button type="button" tabindex="-1" class="{{ $button }}" aria-label="{{ $named('Decrease') }}" aria-controls="{{ $id }}" data-ds-step="down" @disabled($atMin)>
+            <button type="button" tabindex="-1" class="{{ $button }}" aria-label="{{ $named(__('ds::forms.number-field.decrease')) }}" aria-controls="{{ $id }}" data-ds-step="down" @disabled($atMin)>
                 <x-ds::icon name="minus" variant="mini" size="4" />
             </button>
-            <button type="button" tabindex="-1" class="{{ $button }}" aria-label="{{ $named('Increase') }}" aria-controls="{{ $id }}" data-ds-step="up" @disabled($atMax)>
+            <button type="button" tabindex="-1" class="{{ $button }}" aria-label="{{ $named(__('ds::forms.number-field.increase')) }}" aria-controls="{{ $id }}" data-ds-step="up" @disabled($atMax)>
                 <x-ds::icon name="plus" variant="mini" size="4" />
             </button>
         </span>

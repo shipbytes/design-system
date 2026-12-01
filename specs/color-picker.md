@@ -114,8 +114,10 @@ colours the same way, and `tests/Fixtures/colour.json` holds both to it
 ## Without the script
 
 The browser's own `input type="color"` stands in for the swatch and posts
-`#rrggbb` under `name`; the two fields copy into each other with an inline
-`oninput` (a valid six-digit hex only). **There is no alpha** in a native
+`#rrggbb` under `name`; the two fields copy into each other through the
+core's document `input` listener (press.js; a valid six-digit hex only), so
+this holds until the colour part arrives, under a strict CSP too. With no
+include at all they do not copy, and each still posts its own value. **There is no alpha** in a native
 colour input, so `alpha` posts six digits, and `format` is ignored: it is
 always hex. The contrast line shows the server's ratio and does not move.
 

@@ -10,7 +10,7 @@
     /** Who: for the system's media controls. */
     'artist' => null,
     /** Names the player when there is no title. */
-    'label' => 'Recording',
+    'label' => __('ds::script.audio.label'),
     /** In seconds, when the host knows it: shown before the file's own is read. */
     'duration' => null,
     /** Peaks the host computed (any scale, one per bar), drawn as bars the playing part lights. */
@@ -37,7 +37,7 @@
 
     // Mirrored by spoken() and clock() in behaviours/audio.js, so the words
     // and the times read the same before the script and after.
-    $units = ['hour' => ['hour', 'hours'], 'minute' => ['minute', 'minutes'], 'second' => ['second', 'seconds']];
+    $units = \Shipbytes\BladeUi\Support\Words::of('script.audio.units');
     $spoken = function (float $seconds) use ($units): string {
         $s = max(0, (int) floor($seconds));
         $part = fn (int $n, array $u) => $n.' '.($n === 1 ? $u[0] : $u[1]);
@@ -56,7 +56,8 @@
         return $s >= 3600 ? sprintf('%d:%02d:%02d', intdiv($s, 3600), $m, $s % 60) : sprintf('%d:%02d', $m, $s % 60);
     };
 
-    $words = ['play' => 'Play', 'pause' => 'Pause', 'of' => ':now of :total', 'units' => $units, 'error' => 'This recording could not be played.'];
+    $said = \Shipbytes\BladeUi\Support\Words::of('script.audio.words');
+    $words = ['play' => $said['play'], 'pause' => $said['pause'], 'of' => $said['of'], 'units' => $units, 'error' => $said['error']];
     $speeds = array_values(array_filter(array_map(fn ($s) => is_numeric($s) ? (float) $s : null, (array) $speeds)));
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsAudio', array_filter([
         'duration' => $length ?: null,
@@ -120,16 +121,16 @@
     </audio>
 
     <div class="hidden items-center gap-1 group-data-ds-ready/audio:flex {{ $compact ? '' : 'flex-wrap' }}" data-ds-audio-ui>
-        <button type="button" class="{{ $button }} {{ $compact ? 'size-9 bg-fg/5' : 'order-3 size-11 bg-surface-inverse text-on-inverse hover:bg-surface-inverse-hover hover:text-on-inverse' }}" aria-label="Play" data-ds-audio-play>
+        <button type="button" class="{{ $button }} {{ $compact ? 'size-9 bg-fg/5' : 'order-3 size-11 bg-surface-inverse text-on-inverse hover:bg-surface-inverse-hover hover:text-on-inverse' }}" aria-label="{{ $words['play'] }}" data-ds-audio-play>
             <x-ds::icon name="play" variant="solid" :size="$compact ? 4 : 5" class="translate-x-px group-data-ds-playing/audio:hidden" />
             <x-ds::icon name="pause" variant="solid" :size="$compact ? 4 : 5" class="hidden group-data-ds-playing/audio:block" />
         </button>
 
         @if (! $compact)
-            <button type="button" class="{{ $button }} order-2 ms-auto size-9" aria-label="Back 10 seconds" data-ds-audio-skip="-10">
+            <button type="button" class="{{ $button }} order-2 ms-auto size-9" aria-label="{{ __('ds::script.audio.back') }}" data-ds-audio-skip="-10">
                 <x-ds::icon name="arrow-uturn-left" size="5" />
             </button>
-            <button type="button" class="{{ $button }} order-4 me-auto size-9" aria-label="Forward 10 seconds" data-ds-audio-skip="10">
+            <button type="button" class="{{ $button }} order-4 me-auto size-9" aria-label="{{ __('ds::script.audio.forward') }}" data-ds-audio-skip="10">
                 <x-ds::icon name="arrow-uturn-right" size="5" />
             </button>
         @endif
@@ -160,7 +161,7 @@
                 max="{{ $length }}"
                 step="any"
                 value="0"
-                aria-label="Seek"
+                aria-label="{{ __('ds::script.audio.seek') }}"
                 aria-valuetext="{{ $length ? $spoken(0).' of '.$spoken($length) : $spoken(0) }}"
                 class="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
                 data-ds-audio-seek
@@ -178,24 +179,24 @@
         @endif
 
         <button type="button" class="{{ $button }} {{ $compact ? 'h-9 min-w-9 px-1.5' : 'order-1 h-9 min-w-12 px-2' }} text-meta font-semibold tabular-nums" data-ds-audio-speed>
-            <span class="sr-only">Playback speed </span><span data-ds-audio-rate>1&times;</span>
+            <span class="sr-only">{{ __('ds::script.audio.speed') }} </span><span data-ds-audio-rate>1&times;</span>
         </button>
 
         @if (! $compact)
             {{-- Not on a touch screen, whose own buttons set the volume (and
                  where a page cannot, on iOS). --}}
             <div class="order-5 flex items-center gap-1 pointer-coarse:hidden">
-                <button type="button" class="{{ $button }} size-9" aria-label="Mute" aria-pressed="false" data-ds-audio-mute>
+                <button type="button" class="{{ $button }} size-9" aria-label="{{ __('ds::script.audio.mute') }}" aria-pressed="false" data-ds-audio-mute>
                     <x-ds::icon name="speaker-wave" size="5" class="in-aria-pressed:hidden" />
                     <x-ds::icon name="speaker-x-mark" size="5" class="hidden in-aria-pressed:block" />
                 </button>
                 {{-- As tall as the buttons, with the ring inside its own box. --}}
-                <input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" class="h-9 w-20 cursor-pointer rounded-control px-1 accent-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring" data-ds-audio-volume />
+                <input type="range" min="0" max="1" step="0.05" value="1" aria-label="{{ __('ds::script.audio.volume') }}" class="h-9 w-20 cursor-pointer rounded-control px-1 accent-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring" data-ds-audio-volume />
             </div>
         @endif
 
         @if ($downloadUrl)
-            <a href="{{ $downloadUrl }}" download class="{{ $button }} {{ $compact ? 'size-9' : 'order-6 size-9' }}" aria-label="Download">
+            <a href="{{ $downloadUrl }}" download class="{{ $button }} {{ $compact ? 'size-9' : 'order-6 size-9' }}" aria-label="{{ __('ds::script.audio.download') }}">
                 <x-ds::icon name="arrow-down-tray" size="5" />
             </a>
         @endif
@@ -208,7 +209,7 @@
              marked and a press on a line plays from there. --}}
         <div class="relative max-h-64 overflow-y-auto rounded-control border border-border" data-ds-audio-cues>
             @if ($cues)
-                <ol class="divide-y divide-divider" aria-label="Transcript">
+                <ol class="divide-y divide-divider" aria-label="{{ __('ds::script.audio.transcript') }}">
                     @foreach ($cues as $cue)
                         <li class="group/cue flex gap-3 px-3 py-2 text-body text-fg-body group-data-ds-ready/audio:cursor-pointer group-data-ds-ready/audio:hover:bg-surface-subtle aria-[current=true]:bg-accent-tint aria-[current=true]:text-fg" data-ds-audio-cue data-start="{{ (float) $cue['start'] }}" @if (is_numeric($cue['end'] ?? null)) data-end="{{ (float) $cue['end'] }}" @endif>
                             <span class="w-12 shrink-0 text-meta tabular-nums text-fg-muted group-data-ds-ready/audio:hidden">{{ $clock((float) $cue['start']) }}</span>

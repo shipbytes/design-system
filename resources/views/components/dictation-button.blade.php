@@ -10,8 +10,8 @@
     /** Stop after this many milliseconds with nothing heard; 0 to leave it to the browser. */
     'timeout' => 8000,
     /** The button's name at rest, and while listening. */
-    'label' => 'Dictate',
-    'stopLabel' => 'Stop dictation',
+    'label' => __('ds::script.dictation.start'),
+    'stopLabel' => __('ds::script.dictation.stop'),
     /** sm | md */
     'size' => 'md',
     /** ghost | secondary */
@@ -31,16 +31,8 @@
         'words' => [
             'start' => (string) $label,
             'stop' => (string) $stopLabel,
-            'listening' => 'Listening…',
-            'errors' => [
-                'not-allowed' => 'Microphone permission was denied.',
-                'service-not-allowed' => 'Dictation is not allowed here.',
-                'no-speech' => 'No speech was heard.',
-                'audio-capture' => 'No microphone was found.',
-                'network' => 'Dictation needs a network connection.',
-                'language-not-supported' => 'Dictation does not support this language.',
-                'other' => 'Dictation stopped.',
-            ],
+            'listening' => __('ds::script.dictation.listening'),
+            'errors' => \Shipbytes\BladeUi\Support\Words::of('script.dictation.errors'),
         ],
     ], fn ($v) => $v !== null));
 

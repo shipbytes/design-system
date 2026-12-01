@@ -14,6 +14,7 @@
  * conventions are in CLAUDE.md under "The shared script".
  */
 import { register } from './shared/register.js';
+import { listen } from './press.js';
 import { anchorDirective } from './behaviours/anchor.js';
 import { audio } from './behaviours/audio.js';
 import { avatarUpload } from './behaviours/avatar-upload.js';
@@ -53,6 +54,7 @@ import { pullRefresh } from './behaviours/pull-refresh.js';
 import { roll } from './behaviours/roll.js';
 import { saveBar } from './behaviours/save-bar.js';
 import { scrollShadows } from './behaviours/scroll-shadows.js';
+import { scrollRegion } from './behaviours/scroll-region.js';
 import { search } from './behaviours/search.js';
 import { selection } from './behaviours/selection.js';
 import { sheet } from './behaviours/sheet.js';
@@ -72,7 +74,7 @@ import { toolbar } from './behaviours/toolbar.js';
 import { tree } from './behaviours/tree.js';
 import { treegrid } from './behaviours/treegrid.js';
 
-const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll, sidebar };
+const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, scrollRegion, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll, sidebar };
 
 // Each behaviour is marked on the Alpine it registered with, under its own
 // Symbol.for key (shared/register.js). Symbol.for, not a module-level flag:
@@ -82,5 +84,6 @@ const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, too
 // so whichever gets to a behaviour first registers it and the rest stand down.
 export default function bladeUi(Alpine) {
     if (!Alpine) return;
+    listen();
     register(Alpine, BEHAVIOURS);
 }

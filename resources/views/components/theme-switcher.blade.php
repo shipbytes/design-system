@@ -21,7 +21,7 @@
      */
     'storageKey' => 'ds-theme',
     /** The control's name: the segmented control's legend, the button's label. */
-    'label' => 'Theme',
+    'label' => __('ds::forms.theme-switcher.label'),
     /** Kept as the accessible name only, for the segmented variant. */
     'hideLabel' => false,
     /** sm | md | lg, as ds::segmented-control and ds::button. */
@@ -45,9 +45,9 @@
     ]);
 
     $choices = [
-        'light' => ['label' => 'Light', 'icon' => 'sun'],
-        'dark' => ['label' => 'Dark', 'icon' => 'moon'],
-        'system' => ['label' => 'System', 'icon' => 'computer-desktop'],
+        'light' => ['label' => __('ds::forms.theme-switcher.light'), 'icon' => 'sun'],
+        'dark' => ['label' => __('ds::forms.theme-switcher.dark'), 'icon' => 'moon'],
+        'system' => ['label' => __('ds::forms.theme-switcher.system'), 'icon' => 'computer-desktop'],
     ];
 
     // The server cannot read localStorage, so it draws "system", which is

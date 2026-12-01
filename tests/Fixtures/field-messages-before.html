@@ -121,7 +121,7 @@
     aria-label="Alignment"
     data-ds-toggle-group
     data-ds-glide
-    x-data="typeof dsToggleGroup === &#039;function&#039; ? dsToggleGroup({&quot;type&quot;:&quot;single&quot;}) : (() =&gt; { throw new Error(&quot;dsToggleGroup is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsToggleGroup === &#039;function&#039; ? dsToggleGroup({&quot;type&quot;:&quot;single&quot;}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsToggleGroup&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     x-modelable="dsValue"
     
     x-ds-glide.hover
@@ -146,7 +146,7 @@
     aria-label="Marks"
     data-ds-toggle-group
     data-ds-glide
-    x-data="typeof dsToggleGroup === &#039;function&#039; ? dsToggleGroup({&quot;type&quot;:&quot;multiple&quot;}) : (() =&gt; { throw new Error(&quot;dsToggleGroup is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsToggleGroup === &#039;function&#039; ? dsToggleGroup({&quot;type&quot;:&quot;multiple&quot;}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsToggleGroup&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     x-modelable="dsValue"
     wire:model="marks"
     x-ds-glide.hover
@@ -221,7 +221,7 @@
 
 <!-- calendar -->
 <div
-    x-data="typeof dsCalendar === &#039;function&#039; ? dsCalendar() : (() =&gt; { throw new Error(&quot;dsCalendar is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsCalendar === &#039;function&#039; ? dsCalendar() : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsCalendar&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     x-modelable="dsValue"
     
     id="ds-ID"
@@ -1057,7 +1057,7 @@
 
 <!-- calendar, no label -->
 <div
-    x-data="typeof dsCalendar === &#039;function&#039; ? dsCalendar() : (() =&gt; { throw new Error(&quot;dsCalendar is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsCalendar === &#039;function&#039; ? dsCalendar() : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsCalendar&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     x-modelable="dsValue"
     
     id="ds-ID" aria-label="Pick a day"
@@ -1892,7 +1892,7 @@
 
 <!-- sortable -->
 <div
-    x-data="typeof dsSortable === &#039;function&#039; ? dsSortable({&quot;handle&quot;:true,&quot;disabled&quot;:false,&quot;words&quot;:{&quot;picked&quot;:&quot;Picked up :item, position :position of :total.&quot;,&quot;moved&quot;:&quot;Moved to position :position of :total.&quot;,&quot;dropped&quot;:&quot;Dropped :item at position :position of :total.&quot;,&quot;cancelled&quot;:&quot;Cancelled. :item is back at position :position of :total.&quot;}}) : (() =&gt; { throw new Error(&quot;dsSortable is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsSortable === &#039;function&#039; ? dsSortable({&quot;handle&quot;:true,&quot;disabled&quot;:false,&quot;words&quot;:{&quot;picked&quot;:&quot;Picked up :item, position :position of :total.&quot;,&quot;moved&quot;:&quot;Moved to position :position of :total.&quot;,&quot;dropped&quot;:&quot;Dropped :item at position :position of :total.&quot;,&quot;cancelled&quot;:&quot;Cancelled. :item is back at position :position of :total.&quot;}}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsSortable&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     data-ds-sortable
     class="relative data-dragging:cursor-grabbing data-dragging:select-none"
 >
@@ -1988,7 +1988,7 @@
 
 <!-- inline edit -->
 <div
-    x-data="typeof dsInlineEdit === &#039;function&#039; ? dsInlineEdit({&quot;submit&quot;:&quot;enter&quot;,&quot;multiline&quot;:false,&quot;label&quot;:&quot;Title&quot;}) : (() =&gt; { throw new Error(&quot;dsInlineEdit is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsInlineEdit === &#039;function&#039; ? dsInlineEdit({&quot;submit&quot;:&quot;enter&quot;,&quot;multiline&quot;:false,&quot;label&quot;:&quot;Title&quot;,&quot;edit&quot;:&quot;Edit :label&quot;,&quot;editValue&quot;:&quot;Edit :label: :value&quot;}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsInlineEdit&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     x-modelable="dsValue"
     
     
@@ -2048,7 +2048,7 @@
 
 <!-- inline edit, error -->
 <div
-    x-data="typeof dsInlineEdit === &#039;function&#039; ? dsInlineEdit({&quot;submit&quot;:&quot;enter&quot;,&quot;multiline&quot;:false,&quot;label&quot;:&quot;Title&quot;}) : (() =&gt; { throw new Error(&quot;dsInlineEdit is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsInlineEdit === &#039;function&#039; ? dsInlineEdit({&quot;submit&quot;:&quot;enter&quot;,&quot;multiline&quot;:false,&quot;label&quot;:&quot;Title&quot;,&quot;edit&quot;:&quot;Edit :label&quot;,&quot;editValue&quot;:&quot;Edit :label: :value&quot;}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.(&#039;data-ds-missing&#039;)) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsInlineEdit&#039;), $el._x_ignore = true, $el.setAttribute(&#039;data-ds-missing&#039;, &#039;&#039;), {}))(window.dsMissing ??= new Set())"
     x-modelable="dsValue"
     
     

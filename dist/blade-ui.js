@@ -37,6 +37,96 @@ const __ds_shared_register = (() => {
     return { register, registered };
 })();
 
+// press.js
+const __ds_press = (() => {
+    /*
+     * The presses that need no Alpine: one listener for each of `click` and
+     * `input` on the document, installed once by the core as it runs (and by the
+     * plugin for a host that bundles Alpine), whatever else the page has.
+     *
+     * Until 2.0 these were inline handlers (onclick, oninput) on the elements,
+     * which worked with no script at all but which a Content Security Policy
+     * without 'unsafe-inline' refuses, each refusal a console error on load and
+     * on every press. They are data attributes now, read here:
+     *
+     *   data-ds-emit="name"            a press dispatches `name` from the element,
+     *   data-ds-emit-detail="json"     bubbling, with the JSON as its detail
+     *                                  (filter-chip's remove, filter-bar's reset,
+     *                                  file-upload-item's and notification-item's
+     *                                  buttons; yours to use too)
+     *   data-ds-remove="selector"      a press removes the nearest ancestor that
+     *   data-ds-remove-event="name"    matches, after dispatching `name` from it
+     *                                  (alert's and upgrade-prompt's dismiss)
+     *   data-ds-ticker-pause           a press flips its aria-pressed, which the
+     *                                  metric ticker's track reads
+     *   data-ds-colour-native,         typing in either field of a colour picker
+     *   data-ds-colour-text="field"    without its script copies the colour to
+     *                                  the other (a valid #rrggbb only, that way)
+     *
+     * A disabled element does nothing. A host without the include gets the
+     * markup only: the buttons render and do nothing, as every other
+     * script-driven control does there.
+     */
+
+    const INSTALLED = Symbol.for('shipbytes.blade-ui:press');
+    const HEX = /^#[\da-f]{6}$/i;
+
+    function onClick(event) {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        const emitter = target.closest('[data-ds-emit]');
+        if (emitter && !emitter.disabled) {
+            let detail = null;
+            try {
+                detail = JSON.parse(emitter.getAttribute('data-ds-emit-detail') ?? 'null');
+            } catch {
+                detail = null;
+            }
+            emitter.dispatchEvent(new CustomEvent(emitter.getAttribute('data-ds-emit'), { bubbles: true, detail }));
+        }
+
+        const remover = target.closest('[data-ds-remove]');
+        if (remover && !remover.disabled) {
+            const gone = remover.closest(remover.getAttribute('data-ds-remove'));
+            const name = remover.getAttribute('data-ds-remove-event');
+            if (gone) {
+                if (name) gone.dispatchEvent(new CustomEvent(name, { bubbles: true }));
+                gone.remove();
+            }
+        }
+
+        const pause = target.closest('[data-ds-ticker-pause]');
+        if (pause && !pause.disabled) {
+            pause.setAttribute('aria-pressed', pause.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        }
+    }
+
+    function onInput(event) {
+        const field = event.target instanceof Element ? event.target : null;
+        if (!field) return;
+        const picker = field.closest('[data-ds-colour]');
+        if (!picker) return;
+
+        if (field.hasAttribute('data-ds-colour-native')) {
+            const text = picker.querySelector('[data-ds-colour-text="field"]');
+            if (text) text.value = field.value;
+        } else if (field.getAttribute('data-ds-colour-text') === 'field' && HEX.test(field.value)) {
+            const native = picker.querySelector('[data-ds-colour-native]');
+            if (native) native.value = field.value;
+        }
+    }
+
+    function listen() {
+        if (typeof document === 'undefined' || document[INSTALLED]) return;
+        document[INSTALLED] = true;
+        document.addEventListener('click', onClick);
+        document.addEventListener('input', onInput);
+    }
+
+    return { listen };
+})();
+
 // shared/anchor.js
 const __ds_shared_anchor = (() => {
     /*
@@ -510,20 +600,20 @@ const __ds_behaviours_audio = (() => {
                 for (const other of playing) if (other !== me && !other.independent && !me.independent) other.media.pause();
                 playing.add(me);
                 root.setAttribute('data-ds-playing', '');
-                play.setAttribute('aria-label', words.pause ?? 'Pause');
+                play.setAttribute('aria-label', words.pause ?? '');
                 if (options.title && 'mediaSession' in navigator && typeof MediaMetadata === 'function') {
                     navigator.mediaSession.metadata = new MediaMetadata({ title: options.title, artist: options.artist ?? '' });
                 }
             } else if (type === 'pause') {
                 playing.delete(me);
                 root.removeAttribute('data-ds-playing');
-                play.setAttribute('aria-label', words.play ?? 'Play');
+                play.setAttribute('aria-label', words.play ?? '');
             } else if (type === 'timeupdate') {
                 draw();
                 if (event.timeStamp - sent < 1000) return;
                 sent = event.timeStamp;
             } else if (type === 'error') {
-                set('[data-ds-audio-error]', words.error ?? 'This recording could not be played.');
+                set('[data-ds-audio-error]', words.error ?? '');
                 return;
             } else if (type === 'volumechange') {
                 q('[data-ds-audio-mute]')?.setAttribute('aria-pressed', String(media.muted || media.volume === 0));
@@ -2057,6 +2147,12 @@ const __ds_behaviours_clamp = (() => {
      *   clamped    held to the limit; the button says `more`
      *   expanded   let out; the button says `less`
      *
+     * While held, a link or control that starts below the limit is out of the
+     * Tab order (tabindex -1, the one it had kept in data-ds-clamp-tabindex and
+     * put back when the box is let out or fits): it is clipped, so a keyboard
+     * stopping on it would land on something nobody can see. One that starts on
+     * a visible line stays a stop.
+     *
      * Pressing moves no focus. Closing again can move the button a long way up
      * the page, so once the box has closed the button is scrolled back into view
      * if it went out of it. The height animates by the view's own transition
@@ -2081,6 +2177,8 @@ const __ds_behaviours_clamp = (() => {
         });
     }
 
+    const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]';
+
     function hold(root, options) {
         const own = (selector) => [...root.querySelectorAll(selector)].find((el) => el.closest('[data-ds-clamp], [data-ds-code]') === root) ?? null;
         const body = own('[data-ds-clamp-body]');
@@ -2089,8 +2187,9 @@ const __ds_behaviours_clamp = (() => {
 
         const words = toggle.querySelector('[data-ds-clamp-label]') ?? toggle;
         const lines = Number.isInteger(options.lines) && options.lines > 0 ? options.lines : 0;
-        const more = String(options.more ?? 'Show more');
-        const less = String(options.less ?? 'Show less');
+        // The words are the view's, from the language file: none of the script's own.
+        const more = String(options.more ?? '');
+        const less = String(options.less ?? '');
 
         let expanded = false;
         let overflowing = false;
@@ -2126,6 +2225,26 @@ const __ds_behaviours_clamp = (() => {
             // Px both ways, so the transition has two numbers to run between.
             // Nothing to hide is no limit at all: the box is its own height.
             body.style.maxHeight = !overflowing ? '' : `${expanded ? body.scrollHeight : limit()}px`;
+            fence();
+        }
+
+        // The clipped part's stops, out of the Tab order while it is clipped.
+        function fence() {
+            const held = overflowing && !expanded;
+            const cut = held ? body.getBoundingClientRect().top + limit() - 1 : Infinity;
+            for (const el of body.querySelectorAll(FOCUSABLE)) {
+                const kept = el.hasAttribute('data-ds-clamp-tabindex');
+                const below = held && el.getBoundingClientRect().top >= cut;
+                if (below && !kept) {
+                    el.setAttribute('data-ds-clamp-tabindex', el.getAttribute('tabindex') ?? '');
+                    el.setAttribute('tabindex', '-1');
+                } else if (!below && kept) {
+                    const was = el.getAttribute('data-ds-clamp-tabindex');
+                    el.removeAttribute('data-ds-clamp-tabindex');
+                    if (was === '') el.removeAttribute('tabindex');
+                    else el.setAttribute('tabindex', was);
+                }
+            }
         }
 
         function backIntoView() {
@@ -2171,6 +2290,7 @@ const __ds_behaviours_clamp = (() => {
         if (!resized) window.addEventListener('resize', later);
 
         // A Livewire morph or a host's script changing the text.
+        // Only text and nodes: the tabindex fence() writes must not wake it.
         const changed = new MutationObserver(later);
         changed.observe(body, { childList: true, subtree: true, characterData: true });
 
@@ -3907,7 +4027,7 @@ const __ds_behaviours_dictation = (() => {
             root.dataset.dsState = state;
             const on = state === 'listening';
             button.setAttribute('aria-pressed', String(on));
-            button.setAttribute('aria-label', on ? words.stop ?? 'Stop dictation' : words.start ?? 'Dictate');
+            button.setAttribute('aria-label', on ? words.stop ?? '' : words.start ?? '');
         }
 
         function quiet() {
@@ -4087,46 +4207,26 @@ const __ds_behaviours_dismiss = (() => {
 // behaviours/emit.js
 const __ds_behaviours_emit = (() => {
     /*
-     * dsEmit: a press on a button marked data-ds-emit dispatches the event it
-     * names, from that button, bubbling, with data-ds-emit-detail (JSON) as the
-     * detail. Behind the host-driven rows: ds::file-upload-item's Remove, Retry
-     * and Cancel, ds::notification-item's Mark as read and Dismiss.
+     * dsEmit: the scope of a row whose buttons are marked data-ds-emit: ds::
+     * file-upload-item's Remove, Retry and Cancel, ds::notification-item's Mark
+     * as read and Dismiss.
      *
      *   x-data="dsEmit"   on the row's root
      *
+     * A press on a data-ds-emit button dispatches the event it names, from that
+     * button, bubbling, with data-ds-emit-detail (JSON) as the detail. Until
+     * batch 30D this scope listened for the press itself; the core's one
+     * document listener (press.js) does that now, with or without Alpine, for
+     * these rows and for every other data-ds-emit button (filter chips, the
+     * filter bar's reset). The scope stays, so the rows still go through
+     * Behaviour::data() and a missing include names itself rather than leaving
+     * dead buttons. It exposes nothing.
+     *
      * The host decides what the press means (a Livewire call, a fetch, a form
-     * of its own) and re-renders the row; this draws nothing. It replaces an
-     * inline onclick, which a Content Security Policy without 'unsafe-inline'
-     * refuses, and goes through Behaviour::data() so a missing include names
-     * itself rather than leaving dead buttons. The scope exposes nothing.
+     * of its own) and re-renders the row; this draws nothing.
      */
     function emit(Alpine) {
-        Alpine.data('dsEmit', () => {
-            let off = null;
-
-            return {
-                init() {
-                    const root = this.$el;
-                    const onClick = (event) => {
-                        const button = event.target.closest('[data-ds-emit]');
-                        if (!button || !root.contains(button) || button.disabled) return;
-                        let detail = null;
-                        try {
-                            detail = JSON.parse(button.dataset.dsEmitDetail ?? 'null');
-                        } catch {
-                            detail = null;
-                        }
-                        button.dispatchEvent(new CustomEvent(button.dataset.dsEmit, { bubbles: true, detail }));
-                    };
-                    root.addEventListener('click', onClick);
-                    off = () => root.removeEventListener('click', onClick);
-                },
-
-                destroy() {
-                    off?.();
-                },
-            };
-        });
+        Alpine.data('dsEmit', () => ({}));
     }
 
     return { emit };
@@ -4821,7 +4921,10 @@ const __ds_behaviours_inline_edit = (() => {
         function draw() {
             words.textContent = value !== '' ? value : placeholder;
             words.toggleAttribute('data-ds-empty', value === '');
-            read.setAttribute('aria-label', `Edit ${label}${value !== '' ? `: ${value}` : ''}`);
+            // The words are the view's, from the language file (batch 30D):
+            // "Edit :label" and "Edit :label: :value".
+            const said = String((value !== '' ? options.editValue : options.edit) ?? '');
+            read.setAttribute('aria-label', said.replace(':label', label).replace(':value', value));
         }
 
         function size() {
@@ -5809,7 +5912,7 @@ const __ds_behaviours_lightbox = (() => {
         const full = () => Math.max(2, image.naturalWidth / (image.clientWidth || 1));
         const label = () => {
             const p = photos[at];
-            const said = String(options.label ?? 'Photo :n of :total').replace(':n', at + 1).replace(':total', photos.length);
+            const said = String(options.label ?? ':n / :total').replace(':n', at + 1).replace(':total', photos.length);
             return p?.alt ? `${said}: ${p.alt}` : said;
         };
 
@@ -5909,7 +6012,7 @@ const __ds_behaviours_lightbox = (() => {
             if (strip) {
                 strip.replaceChildren(...photos.map((p, i) => {
                     const button = template.content.firstElementChild.cloneNode(true);
-                    button.setAttribute('aria-label', p.alt || String(options.label ?? 'Photo :n of :total').replace(':n', i + 1).replace(':total', photos.length));
+                    button.setAttribute('aria-label', p.alt || String(options.label ?? ':n / :total').replace(':n', i + 1).replace(':total', photos.length));
                     button.querySelector('img').src = p.thumb;
                     return button;
                 }));
@@ -8990,7 +9093,7 @@ const __ds_behaviours_pull_refresh = (() => {
             const was = refreshing() || pulled || root.getAttribute('aria-busy') === 'true';
             mark(false);
             draw(0);
-            if (was) status.textContent = options.updated ?? 'Updated';
+            if (was) status.textContent = options.updated ?? '';
             scrolled();
         }
 
@@ -9567,6 +9670,119 @@ const __ds_behaviours_scroll_shadows = (() => {
     }
 
     return { scrollShadows };
+})();
+
+// behaviours/scroll-region.js
+const __ds_behaviours_scroll_region = (() => {
+    /*
+     * x-ds-scroll-region: a scrolling box is a keyboard stop only while it
+     * scrolls and holds nothing focusable of its own.
+     *
+     *   x-data x-ds-scroll-region     on the box that scrolls; its tabindex is
+     *                                 kept to that rule
+     *   data-ds-region-label="…"      and its role=region and aria-label too:
+     *                                 a landmark only while it scrolls
+     *
+     * The server decides first, from the markup it rendered: ds::scroll-area
+     * makes its viewport a stop when its slot has no focusable element, and
+     * ds::code-block makes every block a named region and a stop, because
+     * without a script nothing can tell whether a box will scroll at the width
+     * it lands at. A page of short snippets was then a page of landmarks, each a
+     * Tab stop that scrolled nothing. Here the box is measured (again whenever
+     * it or its content changes size, and when its content changes, which is
+     * what a Livewire morph or an x-for does), and the stop and the landmark
+     * follow what is true now. A box that has focus keeps its stop until focus
+     * leaves, so a measurement never drops the reader.
+     *
+     * An ENHANCEMENT (test-js.mjs): without it the server's answer stands, which
+     * errs towards a stop too many, never a box a keyboard cannot scroll.
+     */
+
+    const SLACK = 1;
+
+    const FOCUSABLE = [
+        'a[href]', 'area[href]', 'button:not([disabled])', 'input:not([type="hidden"]):not([disabled])',
+        'select:not([disabled])', 'textarea:not([disabled])', 'summary', 'iframe', 'audio[controls]',
+        'video[controls]', '[contenteditable]:not([contenteditable="false"])', '[tabindex]:not([tabindex^="-"])',
+    ].join(',');
+
+    function scrollRegion(Alpine) {
+        Alpine.directive('ds-scroll-region', (el, _directive, { cleanup }) => {
+            const label = el.dataset.dsRegionLabel ?? null;
+            let frame = 0;
+            let pending = false;
+
+            const set = (name, value) => {
+                if (value === null) {
+                    if (el.hasAttribute(name)) el.removeAttribute(name);
+                } else if (el.getAttribute(name) !== value) {
+                    el.setAttribute(name, value);
+                }
+            };
+
+            function measure() {
+                frame = 0;
+                const scrolls = el.scrollHeight > el.clientHeight + SLACK || el.scrollWidth > el.clientWidth + SLACK;
+                const inner = [...el.querySelectorAll(FOCUSABLE)].some((node) => !node.closest('[inert],[hidden]'));
+                const stop = scrolls && !inner;
+
+                // Never take the stop away from under the reader: wait for blur.
+                if (!stop && document.activeElement === el) {
+                    pending = true;
+                    return;
+                }
+                pending = false;
+                set('tabindex', stop ? '0' : null);
+                if (label !== null) {
+                    set('role', scrolls ? 'region' : null);
+                    set('aria-label', scrolls ? label : null);
+                }
+            }
+
+            const soon = () => {
+                if (!frame) frame = requestAnimationFrame(measure);
+            };
+            const blurred = () => {
+                if (pending) soon();
+            };
+
+            el.addEventListener('focusout', blurred);
+
+            let resize = null;
+            if (typeof ResizeObserver === 'function') {
+                resize = new ResizeObserver(soon);
+                resize.observe(el);
+                for (const child of el.children) resize.observe(child);
+            } else {
+                window.addEventListener('resize', soon);
+            }
+
+            // Content arriving or leaving (a morph, an x-for), and a morph putting
+            // the server's tabindex back: measured again. Writing only what
+            // differs keeps this from feeding itself.
+            const mutation = new MutationObserver((records) => {
+                if (resize) {
+                    for (const record of records) {
+                        for (const node of record.addedNodes) if (node.parentNode === el && node.nodeType === 1) resize.observe(node);
+                    }
+                }
+                soon();
+            });
+            mutation.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex', 'role', 'href', 'disabled', 'hidden', 'inert'] });
+
+            soon();
+
+            cleanup(() => {
+                if (frame) cancelAnimationFrame(frame);
+                el.removeEventListener('focusout', blurred);
+                mutation.disconnect();
+                if (resize) resize.disconnect();
+                else window.removeEventListener('resize', soon);
+            });
+        });
+    }
+
+    return { scrollRegion };
 })();
 
 // behaviours/search.js
@@ -13257,6 +13473,7 @@ const __ds_blade_ui = (() => {
      * conventions are in CLAUDE.md under "The shared script".
      */
     const { register } = __ds_shared_register;
+    const { listen } = __ds_press;
     const { anchorDirective } = __ds_behaviours_anchor;
     const { audio } = __ds_behaviours_audio;
     const { avatarUpload } = __ds_behaviours_avatar_upload;
@@ -13296,6 +13513,7 @@ const __ds_blade_ui = (() => {
     const { roll } = __ds_behaviours_roll;
     const { saveBar } = __ds_behaviours_save_bar;
     const { scrollShadows } = __ds_behaviours_scroll_shadows;
+    const { scrollRegion } = __ds_behaviours_scroll_region;
     const { search } = __ds_behaviours_search;
     const { selection } = __ds_behaviours_selection;
     const { sheet } = __ds_behaviours_sheet;
@@ -13315,7 +13533,7 @@ const __ds_blade_ui = (() => {
     const { tree } = __ds_behaviours_tree;
     const { treegrid } = __ds_behaviours_treegrid;
 
-    const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll, sidebar };
+    const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, scrollRegion, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll, sidebar };
 
     // Each behaviour is marked on the Alpine it registered with, under its own
     // Symbol.for key (shared/register.js). Symbol.for, not a module-level flag:
@@ -13325,6 +13543,7 @@ const __ds_blade_ui = (() => {
     // so whichever gets to a behaviour first registers it and the rest stand down.
     function bladeUi(Alpine) {
         if (!Alpine) return;
+        listen();
         register(Alpine, BEHAVIOURS);
     }
 

@@ -29,8 +29,8 @@
     'maxHeight' => null,
     /** With maxHeight: a "Show more" button under the code that lifts the limit. Needs Alpine and the package's script. */
     'expandable' => false,
-    'moreLabel' => 'Show more',
-    'lessLabel' => 'Show less',
+    'moreLabel' => __('ds::script.clamp.more'),
+    'lessLabel' => __('ds::script.clamp.less'),
 ])
 
 @php
@@ -57,7 +57,7 @@
     // Hashed from the code rather than random, so a Livewire morph patches
     // the block instead of replacing it.
     $id = ($attributes->get('id') ?? 'ds-code-'.substr(md5($text.$filename.$language), 0, 8)).'-code';
-    $name = $label ?? $filename ?? ($language ? "{$language} code" : 'Code');
+    $name = $label ?? $filename ?? ($language ? __('ds::script.code.language', ['language' => $language]) : __('ds::script.code.code'));
     $header = $filename !== null || $language !== null;
 
     /*
@@ -123,8 +123,11 @@
 
     {{-- One line from pre to /pre: anything between the tags here would be
          part of the code. dir=ltr because code reads left to right on a
-         right-to-left page too. tabindex so a keyboard can scroll it. --}}
-    <pre id="{{ $id }}" role="region" aria-label="{{ $name }}" tabindex="0" dir="ltr" data-ds-clamp-body class="{{ $pre }}" @if ($max !== null) style="--ds-code-lines: {{ $max }}" @endif><code @class(['grid min-w-full [counter-reset:ds-line]', 'w-max' => ! $wrap]) @if ($lineNumbers) style="--ds-code-gutter: {{ $digits }}ch" @endif>@foreach ($lines as $i => $content)@if (isset($marked[$i + 1]))<mark class="{{ $line }} {{ $mark }}">{!! $content !!}{!! strip_tags($content) === '' ? '<br>' : '' !!}</mark>@else<span class="{{ $line }}">{!! $content !!}{!! strip_tags($content) === '' ? '<br>' : '' !!}</span>@endif{{ $loop->last ? '' : "\n" }}@endforeach</code></pre>
+         right-to-left page too. tabindex so a keyboard can scroll it, and a
+         named region so the stop says what it is; with the script both
+         stay only while the block actually scrolls (x-ds-scroll-region), so
+         a page of short snippets is not a page of landmarks. --}}
+    <pre id="{{ $id }}" role="region" aria-label="{{ $name }}" tabindex="0" x-data x-ds-scroll-region data-ds-region-label="{{ $name }}" dir="ltr" data-ds-clamp-body class="{{ $pre }}" @if ($max !== null) style="--ds-code-lines: {{ $max }}" @endif><code @class(['grid min-w-full [counter-reset:ds-line]', 'w-max' => ! $wrap]) @if ($lineNumbers) style="--ds-code-gutter: {{ $digits }}ch" @endif>@foreach ($lines as $i => $content)@if (isset($marked[$i + 1]))<mark class="{{ $line }} {{ $mark }}">{!! $content !!}{!! strip_tags($content) === '' ? '<br>' : '' !!}</mark>@else<span class="{{ $line }}">{!! $content !!}{!! strip_tags($content) === '' ? '<br>' : '' !!}</span>@endif{{ $loop->last ? '' : "\n" }}@endforeach</code></pre>
 
     @if ($expandable)
         {{-- hidden until dsClamp has measured that the code runs past the

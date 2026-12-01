@@ -16,16 +16,16 @@
     'thumbnail' => null,
     /** Offer Remove on a finished or failed file. */
     'removable' => true,
-    'removeLabel' => 'Remove',
-    'retryLabel' => 'Retry',
-    'cancelLabel' => 'Cancel',
+    'removeLabel' => __('ds::forms.remove'),
+    'retryLabel' => __('ds::forms.file-upload.retry'),
+    'cancelLabel' => __('ds::forms.cancel'),
     /** [status => words]: queued, uploading, done, failed. */
     'statusText' => [],
 ])
 
 @php
     $status = in_array($status, ['queued', 'uploading', 'done', 'failed'], true) ? $status : 'done';
-    $words = array_merge(['queued' => 'Waiting', 'uploading' => 'Uploading', 'done' => 'Uploaded', 'failed' => 'Failed'], (array) $statusText);
+    $words = array_merge(\Shipbytes\BladeUi\Support\Words::of('forms.file-upload.status'), (array) $statusText);
     $percent = is_numeric($progress) ? (int) round(min(max((float) $progress, 0), 100)) : null;
 
     // The file-upload's own chip writes sizes this way; the two agree.

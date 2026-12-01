@@ -60,7 +60,7 @@ function wire(root, options, Recognition) {
         root.dataset.dsState = state;
         const on = state === 'listening';
         button.setAttribute('aria-pressed', String(on));
-        button.setAttribute('aria-label', on ? words.stop ?? 'Stop dictation' : words.start ?? 'Dictate');
+        button.setAttribute('aria-label', on ? words.stop ?? '' : words.start ?? '');
     }
 
     function quiet() {

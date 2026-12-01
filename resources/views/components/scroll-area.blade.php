@@ -107,6 +107,10 @@
         @if ($style !== '') style="{{ $style }}" @endif
         @if ($focusable) tabindex="0" @endif
         @if ($label) role="region" aria-label="{{ $label }}" @endif
+        {{-- The stop decided above is the server's, from what it rendered;
+             x-ds-scroll-region keeps it true after a morph or an x-for
+             changes the content, and while the box does not scroll. --}}
+        x-data x-ds-scroll-region
     >{{ $slot }}</div>
 
     @if ($shadows)

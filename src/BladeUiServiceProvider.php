@@ -36,6 +36,11 @@ final class BladeUiServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'ds');
 
+        // The words the components say, in English: `__('ds::forms.clear')`.
+        // An app overrides them in lang/vendor/ds/{locale}/… (publish with
+        // the blade-ui-lang tag) and adds a locale the same way.
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'ds');
+
         Blade::componentNamespace('Shipbytes\\BladeUi\\View\\Components', 'ds');
 
         $this->registerScriptRoute();
@@ -48,6 +53,10 @@ final class BladeUiServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../resources/views' => resource_path('views/vendor/ds'),
             ], 'blade-ui-views');
+
+            $this->publishes([
+                __DIR__.'/../lang' => $this->app->langPath('vendor/ds'),
+            ], 'blade-ui-lang');
         }
     }
 

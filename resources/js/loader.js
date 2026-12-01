@@ -28,6 +28,7 @@
  * writes the single file instead.
  */
 import { register, registered } from './shared/register.js';
+import { listen } from './press.js';
 
 const NAME = /\bds[A-Z]\w*/g;
 const LOADER = Symbol.for('shipbytes.blade-ui:loader');
@@ -52,6 +53,8 @@ function entry(part) {
  */
 export function core(behaviours, table, script) {
     Object.assign(names, table);
+    // The presses that need no Alpine (press.js), from the moment the core runs.
+    listen();
 
     if (!source && script && script.dataset && script.dataset.dsSrc) {
         let hashes = {};

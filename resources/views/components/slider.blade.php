@@ -309,7 +309,7 @@
          no name, the thumbs post. --}}
     <div class="mt-3 grid grid-cols-2 gap-3" hidden x-bind:hidden="! dsReady" data-ds-slider-numbers>
         @foreach ($thumbs as $key => $thumb)
-            <x-ds::number-field name="" :id="$thumb['id'].'-number'" :label="$thumb['label'] ?? $label ?? 'Value'" :value="$plain($thumb['value'])" :min="$plain($low)" :max="$plain($high)" :step="$any ? 'any' : $plain($increment)" size="sm" :disabled="$disabled" data-ds-slider-number="{{ $key }}" />
+            <x-ds::number-field name="" :id="$thumb['id'].'-number'" :label="$thumb['label'] ?? $label ?? __('ds::forms.slider.value')" :value="$plain($thumb['value'])" :min="$plain($low)" :max="$plain($high)" :step="$any ? 'any' : $plain($increment)" size="sm" :disabled="$disabled" data-ds-slider-number="{{ $key }}" />
         @endforeach
     </div>
 @endif

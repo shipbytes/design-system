@@ -92,6 +92,18 @@ try {
                 ? `getting-started says "about ${said[1]} kB (${said[2]} kB compressed)" for ${what}; it is ${real.raw.toFixed(1)} kB, ${real.compressed.toFixed(1)} kB gzipped`
                 : `getting-started does not state ${what}'s size`);
     });
+    // The README says it too, the core then everything: it said nothing about
+    // size until 2.0, and a number nobody reads drifts (see above).
+    const readme = await readFile(join(ROOT, 'README.md'), 'utf8');
+    const told = [...readme.matchAll(/about (\d+(?:\.\d+)?) kB \((\d+(?:\.\d+)?) kB compressed\)/g)];
+    [['the core', sizes(files['js/core.js'])], ['the whole script', sizes(built.classic)]].forEach(([what, real], i) => {
+        const said = told[i];
+        expect(said && near(said[1], real.raw) && near(said[2], real.compressed),
+            `README states ${what}'s size: about ${said?.[1]} kB (${said?.[2]} kB compressed)`,
+            said
+                ? `README says "about ${said[1]} kB (${said[2]} kB compressed)" for ${what}; it is ${real.raw.toFixed(1)} kB, ${real.compressed.toFixed(1)} kB gzipped`
+                : `README does not state ${what}'s size`);
+    });
     const range = guide.match(/each between (\d+) and (\d+) kB/);
     const partSizes = Object.keys(files).filter((f) => /^js\/[\w-]+\.js$/.test(f) && f !== 'js/core.js').map((f) => sizes(files[f]).raw);
     const [low, high] = [Math.min(...partSizes), Math.max(...partSizes)];
@@ -430,7 +442,7 @@ async function bladeFiles(dir) {
   hidden, stays hidden: test-behaviour.mjs renders a checkbox group with
   JavaScript off and checks both.
 */
-const ENHANCEMENTS = new Set(['ds-indeterminate', 'ds-check-all', 'ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'ds-scroll-shadows', 'ds-shortcut', 'ds-sheet', 'ds-json', 'ds-presence', 'ds-lightbox', 'ds-keep-toggle', 'ds-prompt']);
+const ENHANCEMENTS = new Set(['ds-indeterminate', 'ds-check-all', 'ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'ds-scroll-shadows', 'ds-scroll-region', 'ds-shortcut', 'ds-sheet', 'ds-json', 'ds-presence', 'ds-lightbox', 'ds-keep-toggle', 'ds-prompt']);
 
 const used = new Map(); // "data:dsX" -> [files]
 const rawData = [];

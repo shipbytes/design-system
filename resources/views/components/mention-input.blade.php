@@ -27,9 +27,9 @@
     'mentionsName' => null,
     'placeholder' => null,
     'disabled' => false,
-    'listLabel' => 'Suggestions',
-    'emptyText' => 'No matches',
-    'loadingText' => 'Loading…',
+    'listLabel' => __('ds::forms.mention-input.list'),
+    'emptyText' => __('ds::forms.no_matches'),
+    'loadingText' => __('ds::forms.loading'),
 ])
 
 @php

@@ -151,6 +151,15 @@ final class ComponentListsTest extends PlainTestCase
         $this->assertSame([], array_values(array_diff($names($g[2]), $source)), 'named in getting-started\'s list and not in CLAUDE.md\'s');
         $this->assertSame(count($source), self::number($g[1]), "getting-started says \"{$g[1]} need Alpine\"; the list names ".count($source));
 
+        // The root README is the one Packagist and GitHub show; it said
+        // "Forty-five" for three batches after getting-started was corrected.
+        $readme = file_get_contents(self::ROOT.'/README.md');
+        $this->assertMatchesRegularExpression('/(\S+) need \[Alpine\]\([^)]*\)[^*]*\*\*([^*]+)\*\*/', $readme);
+        preg_match('/(\S+) need \[Alpine\]\([^)]*\)[^*]*\*\*([^*]+)\*\*/', $readme, $r);
+        $this->assertSame([], array_values(array_diff($source, $names($r[2]))), 'named in CLAUDE.md\'s Needs Alpine list and not in README\'s');
+        $this->assertSame([], array_values(array_diff($names($r[2]), $source)), 'named in README\'s list and not in CLAUDE.md\'s');
+        $this->assertSame(count($source), self::number($r[1]), "README says \"{$r[1]} need Alpine\"; the list names ".count($source));
+
         $index = file_get_contents(self::ROOT.'/docs/README.md');
         $this->assertMatchesRegularExpression('/needed by (\S+) components/', $index);
         preg_match('/needed by (\S+) components/', $index, $i);

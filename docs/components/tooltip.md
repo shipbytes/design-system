@@ -22,12 +22,19 @@ A short label that appears on hover or focus.
 |---|---|---|---|
 | `text` | string | *required* | The tip. Plain text, and short. |
 | `placement` | `top` `bottom` `left` `right` | `top` | The preferred side. With the script it flips when there is no room. |
+| `describe` | bool | `true` | Whether the tip describes its trigger. Set `false` when the tip only repeats the trigger's accessible name (an icon-only button's own label), which would otherwise be read twice. A trigger whose `aria-label` is the tip is left undescribed anyway. |
 
 ## It is never the only copy
 
 The tip is `aria-describedby` — **supplementary**. The trigger keeps its own
 accessible name, which is why the example above has both an `aria-label` on the
 button *and* a tooltip.
+
+The description is written onto the first element in the slot that takes
+focus (a link, a button, a field, or anything with a `tabindex` of 0 or
+more), joined to any `aria-describedby` it already has; with nothing
+focusable, onto the first element. Before 2.0 it sat on the tooltip's own
+wrapper, which nothing focuses, so no trigger was ever described.
 
 This matters because a tooltip is the least reliable place in an interface to
 put information: it does not exist on a touch screen, it does not exist in a

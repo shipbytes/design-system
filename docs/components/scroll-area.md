@@ -43,6 +43,11 @@ region gets `tabindex="0"`, `role="region"` and your `label` as its name, and
 it throws without a `label`. When the content has links, buttons or fields,
 Tab already scrolls the box to each of them, and the region adds no stop.
 
+That is read from what the server rendered. With the package's script the
+box is measured too, and kept to the same rule as its content changes (a
+Livewire update, an `x-for`): it is a stop only while it scrolls and holds
+nothing focusable. Without the script the server's answer stands.
+
 ## The shadows
 
 Drawn by CSS where the browser has scroll-driven animations; by

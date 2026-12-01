@@ -1,8 +1,8 @@
 @props([
     /** What the bar says while the form has changes. */
-    'message' => 'You have unsaved changes',
-    'saveLabel' => 'Save',
-    'discardLabel' => 'Discard',
+    'message' => __('ds::forms.save-bar.message'),
+    'saveLabel' => __('ds::forms.save'),
+    'discardLabel' => __('ds::forms.save-bar.discard'),
     /** The id of the form it saves and resets. Left out, the form it sits in. */
     'form' => null,
     /**

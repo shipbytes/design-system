@@ -6,6 +6,15 @@ only: no state, no framework assumptions beyond Blade itself.
 **New here?** Start with [Getting started](getting-started.md) — install, three
 lines of CSS, the one line that everything depends on, and the script include.
 
+## Guides
+
+### Upgrading and translating
+
+| | |
+|---|---|
+| [Upgrading from 1.x](components/upgrading.md) | What to add, the names 2.0 reads as props, and every 1.x component whose output changed |
+| [Translating](components/translating.md) | The `ds::` language files, publishing them, a second locale, and the words the script speaks |
+
 ## Components
 
 Every page has a screenshot showing **light and dark side by side**, the full

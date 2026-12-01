@@ -154,7 +154,7 @@
                 <span class="relative -my-1 -ms-1 flex shrink-0 items-center border-e border-border pe-1">
                     <select
                         name="{{ $currencyName }}"
-                        aria-label="Currency"
+                        aria-label="{{ __('ds::forms.money-input.currency') }}"
                         class="cursor-pointer appearance-none rounded-chip bg-transparent py-1 ps-1 pe-6 font-medium text-fg focus:outline-hidden disabled:cursor-not-allowed"
                         data-ds-money-currency
                         @disabled($disabled)

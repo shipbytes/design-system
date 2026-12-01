@@ -2,9 +2,9 @@
     /** How many lines show before "Read more". */
     'lines' => 3,
     /** The button's words while the text is held to `lines`. */
-    'moreLabel' => 'Read more',
+    'moreLabel' => __('ds::script.clamp.read_more'),
     /** The button's words once it is let out. */
-    'lessLabel' => 'Show less',
+    'lessLabel' => __('ds::script.clamp.less'),
 ])
 
 @php

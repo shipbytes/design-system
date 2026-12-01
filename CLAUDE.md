@@ -469,9 +469,20 @@ In a host without ds::scripts, `x-data="dsClipboard"` reached Alpine as
 `Alpine Expression Error: dsClipboard is not defined` — verified, and accurate,
 but it names the behaviour rather than the include, so it reads like a bug in
 the package. `Support\Behaviour::data()` writes the x-data instead: it tests
-`typeof` first and throws "dsClipboard is not registered: add the ds::scripts
-tag above the Alpine script…", which Alpine prints and the browser reports as
-uncaught. A DIRECTIVE has no such hook: Alpine skips an `x-ds-*` it has no
+`typeof` first; when it is missing (batch 30D) it sets the element aside
+(`$el._x_ignore`) and marks it `data-ds-missing`, adds the name to
+`window.dsMissing`, and the first such name per page schedules ONE uncaught
+error naming them all: "dsClipboard, dsOtp are not registered: add
+<x-ds::scripts /> above the Alpine script…", and installs
+`Alpine.setErrorHandler` to drop expression errors from inside a
+`[data-ds-missing]` element (the children's bindings were queued before
+`_x_ignore` could stop them; without the hook each echoed `dsOpen is not
+defined`). Alpine runs an expression that STARTS WITH `if` (or `let`/`const`)
+as an inner async function whose error never reaches that hook (an uncaught
+promise): under a `Behaviour::data()` root, put `$layer['caught'](...)`
+(partials/modal.php, a leading `$el;`) in front of such an expression that
+reads the behaviour's state. CSS that must undo a script-only hide reads
+`[data-ds-missing]` (table-row's closed rows). A DIRECTIVE has no such hook: Alpine skips an `x-ds-*` it has no
 handler for, in silence, the same way it skips `x-trap` without the focus
 plugin. So a component never relies on a directive alone; `test-js.mjs` fails a
 view that uses `x-ds-*` without a `Behaviour::data()` scope, and one that writes
@@ -1108,16 +1119,16 @@ reveal (`dsPassword`) and Remove (`dsConfirm`). Batch 25: save-bar
 (`dsEmit`). Batch 30C: sidebar (`dsSidebar`, in the core; one element as
 rail and drawer, the drawer on the modal layer; its children read
 `@aware(['dsSidebar'])` from View/Components/Sidebar.php). metric-ticker is plain Blade and
-CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
+CSS: counters, a `marquee` utility in theme.css, and a pause flipped by press.js. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
-shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
-`onclick`, as the alert's), skeleton's `shimmer`, skeleton-swap (a crossfade
+shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a
+`data-ds-remove`, as the alert's), skeleton's `shimmer`, skeleton-swap (a crossfade
 read from `aria-busy`, which Livewire's `wire:loading.attr` can set) and
 checklist's items (native `details` sharing a `name`); user-menu is a
 dropdown, with the script as an enhancement only. kbd (but for `shortcut`, whose
 `x-ds-shortcut` is an enhancement only) and
 filter-chip are plain Blade and CSS; a chip's `remove` and the bar's `reset`
-are plain inline `onclick` dispatches.
+are `data-ds-emit` buttons (press.js).
 Batch 23 (agent activity): reasoning, agent-status, tool-call (with
 tool-call-group), agent-plan (with agent-plan-step) and agent-timeline (with
 agent-timeline-item) are plain Blade and CSS, host-driven, sharing one status
@@ -1190,7 +1201,11 @@ funnel-chart, radar-chart and treemap use
 named by its generated summary, with it a readout, keyboard access to every
 mark and legend toggles. scroll-area uses
 `x-ds-scroll-shadows` as an enhancement only, and only where the browser has
-no scroll-driven animations: its shadows are CSS, its scrolling native. timeline (with
+no scroll-driven animations: its shadows are CSS, its scrolling native.
+scroll-area and code-block use `x-ds-scroll-region` (batch 30D, in the
+core, in `ENHANCEMENTS`) to keep the box a Tab stop, and code-block's
+region a landmark, only while it scrolls: the server's markup errs towards
+a stop, the directive measures. timeline (with
 timeline-item and timeline-group) is plain Blade and CSS. See the
 shared script section.
 
@@ -1216,11 +1231,31 @@ nothing else. The script never adds a class: a consumer's Tailwind only sees
 classes in resources/views, so visual state travels as an attribute
 (`hidden`, `aria-pressed`, `data-level`) that a variant in the view reads, and
 a cloned `template` carries any markup the script has to create. The strings a
-behaviour speaks are passed in from the view, in English.
+behaviour speaks are passed in from the view, from the language file.
 
-The alert's dismiss used to be Alpine's `@click` and is now a plain `onclick`:
-nothing else in that component needs JavaScript, and with `@click` the ✕
-rendered, looked pressable, and did nothing at all in a host without Alpine.
+**Words go through `lang/en` (batch 30D).** A component's own words are
+`__('ds::forms.…')` or `__('ds::script.…')`, a group handed to the script
+whole is `Support\Words::of('forms.calendar')` (English fills what a
+locale leaves out, in English order), and a prop for the word still wins.
+The script's JS has no English fallback (`options.more ?? ''`): the view
+always passes it. StrayLiteralsTest holds the translated views
+(`TRANSLATED`) and the JS to zero and ratchets the rest (`REMAINING`, may
+only go down; `php tests/Fixtures/stray-literals.php` lists them). Moving a
+component's words: add it to `TRANSLATED`, lower `REMAINING`, prove the
+English unchanged with the fixtures. TranslationTest renders the French
+fixture locale in tests/Fixtures/lang/vendor/ds/fr.
+
+The alert's dismiss used to be Alpine's `@click`, then a plain `onclick`:
+with `@click` the ✕ rendered, looked pressable, and did nothing at all in a
+host without Alpine. **No view prints an inline handler (batch 30D):** a
+Content Security Policy without 'unsafe-inline' refuses every `onclick`, so
+the presses that need no Alpine are data attributes read by one document
+listener in the core, `resources/js/press.js` (`data-ds-emit`,
+`data-ds-remove`, `data-ds-ticker-pause`, the colour picker's fields).
+InlineHandlersTest fails on any `on…=` attribute in a rendered specimen, and
+the behaviour suite renders every specimen under a nonce-only policy and
+fails on any violation. An inline `<script>` a view prints carries the
+`nonce` prop or, failing that, `Vite::cspNonce()`.
 
 `modal`, `drawer` and `sheet` emit Alpine directives and own no state — the host
 declares `open`, the component reads and writes it. `dropdown` and `tooltip`
@@ -1273,14 +1308,14 @@ on the registry, so the `import { tokens } from '@shipbytes/design-tokens'` path
 in the README does not work yet. Irrelevant to Blade consumers — the composer
 package ships `dist/` — and only blocks a JS project.
 
-**3. `fg-muted` and `danger` are under AA on the app's own ground.** 4.39:1 and
-4.33:1 on `surface-sunken`, against the 4.5 they need; both are comfortable in
-dark (7.56, 6.93). It matters for help text, a breadcrumb, or a form that sits on
-the page rather than inside a panel.
-
-Recorded as ADVISORY in `test-tokens.mjs` rather than fixed, because closing it
-means moving `fg-muted` off zinc-500 — the most-used colour in the system. A
-deliberate decision with a wide blast radius, not a quiet fix.
+**3. Closed in batch 30D: `fg-muted` and `danger` reach AA on the app's own
+ground.** They were 4.39:1 and 4.33:1 on `surface-sunken` in light. The owner
+chose to darken the two text tokens rather than lighten the ground: `fg-muted`
+is zinc-500 at 54.1% lightness (`#6e6e78`, 4.60:1), `danger` is red-600 a
+quarter of the way to red-700 (`#df000a`, 4.62:1); dark is unchanged (7.56,
+6.93). Both pairs are REQUIRED in `test-tokens.mjs` now. They are literal
+oklch values in color.semantic.json, not primitives, on purpose: the next
+primitive (zinc-600, red-700) is far darker than AA needs.
 
 **4. Closed in batch 06: every view is on the motion tokens.** The components
 built before 2.0 had plain `transition ease-out duration-150` and the like, not
@@ -1344,7 +1379,7 @@ until a screen needs it more than a trailing View button.
 | `docs/components/<slug>.md` | `/docs/design-system/components/<slug>` |
 | `specs/README.md`, `specs/<slug>.md` | `/docs/design-system/specs`, `/specs/<slug>` |
 | `docs/images/<slug>.png` | the screenshot on that component's page |
-| git tags | `/docs/design-system/changelog` (there is no CHANGELOG.md here, so the GitHub release notes are the changelog people read: write them) |
+| `CHANGELOG.md` | `/docs/design-system/changelog` (the site reads it when it exists, and falls back to the git tags; a release's section is also its GitHub release notes) |
 
 Nothing on the site is written by the site. It converts these files, so the "seven
 things" above are what the public documentation is made of, and a stale number here
@@ -1405,4 +1440,8 @@ breaking change to a prop or a token name bumps the major.
 **2.0.0 is the next release**, and it is assembled on `next-2.0`, one batch
 branch and one PR at a time. Nothing on `next-2.0` is tagged or merged to master
 until the owner says so; master stays on 1.x and keeps feeding the docs site
-in the meantime.
+in the meantime. `RELEASE.md` is the owner's checklist for the merge, the tag,
+Packagist and the docs site; `CHANGELOG.md` has a section per release, and
+`docs/components/upgrading.md` is what a 1.x app reads (`OneXApiTest` holds
+the 1.x props and slots, and fails on a prop added to a 1.x component that
+the page does not list).

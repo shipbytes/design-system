@@ -52,7 +52,9 @@ final class CodeTest extends TestCase
         $html = Blade::render('<x-ds::code-block language="HTML" :copy="false"><b>hi</b></x-ds::code-block>');
 
         $this->assertStringContainsString('&lt;b&gt;hi&lt;/b&gt;', $html);
-        $this->assertMatchesRegularExpression('/<pre id="[^"]+" role="region" aria-label="HTML code" tabindex="0" dir="ltr"/', $html);
+        // The server's answer; x-ds-scroll-region drops all three while the
+        // block does not scroll (batch 30D), so it keeps the name it put.
+        $this->assertMatchesRegularExpression('/<pre id="[^"]+" role="region" aria-label="HTML code" tabindex="0" x-data x-ds-scroll-region data-ds-region-label="HTML code" dir="ltr"/', $html);
         $this->assertStringContainsString('<code', $html);
     }
 

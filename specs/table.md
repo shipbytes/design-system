@@ -48,7 +48,9 @@ gives each sortable header a way to ask for an order. It never reorders rows.
   and `direction` (`asc` | `desc`, anything else reads as `asc`).
 - **Header control.** A sortable header's content is a link (`sortUrl`
   pattern or closure, default the current URL with `sort`, `direction` and no
-  `page`) or, with `sortAction`, a `button type=button` with that
+  `page`; in a Livewire update, where the current URL is Livewire's endpoint,
+  the page's URL from the update's same-host Referer, else Livewire's record
+  of the page's path, batch 30D) or, with `sortAction`, a `button type=button` with that
   `wire:click`. The label is in a span, the arrow an `aria-hidden` mini icon.
   `group/sort -mx-1 px-1 rounded-chip inline-flex gap-1`, the focus ring of
   every other control, `hover:text-fg`.

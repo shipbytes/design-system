@@ -189,6 +189,12 @@ const REQUIRED = [
     ['fg', 'surface-subtle', 4.5, 'headings on a hovered row'],
     ['fg-muted', 'surface-subtle', 4.5, 'table column headers'],
     ['fg-body', 'surface-sunken', 4.5, 'body copy on the app ground'],
+    // Help text, a breadcrumb, an error under a field on the page's own
+    // ground. Advisory until 2.0, at 4.39 and 4.33 in light; the owner chose
+    // to darken the two text tokens (not to lighten the ground), so both
+    // are required now (4.60 and 4.62; tokens/color.semantic.json says how).
+    ['fg-muted', 'surface-sunken', 4.5, 'muted text on the app ground'],
+    ['danger', 'surface-sunken', 4.5, 'error text on the app ground'],
     ['on-inverse', 'surface-inverse', 4.5, 'primary button label'],
     ['on-accent', 'accent', 4.5, 'filled accent; bottom-nav count'],
     ['on-danger', 'danger', 4.5, 'destructive button label'],
@@ -247,21 +253,6 @@ const ADVISORY = [
     ['border-strong', 'surface', 3.0, 'card edge (decorative)'],
     ['border', 'surface', 3.0, 'input outline (see note)'],
     ['fg-subtle', 'surface', 3.0, 'redundant icons only'],
-    // Found by the contrast audit in build-docs.mjs, which reads what the
-    // browser actually resolves rather than the pairs listed here.
-    //
-    // `fg-muted` is checked against `surface` (4.83) and `surface-subtle`, and
-    // was never checked against the app's own GROUND. On `surface-sunken` it is
-    // 4.39 — under AA by a hair. It matters for help text, a breadcrumb, or a
-    // form that sits on the page rather than inside a panel, all of which are
-    // ordinary placements.
-    //
-    // Advisory rather than required because closing it means moving `fg-muted`
-    // off zinc-500, which is the most-used colour in the system — a deliberate
-    // change with a wide blast radius, not a quiet fix. Recorded so it stays a
-    // decision.
-    ['fg-muted', 'surface-sunken', 4.5, 'muted text on the app ground'],
-    ['danger', 'surface-sunken', 4.5, 'error text on the app ground'],
 ];
 
 for (const theme of ['light', 'dark']) {

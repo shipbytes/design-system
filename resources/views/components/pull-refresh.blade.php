@@ -8,11 +8,11 @@
     /** Where the Refresh button goes without the script: a link. Without it the button submits its form. */
     'href' => null,
     /** The Refresh button's words; false for none (then give the reader another way, the gesture is touch only). */
-    'button' => 'Refresh',
+    'button' => __('ds::script.pull-refresh.refresh'),
     /** The region's name. */
     'label' => null,
     /** Said, politely, when a refresh ends. */
-    'updatedLabel' => 'Updated',
+    'updatedLabel' => __('ds::script.pull-refresh.updated'),
 ])
 
 @php

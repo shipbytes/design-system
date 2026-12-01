@@ -58,6 +58,8 @@
         'submit' => $submit,
         'multiline' => $multiline,
         'label' => (string) $label,
+        'edit' => __('ds::script.inline-edit.edit'),
+        'editValue' => __('ds::script.inline-edit.edit_value'),
     ]);
 
     $pad = $size === 'sm' ? 'px-1 py-0' : 'px-1.5 py-0.5';
@@ -103,7 +105,7 @@
         'class' => $control,
     ], fn ($v) => $v !== null && $v !== false));
 
-    $editLabel = 'Edit '.$label.($text !== '' ? ': '.$text : '');
+    $editLabel = $text !== '' ? __('ds::script.inline-edit.edit_value', ['label' => $label, 'value' => $text]) : __('ds::script.inline-edit.edit', ['label' => $label]);
 
     // With the script, the buttons show while editing in `buttons` mode.
     // Without it, a form drawn here needs a way to send it: a Save, and
@@ -170,8 +172,8 @@
             x-bind:hidden="$data.dsReady ? ! ($data.dsEditing && {{ $buttonsLive }}) : {{ $buttonsStatic ? 'false' : 'true' }}"
             class="flex shrink-0 items-center gap-1.5"
         >
-            <x-ds::button size="sm" variant="primary" type="submit" x-bind:type="$data.dsReady ? 'button' : 'submit'" data-ds-inline-save :disabled="$disabled">Save</x-ds::button>
-            <x-ds::button size="sm" variant="ghost" type="reset" x-bind:type="$data.dsReady ? 'button' : 'reset'" data-ds-inline-cancel :disabled="$disabled">Cancel</x-ds::button>
+            <x-ds::button size="sm" variant="primary" type="submit" x-bind:type="$data.dsReady ? 'button' : 'submit'" data-ds-inline-save :disabled="$disabled">{{ __('ds::forms.save') }}</x-ds::button>
+            <x-ds::button size="sm" variant="ghost" type="reset" x-bind:type="$data.dsReady ? 'button' : 'reset'" data-ds-inline-cancel :disabled="$disabled">{{ __('ds::forms.cancel') }}</x-ds::button>
         </span>
     </div>
 

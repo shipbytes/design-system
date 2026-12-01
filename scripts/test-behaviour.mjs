@@ -62,6 +62,7 @@ const render = async (file) => {
 let specimens;
 let include;
 let includeWithNonce;
+let allSpecimens;
 try {
     specimens = await render(join(ROOT, 'scripts/behaviour-specimens.blade.php'));
     // The include, rendered through the component a consumer writes in their
@@ -71,6 +72,18 @@ try {
     include = await render(join(TMP, 'include.blade.php'));
     await writeFile(join(TMP, 'include-nonce.blade.php'), '<x-ds::scripts nonce="t3st" />');
     includeWithNonce = await render(join(TMP, 'include-nonce.blade.php'));
+    // Every component specimen the render tests use (tests/Specimens.php), on
+    // one page, for the strict-CSP run (batch 30D). Rendered as a host with
+    // Vite::useCspNonce() would render them, so every inline script a view
+    // prints takes the nonce; the specimens that pass their own test nonce
+    // get the page's instead.
+    await writeFile(join(TMP, 'all-specimens.blade.php'), `@php Illuminate\\Support\\Facades\\Vite::useCspNonce('t3st'); @endphp
+@foreach (Shipbytes\\BladeUi\\Tests\\Specimens::all() as $key => $blade)
+@continue(str_starts_with($key, 'scripts/'))
+<section data-specimen="{{ $key }}">{!! Illuminate\\Support\\Facades\\Blade::render($blade, ['errors' => new Illuminate\\Support\\ViewErrorBag()]) !!}</section>
+@endforeach
+@stack('scripts')`);
+    allSpecimens = (await render(join(TMP, 'all-specimens.blade.php'))).replaceAll('nonce="abc123"', 'nonce="t3st"');
 } catch (err) {
     console.error('\nrender failed — run `composer install`?\n');
     console.error(String(err.stderr || err).slice(0, 800));
@@ -725,8 +738,9 @@ await check('hidden until asked for', async () =>
 await check('describes its trigger without stealing its name', async () => {
     const result = await page.evaluate(() => {
         const button = document.querySelector('#tip-trigger');
-        const id = button.closest('[data-ds-tooltip]')?.querySelector('[aria-describedby]')
-            ?.getAttribute('aria-describedby');
+        // On the button itself: until 2.0 it sat on the tooltip's own
+        // wrapper, which nothing focuses, so the button was never described.
+        const id = button.getAttribute('aria-describedby');
         return { text: id && document.getElementById(id)?.textContent?.trim(), label: button.getAttribute('aria-label') };
     });
     if (result.text !== 'Delete this report permanently') return `describedby resolves to ${JSON.stringify(result.text)}`;
@@ -5459,6 +5473,32 @@ group('code block');
         const s = await clampState('cb-short-code');
         return (s.state === 'fits' && s.hidden) || JSON.stringify(s);
     });
+    await check('a block that does not scroll is no landmark and no Tab stop (x-ds-scroll-region)', async () => {
+        const r = await page.evaluate(() => {
+            const pre = document.querySelector('#cb-short pre');
+            return [pre.getAttribute('role'), pre.getAttribute('aria-label'), pre.getAttribute('tabindex')].join(' ');
+        });
+        return r === '  ' || r;
+    });
+    await check('and becomes both once its content outgrows it, and neither again when it fits', async () => {
+        const read = () => page.evaluate(() => {
+            const pre = document.querySelector('#cb-short pre');
+            return [pre.getAttribute('role'), pre.getAttribute('aria-label'), pre.getAttribute('tabindex')].join(' ');
+        });
+        await page.evaluate(() => {
+            const code = document.querySelector('#cb-short code');
+            for (let i = 0; i < 12; i++) code.append(document.createTextNode('\nmore'));
+        });
+        await settle(150);
+        const grown = await read();
+        await page.evaluate(() => {
+            const code = document.querySelector('#cb-short code');
+            while (code.lastChild && code.lastChild.nodeType === 3 && code.lastChild.textContent === '\nmore') code.lastChild.remove();
+        });
+        await settle(150);
+        const shrunk = await read();
+        return (grown === 'region Code 0' && shrunk === '  ') || JSON.stringify({ grown, shrunk });
+    });
 }
 
 group('expandable text (dsClamp)');
@@ -5494,6 +5534,18 @@ group('expandable text (dsClamp)');
         await settle(200);
         const narrow = await clampState('et');
         return (wide.state === 'fits' && wide.hidden && narrow.state === 'clamped' && !narrow.hidden) || JSON.stringify({ wide, narrow });
+    });
+    await check('a link on a visible line is a Tab stop; links in the clipped part are not, until let out', async () => {
+        const tabs = () => page.evaluate(() => ['et-link-top', 'et-link-hidden', 'et-link-own'].map((id) => document.getElementById(id).getAttribute('tabindex')).join(','));
+        const held = await tabs();
+        await page.click('#et-links [data-ds-clamp-toggle]');
+        await settle(500);
+        const open = await tabs();
+        await page.click('#et-links [data-ds-clamp-toggle]');
+        await settle(500);
+        const again = await tabs();
+        // null is no tabindex at all: the link's own, restored as it was.
+        return (held === ',-1,-1' && open === ',,0' && again === ',-1,-1') || JSON.stringify({ held, open, again });
     });
 }
 
@@ -5906,6 +5958,41 @@ group('scroll area');
     await check('content that fits has no shadows', async () => {
         const e = await edges('sa-short');
         return (e.top === 0 && e.bottom === 0) || JSON.stringify(e);
+    });
+    await check('a labelled box that fits keeps its role but is no Tab stop once measured', async () => {
+        const r = await page.evaluate(() => {
+            const v = document.querySelector('#sa-short [data-ds-scroll-viewport]');
+            return [v.getAttribute('role'), v.getAttribute('tabindex')].join(' ');
+        });
+        return r === 'region ' || r;
+    });
+    await check('a link arriving in its content (a morph, an x-for) takes the stop; leaving, gives it back', async () => {
+        const tab = () => page.evaluate(() => document.querySelector('#sa [data-ds-scroll-viewport]').getAttribute('tabindex'));
+        // While the box itself has focus it keeps its stop, and gives it up
+        // once focus leaves: a measurement never drops the reader.
+        await page.focus('#sa [data-ds-scroll-viewport]');
+        await page.evaluate(() => {
+            const a = document.createElement('a');
+            a.href = '#notes';
+            a.id = 'sa-late-link';
+            a.textContent = 'Late link';
+            document.querySelector('#sa [data-ds-scroll-viewport]').append(a);
+        });
+        await settle(150);
+        const focused = await tab();
+        await page.evaluate(() => document.activeElement?.blur());
+        await settle(150);
+        const withLink = await tab();
+        await page.evaluate(() => document.getElementById('sa-late-link').remove());
+        await settle(150);
+        const without = await tab();
+        return (focused === '0' && withLink === null && without === '0') || JSON.stringify({ focused, withLink, without });
+    });
+    await check('a re-render that writes the server\'s stop back on a box that fits is corrected', async () => {
+        await page.evaluate(() => document.querySelector('#sa-short [data-ds-scroll-viewport]').setAttribute('tabindex', '0'));
+        await settle(150);
+        const tab = await page.evaluate(() => document.querySelector('#sa-short [data-ds-scroll-viewport]').getAttribute('tabindex'));
+        return tab === null || `tabindex ${tab}`;
     });
     await check('where CSS can draw them, the directive leaves the edges alone', async () =>
         (await page.evaluate(() => document.querySelectorAll('[data-ds-scroll-edge][data-ds-shown]').length)) === 0 || 'an edge was marked');
@@ -9941,6 +10028,16 @@ ${include}
 <script nonce="t3st" defer src="alpine.js"></script>
 </head><body>${clipMarkup}</body></html>`,
 
+    // Every component specimen under the same nonce-only policy (batch 30D):
+    // a violation anywhere, an inline handler or a script without the nonce,
+    // is reported to the listener the first script installs.
+    'csp-all.html': `<!doctype html><html><head><meta charset="utf-8">
+<script nonce="t3st">window.dsViolations = []; document.addEventListener('securitypolicyviolation', (e) => window.dsViolations.push(e.violatedDirective + ' ' + (e.blockedURI || '') + ' ' + (e.sample || '').slice(0, 60)));</script>
+<style>${css}</style>
+${includeWithNonce}
+<script nonce="t3st" defer src="alpine.js"></script>
+</head><body>${allSpecimens}</body></html>`,
+
     'missing.html': `<!doctype html><html><head><meta charset="utf-8">
 <script defer src="alpine.js"></script>
 </head><body>${clipMarkup}</body></html>`,
@@ -10009,8 +10106,12 @@ ${include}
 </head><body>${b16Markup}</body></html>`,
 
     // Batch 17 with no Alpine at all: native fields that post.
+    // The include, and no Alpine: the colour picker's two fields copy into
+    // each other through the core's document listener (press.js), which needs
+    // no Alpine. Until batch 30D that was an inline oninput.
     'b17-static.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
+${include}
 </head><body>${b17Markup}</body></html>`,
 
     // Batch 19's touch components, at a phone's size (see the touch groups).
@@ -10111,6 +10212,12 @@ ${include}
 <style>${css}</style>
 <script defer src="alpine.js"></script>
 </head><body>${b22Markup}</body></html>`,
+
+    // Alpine, and no include: the tree table must show every row (batch 30D).
+    'tg-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b21NoJsMarkup}</body></html>`,
 
     'b21-missing.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
@@ -10294,6 +10401,18 @@ async function openHost(name, origin = ORIGIN) {
     await tab.waitForTimeout(300);
     return { tab, errors, uncaught };
 }
+
+// A page with Alpine and no include says so ONCE (batch 30D): one uncaught
+// error naming every missing behaviour and the include, and no echo of the
+// state the components' inner bindings never got.
+const NOT_REGISTERED = /not registered: add <x-ds::scripts \/>/;
+const saysMissingOnce = (errors, names) => {
+    const said = errors.filter((e) => NOT_REGISTERED.test(e));
+    const other = errors.filter((e) => !NOT_REGISTERED.test(e) && e.trim() !== 'JSHandle@node');
+    const unnamed = names.filter((n) => !said[0]?.includes(n));
+    return (said.length === 1 && !unnamed.length && !other.length)
+        || `said ${said.length} times; not named: ${unnamed.join(', ') || 'none'}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ') || 'none'}`;
+};
 
 const copiesOn = async (tab) => {
     await tab.click('#clip-copy');
@@ -10682,6 +10801,60 @@ group('a host with a Content Security Policy');
     await tab.close();
 }
 
+group('every component specimen under a nonce-only policy (no unsafe-inline)');
+{
+    const { tab, errors } = await openHost('csp-all.html');
+    const violations = () => tab.evaluate(() => window.dsViolations);
+    const csp = (list) => list.filter((e) => /Content Security Policy|Refused to/i.test(e));
+
+    await check('the page holds the catalogue', async () => {
+        const n = await tab.locator('[data-specimen]').count();
+        return n > 150 || `only ${n} specimens`;
+    });
+    await check('nothing is refused as the page loads, starts Alpine and fetches its parts', async () => {
+        const v = await violations();
+        return (!v.length && !csp(errors).length) || JSON.stringify({ v: v.slice(0, 5), errors: csp(errors).slice(0, 5) });
+    });
+    await check("an alert's ✕ removes it, with no inline handler", async () => {
+        const before = await tab.locator('[data-specimen^="alert/"] [data-ds-remove]').count();
+        await tab.locator('[data-specimen^="alert/"] [data-ds-remove]').first().click();
+        await settle(50);
+        const after = await tab.locator('[data-specimen^="alert/"] [data-ds-remove]').count();
+        return (before > 0 && after === before - 1) || `${before} → ${after}`;
+    });
+    await check("an upgrade prompt's ✕ says dismiss, then goes", async () => {
+        await tab.evaluate(() => { window.dsDismissed = 0; document.addEventListener('dismiss', () => window.dsDismissed++); });
+        const before = await tab.locator('[data-ds-upgrade-prompt]').count();
+        await tab.locator('[data-ds-upgrade-prompt] [data-ds-remove]').first().click();
+        await settle(50);
+        const after = await tab.locator('[data-ds-upgrade-prompt]').count();
+        const said = await tab.evaluate(() => window.dsDismissed);
+        return (after === before - 1 && said === 1) || JSON.stringify({ before, after, said });
+    });
+    await check("a filter chip's remove and a filter bar's reset dispatch their events", async () => {
+        await tab.evaluate(() => {
+            window.dsHeard = [];
+            for (const name of ['remove', 'reset']) document.addEventListener(name, (e) => window.dsHeard.push(name + ':' + JSON.stringify(e.detail)));
+        });
+        await tab.locator('[data-specimen="filter-bar/all"] button[data-ds-emit="remove"]').first().click();
+        await tab.locator('[data-specimen="filter-bar/all"] button[data-ds-emit="reset"]').first().click();
+        const heard = await tab.evaluate(() => window.dsHeard);
+        return (heard.length === 2 && heard[0].startsWith('remove:{"label"') && heard[1] === 'reset:null') || JSON.stringify(heard);
+    });
+    await check("a ticker's pause flips its own aria-pressed", async () => {
+        const pause = tab.locator('[data-ds-ticker-pause]').first();
+        const was = await pause.getAttribute('aria-pressed');
+        await pause.click();
+        const now = await pause.getAttribute('aria-pressed');
+        return (was === 'false' && now === 'true') || `${was} → ${now}`;
+    });
+    await check('nothing is refused after the presses either', async () => {
+        const v = await violations();
+        return (!v.length && !csp(errors).length) || JSON.stringify({ v: v.slice(0, 5), errors: csp(errors).slice(0, 5) });
+    });
+    await tab.close();
+}
+
 group('a segmented control in a host WITHOUT the script (the glide is an enhancement)');
 {
     const { tab, errors } = await openHost('glide-missing.html');
@@ -10826,10 +10999,7 @@ for (const [name, label] of [['date-missing.html', 'no script'], ['date-static.h
         return (f.due === '2026-10-05' && f.period_start === '2026-09-01' && f.period_end === '2026-10-31' && !('period' in f)) || JSON.stringify(f);
     });
     if (label === 'no script') {
-        await check('no script: the console names the missing include', async () => {
-            const said = errors.find((e) => e.includes('dsCalendar is not registered'));
-            return said?.includes('<x-ds::scripts />') || `the page logged: ${errors.join(' | ') || 'nothing'}`;
-        });
+        await check('no script: the console names the missing include, once', async () => saysMissingOnce(errors, ['dsCalendar']));
     } else {
         await check('no Alpine: nothing in the console', async () => !errors.length || errors.join(' | '));
     }
@@ -12115,7 +12285,7 @@ group('money, phone, shortcut and expanding search re-rendered by a morph (Livew
     await tab.close();
 }
 
-group('mention input, colour picker and slider histogram with no Alpine at all (native fields that post)');
+group('mention input, colour picker and slider histogram with no Alpine (native fields that post; the include present)');
 {
     const { tab, errors } = await openHost('b17-static.html');
 
@@ -12324,15 +12494,8 @@ for (const host of ['b24-nojs.html', 'b24-missing.html']) {
     if (host === 'b24-nojs.html') {
         await check(`${host}: nothing in the console`, async () => !errors.length || errors.join(' | '));
     } else {
-        // Each behaviour's own error names the fix (response-feedback's
-        // toolbar and copy button each say theirs too); the hover card's and
-        // the copy button's inner bindings then fail on the state they never
-        // got (dsOpen, copied), which is Alpine's echo.
-        await check(`${host}: the console names the missing include for each behaviour, and says nothing else`, async () => {
-            const named = ['dsFeedback', 'dsToolbar', 'dsClipboard', 'dsHoverCard', 'dsPassword', 'dsConfirm'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
-            const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|Alpine Expression Error: (dsOpen|copied) is not defined|^(dsOpen|copied) is not defined$|^JSHandle@node$/.test(e.trim()));
-            return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ')}`;
-        });
+        await check(`${host}: the console names the missing include once, for every behaviour, and says nothing else`, async () =>
+            saysMissingOnce(errors, ['dsFeedback', 'dsToolbar', 'dsClipboard', 'dsHoverCard', 'dsPassword', 'dsConfirm']));
     }
     await tab.close();
 }
@@ -12493,11 +12656,8 @@ group('batch 25 with Alpine and no include: the inline parts work, the rest says
         const closed = await tab.evaluate(() => !document.querySelector('#b25-tnw details').open);
         return (drawer && closed) || JSON.stringify({ drawer, closed });
     });
-    await check('the console names the missing include for each behaviour, and says nothing else', async () => {
-        const named = ['dsSaveBar', 'dsRowSelect', 'dsSelectionBar', 'dsEmit'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
-        const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|^JSHandle@node$/.test(e.trim()));
-        return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ')}`;
-    });
+    await check('the console names the missing include once, for every behaviour, and says nothing else', async () =>
+        saysMissingOnce(errors, ['dsSaveBar', 'dsRowSelect', 'dsSelectionBar', 'dsEmit']));
     await tab.close();
 }
 
@@ -12535,13 +12695,8 @@ group('batch 22 with Alpine and no include: the same, and a tile still goes to i
         await Promise.all([tab.waitForURL(/_media\/harbour\.svg$/, { timeout: 5000 }), tab.click('#b22-pg li:first-child a')]);
         return true;
     });
-    // Each behaviour's own error names the fix; the lightbox's inner
-    // bindings then fail on the state it never got, which is Alpine's echo.
-    await check('the console names the missing include for each behaviour, and says nothing else', async () => {
-        const named = ['dsLightbox', 'dsAudio', 'dsDictation'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
-        const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|Alpine Expression Error: dsOpen is not defined|^dsOpen is not defined$|^JSHandle@node$/.test(e.trim()));
-        return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${other.join(' | ')}`;
-    });
+    await check('the console names the missing include once, for every behaviour, and says nothing else', async () =>
+        saysMissingOnce(errors, ['dsLightbox', 'dsAudio', 'dsDictation']));
     await tab.close();
 }
 
@@ -12567,6 +12722,22 @@ group('JSON viewer, presence stack and ticker with Alpine and no include (each i
     await tab.close();
 }
 
+group('tree table with Alpine and no include: every row shows, the toggles do not');
+{
+    const { tab, errors } = await openHost('tg-missing.html');
+    await check('the rows under closed rows show, and no chevron is drawn', async () => {
+        await tab.waitForFunction(() => document.querySelector('#b21-tg [data-ds-missing]') || document.querySelector('#b21-tg')?.hasAttribute('data-ds-missing'));
+        const s = await tab.evaluate(() => ({
+            rows: [...document.querySelectorAll('#b21-tg tr[data-ds-treegrid-row]')].filter((r) => r.checkVisibility()).length,
+            all: document.querySelectorAll('#b21-tg tr[data-ds-treegrid-row]').length,
+            toggles: [...document.querySelectorAll('#b21-tg [data-ds-treegrid-toggle]')].filter((t) => getComputedStyle(t).visibility === 'visible').length,
+        }));
+        return (s.rows === s.all && s.all > 3 && s.toggles === 0) || JSON.stringify(s);
+    });
+    await check('the console names the missing include once, and says nothing else', async () => saysMissingOnce(errors, ['dsTreegrid']));
+    await tab.close();
+}
+
 group('tree table with JavaScript off: every row shows, the toggles do not');
 {
     const noJs = await browser.newContext({ viewport: { width: 1200, height: 1000 }, javaScriptEnabled: false });
@@ -12588,12 +12759,8 @@ group('a host WITHOUT the script');
 {
     const { tab, errors, uncaught } = await openHost('missing.html');
 
-    await check('the console names the missing include, not just the missing name', async () => {
-        const said = errors.find((e) => e.includes('dsClipboard is not registered'));
-        if (!said) return `nothing said why — the page logged: ${errors.join(' | ') || 'nothing'}`;
-        return said.includes('<x-ds::scripts />') || `the error does not name the include: ${said}`;
-    });
-    await check('as an uncaught error too, so an error tracker sees it', async () =>
+    await check('the console names the missing include, not just the missing name, once', async () => saysMissingOnce(errors, ['dsClipboard']));
+    await check('as an uncaught error, so an error tracker sees it', async () =>
         uncaught.some((e) => e.includes('dsClipboard is not registered'))
         || `uncaught: ${uncaught.join(' | ') || 'nothing'}`);
     await tab.close();

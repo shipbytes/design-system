@@ -40,8 +40,8 @@
         // To the nearest half, and the name says what the picture shows.
         $shown = $value === null ? null : max(0, min($max, round(((float) $value) * 2) / 2));
         $spoken = $shown === null
-            ? 'Not rated'
-            : rtrim(rtrim(number_format($shown, 1, '.', ''), '0'), '.')." out of {$max}";
+            ? __('ds::forms.rating.unrated')
+            : __('ds::forms.rating.out_of', ['value' => rtrim(rtrim(number_format($shown, 1, '.', ''), '0'), '.'), 'max' => $max]);
     } else {
         if ($name === null || $name === '') {
             throw new \InvalidArgumentException('ds::rating needs a `name` to post as, unless it is `readonly`.');
@@ -184,7 +184,7 @@
                 <label class="{{ $clearLabel }}">
                     <input {{ $radio('', $chosen === null) }} />
                     <x-ds::icon name="x-mark" variant="micro" size="4" />
-                    <span class="sr-only">No rating</span>
+                    <span class="sr-only">{{ __('ds::forms.rating.none') }}</span>
                 </label>
             @endif
         </div>
