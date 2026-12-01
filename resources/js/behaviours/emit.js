@@ -1,42 +1,22 @@
 /*
- * dsEmit: a press on a button marked data-ds-emit dispatches the event it
- * names, from that button, bubbling, with data-ds-emit-detail (JSON) as the
- * detail. Behind the host-driven rows: ds::file-upload-item's Remove, Retry
- * and Cancel, ds::notification-item's Mark as read and Dismiss.
+ * dsEmit: the scope of a row whose buttons are marked data-ds-emit: ds::
+ * file-upload-item's Remove, Retry and Cancel, ds::notification-item's Mark
+ * as read and Dismiss.
  *
  *   x-data="dsEmit"   on the row's root
  *
+ * A press on a data-ds-emit button dispatches the event it names, from that
+ * button, bubbling, with data-ds-emit-detail (JSON) as the detail. Until
+ * batch 30D this scope listened for the press itself; the core's one
+ * document listener (press.js) does that now, with or without Alpine, for
+ * these rows and for every other data-ds-emit button (filter chips, the
+ * filter bar's reset). The scope stays, so the rows still go through
+ * Behaviour::data() and a missing include names itself rather than leaving
+ * dead buttons. It exposes nothing.
+ *
  * The host decides what the press means (a Livewire call, a fetch, a form
- * of its own) and re-renders the row; this draws nothing. It replaces an
- * inline onclick, which a Content Security Policy without 'unsafe-inline'
- * refuses, and goes through Behaviour::data() so a missing include names
- * itself rather than leaving dead buttons. The scope exposes nothing.
+ * of its own) and re-renders the row; this draws nothing.
  */
 export function emit(Alpine) {
-    Alpine.data('dsEmit', () => {
-        let off = null;
-
-        return {
-            init() {
-                const root = this.$el;
-                const onClick = (event) => {
-                    const button = event.target.closest('[data-ds-emit]');
-                    if (!button || !root.contains(button) || button.disabled) return;
-                    let detail = null;
-                    try {
-                        detail = JSON.parse(button.dataset.dsEmitDetail ?? 'null');
-                    } catch {
-                        detail = null;
-                    }
-                    button.dispatchEvent(new CustomEvent(button.dataset.dsEmit, { bubbles: true, detail }));
-                };
-                root.addEventListener('click', onClick);
-                off = () => root.removeEventListener('click', onClick);
-            },
-
-            destroy() {
-                off?.();
-            },
-        };
-    });
+    Alpine.data('dsEmit', () => ({}));
 }

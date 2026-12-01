@@ -118,7 +118,7 @@
 
 @once
     @push('scripts')
-        <script>
+        <script{!! \Shipbytes\BladeUi\Support\Nonce::attribute() !!}>
             // Deliberately not Alpine. The component is presentation only, and a
             // count-up should not decide which JS framework the host app runs.
             (function () {

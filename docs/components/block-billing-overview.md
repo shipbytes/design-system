@@ -15,8 +15,7 @@ end of its period as well as the plain monthly case.
 > page in the [sidebar shell](block-app-shell-sidebar.md), beside the
 > settings nav from the [settings page](block-settings-page.md) block.
 > **It takes no card details.** The card form is your payment provider's
-> own hosted fields (Stripe Elements, a Paddle checkout and the like),
-> mounted where the dialog holds a place for them, so the number never
+> own hosted fields, mounted where the dialog holds a place for them, so the number never
 > reaches your app.
 
 ## What it shows

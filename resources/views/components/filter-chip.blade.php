@@ -10,7 +10,7 @@
      */
     'removeHref' => null,
     /** The ✕'s accessible name, before the filter's own words. */
-    'removeLabel' => 'Remove filter',
+    'removeLabel' => __('ds::forms.filter-chip.remove'),
 ])
 
 @php
@@ -38,7 +38,7 @@
             <x-ds::icon name="x-mark" variant="micro" size="3.5" />
         </a>
     @else
-        <button type="button" class="{{ $remove }}" aria-label="{{ $name }}" onclick="this.dispatchEvent(new CustomEvent('remove', { bubbles: true, detail: {{ $detail }} }))">
+        <button type="button" class="{{ $remove }}" aria-label="{{ $name }}" data-ds-emit="remove" data-ds-emit-detail="{{ $detail }}">
             <x-ds::icon name="x-mark" variant="micro" size="3.5" />
         </button>
     @endif

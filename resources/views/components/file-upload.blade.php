@@ -27,9 +27,9 @@
      */
     'files' => null,
     /** The list of rows' name. */
-    'listLabel' => 'Uploads',
+    'listLabel' => __('ds::forms.file-upload.list'),
     /** Over the rows. `:done` and `:total` are replaced. */
-    'summaryLabel' => ':done of :total uploaded',
+    'summaryLabel' => __('ds::forms.file-upload.summary'),
 ])
 
 @php
@@ -211,7 +211,7 @@
                     {{-- One request carries every file chosen, so one
                          figure: Livewire reports the batch. --}}
                     <template x-if="sent !== null">
-                        <x-ds::progress value="0" label="Uploading" :hideLabel="true" size="sm" tone="accent" class="mt-1.5" ::aria-label="file.name" ::aria-valuenow="sent" ::style="'--ds-progress: ' + sent" />
+                        <x-ds::progress value="0" :label="__('ds::forms.file-upload.uploading')" :hideLabel="true" size="sm" tone="accent" class="mt-1.5" ::aria-label="file.name" ::aria-valuenow="sent" ::style="'--ds-progress: ' + sent" />
                     </template>
 @endif
                 </span>

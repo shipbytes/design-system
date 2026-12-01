@@ -1,12 +1,12 @@
 @props([
     /** The button's words at rest. */
-    'label' => 'Delete',
+    'label' => __('ds::forms.confirm-button.label'),
     /** The confirm control's words. Defaults to `label`. */
     'confirmLabel' => null,
     /** The safe choice's words. */
-    'cancelLabel' => 'Cancel',
+    'cancelLabel' => __('ds::forms.cancel'),
     /** Asked in the button's place, and announced. */
-    'question' => 'Are you sure?',
+    'question' => __('ds::forms.confirm-button.question'),
     /** The button at rest: primary | secondary | ghost | danger. secondary and ghost are drawn in the danger tone. */
     'variant' => 'danger',
     /** sm | md | lg, as ds::button; every part takes it. */

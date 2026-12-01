@@ -51,14 +51,7 @@
      * Every word the script shows or announces is written here, so it can be
      * changed with the view, and the script holds no copy of its own.
      */
-    $messages = [
-        'remove' => 'Remove :tag',
-        'added' => 'Added :tag.',
-        'removed' => 'Removed :tag.',
-        'duplicate' => ':tag is already in the list.',
-        'invalid' => ':tag is not an email address.',
-        'max' => 'No more than :max can be added.',
-    ];
+    $messages = \Shipbytes\BladeUi\Support\Words::of('forms.tag-input');
 
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsTagInput', [
         'separators' => $separators,

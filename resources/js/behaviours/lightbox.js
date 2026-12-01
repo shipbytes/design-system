@@ -124,7 +124,7 @@ function wire(root, options, setOpen) {
     const full = () => Math.max(2, image.naturalWidth / (image.clientWidth || 1));
     const label = () => {
         const p = photos[at];
-        const said = String(options.label ?? 'Photo :n of :total').replace(':n', at + 1).replace(':total', photos.length);
+        const said = String(options.label ?? ':n / :total').replace(':n', at + 1).replace(':total', photos.length);
         return p?.alt ? `${said}: ${p.alt}` : said;
     };
 
@@ -224,7 +224,7 @@ function wire(root, options, setOpen) {
         if (strip) {
             strip.replaceChildren(...photos.map((p, i) => {
                 const button = template.content.firstElementChild.cloneNode(true);
-                button.setAttribute('aria-label', p.alt || String(options.label ?? 'Photo :n of :total').replace(':n', i + 1).replace(':total', photos.length));
+                button.setAttribute('aria-label', p.alt || String(options.label ?? ':n / :total').replace(':n', i + 1).replace(':total', photos.length));
                 button.querySelector('img').src = p.thumb;
                 return button;
             }));

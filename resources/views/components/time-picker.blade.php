@@ -201,7 +201,7 @@
                 class="absolute inset-y-0 end-9 z-10 flex w-9 items-center justify-center rounded-control text-fg-muted peer-placeholder-shown:hidden hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring sm:end-7 sm:w-8"
                 x-data="{{ \Shipbytes\BladeUi\Support\Behaviour::data('dsClear') }}"
                 aria-controls="{{ $id }}"
-                aria-label="{{ $label ? "Clear {$label}" : 'Clear' }}"
+                aria-label="{{ $label ? __('ds::forms.clear_named', ['name' => $label]) : __('ds::forms.clear') }}"
             >
                 <x-ds::icon name="x-mark" variant="mini" size="4" />
             </button>

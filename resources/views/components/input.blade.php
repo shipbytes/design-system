@@ -16,7 +16,7 @@
     /** A button that shows and hides the value. type="password" only; needs Alpine and the package's script. */
     'reveal' => false,
     /** The reveal button's name, which does not change as it is pressed: "Show key" on an API key field. */
-    'revealLabel' => 'Show password',
+    'revealLabel' => __('ds::forms.input.reveal'),
     /**
      * A ✕ in the field that empties it, puts focus back in it and dispatches
      * `input` and `change`, for a search or filter field. Shown only while
@@ -162,7 +162,7 @@
                 class="absolute inset-y-0 right-0 z-10 flex w-11 items-center justify-center rounded-r-control text-fg-muted peer-placeholder-shown:hidden hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring sm:w-9"
                 x-data="{{ \Shipbytes\BladeUi\Support\Behaviour::data('dsClear') }}"
                 aria-controls="{{ $id }}"
-                aria-label="{{ ($name = $label ?? $attributes->get('aria-label')) ? 'Clear '.$name : 'Clear' }}"
+                aria-label="{{ ($name = $label ?? $attributes->get('aria-label')) ? __('ds::forms.clear_named', ['name' => $name]) : __('ds::forms.clear') }}"
             >
                 <x-ds::icon name="x-mark" variant="mini" size="4" />
             </button>

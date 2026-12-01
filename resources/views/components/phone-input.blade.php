@@ -22,9 +22,9 @@
     /** md: the input's own size. sm: 32px, for a table row. */
     'size' => 'md',
     /** The picker's accessible name, and the word before the country on its button. */
-    'countryLabel' => 'Country',
-    'searchPlaceholder' => 'Search countries',
-    'emptyText' => 'No countries match',
+    'countryLabel' => __('ds::forms.phone-input.country'),
+    'searchPlaceholder' => __('ds::forms.phone-input.search'),
+    'emptyText' => __('ds::forms.phone-input.empty'),
 ])
 
 @php
@@ -63,10 +63,7 @@
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsPhoneInput', [
         'country' => $default,
         'primary' => array_values(\Shipbytes\BladeUi\Support\Phone::PRIMARY),
-        'words' => [
-            'short' => 'This number looks too short for :country.',
-            'long' => 'This number looks too long for :country.',
-        ],
+        'words' => \Shipbytes\BladeUi\Support\Words::of('forms.phone-input.words'),
     ]);
 
     $isModel = fn ($v, $key) => str_starts_with($key, 'wire:model') || str_starts_with($key, 'x-model');

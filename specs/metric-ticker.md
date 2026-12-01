@@ -39,9 +39,11 @@ scroll mode's (`overflow-x-auto`, snapping). A slower marquee is still motion.
 
 ## The pause button
 
-A plain `onclick` flipping its own `aria-pressed`, which the track reads
-through `group-has-[…]`. No Alpine and no script: the marquee needs neither,
-so its control does not either. Its icon is `ds::icon-swap`, pause to play.
+A press flips its own `aria-pressed`, which the track reads through
+`group-has-[…]`. No Alpine: the marquee needs none, so its control does not
+either. The flip is the include's one document listener (press.js, batch
+30D), not an inline `onclick`, which a strict Content Security Policy
+refuses. Its icon is `ds::icon-swap`, pause to play.
 
 ## Accessibility
 

@@ -6,7 +6,7 @@
      */
     'name' => 'lightbox',
     /** The dialog's name for each photo; ":n" and ":total" are filled in, then ": alt". */
-    'label' => 'Photo :n of :total',
+    'label' => __('ds::script.lightbox.label'),
     /** A strip of thumbnails under the photo, one press to any of them. */
     'thumbnails' => false,
     /** A link to the full image, opened in a new tab. */
@@ -63,15 +63,15 @@
             <div class="flex shrink-0 items-center gap-1 p-2">
                 {{-- The dialog's name says the position; this is for the eye. --}}
                 <p class="min-w-0 flex-1 px-2 text-body tabular-nums text-fg-muted" aria-hidden="true" data-ds-lightbox-counter></p>
-                <button type="button" class="{{ $control }} aria-pressed:bg-fg/15" aria-label="Zoom" aria-pressed="false" data-ds-lightbox-zoom>
+                <button type="button" class="{{ $control }} aria-pressed:bg-fg/15" aria-label="{{ __('ds::script.lightbox.zoom') }}" aria-pressed="false" data-ds-lightbox-zoom>
                     <x-ds::icon name="magnifying-glass-plus" size="5" />
                 </button>
                 @if ($original)
-                    <a href="#" target="_blank" rel="noopener" @if ($download) download @endif class="{{ $control }}" aria-label="{{ $download ? 'Download' : 'Open original' }}" data-ds-lightbox-original>
+                    <a href="#" target="_blank" rel="noopener" @if ($download) download @endif class="{{ $control }}" aria-label="{{ $download ? __('ds::script.lightbox.download') : __('ds::script.lightbox.original') }}" data-ds-lightbox-original>
                         <x-ds::icon :name="$download ? 'arrow-down-tray' : 'arrow-top-right-on-square'" size="5" />
                     </a>
                 @endif
-                <button type="button" class="{{ $control }}" aria-label="Close" @click="dsOpen = false" data-ds-lightbox-close>
+                <button type="button" class="{{ $control }}" aria-label="{{ __('ds::script.lightbox.close') }}" @click="dsOpen = false" data-ds-lightbox-close>
                     <x-ds::icon name="x-mark" size="6" />
                 </button>
             </div>
@@ -90,16 +90,16 @@
                 </div>
                 <div class="absolute inset-0 hidden flex-col items-center justify-center gap-3 px-6 text-center in-data-[ds-state=error]:flex" data-ds-lightbox-error>
                     <x-ds::icon name="exclamation-triangle" size="6" class="text-fg-muted" />
-                    <p class="text-body text-fg">This photo could not be loaded.</p>
-                    <x-ds::button variant="secondary" size="sm" data-ds-lightbox-retry>Try again</x-ds::button>
+                    <p class="text-body text-fg">{{ __('ds::script.lightbox.failed') }}</p>
+                    <x-ds::button variant="secondary" size="sm" data-ds-lightbox-retry>{{ __('ds::script.lightbox.retry') }}</x-ds::button>
                 </div>
 
                 {{-- On a phone the swipe is the way between photos, and the
                      arrows would cover the edges of a portrait photo. --}}
-                <button type="button" class="{{ $control }} {{ $side }} start-3" aria-label="Previous photo" data-ds-lightbox-prev>
+                <button type="button" class="{{ $control }} {{ $side }} start-3" aria-label="{{ __('ds::script.lightbox.previous') }}" data-ds-lightbox-prev>
                     <x-ds::icon name="chevron-left" size="6" class="rtl:-scale-x-100" />
                 </button>
-                <button type="button" class="{{ $control }} {{ $side }} end-3" aria-label="Next photo" data-ds-lightbox-next>
+                <button type="button" class="{{ $control }} {{ $side }} end-3" aria-label="{{ __('ds::script.lightbox.next') }}" data-ds-lightbox-next>
                     <x-ds::icon name="chevron-right" size="6" class="rtl:-scale-x-100" />
                 </button>
             </div>
@@ -107,7 +107,7 @@
             <p class="mx-auto max-w-prose shrink-0 px-4 pt-3 text-center text-body text-fg" hidden data-ds-lightbox-caption></p>
 
             @if ($thumbnails)
-                <div role="toolbar" aria-label="Photos" class="flex shrink-0 justify-center gap-1.5 overflow-x-auto p-3" hidden data-ds-lightbox-strip></div>
+                <div role="toolbar" aria-label="{{ __('ds::script.lightbox.strip') }}" class="flex shrink-0 justify-center gap-1.5 overflow-x-auto p-3" hidden data-ds-lightbox-strip></div>
                 <template data-ds-lightbox-thumb>
                     <button type="button" tabindex="-1" class="size-12 shrink-0 cursor-pointer overflow-hidden rounded-control opacity-60 motion-safe:transition-opacity motion-safe:duration-popover-enter motion-safe:ease-enter hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-fg">
                         <img alt="" class="size-full object-cover" />

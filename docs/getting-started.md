@@ -205,7 +205,26 @@ linked or `inline`:
 ```
 
 If you already give Laravel's Vite helper a nonce (`Vite::useCspNonce()`), the
-include takes that one and you pass nothing.
+include takes that one and you pass nothing. So does every other inline
+`<script>` a component prints (`ds::theme-script`, a remembered
+`ds::announcement-bar`, `ds::stat-tile`'s count-up), each also taking a
+`nonce` prop where it has one.
+
+What is supported, plainly:
+
+| Policy | Works? |
+|---|---|
+| `script-src 'nonce-…' 'unsafe-eval'` | **Yes.** This is the policy the behaviour suite renders every component specimen under, and fails on any violation. |
+| `script-src 'nonce-…'` without `'unsafe-eval'` | **No.** Standard Alpine (the CDN build, Livewire's, or one you bundle) compiles each `x-…` expression with `Function()`, which needs `'unsafe-eval'`. That is Alpine's requirement, not this package's. |
+| Alpine's CSP build (`@alpinejs/csp`) | **Not supported in 2.0.** The components write full JavaScript expressions in their attributes (`$data.dsReady ? 'combobox' : null`), and that build evaluates only a restricted subset; nothing here is tested against it, so treat it as unsupported. |
+| `'unsafe-inline'` for scripts | **Not needed.** No component prints an inline event handler (`onclick` and the like; batch 30D moved the last of them into the script), and every inline `<script>` carries the nonce. |
+| `style-src` without `'unsafe-inline'` | **No.** Components print `style` attributes (a bar's width, a chart's colour, a clamp's height: about 290 across the specimens), which such a policy refuses. Allow `'unsafe-inline'` for `style-src` (or `style-src-attr`). |
+
+The buttons that work without Alpine (an alert's or an upgrade prompt's ✕, a
+filter chip's remove, a filter bar's reset, a ticker's pause, the colour
+picker's two fields) are wired by one listener the include's core installs on
+the document, reading their `data-ds-*` attributes. With no include they
+render and do nothing.
 
 ### What it registers
 
@@ -274,7 +293,7 @@ use the component.
 | `x-ds-keep-toggle` | A directive, behind the native disclosures of `ds::reasoning`, `ds::tool-call`, `ds::tool-call-group`, `ds::agent-plan`'s `collapsible`, `ds::agent-timeline`'s fold and `ds::timeline-item`'s `collapsible`. Keeps a `details` open or closed as the reader last left it when a re-render (a Livewire morph) says otherwise; refuses to close one while focus is inside it; lets one marked `data-ds-open-required` (a tool call waiting for approval) open regardless. Never moves focus. An enhancement: without it each opens and closes natively, and a re-render sets it as the server says. |
 | `x-ds-prompt` | A directive, behind `ds::starter-prompts`. On a press dispatches `choose` with `{ prompt }` (cancel it to stop there); with `for`, writes the prompt into that field, dispatches `input` on it and focuses it with the caret at the end. An enhancement: without it each suggestion is the link or submit button it is drawn as. |
 | `dsFeedback` | Behind `ds::response-feedback`. On a thumb or Send, dispatches a cancelable `feedback` with `{ value, reasons, comment }`; in a form with an `action` nobody cancelled, lets it post; otherwise draws the pressed thumb (a second press clears), opens the follow-up after a thumbs down, and shows the thanks once the choice is final. |
-| `dsEmit` | Behind the buttons of `ds::file-upload-item` (`cancel`, `retry`, `remove`, with `{ id, name }`) and `ds::notification-item` (`read`, `dismiss`, with `{ id }`). One listener: a press on a button with `data-ds-emit` dispatches that event from it, bubbling, with `data-ds-emit-detail` as its detail. Yours to use too, in place of an inline `onclick`. |
+| `dsEmit` | Behind the buttons of `ds::file-upload-item` (`cancel`, `retry`, `remove`, with `{ id, name }`) and `ds::notification-item` (`read`, `dismiss`, with `{ id }`). One listener: a press on a button with `data-ds-emit` dispatches that event from it, bubbling, with `data-ds-emit-detail` as its detail. Yours to use too, in place of an inline `onclick`: since batch 30D the press is read by the core's one document listener, so a `data-ds-emit` button works anywhere on the page, inside a `dsEmit` row or not, with or without Alpine. |
 | `dsSaveBar` | Behind `ds::save-bar`. Floats the bar; with `dirty` left `null`, compares what the form would post with what it posted on load after every `input`, `change` and `reset` and when a field's value attribute changes, and sets `data-ds-dirty`; says the message once each time the bar appears, whoever set it; dispatches `discard` from the form after its reset; with `guard`, asks before the page is left while dirty. |
 | `dsRowSelect` | Behind `ds::table`'s `selectable`. Shows the header's select-all box and keeps it checked or mixed; a press on it sets every row; Shift with a press, or Shift+Space on a box, sets the run since the last row pressed. Each box it changes fires a native `change`. |
 | `dsSelectionBar` | Behind `ds::selection-bar`. Counts the checked rows, shows or hides the bar, says the count politely after a pause; Clear unchecks them all and focuses the select-all box; offers "Select all N" when the page is checked, which enables the bar's hidden field and dispatches `select-all` with `{ total }`. |
@@ -282,15 +301,20 @@ use the component.
 
 ### When it is missing
 
-The browser console says so, by name:
+The browser console says so once for the page, naming every behaviour it
+did not find:
 
 ```
-dsClipboard is not registered: add <x-ds::scripts /> above the Alpine script,
-or call Alpine.plugin(bladeUi) where Alpine is bundled.
+dsClipboard, dsOtp are not registered: add <x-ds::scripts /> above the Alpine
+script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their
+components stay as the server rendered them.
 ```
 
-The component renders, because the server rendered it, and does nothing when
-pressed. In your own `x-data` the same cause reads as Alpine's
+It is one uncaught error, so an error tracker sees it too, and nothing else
+follows it: each such component is set aside the way `x-ignore` sets an
+element aside, so the bindings inside it do not each report the state they
+never got (1.x printed a cascade of `dsOpen is not defined`). The component
+renders, because the server rendered it, and does nothing when pressed. In your own `x-data` the same cause reads as Alpine's
 `dsClipboard is not defined`.
 
 `x-ds-glide`, `x-ds-anchor`, `x-ds-roll`, `x-ds-chart`,
@@ -736,6 +760,57 @@ Inside a Livewire component that uses `WithPagination`, return
 the default view while it renders, and the plain view's links would reload the
 page. See [pagination](components/pagination.md#with-livewire).
 
+## `maxHeight`: lines or a length
+
+Seven components take a `maxHeight`, and it does not mean the same unit in
+all of them. Where the content is lines of text in a fixed line height, it
+counts lines; where it is anything else, it is a length. Kept as it shipped
+(changing a unit under a released prop would silently resize every caller);
+this table is the whole of it:
+
+| Component | `maxHeight` is | Default | Example |
+|---|---|---|---|
+| [code-block](components/code-block.md) | lines | none (grows) | `:maxHeight="12"` |
+| [json-viewer](components/json-viewer.md) | lines | none | `:maxHeight="20"` |
+| [reasoning](components/reasoning.md) | lines | none | `:maxHeight="8"` |
+| [tool-call](components/tool-call.md) | lines, for the arguments and the result each | none | `:maxHeight="10"` |
+| [scroll-area](components/scroll-area.md) | a number of pixels, or any CSS length | none | `maxHeight="20rem"`, `:maxHeight="320"` |
+| [agent-timeline](components/agent-timeline.md) | a number of pixels, or any CSS length (with `follow`) | `24rem` | `maxHeight="480"` |
+| [sheet](components/sheet.md) | a CSS length | `85vh` | `maxHeight="70dvh"` |
+
+`ds::expandable-text` and `ds::skeleton` count lines too, under the name
+`lines`.
+
+## Groups and the props their children read
+
+Some children take a setting from the group around them rather than from
+their own attributes: `ds::step` reads the stepper's `orientation`,
+`ds::accordion-item` the accordion's `open`, `ds::radio-card`, `ds::chip`,
+`ds::segment`, `ds::toggle` and `ds::toolbar-button` their group's name,
+size and the like. That is Blade's `@aware`, and it has one limit worth
+knowing: **it takes the value from the nearest component above that was
+GIVEN that attribute, whichever component that is.** A group that was not
+given `orientation` (it is using its default) does not count, so the child
+looks further up, and finds the `orientation` given to your own wrapping
+component, if it was given one:
+
+```blade
+{{-- a page --}}
+<x-onboarding orientation="vertical" />
+
+{{-- resources/views/components/onboarding.blade.php, a component of yours --}}
+@props(['orientation'])                  {{-- your own layout prop --}}
+<x-ds::stepper>                          {{-- no orientation given: horizontal --}}
+    <x-ds::step>…</x-ds::step>           {{-- reads "vertical", from the page --}}
+</x-ds::stepper>
+```
+
+So when a component of yours wraps a group, either pass the group the
+setting explicitly (`<x-ds::stepper orientation="horizontal">`) or name your
+own prop something else. The package's own groups that share many settings
+(button-group, the switchers, sidebar, tree, sortable list, split) pass them
+under a `ds…` key nothing else uses, so they are not affected.
+
 ## Passing your own classes
 
 Every component merges the attributes you give it, so layout stays yours:
@@ -776,7 +851,7 @@ changed, is on [upgrading from 1.x](components/upgrading.md).
 | A `tone` or `variant` never changes when your Alpine state does | Expected — those resolve to classes on the server. Same section. |
 | An empty state renders without its button | The button went in the default slot. It belongs in `<x-slot:action>`. |
 | A modal or dropdown does nothing | Alpine is not loaded, or there is no `x-data` scope above it. |
-| The console says `dsSomething is not registered` | `<x-ds::scripts />` is missing from the layout, or sits below Alpine's script. See [Add the script](#3-add-the-script). |
+| The console says `dsSomething is not registered` (or `dsThis, dsThat are not registered`) | `<x-ds::scripts />` is missing from the layout, or sits below Alpine's script. See [Add the script](#3-add-the-script). |
 | The console says `dsSomething is not defined` | The same, reached from your own `x-data`. |
 | An icon renders enormous | You passed a `size` outside the generated range — see [icon.md](components/icon.md). |
 | Dark mode does nothing | The `dark` class is on `<body>` rather than `<html>`, or `theme.css` is imported before `tailwindcss`. |

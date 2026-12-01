@@ -56,6 +56,7 @@ take both, and the two share one set of tokens.
 |---|---|
 | **[docs/getting-started.md](docs/getting-started.md)** | Install, three lines of CSS, dark mode, Alpine |
 | **[Upgrading from 1.x](docs/components/upgrading.md)** | What to add, and every change a 1.x app can notice |
+| **[Translating](docs/components/translating.md)** | The components' words in your language: the `ds::` language files |
 | **[CHANGELOG.md](CHANGELOG.md)** | What each release changed |
 | **[docs/](docs/)** | A page per component: screenshot, props, examples |
 | **[Blocks](docs/README.md#blocks)** | Seventeen whole screens to copy, from sign in and the app shell to settings, a data table and a dashboard |
@@ -95,6 +96,7 @@ src/              the service provider, and the ds::scripts include
 config/           blade-ui.php (icon aliases, default icon size, the script's route)
 resources/views/  the Blade components, and the pagination views
 resources/js/     the source of the package's script (built into dist/)
+lang/en/          the components' own words, through __('ds::…'); see Translating
 
 tokens/           DTCG source — the only files you edit by hand
 dist/             generated; do not edit

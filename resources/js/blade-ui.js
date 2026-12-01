@@ -14,6 +14,7 @@
  * conventions are in CLAUDE.md under "The shared script".
  */
 import { register } from './shared/register.js';
+import { listen } from './press.js';
 import { anchorDirective } from './behaviours/anchor.js';
 import { audio } from './behaviours/audio.js';
 import { avatarUpload } from './behaviours/avatar-upload.js';
@@ -83,5 +84,6 @@ const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, too
 // so whichever gets to a behaviour first registers it and the rest stand down.
 export default function bladeUi(Alpine) {
     if (!Alpine) return;
+    listen();
     register(Alpine, BEHAVIOURS);
 }

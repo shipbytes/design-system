@@ -33,8 +33,9 @@ The meter colours itself by its own thresholds (`warnAt`, danger at 100%).
 
 ## Dismiss
 
-A plain `onclick`, as ds::alert's: dispatches `dismiss` (bubbling) from the
-root, then removes it. Works with no Alpine. Ignored on `gate`.
+As ds::alert's, through the include's document listener (press.js,
+`data-ds-remove`): dispatches `dismiss` (bubbling) from the root, then
+removes it. Works with no Alpine, and under a strict CSP. Ignored on `gate`.
 
 ## The locked content
 

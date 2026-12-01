@@ -29,8 +29,8 @@
     'maxHeight' => null,
     /** With maxHeight: a "Show more" button under the code that lifts the limit. Needs Alpine and the package's script. */
     'expandable' => false,
-    'moreLabel' => 'Show more',
-    'lessLabel' => 'Show less',
+    'moreLabel' => __('ds::script.clamp.more'),
+    'lessLabel' => __('ds::script.clamp.less'),
 ])
 
 @php
@@ -57,7 +57,7 @@
     // Hashed from the code rather than random, so a Livewire morph patches
     // the block instead of replacing it.
     $id = ($attributes->get('id') ?? 'ds-code-'.substr(md5($text.$filename.$language), 0, 8)).'-code';
-    $name = $label ?? $filename ?? ($language ? "{$language} code" : 'Code');
+    $name = $label ?? $filename ?? ($language ? __('ds::script.code.language', ['language' => $language]) : __('ds::script.code.code'));
     $header = $filename !== null || $language !== null;
 
     /*

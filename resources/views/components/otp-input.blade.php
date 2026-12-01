@@ -36,7 +36,7 @@
     // "Digit 2 of 6" reads as a number to type; a code that takes letters is
     // characters, and calling them digits would send someone looking for a
     // number that is not there.
-    $noun = $numeric ? 'Digit' : 'Character';
+    $noun = $numeric ? __('ds::forms.otp-input.digit') : __('ds::forms.otp-input.character');
 
     $box = implode(' ', [
         $field['control']((bool) $error, false, (bool) $disabled, 'box'),

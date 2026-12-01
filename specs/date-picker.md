@@ -93,7 +93,8 @@ The trigger is rendered `hidden` and shown by the script, as the colour and
 time pickers swap their native fields: without the script there is no button
 that opens nothing. The cost is that the native field shows until Alpine
 starts. With Alpine and no script the console names the missing include
-(`dsCalendar is not registered: add <x-ds::scripts />…`).
+(`dsCalendar is not registered: add <x-ds::scripts />…`, once for the page,
+with any other missing behaviour named in the same message).
 
 ## Range behaviour
 

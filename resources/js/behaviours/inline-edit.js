@@ -88,7 +88,10 @@ function wire(root, options, scope) {
     function draw() {
         words.textContent = value !== '' ? value : placeholder;
         words.toggleAttribute('data-ds-empty', value === '');
-        read.setAttribute('aria-label', `Edit ${label}${value !== '' ? `: ${value}` : ''}`);
+        // The words are the view's, from the language file (batch 30D):
+        // "Edit :label" and "Edit :label: :value".
+        const said = String((value !== '' ? options.editValue : options.edit) ?? '');
+        read.setAttribute('aria-label', said.replace(':label', label).replace(':value', value));
     }
 
     function size() {

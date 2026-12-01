@@ -8,7 +8,7 @@
     /** The selected value. */
     'value' => null,
     /** Shown when nothing is selected. Not an option — it cannot be chosen. */
-    'placeholder' => 'Select…',
+    'placeholder' => __('ds::forms.select.placeholder'),
     /** Guidance under the field. Replaced by `error`, never stacked with it. */
     'help' => null,
     /** Validation message. Its presence styles the control and sets aria-invalid. */

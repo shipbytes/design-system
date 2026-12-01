@@ -121,11 +121,12 @@
             @endif
         </div>
         @if ($mode === 'marquee')
-            {{-- A plain onclick: the one thing it does is flip its own
-                 aria-pressed, which the track above reads. Hidden under
+            {{-- The one thing it does is flip its own aria-pressed, which the
+                 track above reads: the include's document listener
+                 (press.js), no Alpine, no inline handler. Hidden under
                  reduced motion, where nothing moves. --}}
             <span class="flex shrink-0 self-stretch items-center border-s border-divider px-1.5 motion-reduce:hidden">
-                <button type="button" data-ds-ticker-pause aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true')" class="grid size-8 cursor-pointer place-items-center rounded-control text-fg-muted hover:bg-fg/5 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                <button type="button" data-ds-ticker-pause aria-pressed="false" class="grid size-8 cursor-pointer place-items-center rounded-control text-fg-muted hover:bg-fg/5 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
                     <span class="sr-only">{{ $pauseLabel }}</span>
                     <x-ds::icon-swap from="pause" to="play" variant="mini" size="4" />
                 </button>

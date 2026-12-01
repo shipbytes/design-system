@@ -37,6 +37,96 @@ const __ds_shared_register = (() => {
     return { register, registered };
 })();
 
+// press.js
+const __ds_press = (() => {
+    /*
+     * The presses that need no Alpine: one listener for each of `click` and
+     * `input` on the document, installed once by the core as it runs (and by the
+     * plugin for a host that bundles Alpine), whatever else the page has.
+     *
+     * Until 2.0 these were inline handlers (onclick, oninput) on the elements,
+     * which worked with no script at all but which a Content Security Policy
+     * without 'unsafe-inline' refuses, each refusal a console error on load and
+     * on every press. They are data attributes now, read here:
+     *
+     *   data-ds-emit="name"            a press dispatches `name` from the element,
+     *   data-ds-emit-detail="json"     bubbling, with the JSON as its detail
+     *                                  (filter-chip's remove, filter-bar's reset,
+     *                                  file-upload-item's and notification-item's
+     *                                  buttons; yours to use too)
+     *   data-ds-remove="selector"      a press removes the nearest ancestor that
+     *   data-ds-remove-event="name"    matches, after dispatching `name` from it
+     *                                  (alert's and upgrade-prompt's dismiss)
+     *   data-ds-ticker-pause           a press flips its aria-pressed, which the
+     *                                  metric ticker's track reads
+     *   data-ds-colour-native,         typing in either field of a colour picker
+     *   data-ds-colour-text="field"    without its script copies the colour to
+     *                                  the other (a valid #rrggbb only, that way)
+     *
+     * A disabled element does nothing. A host without the include gets the
+     * markup only: the buttons render and do nothing, as every other
+     * script-driven control does there.
+     */
+
+    const INSTALLED = Symbol.for('shipbytes.blade-ui:press');
+    const HEX = /^#[\da-f]{6}$/i;
+
+    function onClick(event) {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        const emitter = target.closest('[data-ds-emit]');
+        if (emitter && !emitter.disabled) {
+            let detail = null;
+            try {
+                detail = JSON.parse(emitter.getAttribute('data-ds-emit-detail') ?? 'null');
+            } catch {
+                detail = null;
+            }
+            emitter.dispatchEvent(new CustomEvent(emitter.getAttribute('data-ds-emit'), { bubbles: true, detail }));
+        }
+
+        const remover = target.closest('[data-ds-remove]');
+        if (remover && !remover.disabled) {
+            const gone = remover.closest(remover.getAttribute('data-ds-remove'));
+            const name = remover.getAttribute('data-ds-remove-event');
+            if (gone) {
+                if (name) gone.dispatchEvent(new CustomEvent(name, { bubbles: true }));
+                gone.remove();
+            }
+        }
+
+        const pause = target.closest('[data-ds-ticker-pause]');
+        if (pause && !pause.disabled) {
+            pause.setAttribute('aria-pressed', pause.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        }
+    }
+
+    function onInput(event) {
+        const field = event.target instanceof Element ? event.target : null;
+        if (!field) return;
+        const picker = field.closest('[data-ds-colour]');
+        if (!picker) return;
+
+        if (field.hasAttribute('data-ds-colour-native')) {
+            const text = picker.querySelector('[data-ds-colour-text="field"]');
+            if (text) text.value = field.value;
+        } else if (field.getAttribute('data-ds-colour-text') === 'field' && HEX.test(field.value)) {
+            const native = picker.querySelector('[data-ds-colour-native]');
+            if (native) native.value = field.value;
+        }
+    }
+
+    function listen() {
+        if (typeof document === 'undefined' || document[INSTALLED]) return;
+        document[INSTALLED] = true;
+        document.addEventListener('click', onClick);
+        document.addEventListener('input', onInput);
+    }
+
+    return { listen };
+})();
+
 // shared/anchor.js
 const __ds_shared_anchor = (() => {
     /*
@@ -510,20 +600,20 @@ const __ds_behaviours_audio = (() => {
                 for (const other of playing) if (other !== me && !other.independent && !me.independent) other.media.pause();
                 playing.add(me);
                 root.setAttribute('data-ds-playing', '');
-                play.setAttribute('aria-label', words.pause ?? 'Pause');
+                play.setAttribute('aria-label', words.pause ?? '');
                 if (options.title && 'mediaSession' in navigator && typeof MediaMetadata === 'function') {
                     navigator.mediaSession.metadata = new MediaMetadata({ title: options.title, artist: options.artist ?? '' });
                 }
             } else if (type === 'pause') {
                 playing.delete(me);
                 root.removeAttribute('data-ds-playing');
-                play.setAttribute('aria-label', words.play ?? 'Play');
+                play.setAttribute('aria-label', words.play ?? '');
             } else if (type === 'timeupdate') {
                 draw();
                 if (event.timeStamp - sent < 1000) return;
                 sent = event.timeStamp;
             } else if (type === 'error') {
-                set('[data-ds-audio-error]', words.error ?? 'This recording could not be played.');
+                set('[data-ds-audio-error]', words.error ?? '');
                 return;
             } else if (type === 'volumechange') {
                 q('[data-ds-audio-mute]')?.setAttribute('aria-pressed', String(media.muted || media.volume === 0));
@@ -2097,8 +2187,9 @@ const __ds_behaviours_clamp = (() => {
 
         const words = toggle.querySelector('[data-ds-clamp-label]') ?? toggle;
         const lines = Number.isInteger(options.lines) && options.lines > 0 ? options.lines : 0;
-        const more = String(options.more ?? 'Show more');
-        const less = String(options.less ?? 'Show less');
+        // The words are the view's, from the language file: none of the script's own.
+        const more = String(options.more ?? '');
+        const less = String(options.less ?? '');
 
         let expanded = false;
         let overflowing = false;
@@ -3936,7 +4027,7 @@ const __ds_behaviours_dictation = (() => {
             root.dataset.dsState = state;
             const on = state === 'listening';
             button.setAttribute('aria-pressed', String(on));
-            button.setAttribute('aria-label', on ? words.stop ?? 'Stop dictation' : words.start ?? 'Dictate');
+            button.setAttribute('aria-label', on ? words.stop ?? '' : words.start ?? '');
         }
 
         function quiet() {
@@ -4116,46 +4207,26 @@ const __ds_behaviours_dismiss = (() => {
 // behaviours/emit.js
 const __ds_behaviours_emit = (() => {
     /*
-     * dsEmit: a press on a button marked data-ds-emit dispatches the event it
-     * names, from that button, bubbling, with data-ds-emit-detail (JSON) as the
-     * detail. Behind the host-driven rows: ds::file-upload-item's Remove, Retry
-     * and Cancel, ds::notification-item's Mark as read and Dismiss.
+     * dsEmit: the scope of a row whose buttons are marked data-ds-emit: ds::
+     * file-upload-item's Remove, Retry and Cancel, ds::notification-item's Mark
+     * as read and Dismiss.
      *
      *   x-data="dsEmit"   on the row's root
      *
+     * A press on a data-ds-emit button dispatches the event it names, from that
+     * button, bubbling, with data-ds-emit-detail (JSON) as the detail. Until
+     * batch 30D this scope listened for the press itself; the core's one
+     * document listener (press.js) does that now, with or without Alpine, for
+     * these rows and for every other data-ds-emit button (filter chips, the
+     * filter bar's reset). The scope stays, so the rows still go through
+     * Behaviour::data() and a missing include names itself rather than leaving
+     * dead buttons. It exposes nothing.
+     *
      * The host decides what the press means (a Livewire call, a fetch, a form
-     * of its own) and re-renders the row; this draws nothing. It replaces an
-     * inline onclick, which a Content Security Policy without 'unsafe-inline'
-     * refuses, and goes through Behaviour::data() so a missing include names
-     * itself rather than leaving dead buttons. The scope exposes nothing.
+     * of its own) and re-renders the row; this draws nothing.
      */
     function emit(Alpine) {
-        Alpine.data('dsEmit', () => {
-            let off = null;
-
-            return {
-                init() {
-                    const root = this.$el;
-                    const onClick = (event) => {
-                        const button = event.target.closest('[data-ds-emit]');
-                        if (!button || !root.contains(button) || button.disabled) return;
-                        let detail = null;
-                        try {
-                            detail = JSON.parse(button.dataset.dsEmitDetail ?? 'null');
-                        } catch {
-                            detail = null;
-                        }
-                        button.dispatchEvent(new CustomEvent(button.dataset.dsEmit, { bubbles: true, detail }));
-                    };
-                    root.addEventListener('click', onClick);
-                    off = () => root.removeEventListener('click', onClick);
-                },
-
-                destroy() {
-                    off?.();
-                },
-            };
-        });
+        Alpine.data('dsEmit', () => ({}));
     }
 
     return { emit };
@@ -4850,7 +4921,10 @@ const __ds_behaviours_inline_edit = (() => {
         function draw() {
             words.textContent = value !== '' ? value : placeholder;
             words.toggleAttribute('data-ds-empty', value === '');
-            read.setAttribute('aria-label', `Edit ${label}${value !== '' ? `: ${value}` : ''}`);
+            // The words are the view's, from the language file (batch 30D):
+            // "Edit :label" and "Edit :label: :value".
+            const said = String((value !== '' ? options.editValue : options.edit) ?? '');
+            read.setAttribute('aria-label', said.replace(':label', label).replace(':value', value));
         }
 
         function size() {
@@ -5838,7 +5912,7 @@ const __ds_behaviours_lightbox = (() => {
         const full = () => Math.max(2, image.naturalWidth / (image.clientWidth || 1));
         const label = () => {
             const p = photos[at];
-            const said = String(options.label ?? 'Photo :n of :total').replace(':n', at + 1).replace(':total', photos.length);
+            const said = String(options.label ?? ':n / :total').replace(':n', at + 1).replace(':total', photos.length);
             return p?.alt ? `${said}: ${p.alt}` : said;
         };
 
@@ -5938,7 +6012,7 @@ const __ds_behaviours_lightbox = (() => {
             if (strip) {
                 strip.replaceChildren(...photos.map((p, i) => {
                     const button = template.content.firstElementChild.cloneNode(true);
-                    button.setAttribute('aria-label', p.alt || String(options.label ?? 'Photo :n of :total').replace(':n', i + 1).replace(':total', photos.length));
+                    button.setAttribute('aria-label', p.alt || String(options.label ?? ':n / :total').replace(':n', i + 1).replace(':total', photos.length));
                     button.querySelector('img').src = p.thumb;
                     return button;
                 }));
@@ -9019,7 +9093,7 @@ const __ds_behaviours_pull_refresh = (() => {
             const was = refreshing() || pulled || root.getAttribute('aria-busy') === 'true';
             mark(false);
             draw(0);
-            if (was) status.textContent = options.updated ?? 'Updated';
+            if (was) status.textContent = options.updated ?? '';
             scrolled();
         }
 
@@ -13399,6 +13473,7 @@ const __ds_blade_ui = (() => {
      * conventions are in CLAUDE.md under "The shared script".
      */
     const { register } = __ds_shared_register;
+    const { listen } = __ds_press;
     const { anchorDirective } = __ds_behaviours_anchor;
     const { audio } = __ds_behaviours_audio;
     const { avatarUpload } = __ds_behaviours_avatar_upload;
@@ -13468,6 +13543,7 @@ const __ds_blade_ui = (() => {
     // so whichever gets to a behaviour first registers it and the rest stand down.
     function bladeUi(Alpine) {
         if (!Alpine) return;
+        listen();
         register(Alpine, BEHAVIOURS);
     }
 

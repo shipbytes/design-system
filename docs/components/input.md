@@ -36,7 +36,7 @@ A text field, a textarea, or a native select. One component, three shapes.
 | `clearable` | bool | `false` | Text, search, email, url and tel: a ✕ in the field, while it has a value, that empties it. Needs Alpine and the script. |
 | `expanding` | bool | `false` | A search that is an icon button until it is used, then grows into the field. See [below](#a-search-that-expands). |
 | `mode` | `push` \| `overlay` | `push` | With `expanding`: the field pushes what follows along, or grows over what is before it. |
-| `shortcut` | string | — | With `expanding`: a key that opens it from anywhere, `/` or `mod+k`. Needs Alpine and the script. |
+| `shortcut` | string | — | With `expanding`: a key that opens it from anywhere, `/` or `mod+k`. Needs Alpine and the script. Shared with a command palette's shortcut, the one that started first on the page takes the press; give them different keys. |
 | `disabled` | bool | `false` | |
 | `readonly` | attribute | — | Not a prop: pass it like any HTML attribute. The field looks fixed (subtle fill, muted text, no hover) but stays focusable and is submitted. Ignored for `as="select"`, as the browser ignores it there. |
 

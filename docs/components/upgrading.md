@@ -73,6 +73,7 @@ your own markup (a `data-` attribute is never affected), rename yours.
 | `table-row` | `level`, `expandable`, `open`, `parent`, `value`, `selected`, `selectLabel` |
 | `toast` | `duration`, `actionLabel`, `shortcut` |
 | `toast-region` | `flash`, `flashTone`, `flashTitle`, `flashDuration` |
+| `tooltip` | `describe` |
 
 The test that holds the 1.x API also fails if a prop is added to a 1.x
 component without a row here.
@@ -98,6 +99,19 @@ component without a row here.
   Escape closes only the top one, the one below dims, and the page stays
   locked until the last one closes. A single overlay behaves as before.
   Nesting was a documented "don't" in 1.x; it works now.
+- **No inline event handlers.** 1.x printed none but the alert's ✕; 2.0
+  prints none at all, so a Content Security Policy without `'unsafe-inline'`
+  refuses nothing (the supported policy is in
+  [getting-started](../getting-started.md#with-a-content-security-policy)).
+- **The components' words go through Laravel's translator** (`ds::`
+  namespace): the form controls and everything the script says. In English
+  nothing changes; in another locale they follow `app()->getLocale()` once
+  you add a translation. See [Translating](translating.md).
+- **With Alpine and no include, the console says so once.** A component
+  that needs the script, on a page without it, is left as the server
+  rendered it, and the page logs one error naming every behaviour it did not
+  find and the include that fixes it, instead of one per component and an
+  echo from each binding inside.
 - **The dropdown, select, combobox and tooltip stay on screen** with the
   script: `x-ds-anchor` flips them away from the window's edge and out of an
   `overflow: hidden` box. Without the script they open at their `placement`,
@@ -108,6 +122,13 @@ component without a row here.
 Each change is either a fix or something new that a 1.x page did not have;
 the default output of every other 1.x component is held byte for byte by the
 "unchanged" tests.
+
+- **`ds::alert`'s ✕ needs the package's script** (any page with
+  `<x-ds::scripts />`; Alpine is not needed). 1.x removed the alert with an
+  inline `onclick`, which a strict Content Security Policy refuses; 2.0's
+  button carries `data-ds-remove="[role]"` instead, read by the one listener
+  the script's core installs. Without the include the ✕ renders and does
+  nothing.
 
 - **`ds::date-picker` needs the package's script.** Put
   [`<x-ds::scripts />`](../getting-started.md#3-add-the-script) in the layout,

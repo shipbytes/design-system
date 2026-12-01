@@ -2,7 +2,7 @@
     /** The file field's name. The cropped photo posts under it as a file. */
     'name',
     /** Names the control, shown beside the avatar. */
-    'label' => 'Photo',
+    'label' => __('ds::forms.avatar-upload.label'),
     /** The current photo's URL. */
     'src' => null,
     /** Who or what is pictured: the photo's alt text, and the initials without one. */
@@ -55,9 +55,9 @@
     $megabytes = $maxSize ? rtrim(rtrim(number_format($maxSize / 1048576, 1), '0'), '.').' MB' : null;
 
     $words = [
-        'type' => $types === 'image' ? 'Choose an image.' : "Choose a {$types} image.",
-        'size' => $megabytes ? "Choose an image of {$megabytes} or less." : '',
-        'unreadable' => 'That file could not be read as an image.',
+        'type' => $types === 'image' ? __('ds::forms.avatar-upload.type') : __('ds::forms.avatar-upload.type_of', ['types' => $types]),
+        'size' => $megabytes ? __('ds::forms.avatar-upload.size', ['size' => $megabytes]) : '',
+        'unreadable' => __('ds::forms.avatar-upload.unreadable'),
     ];
 
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsAvatarUpload', [
@@ -133,18 +133,18 @@
             <button type="button" hidden x-bind:hidden="! $data.dsReady" data-ds-avatar-change class="{{ $button }}" @disabled($disabled)
                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif>
                 <x-ds::icon name="camera" variant="mini" size="4" class="text-fg-muted" />
-                <span>Change</span><span class="sr-only"> {{ $label }}</span>
+                <span>{{ __('ds::forms.avatar-upload.change') }}</span><span class="sr-only"> {{ $label }}</span>
             </button>
 
             @if ($removable)
                 <button type="button" hidden x-bind:hidden="! $data.dsReady || ! $data.dsHasPhoto" data-ds-avatar-remove class="{{ $quiet }}">
-                    Remove<span class="sr-only"> {{ $label }}</span>
+                    {{ __('ds::forms.remove') }}<span class="sr-only"> {{ $label }}</span>
                 </button>
                 {{-- Remove posts {name}_remove=1. Without the script, the
                      reader ticks it; with it, the Remove button does. --}}
                 <label class="inline-flex items-center gap-1.5 text-body text-fg-muted" x-bind:hidden="$data.dsReady" @if (! $src) hidden @endif>
                     <input type="checkbox" name="{{ $removeName }}" value="1" data-ds-avatar-removed class="size-4 rounded-sm accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" />
-                    Remove photo
+                    {{ __('ds::forms.avatar-upload.remove') }}
                 </label>
             @endif
         </div>
@@ -167,7 +167,7 @@
             <div
                 role="group"
                 tabindex="0"
-                aria-label="Crop area"
+                aria-label="{{ __('ds::forms.avatar-upload.crop') }}"
                 aria-describedby="{{ $id }}-how"
                 data-ds-avatar-stage
                 class="relative mx-auto aspect-square w-full max-w-80 touch-none overflow-hidden rounded-control bg-surface-sunken select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -179,19 +179,19 @@
             <p id="{{ $id }}-how" class="text-meta text-fg-muted">Drag the photo, or use the arrow keys, to move it. Zoom with the slider, the wheel, a pinch, or the + and − keys.</p>
 
             <div class="flex items-end gap-3">
-                <x-ds::slider name="" label="Zoom" :min="100" :max="400" :value="100" :format="['suffix' => '%']" showValue="inline" class="min-w-0 flex-1" data-ds-avatar-zoom />
+                <x-ds::slider name="" :label="__('ds::forms.avatar-upload.zoom')" :min="100" :max="400" :value="100" :format="['suffix' => '%']" showValue="inline" class="min-w-0 flex-1" data-ds-avatar-zoom />
                 @if ($rotate)
                     <button type="button" data-ds-avatar-rotate class="{{ $button }}">
                         <x-ds::icon name="arrow-path" variant="mini" size="4" class="text-fg-muted" />
-                        Rotate
+                        {{ __('ds::forms.avatar-upload.rotate') }}
                     </button>
                 @endif
             </div>
         </div>
 
         <x-slot:footer>
-            <button type="button" data-ds-avatar-cancel class="{{ $quiet }}">Cancel</button>
-            <button type="button" data-ds-avatar-apply class="inline-flex items-center rounded-control bg-surface-inverse px-3 py-1.5 text-body font-medium text-on-inverse motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-inverse-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Apply</button>
+            <button type="button" data-ds-avatar-cancel class="{{ $quiet }}">{{ __('ds::forms.cancel') }}</button>
+            <button type="button" data-ds-avatar-apply class="inline-flex items-center rounded-control bg-surface-inverse px-3 py-1.5 text-body font-medium text-on-inverse motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-inverse-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">{{ __('ds::forms.apply') }}</button>
         </x-slot:footer>
     </x-ds::modal>
 </div>

@@ -139,10 +139,12 @@
                 type="button"
                 class="-m-1 shrink-0 rounded-chip p-1 text-fg-muted motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 aria-label="Dismiss"
-                {{-- A plain handler, as the alert's: the prompt is the kind of
-                     thing that lands in a page with no script. The event goes
-                     first, from the root, so a host can remember the choice. --}}
-                onclick="var p = this.closest('[data-ds-upgrade-prompt]'); p.dispatchEvent(new CustomEvent('dismiss', { bubbles: true })); p.remove()"
+                {{-- As the alert's: no Alpine needed, the include's document
+                     listener (press.js) does it, under a strict CSP too. The
+                     event goes first, from the root, so a host can remember
+                     the choice. --}}
+                data-ds-remove="[data-ds-upgrade-prompt]"
+                data-ds-remove-event="dismiss"
             >
                 <x-ds::icon name="x-mark" size="4" />
             </button>

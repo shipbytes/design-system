@@ -139,7 +139,31 @@
         ]);
     };
 
-    $normalise = function ($col, $index = null) use ($sort, $direction, $sortUrl, $sortAction, $fill) {
+    /*
+     * The page the sort links go back to. In a Livewire update the request is
+     * the POST to Livewire's own endpoint, and links built from it would
+     * point there (batch 30D): the page is the Referer the browser sent with
+     * the update (same host only, query and all), else Livewire's record of
+     * the page's path. Any other request is the page itself.
+     */
+    $pageRequest = function () {
+        $request = request();
+        if (! $request->hasHeader('X-Livewire')) {
+            return $request;
+        }
+        $referer = (string) $request->headers->get('referer', '');
+        if ($referer !== '' && parse_url($referer, PHP_URL_HOST) === $request->getHost()) {
+            return \Illuminate\Http\Request::create($referer);
+        }
+        // Livewire answers 'POST' when the update carries no page path.
+        if (class_exists(\Livewire\Livewire::class) && \Livewire\Livewire::originalPath() !== 'POST') {
+            return \Illuminate\Http\Request::create(\Livewire\Livewire::originalUrl());
+        }
+
+        return $request;
+    };
+
+    $normalise = function ($col, $index = null) use ($sort, $direction, $sortUrl, $sortAction, $fill, $pageRequest) {
         $col = is_array($col) ? $col : ['label' => $col];
 
         $label = $col['label'] ?? '';
@@ -184,7 +208,7 @@
                 : ['tag' => 'a', 'attributes' => new \Illuminate\View\ComponentAttributeBag([
                     'href' => e($sortUrl !== null
                         ? $fill($sortUrl, (string) $key, $next, true)
-                        : request()->fullUrlWithQuery(['sort' => $key, 'direction' => $next, 'page' => null])),
+                        : $pageRequest()->fullUrlWithQuery(['sort' => $key, 'direction' => $next, 'page' => null])),
                     'class' => $classes,
                 ])];
 

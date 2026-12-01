@@ -94,7 +94,7 @@ function wire(root, options) {
         const was = refreshing() || pulled || root.getAttribute('aria-busy') === 'true';
         mark(false);
         draw(0);
-        if (was) status.textContent = options.updated ?? 'Updated';
+        if (was) status.textContent = options.updated ?? '';
         scrolled();
     }
 

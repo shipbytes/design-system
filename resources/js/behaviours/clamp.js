@@ -62,8 +62,9 @@ function hold(root, options) {
 
     const words = toggle.querySelector('[data-ds-clamp-label]') ?? toggle;
     const lines = Number.isInteger(options.lines) && options.lines > 0 ? options.lines : 0;
-    const more = String(options.more ?? 'Show more');
-    const less = String(options.less ?? 'Show less');
+    // The words are the view's, from the language file: none of the script's own.
+    const more = String(options.more ?? '');
+    const less = String(options.less ?? '');
 
     let expanded = false;
     let overflowing = false;

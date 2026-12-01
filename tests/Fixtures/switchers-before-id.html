@@ -1,6 +1,6 @@
 <!-- team-switcher specimen -->
 <div
-    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:true}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsTeamSwitcher&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
     data-ds-team-switcher
     class="block w-full min-w-0"
 >
@@ -36,7 +36,7 @@
 
     <div hidden x-bind:hidden="! $data.dsReady">
         <div
-    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsPopover&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
         data-ds-popover
     
     class="relative inline-block h-fit w-full"
@@ -168,7 +168,7 @@
             </form>
     </div>
 <div
-    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsTeamSwitcher&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
     data-ds-team-switcher
     class="inline-block"
 >
@@ -211,7 +211,7 @@
 
     <div hidden x-bind:hidden="! $data.dsReady">
         <div
-    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsPopover&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
         data-ds-popover
     
     class="relative inline-block h-fit"
@@ -295,7 +295,7 @@
 
     </div>
 <div
-    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false,&quot;bound&quot;:&quot;$wire.teamId&quot;}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false,&quot;bound&quot;:&quot;$wire.teamId&quot;}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsTeamSwitcher&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
     data-ds-team-switcher
     class="block w-full min-w-0"
 >
@@ -330,7 +330,7 @@
 
     <div hidden x-bind:hidden="! $data.dsReady">
         <div
-    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsPopover&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
         data-ds-popover
     
     class="relative inline-block h-fit w-full"
@@ -588,7 +588,7 @@
 
     </div>
 <div
-    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:false}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsTeamSwitcher&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
     data-ds-team-switcher
     class="block w-full min-w-0"
 >
@@ -618,7 +618,7 @@
 
     <div hidden x-bind:hidden="! $data.dsReady">
         <div
-    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsPopover&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
         data-ds-popover
     
     class="relative inline-block h-fit w-full"
@@ -738,7 +738,7 @@
 
 <!-- team-switcher with a class -->
 <div
-    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:true}) : (() =&gt; { throw new Error(&quot;dsTeamSwitcher is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsTeamSwitcher === &#039;function&#039; ? dsTeamSwitcher({&quot;submit&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsTeamSwitcher&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
     data-ds-team-switcher
     class="block w-full min-w-0 w-full"
 >
@@ -773,7 +773,7 @@
 
     <div hidden x-bind:hidden="! $data.dsReady">
         <div
-    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : (() =&gt; { throw new Error(&quot;dsPopover is not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled.&quot;) })()"
+    x-data="typeof dsPopover === &#039;function&#039; ? dsPopover({&quot;dismissible&quot;:true}) : ((m) =&gt; (m.size || (setTimeout(() =&gt; { throw new Error([...m].join(&#039;, &#039;) + (m.size &gt; 1 ? &#039; are&#039; : &#039; is&#039;) + &quot; not registered: add &lt;x-ds::scripts /&gt; above the Alpine script, or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.&quot;) }), window.Alpine?.setErrorHandler?.((e, el, x) =&gt; { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn(&#039;Alpine Expression Error: &#039; + e?.message + (x ? &#039;\n\nExpression: &quot;&#039; + x + &#039;&quot;&#039; : &#039;&#039;), el); setTimeout(() =&gt; { throw e }) })), m.add(&#039;dsPopover&#039;), $el._x_ignore = $el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())"
         data-ds-popover
     
     class="relative inline-block h-fit w-full"

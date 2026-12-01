@@ -90,7 +90,7 @@ list of your own before they reach a query, as above.
 |---|---|---|---|
 | `sort` | string | — | The `key` of the column the rows are sorted by. |
 | `direction` | string | `asc` | `asc` or `desc`. |
-| `sortUrl` | string, Closure | — | Where a header links instead of the default: a pattern such as `/reports?order={key}&dir={direction}`, or `fn ($key, $direction) => route('reports.index', [...])`. `{direction}` is the one the press asks for. |
+| `sortUrl` | string, Closure | — | Where a header links instead of the default: a pattern such as `/reports?order={key}&dir={direction}`, or `fn ($key, $direction) => route('reports.index', [...])`. `{direction}` is the one the press asks for. Without either, the current URL with `sort` and `direction` (and no `page`); inside a Livewire update that is the page's URL, not Livewire's endpoint. |
 | `sortAction` | string, Closure | — | For Livewire: the header becomes a button with this `wire:click`, a pattern such as `sortBy('{key}')` or a closure. Wins over `sortUrl`. |
 
 ### With Livewire

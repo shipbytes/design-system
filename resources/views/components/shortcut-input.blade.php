@@ -8,7 +8,7 @@
     /** The shortcut, "mod+shift+k". Normalised: "Shift+Mod+K" is the same. */
     'value' => null,
     /** Shown while there is no shortcut. */
-    'placeholder' => 'Record shortcut',
+    'placeholder' => __('ds::forms.shortcut-input.placeholder'),
     /** Record Cmd on a Mac and Ctrl elsewhere as "mod", so one value works on both. */
     'portable' => true,
     /** key: what the key types ("/" wherever it is). code: where it is, written as the US character. */
@@ -47,14 +47,14 @@
         'reserved' => $reserved,
         'conflicts' => (object) $taken,
         'words' => [
-            'recording' => 'Recording. Press the keys, or Escape to cancel.',
-            'cancelled' => 'Recording cancelled.',
-            'cleared' => 'Shortcut cleared.',
-            'set' => 'Shortcut set to :keys.',
-            'bare' => 'Hold Ctrl or Alt with the key.',
-            'bareMac' => 'Hold Command, Control or Option with the key.',
+            'recording' => __('ds::forms.shortcut-input.recording'),
+            'cancelled' => __('ds::forms.shortcut-input.cancelled'),
+            'cleared' => __('ds::forms.shortcut-input.cleared'),
+            'set' => __('ds::forms.shortcut-input.set'),
+            'bare' => __('ds::forms.shortcut-input.bare'),
+            'bareMac' => __('ds::forms.shortcut-input.bareMac'),
             'reserved' => ':keys belongs to the browser. Choose another.',
-            'conflict' => 'Already used by :use.',
+            'conflict' => __('ds::forms.shortcut-input.conflict'),
         ],
     ]);
 
@@ -118,7 +118,7 @@
         >
             <span id="{{ $id }}-shown" class="flex min-w-0 items-center">
                 <span class="text-fg-muted" data-ds-shortcut-placeholder @if ($value !== '') hidden @endif>{{ $placeholder }}</span>
-                <span class="text-accent" data-ds-shortcut-prompt hidden>Press keys…</span>
+                <span class="text-accent" data-ds-shortcut-prompt hidden>{{ __('ds::forms.shortcut-input.prompt') }}</span>
                 <x-ds::kbd :shortcut="$value" data-ds-shortcut-keys />
             </span>
         </button>

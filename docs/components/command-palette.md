@@ -56,7 +56,7 @@ palette whose `name` matches `detail.name` answers. From Livewire:
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `name` | string | — | Which palette an `open-command-palette` event opens. Left out, it answers events that name none |
-| `shortcut` | string \| `false` | `mod+k` | `mod` is Cmd on a Mac and Ctrl elsewhere; also `ctrl`, `cmd`, `alt`, `shift`, and a bare key such as `/`. `false` for none |
+| `shortcut` | string \| `false` | `mod+k` | `mod` is Cmd on a Mac and Ctrl elsewhere; also `ctrl`, `cmd`, `alt`, `shift`, and a bare key such as `/`. `false` for none. One key, one owner: if an expanding search (or a second palette) has the same shortcut, the one that started first on the page takes the press and the other stands down, so give the search `/` and the palette `mod+k` |
 | `placeholder` | string | `Type a command or search…` | |
 | `label` | string | `Command palette` | The dialog's, the field's and the list's accessible name |
 | `emptyText` | string | `No results` | Shown and announced when nothing matches |

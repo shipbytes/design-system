@@ -37,6 +37,8 @@ What a 1.x app can notice:
   reduced motion changes happen at once.
 - **Focus rings 1.x hid now show** (`ds::button` and every other control that
   carried `focus:outline-hidden`).
+- **`ds::alert`'s ✕ works through the script's core** (`data-ds-remove`),
+  not an inline `onclick`: without `<x-ds::scripts />` it does nothing.
 
 ### New components, by family
 
@@ -118,7 +120,26 @@ screenshots.
   together is about 179 kB (59 kB compressed). Minified with source maps.
 - **Core Alpine only at runtime**: no Alpine plugin, no other library. Hosts
   that bundle Alpine call `Alpine.plugin(bladeUi)` with `dist/blade-ui.js`.
-- A missing include is reported once, by name, in the console.
+- A missing include is reported once per page, as one uncaught error naming
+  every behaviour not found; the components are left as the server rendered
+  them, with no echo from their inner bindings.
+- **Strict CSP:** no component prints an inline event handler, every inline
+  script carries the nonce, and the behaviour suite renders every specimen
+  under `script-src 'nonce-…' 'unsafe-eval'` and fails on any violation.
+  Standard Alpine needs `'unsafe-eval'`; Alpine's CSP build is not supported.
+- **Scroll boxes** (`ds::scroll-area`, `ds::code-block`) are a Tab stop, and
+  a code block a landmark, only while they actually scroll.
+
+### Translation
+
+- **A language file**, `lang/en/forms.php` and `script.php` under the `ds`
+  namespace (`__('ds::forms.clear')`), publishable with
+  `--tag=blade-ui-lang`. Every word the script speaks and the form controls'
+  own words go through it, in the app's locale; a prop you pass still wins.
+  English output is byte for byte what it was. A worked French locale is in
+  the tests. The other components' fixed words are still English literals in
+  2.0, counted by `StrayLiteralsTest` so the number can only fall. See
+  [Translating](docs/components/translating.md).
 
 ### Accessibility
 

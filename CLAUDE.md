@@ -469,9 +469,12 @@ In a host without ds::scripts, `x-data="dsClipboard"` reached Alpine as
 `Alpine Expression Error: dsClipboard is not defined` — verified, and accurate,
 but it names the behaviour rather than the include, so it reads like a bug in
 the package. `Support\Behaviour::data()` writes the x-data instead: it tests
-`typeof` first and throws "dsClipboard is not registered: add the ds::scripts
-tag above the Alpine script…", which Alpine prints and the browser reports as
-uncaught. A DIRECTIVE has no such hook: Alpine skips an `x-ds-*` it has no
+`typeof` first; when it is missing (batch 30D) it sets the element aside
+(`$el._x_ignore`, which Alpine reads after the element's own directives, so
+its children's bindings do not echo `dsOpen is not defined`), adds the name
+to `window.dsMissing`, and the first such name per page schedules ONE
+uncaught error naming them all: "dsClipboard, dsOtp are not registered: add
+<x-ds::scripts /> above the Alpine script…". A DIRECTIVE has no such hook: Alpine skips an `x-ds-*` it has no
 handler for, in silence, the same way it skips `x-trap` without the focus
 plugin. So a component never relies on a directive alone; `test-js.mjs` fails a
 view that uses `x-ds-*` without a `Behaviour::data()` scope, and one that writes
@@ -1108,16 +1111,16 @@ reveal (`dsPassword`) and Remove (`dsConfirm`). Batch 25: save-bar
 (`dsEmit`). Batch 30C: sidebar (`dsSidebar`, in the core; one element as
 rail and drawer, the drawer on the modal layer; its children read
 `@aware(['dsSidebar'])` from View/Components/Sidebar.php). metric-ticker is plain Blade and
-CSS: counters, a `marquee` utility in theme.css, and a plain `onclick` pause. icon-swap
+CSS: counters, a `marquee` utility in theme.css, and a pause flipped by press.js. icon-swap
 and button-group's `expanding` are plain Blade and CSS, as are loader,
-shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a plain
-`onclick`, as the alert's), skeleton's `shimmer`, skeleton-swap (a crossfade
+shimmer (the `shimmer` utility in theme.css), upgrade-prompt (its ✕ a
+`data-ds-remove`, as the alert's), skeleton's `shimmer`, skeleton-swap (a crossfade
 read from `aria-busy`, which Livewire's `wire:loading.attr` can set) and
 checklist's items (native `details` sharing a `name`); user-menu is a
 dropdown, with the script as an enhancement only. kbd (but for `shortcut`, whose
 `x-ds-shortcut` is an enhancement only) and
 filter-chip are plain Blade and CSS; a chip's `remove` and the bar's `reset`
-are plain inline `onclick` dispatches.
+are `data-ds-emit` buttons (press.js).
 Batch 23 (agent activity): reasoning, agent-status, tool-call (with
 tool-call-group), agent-plan (with agent-plan-step) and agent-timeline (with
 agent-timeline-item) are plain Blade and CSS, host-driven, sharing one status
@@ -1222,9 +1225,17 @@ classes in resources/views, so visual state travels as an attribute
 a cloned `template` carries any markup the script has to create. The strings a
 behaviour speaks are passed in from the view, in English.
 
-The alert's dismiss used to be Alpine's `@click` and is now a plain `onclick`:
-nothing else in that component needs JavaScript, and with `@click` the ✕
-rendered, looked pressable, and did nothing at all in a host without Alpine.
+The alert's dismiss used to be Alpine's `@click`, then a plain `onclick`:
+with `@click` the ✕ rendered, looked pressable, and did nothing at all in a
+host without Alpine. **No view prints an inline handler (batch 30D):** a
+Content Security Policy without 'unsafe-inline' refuses every `onclick`, so
+the presses that need no Alpine are data attributes read by one document
+listener in the core, `resources/js/press.js` (`data-ds-emit`,
+`data-ds-remove`, `data-ds-ticker-pause`, the colour picker's fields).
+InlineHandlersTest fails on any `on…=` attribute in a rendered specimen, and
+the behaviour suite renders every specimen under a nonce-only policy and
+fails on any violation. An inline `<script>` a view prints carries the
+`nonce` prop or, failing that, `Vite::cspNonce()`.
 
 `modal`, `drawer` and `sheet` emit Alpine directives and own no state — the host
 declares `open`, the component reads and writes it. `dropdown` and `tooltip`
