@@ -11936,6 +11936,77 @@ group('a host WITHOUT the script');
     await tab.close();
 }
 
+group('blocks (how a block\'s components work together; each component has its own checks above)');
+{
+    await check('every state of every block loads with no error or warning', async () => {
+        const bad = [];
+        for (const [slug, block] of Object.entries(blocks)) {
+            for (const state of Object.keys(block.states)) {
+                const { tab, errors } = await openHost(`block-${slug}-${state}.html`);
+                if (errors.length) bad.push(`${slug}/${state}: ${errors.join(' | ')}`);
+                await tab.close();
+            }
+        }
+        return !bad.length || bad.join('; ');
+    });
+
+    {
+        const { tab } = await openHost('block-sign-up-errors.html');
+        await check('sign up: the error summary has focus on arrival, and its link puts focus in the field', async () => {
+            const first = await tab.evaluate(() => document.activeElement?.contains(document.querySelector('a[href="#name"]')) ?? false);
+            await tab.click('a[href="#email"]');
+            await tab.waitForTimeout(150);
+            const then = await tab.evaluate(() => document.activeElement?.id);
+            return (first && then === 'email') || JSON.stringify({ first, then });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-multi-step-form-team.html');
+        await check('multi-step form: arriving from another step, focus is on the step heading', async () => {
+            const s = await tab.evaluate(() => ({ id: document.activeElement?.id, text: document.activeElement?.textContent.trim() }));
+            return (s.id === 'step-heading' && s.text === 'Step 2 of 4: Team') || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-two-factor-setup-codes.html');
+        await check('two-factor setup: Finish waits for "I have saved these codes"', async () => {
+            const finish = () => tab.evaluate(() => [...document.querySelectorAll('button[type="submit"]')].find((b) => b.textContent.trim() === 'Finish').disabled);
+            const before = await finish();
+            await tab.check('input[name="saved"]');
+            await tab.waitForTimeout(100);
+            const after = await finish();
+            return (before === true && after === false) || JSON.stringify({ before, after });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-every-input-sheet.html');
+        const bar = () => tab.evaluate(() => {
+            const b = document.querySelector('#every-input [data-ds-save-bar-status]').closest('[role="region"]');
+            return { floating: b.dataset.dsSaveBar, dirty: b.hasAttribute('data-ds-dirty'), shown: b.checkVisibility({ visibilityProperty: true }) };
+        });
+        await check('every input type: with every control started, the form is still clean and the save bar out of sight', async () => {
+            // A long page of components: give Alpine and the bar's slide time to finish.
+            await tab.waitForFunction(() => document.querySelector('form#every-input [data-ds-save-bar="floating"]'), null, { timeout: 3000 }).catch(() => {});
+            await tab.waitForTimeout(800);
+            const s = await bar();
+            return (s.floating === 'floating' && !s.dirty && !s.shown) || JSON.stringify(s);
+        });
+        await check('every input type: a change brings the save bar up', async () => {
+            await tab.fill('input[name="workspace"]', 'Tidewater Ferries Ltd');
+            await tab.waitForTimeout(450);
+            const s = await bar();
+            return (s.floating === 'floating' && s.dirty && s.shown) || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+}
+
 // ---------------------------------------------------------------- summary
 
 await browser.close();

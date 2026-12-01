@@ -647,7 +647,11 @@ every `aria-labelledby`/`aria-describedby`/`for` resolving, every
 `aria-invalid` tied to a message, and for a page one h1, one main and no
 skipped heading level. It also checks the page's `## Built from` links the
 page of every component the views use, and only those, and that
-`docs/README.md`'s Blocks section has a row.
+`docs/README.md`'s Blocks section has a row. A problem the audit finds in a
+component that a block cannot fix from outside, and whose fix would change
+the component's output, goes in `BlocksTest::KNOWN` with what is wrong, for
+the polish batch; `every_known_component_gap_is_still_there` fails once it is
+fixed, so the entry comes out.
 
 **Screenshots.** `npm run build:docs` photographs each block's `shot` state in
 its own document, in iframes at 1024px (1x) light and dark side by side, and
