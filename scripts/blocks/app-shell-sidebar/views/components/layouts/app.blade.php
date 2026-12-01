@@ -7,74 +7,86 @@
 --}}
 @props(['title'])
 
-@php
-    // Written by the toggle below and read here, so the rail is drawn at
-    // the reader's width on the first paint, not corrected after it.
-    $collapsed = request()->cookie('sidebar') === 'collapsed';
-@endphp
-
 <x-layouts.base :title="$title">
-    <div
-        x-data="{
-            navOpen: false,
-            collapsed: @js($collapsed),
-            toggleRail() {
-                this.collapsed = ! this.collapsed;
-                document.cookie = 'sidebar=' + (this.collapsed ? 'collapsed' : 'expanded') + '; path=/; max-age=31536000; samesite=lax';
-            },
-        }"
-        x-init="matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && (navOpen = false))"
-        class="lg:flex"
-    >
+    <div class="lg:flex">
         <a href="#main" class="sr-only rounded-control bg-surface px-3 py-2 text-body font-medium text-fg shadow-float focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Skip to content</a>
 
-        {{--
-            The rail. Below lg it gives way to the drawer, but only where a
-            script can open one: with scripting off it stays, above the page.
-        --}}
-        <div
-            @class([
-                'border-b border-divider bg-surface max-lg:[@media(scripting:enabled)]:hidden lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 lg:border-e lg:border-b-0',
-                'lg:w-14' => $collapsed,
-                'lg:w-60' => ! $collapsed,
-            ])
-            :class="{ 'lg:w-14': collapsed, 'lg:w-60': ! collapsed }"
-        >
-            <x-app.sidebar
-                prefix="rail"
-                :user="$user"
-                :teams="$teams"
-                :projects="$projects"
-                :inboxCount="$inboxCount"
-                collapsedWhen="collapsed"
-                :compact="$collapsed"
-            />
-        </div>
+        {{-- The rail, the phone's drawer and the collapse toggle; the cookie keeps the width. --}}
+        <x-ds::sidebar id="sidebar" :collapsible="true" cookie="sidebar">
+            <x-slot:header>
+                <x-ds::team-switcher
+                    id="team"
+                    :teams="$teams"
+                    :current="$user->current_team_id"
+                    name="team_id"
+                    :action="route('current-team.update')"
+                    method="PUT"
+                    label="Switch workspace"
+                >
+                    <x-slot:footer>
+                        <x-ds::button variant="ghost" size="sm" icon="plus" :href="route('teams.create')">New workspace</x-ds::button>
+                    </x-slot:footer>
+                </x-ds::team-switcher>
+            </x-slot:header>
+
+            <x-ds::nav-item :href="route('home')" label="Home" :active="request()->routeIs('home')">
+                <x-slot:icon><x-ds::icon name="home" /></x-slot:icon>
+            </x-ds::nav-item>
+            <x-ds::nav-item :href="route('inbox')" label="Inbox" :badge="$inboxCount ?: null" :active="request()->routeIs('inbox')">
+                <x-slot:icon><x-ds::icon name="inbox" /></x-slot:icon>
+            </x-ds::nav-item>
+            <x-ds::nav-item :href="route('issues.mine')" label="My issues" :active="request()->routeIs('issues.mine')">
+                <x-slot:icon><x-ds::icon name="check-circle" /></x-slot:icon>
+            </x-ds::nav-item>
+
+            <x-ds::sub-nav id="projects" label="Projects" :href="route('projects.index')">
+                <x-slot:icon><x-ds::icon name="folder" /></x-slot:icon>
+                @foreach ($projects as $project)
+                    <x-ds::nav-item
+                        :href="route('projects.show', $project['key'])"
+                        :label="$project['name']"
+                        :active="request()->is('projects/'.$project['key'], 'projects/'.$project['key'].'/*')"
+                    />
+                @endforeach
+            </x-ds::sub-nav>
+
+            <x-ds::nav-item :href="route('cycles.index')" label="Cycles" :active="request()->routeIs('cycles.*')">
+                <x-slot:icon><x-ds::icon name="arrow-path" /></x-slot:icon>
+            </x-ds::nav-item>
+            <x-ds::nav-item :href="route('reports.index')" label="Reports" :active="request()->routeIs('reports.*')">
+                <x-slot:icon><x-ds::icon name="chart-bar" /></x-slot:icon>
+            </x-ds::nav-item>
+
+            <x-ds::nav-item :href="route('settings.workspace')" label="Settings" :active="request()->routeIs('settings.*')" class="mt-auto">
+                <x-slot:icon><x-ds::icon name="cog-6-tooth" /></x-slot:icon>
+            </x-ds::nav-item>
+
+            <x-slot:footer>
+                <x-ds::user-menu id="account" :name="$user->name" :email="$user->email" align="start" :signOutAction="route('logout')">
+                    <div role="group" aria-label="Account">
+                        <x-ds::dropdown-item :href="route('settings.profile')" icon="user-circle">Profile</x-ds::dropdown-item>
+                        <x-ds::dropdown-item :href="route('settings.notifications')" icon="bell">Notification settings</x-ds::dropdown-item>
+                    </div>
+                    <div role="group" aria-label="Help">
+                        <x-ds::dropdown-item :href="route('help')" icon="lifebuoy">Help and shortcuts</x-ds::dropdown-item>
+                    </div>
+                </x-ds::user-menu>
+            </x-slot:footer>
+        </x-ds::sidebar>
 
         <div class="flex min-w-0 flex-1 flex-col">
             <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-divider bg-surface-sunken px-4 lg:px-6">
+                {{-- Opens the sidebar as a drawer: aria-controls names it. --}}
                 <x-ds::button
                     variant="ghost"
                     icon="bars-3"
                     :iconOnly="true"
                     aria-label="Menu"
                     aria-haspopup="dialog"
+                    aria-controls="sidebar"
                     aria-expanded="false"
-                    x-on:click="navOpen = true"
-                    x-bind:aria-expanded="navOpen"
                     class="-ms-2 lg:hidden [@media(scripting:none)]:hidden"
                 />
-                <x-ds::button
-                    variant="ghost"
-                    :iconOnly="true"
-                    aria-label="Collapse sidebar"
-                    :aria-pressed="$collapsed ? 'true' : 'false'"
-                    x-on:click="toggleRail()"
-                    x-bind:aria-pressed="collapsed"
-                    class="-ms-2 max-lg:hidden [@media(scripting:none)]:hidden"
-                >
-                    <x-ds::icon-swap from="chevron-double-left" to="chevron-double-right" />
-                </x-ds::button>
 
                 <div class="min-w-0 flex-1 max-md:hidden">{{ $breadcrumb ?? '' }}</div>
                 <div class="flex-1 md:hidden"></div>
@@ -100,21 +112,6 @@
                 {{ $slot }}
             </main>
         </div>
-
-        {{-- The phone's sidebar: the same one, drawn only while open, with its own ids. --}}
-        <x-ds::drawer open="navOpen" title="Menu" side="left" size="sm">
-            <template x-if="navOpen">
-                <div class="-mx-5 -my-4" x-on:click="if ($event.target.closest('a[href]')) navOpen = false">
-                    <x-app.sidebar
-                        prefix="drawer"
-                        :user="$user"
-                        :teams="$teams"
-                        :projects="$projects"
-                        :inboxCount="$inboxCount"
-                    />
-                </div>
-            </template>
-        </x-ds::drawer>
 
         <x-command-menu :recent="$recentIssues" />
     </div>

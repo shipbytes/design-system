@@ -12562,26 +12562,67 @@ group('blocks (how a block\'s components work together; each component has its o
     {
         const { tab } = await openHost('block-app-shell-sidebar-home.html');
         await tab.setViewportSize({ width: 390, height: 844 });
-        await tab.waitForTimeout(200);
-        await check('sidebar shell on a phone: the menu button opens the sidebar in a drawer, focus inside it', async () => {
+        // Going narrow slides the rail out before it is hidden: wait for the
+        // slide (longer under load) rather than a fixed beat.
+        await tab.waitForFunction(() => !document.querySelector('#sidebar').checkVisibility({ visibilityProperty: true }), null, { timeout: 2000 }).catch(() => {});
+        const drawer = () => tab.evaluate(() => {
+            const panel = document.querySelector('#sidebar');
+            return {
+                shown: panel.checkVisibility({ visibilityProperty: true }),
+                role: panel.getAttribute('role'),
+                name: document.getElementById(panel.getAttribute('aria-labelledby') ?? 'none')?.textContent.trim(),
+                inside: panel.contains(document.activeElement),
+                links: panel.querySelectorAll('nav[aria-label="Primary"] a[href]').length,
+                labels: [...panel.querySelectorAll('nav a span.truncate')].filter((l) => l.checkVisibility()).length,
+                expanded: document.querySelector('button[aria-label="Menu"]').getAttribute('aria-expanded'),
+                navs: document.querySelectorAll('nav[aria-label="Primary"]').length,
+                locked: document.body.classList.contains('overflow-hidden'),
+            };
+        });
+        await check('sidebar shell on a phone: the sidebar is off-canvas, unreachable, and the only nav', async () => {
+            const s = await drawer();
+            return (!s.shown && s.role === null && s.expanded === 'false' && s.navs === 1) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: the menu button opens the same sidebar as a dialog, focus inside it', async () => {
             await press(tab, 'button[aria-label="Menu"]');
             await tab.waitForTimeout(450);
-            const s = await tab.evaluate(() => {
-                const panel = [...document.querySelectorAll('[data-ds-drawer-panel]')].find((p) => p.checkVisibility());
-                return {
-                    title: panel?.querySelector('h2')?.textContent.trim(),
-                    inside: Boolean(panel?.contains(document.activeElement)),
-                    links: panel?.querySelectorAll('nav[aria-label="Primary"] a[href]').length,
-                    expanded: document.querySelector('button[aria-label="Menu"]').getAttribute('aria-expanded'),
-                };
-            });
-            return (s.title === 'Menu' && s.inside && s.links >= 6 && s.expanded === 'true') || JSON.stringify(s);
+            const s = await drawer();
+            return (s.shown && s.role === 'dialog' && s.name === 'Menu' && s.inside && s.links >= 6 && s.labels >= 6
+                && s.expanded === 'true' && s.locked) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: Tab stays inside the open drawer', async () => {
+            for (let i = 0; i < 25; i++) await tab.keyboard.press('Tab');
+            return (await drawer()).inside || `focus left it for ${await focused(tab)}`;
         });
         await check('sidebar shell on a phone: Escape closes the drawer and focus returns to the menu button', async () => {
             await tab.keyboard.press('Escape');
             await tab.waitForTimeout(450);
-            const s = { focus: await focused(tab), drawn: await tab.locator('#drawer-account').count() };
-            return (s.focus === 'Menu' && s.drawn === 0) || JSON.stringify(s);
+            const s = { ...(await drawer()), focus: await focused(tab) };
+            return (s.focus === 'Menu' && !s.shown && s.role === null && s.expanded === 'false' && !s.locked) || JSON.stringify(s);
+        });
+        await check('sidebar shell on a phone: the backdrop and following a link close it too', async () => {
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            await tab.mouse.click(380, 400);
+            await tab.waitForTimeout(450);
+            const backdrop = (await drawer()).shown;
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            await tab.evaluate(() => document.querySelector('#sidebar a[href$="/cycles"]').addEventListener('click', (e) => e.preventDefault(), { once: true }));
+            await tab.click('#sidebar a[href$="/cycles"]');
+            await tab.waitForTimeout(450);
+            const link = (await drawer()).shown;
+            return (!backdrop && !link) || JSON.stringify({ backdrop, link });
+        });
+        await check('sidebar shell: growing past lg with the drawer open closes it, and the rail is back', async () => {
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            await tab.setViewportSize({ width: 1280, height: 900 });
+            await tab.waitForTimeout(400);
+            const s = await drawer();
+            await tab.setViewportSize({ width: 390, height: 844 });
+            await tab.waitForTimeout(300);
+            return (s.shown && s.role === null && !s.locked && s.expanded === 'false') || JSON.stringify(s);
         });
         await check('sidebar shell on a phone: the bell opens the notifications in a drawer, and Escape returns to it', async () => {
             await press(tab, 'button[aria-label^="Notifications"]');
@@ -12600,9 +12641,10 @@ group('blocks (how a block\'s components work together; each component has its o
         await tab.setViewportSize({ width: 1280, height: 900 });
         await tab.waitForTimeout(200);
         const rail = () => tab.evaluate(() => ({
-            width: Math.round(document.querySelector('#rail-account').closest('.h-full').getBoundingClientRect().width),
-            full: document.querySelector('#rail-account').checkVisibility(),
-            compact: document.querySelector('#rail-account-compact').checkVisibility(),
+            width: Math.round(document.querySelector('[data-ds-sidebar]').getBoundingClientRect().width),
+            label: document.querySelector('#sidebar a[href$="/inbox"] span.truncate').checkVisibility(),
+            account: document.querySelector('#account [data-ds-user-menu-trigger]').getAttribute('aria-label'),
+            switchers: document.querySelectorAll('[data-ds-team-trigger], [data-ds-user-menu-trigger]').length,
             cookie: document.cookie,
             pressed: document.querySelector('button[aria-label="Collapse sidebar"]').getAttribute('aria-pressed'),
         }));
@@ -12611,14 +12653,14 @@ group('blocks (how a block\'s components work together; each component has its o
             await tab.click('button[aria-label="Collapse sidebar"]');
             await tab.waitForTimeout(300);
             const after = await rail();
-            return (before.full && !before.compact && after.width <= 56 && !after.full && after.compact
-                && after.cookie.includes('sidebar=collapsed') && after.pressed === 'true') || JSON.stringify({ before, after });
+            return (before.label && before.account === null && before.switchers === 2 && after.width <= 56 && !after.label
+                && after.account === 'Mara Okafor' && after.cookie.includes('sidebar=collapsed') && after.pressed === 'true') || JSON.stringify({ before, after });
         });
         await check('sidebar shell: the toggle widens it again', async () => {
             await tab.click('button[aria-label="Collapse sidebar"]');
             await tab.waitForTimeout(300);
             const s = await rail();
-            return (s.width >= 200 && s.full && !s.compact && s.cookie.includes('sidebar=expanded') && s.pressed === 'false') || JSON.stringify(s);
+            return (s.width >= 200 && s.label && s.account === null && s.cookie.includes('sidebar=expanded') && s.pressed === 'false') || JSON.stringify(s);
         });
         await tab.close();
     }
@@ -12629,13 +12671,39 @@ group('blocks (how a block\'s components work together; each component has its o
         await tab.waitForTimeout(200);
         await check('sidebar shell: drawn collapsed from the cookie, the compact menus show from the first paint', async () => {
             const s = await tab.evaluate(() => ({
-                full: document.querySelector('#rail-account').checkVisibility(),
-                compact: document.querySelector('#rail-account-compact').checkVisibility(),
-                team: document.querySelector('#rail-team-compact').checkVisibility(),
+                width: Math.round(document.querySelector('[data-ds-sidebar]').getBoundingClientRect().width),
+                account: document.querySelector('#account [data-ds-user-menu-trigger]').getAttribute('aria-label'),
+                team: getComputedStyle(document.querySelector('#team [data-ds-team-name]').parentElement).position,
             }));
-            return (!s.full && s.compact && s.team) || JSON.stringify(s);
+            return (s.width === 56 && s.account === 'Mara Okafor' && s.team === 'absolute') || JSON.stringify(s);
+        });
+        await check('sidebar shell: collapsed on a desktop, the phone\'s drawer still has its labels', async () => {
+            await tab.setViewportSize({ width: 390, height: 844 });
+            await tab.waitForTimeout(300);
+            await press(tab, 'button[aria-label="Menu"]');
+            await tab.waitForTimeout(450);
+            const labels = await tab.evaluate(() => [...document.querySelectorAll('#sidebar nav a span.truncate')].filter((l) => l.checkVisibility()).length);
+            return labels >= 6 || `${labels} labels shown`;
         });
         await tab.close();
+    }
+
+    {
+        const noJs = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+        await noJs.route(`${ORIGIN}/**`, serveHostPage);
+        const tab = await noJs.newPage();
+        await tab.goto(`${ORIGIN}/block-app-shell-sidebar-home.html`, { waitUntil: 'load' });
+        await check('sidebar shell with JavaScript off on a phone: the sidebar sits above the page, every link there, no menu button', async () => {
+            const s = await tab.evaluate(() => ({
+                shown: document.querySelector('#sidebar').checkVisibility({ visibilityProperty: true }),
+                above: document.querySelector('#sidebar').getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1,
+                links: [...document.querySelectorAll('#sidebar nav a[href]')].filter((a) => a.checkVisibility()).length,
+                menu: document.querySelector('button[aria-label="Menu"]').checkVisibility(),
+            }));
+            return (s.shown && s.above && s.links >= 6 && !s.menu) || JSON.stringify(s);
+        });
+        await tab.close();
+        await noJs.close();
     }
 
     {
