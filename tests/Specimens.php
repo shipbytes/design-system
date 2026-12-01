@@ -674,7 +674,7 @@ final class Specimens
                     <x-ds::checkbox name="scopes[]" value="write" label="Change projects" help="Includes archiving." />
                     <x-ds::checkbox name="scopes[]" value="delete" label="Delete projects" :disabled="true" />
                 </x-ds::checkbox-group>
-                <x-ds::checkbox-group label="Notify me about" error="Choose at least one." class="mt-6">
+                <x-ds::checkbox-group label="Notify me about" error="Choose at least one." class="mt-4">
                     <x-ds::checkbox name="notify[]" value="mentions" label="Mentions" />
                     <x-ds::checkbox name="notify[]" value="replies" label="Replies" />
                 </x-ds::checkbox-group>
@@ -889,7 +889,7 @@ final class Specimens
 
             // Batch 30B: help and error on the controls that had neither.
             'switch/messages' => <<<'BLADE'
-                <div class="flex max-w-md flex-col gap-6">
+                <div class="flex max-w-md flex-col gap-4">
                     <x-ds::switch name="digest" label="Weekly digest" error="Turn this on to get the report." />
                     <x-ds::toggle-group name="align" label="Alignment" :hideLabel="false" help="Applies to the whole document.">
                         <x-ds::toggle value="left" label="Left" icon="bars-3-bottom-left" :pressed="true" />
