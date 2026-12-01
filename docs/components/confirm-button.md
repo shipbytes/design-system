@@ -66,6 +66,7 @@ click through questions.
 | `timeout` | number | `5` | Seconds before an unanswered question puts itself away. The count stops while the pointer is over it or focus is in it, and starts again from the top once both have gone. `0` never times out. |
 | `loading` | bool | `false` | After the confirm press, show a spinner on it and refuse every later press, until the page changes. For a form that submits, or a row the action removes. |
 | `type` | string | `submit` | The confirm control's type. `button` for one that only dispatches `confirm` or carries a `wire:click`, **inside a form it must not submit**. |
+| `confirmField` | string | — | Makes the action reachable with no script, inside a form: the button at rest submits the form **without** this field, the confirm control posts it as `1`. See below. |
 
 `class` goes on the wrapper, to place the whole thing in your row. Everything
 else (`id`, `name`, `value`, `form`, `wire:click`, `@click`, `@confirm`,
@@ -79,6 +80,13 @@ Both from the confirm control, bubbling.
 |---|---|
 | `confirm` | The confirm control was pressed. Dispatched before the click reaches its own listeners and the form. |
 | `cancel` | The question went away unanswered: Cancel, Escape, or the timeout. |
+
+With `loading`, the spinner stays only while something is happening. A press
+your listener prevents, or a submit whose form is invalid (the browser will not
+send it), puts the control back to asking. When the action fails later, a
+request that errors, dispatch `confirm-failed` (from the control, or from
+Livewire with `$this->dispatch('confirm-failed')`) and the button goes back to
+rest.
 
 ## What it does
 
@@ -127,6 +135,29 @@ It **fails safe**. The confirm control is rendered hidden and only the script
 shows it, so a page without the script, or without Alpine, has no way to reach
 the action at all: the button is visible and a press does nothing. Your
 `wire:click` or `@click` is on the hidden control, never on the button.
+
+To make it **reachable** without the script, name a `confirmField`. The button
+at rest is then a submit, and posts the form without that field; with the
+script it is a plain button again, and the confirm control posts the field as
+`1`. On the server: present, act; absent, ask on a page of your own.
+
+```blade
+<form method="POST" action="{{ route('projects.destroy', $project) }}">
+    @csrf @method('DELETE')
+    <x-ds::confirm-button question="Delete {{ $project->name }}?" confirmField="confirmed" />
+</form>
+```
+
+```php
+public function destroy(Request $request, Project $project)
+{
+    if (! $request->boolean('confirmed')) {
+        return view('projects.confirm-delete', compact('project')); // a form that posts confirmed=1
+    }
+    $project->delete();
+    // …
+}
+```
 
 ## Don't
 

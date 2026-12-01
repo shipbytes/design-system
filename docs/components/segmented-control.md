@@ -71,6 +71,8 @@ from the same data so the first paint is right.
 | `name` | string | — | Shared by every segment's radio. Not needed for links. |
 | `label` | string | — | What the segments choose between: the fieldset's legend, or the nav's name. Required. |
 | `hideLabel` | bool | `false` | Keep `label` as the accessible name only, for a control whose meaning is plain from what is around it. |
+| `help` | string | — | Guidance under the control, tied to the group by `aria-describedby`. Replaced by `error`, never stacked with it. |
+| `error` | string | — | Validation message under the control, in help's place; the track takes the danger border. |
 | `size` | string | `md` | `sm` (32px), `md` (44px on phones, 36px from `sm` up, like a button), `lg` (44px). |
 | `fullWidth` | bool | `false` | Stretch to the container, the segments sharing it equally. |
 

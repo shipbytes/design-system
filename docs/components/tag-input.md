@@ -115,6 +115,24 @@ A list you set is shown as it is, blanks dropped: `max`, `unique` and
 announced to a screen reader either, because the reader did not do it. The
 chips still post as `name[]`, so the same field works in a plain form too.
 
+## Without the script
+
+There are no chips to add, so the text field posts what was typed, as
+**`{name}_text`**: the tags already chosen still post as `{name}[]`, and the
+reader types more, separated by commas (or your `separators` characters).
+With the script the field has no name, and only the chips post. Join the two
+on the server with `Support\Tags`, which splits the text, trims, and drops
+empties and repeats:
+
+```php
+use Shipbytes\BladeUi\Support\Tags;
+
+$emails = Tags::from($request->input('emails'), $request->input('emails_text'));
+```
+
+The `validate` and `max` checks are the script's: on the server, validate the
+list you get back.
+
 ## Accessibility
 
 - The chips are a list named by the label, so a screen reader hears how many

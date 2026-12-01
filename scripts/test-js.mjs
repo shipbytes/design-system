@@ -422,7 +422,15 @@ async function bladeFiles(dir) {
   directive costs the readout and the keyboard and nothing else:
   test-behaviour.mjs renders the three charts on a page with no include.
 */
-const ENHANCEMENTS = new Set(['ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'ds-scroll-shadows', 'ds-shortcut', 'ds-sheet', 'ds-json', 'ds-presence', 'ds-lightbox', 'ds-keep-toggle', 'ds-prompt']);
+/*
+  `ds-indeterminate` sets a checkbox's mixed state, a DOM property with no
+  attribute; `ds-check-all` makes a box set the boxes under it. Without them
+  every box posts as it is checked, the mixed box shows unchecked (what it
+  posts and what a screen reader says), and the all box, which is drawn
+  hidden, stays hidden: test-behaviour.mjs renders a checkbox group with
+  JavaScript off and checks both.
+*/
+const ENHANCEMENTS = new Set(['ds-indeterminate', 'ds-check-all', 'ds-glide', 'ds-anchor', 'ds-roll', 'ds-chart', 'ds-scroll-shadows', 'ds-shortcut', 'ds-sheet', 'ds-json', 'ds-presence', 'ds-lightbox', 'ds-keep-toggle', 'ds-prompt']);
 
 const used = new Map(); // "data:dsX" -> [files]
 const rawData = [];

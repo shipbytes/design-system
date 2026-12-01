@@ -44,6 +44,24 @@ at all.
 | `help` | string | — | Guidance under the field. |
 | `error` | string | — | Validation message. |
 | `disabled` | bool | `false` | |
+| `hideLabel` | bool | `false` | Keep `label` as the accessible name but do not show it, for a select its row already names (a filter bar, a per-page control). Or pass `aria-label` and no `label`. |
+
+## Where your attributes go
+
+The select is three elements, so an attribute you pass goes to the one it
+means something on:
+
+| Attribute | Goes on | Why |
+|---|---|---|
+| `class` | the root | Layout: width, margin, grid placement. |
+| `wire:model*`, `x-model*` | the root, beside `x-modelable` | Binds the value both ways; see below. |
+| `aria-label`, `aria-describedby` (added to the select's own), any other `aria-*`, `autofocus`, `title` | the trigger | It is the control a reader meets. `aria-label` names the list too. |
+| `form` | the input that posts | So a select outside its `form` element still posts with it. |
+| `required` | an unnamed text field laid under the trigger, and `aria-required` on the trigger | A hidden input is never validated. The browser's own message points at the field and focus goes on to the trigger. Without the script there is nothing to choose with, so validate on the server too. |
+| anything else (`data-*`, `wire:key`, `x-on:…`) | the root | |
+
+Until 2.0 only `class` reached anything, and everything else was dropped
+without a word.
 
 `options` is an **array, not slot children**, because the trigger has to render
 the selected option's label — the component must be able to look a value up.
@@ -61,11 +79,19 @@ a `<select>`:
 </form>
 ```
 
-With Livewire, bind the same way you would any field:
+With Livewire, bind the same way you would any field. Pass `value` as well,
+so the page is right before the script runs:
 
 ```blade
-<x-ds::select name="plan" wire:model.live="plan" :options="$plans" :value="$plan" />
+<x-ds::select name="plan" label="Plan" wire:model.live="plan" :options="$plans" :value="$plan" />
 ```
+
+The binding sits on the select's root with `x-modelable`, so a pick reaches
+`$wire.plan` (and, with `.live`, the server), and a value the component sets
+on `$plan` shows on the trigger. `x-model` works the same way with Alpine
+state. A bound select keeps its own state under `ds`-prefixed names, so your
+property can be called `value`, `label` or `open` without shadowing it.
+Before 2.0 this example did nothing: the binding was dropped.
 
 ## Where the list opens
 

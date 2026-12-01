@@ -18,8 +18,8 @@ final class InkTest extends TestCase
 {
     /** The class for each answer: [light theme, dark theme]. */
     private const CLASSES = [
-        'dark/dark' => 'text-zinc-950',
-        'light/light' => 'text-white',
+        'dark/dark' => 'text-ink-dark',
+        'light/light' => 'text-ink-light',
         'dark/light' => 'text-fg',
         'light/dark' => 'text-on-inverse',
     ];
@@ -39,6 +39,17 @@ final class InkTest extends TestCase
         $this->assertEqualsWithDelta(4.6, Ink::contrast('#2a78d6', Ink::DARK), 0.1);
         $this->assertSame('dark', Ink::pick('#eda100'));
         $this->assertSame('light', Ink::pick('#4a3aa7'));
+    }
+
+    #[Test]
+    public function the_two_inks_are_the_ink_tokens_and_do_not_change_with_the_theme(): void
+    {
+        $semantic = $this->tokens()['semantic'];
+
+        foreach (['light', 'dark'] as $theme) {
+            $this->assertSame(Ink::DARK, $semantic['ink-dark'][$theme]);
+            $this->assertEqualsWithDelta(Ink::luminance(Ink::LIGHT), Ink::luminance($semantic['ink-light'][$theme]), 1e-6);
+        }
     }
 
     #[Test]
@@ -95,8 +106,8 @@ final class InkTest extends TestCase
     #[Test]
     public function the_view_asks_by_tone_or_slot_and_step(): void
     {
-        $this->assertSame('text-zinc-950', Ink::label(null, 4));
-        $this->assertSame('text-white', Ink::label('danger', 6));
+        $this->assertSame('text-ink-dark', Ink::label(null, 4));
+        $this->assertSame('text-ink-light', Ink::label('danger', 6));
         $this->assertSame('text-on-inverse', Ink::label('accent'));
         $this->assertSame('text-fg', Ink::label('accent', null, 1));
         $this->assertSame('text-on-inverse', Ink::label('nonsense', null, 9));

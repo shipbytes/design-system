@@ -38,9 +38,13 @@ two lines drifts; a grid cell cannot.
 
 `indeterminate` is the "select all" state, where some children are checked.
 
-**It is a DOM property. No attribute sets it.** The component emits `x-init` to
-set it, which covers any host with Alpine; a host without Alpine sets it in one
-line of its own.
+**It is a DOM property. No attribute sets it.** The component emits
+`x-ds-indeterminate`, a core directive that sets it, and clears it in its
+cleanup. So a Livewire morph follows the server both ways: a morph that drops
+the attribute (no longer mixed) runs the cleanup, one that adds it sets the
+property again. Until 30B it was `x-init="$el.indeterminate = true"`, which a
+morph could set but never clear. A host without Alpine sets it in one line of
+its own.
 
 The important part is what the *styling* keys off: the `:indeterminate`
 pseudo-class — the property itself — and **not** the prop. So in a host where
@@ -50,7 +54,8 @@ testing it sees that immediately.
 
 Styling from the prop instead would draw a mixed mark on a control reporting
 "unchecked", and that divergence is invisible until an assistive technology
-reads it.
+reads it. **With no script, then, a mixed box shows unchecked**: what it posts,
+and what a screen reader says.
 
 ## Label
 
@@ -58,6 +63,11 @@ reads it.
 click target**. On a phone that is most of the touch target — the 18px box on its
 own is well under the 44px minimum, and the label is what makes up the
 difference.
+
+`label` and `help` take a slot as well as a string, for a label that holds a
+link. The box's cell is one label line tall (`h-[1lh]` at `text-body`), so the
+box sits on the label's first line; until 30B the cell stretched to the label
+and help together and centred the box against both.
 
 `help` is replaced by `error`, never stacked with it. Two lines of guidance under
 one control is one too many; the same rule as [input.md](input.md).
@@ -84,6 +94,27 @@ off the centre of its own target.
 
 `help` and `error` still render visibly when given. A hidden label is not a
 hidden message.
+
+## checkbox-group
+
+A fieldset and legend, as [radio-group](radio.md): the legend is the question,
+said as the group is entered. `help` sits under the legend, `error` under the
+boxes (help replaced, never stacked), both named by the fieldset's
+`aria-describedby`; a fieldset takes no `aria-invalid`.
+
+`all` draws a box above the others (no name: it never posts) that sets every
+enabled box and shows checked, unchecked or mixed as they change. The sync is
+the core directive `x-ds-check-all` on the fieldset; the group marks each box
+in its slot `data-ds-check-item` (on the `type="checkbox"` every ds::checkbox
+writes, as chip-group reaches its chips). The `all` box is drawn `hidden` and
+shown by the directive: without the script it would do nothing, so it is not
+there. The boxes the directive sets dispatch nothing; the `all` box's own
+`change` bubbles on after they are set, so a listener on the form sees them as
+they are left. A form `reset` puts the boxes back natively, and the `all` box
+is worked out again after it.
+
+The directive is usable on its own (a table's `tbody`, where a fieldset cannot
+go), with `data-ds-check-all="key"` and `data-ds-check-item="key"` pairing sets.
 
 ## Accessibility
 

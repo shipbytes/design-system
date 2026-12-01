@@ -77,7 +77,22 @@ being exact.
   `<select>`, with nothing needed on the receiving end.
 - **Alpine holds the mirror** the trigger reads, and the open flag. UI state.
 
-A Livewire host binds the hidden input and never touches the rest.
+A host binds with `wire:model*` or `x-model*`, which go on the root beside
+`x-modelable="dsValue"`; the state is then named `dsOpen`, `dsValue` and
+`dsLabel`, because x-model's expression on the root is evaluated in this scope
+and an unprefixed `value` would shadow a host property of that name. A
+`$watch` on `dsValue` looks the label up when the host sets it. Unbound, the
+names stay `open`, `value`, `label` and the output is byte for byte 1.x
+(`SelectUnchangedTest`). Until 2.0 the binding was dropped: only `class`
+reached any element.
+
+**Where attributes go.** Root: `class`, the binding, and anything unnamed.
+Trigger: `aria-*` (the host's `aria-describedby` joins the select's own),
+`autofocus`, `title`; `aria-label` also names the listbox. What posts: `form`.
+`required` adds an unnamed, transparent text field under the trigger (a hidden
+input is barred from constraint validation) whose focus is passed on to the
+trigger, and `aria-required` on the trigger. `hideLabel` makes the label
+`sr-only` and drops the trigger's top margin.
 
 ## Keyboard
 

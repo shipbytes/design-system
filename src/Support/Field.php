@@ -35,4 +35,17 @@ final class Field
     {
         return self::$recipe ??= require __DIR__.'/../../resources/views/partials/field.php';
     }
+
+    /**
+     * What a control's aria-describedby names, from partials/field-message:
+     * the error when there is one (it replaces the help), else the help,
+     * then whatever the host passed. Null when there is nothing.
+     */
+    public static function describedBy(string $id, mixed $error, mixed $help, ?string $host = null): ?string
+    {
+        $own = filled($error) ? "{$id}-error" : (filled($help) ? "{$id}-help" : null);
+        $all = trim(($own ?? '').' '.($host ?? ''));
+
+        return $all === '' ? null : $all;
+    }
 }

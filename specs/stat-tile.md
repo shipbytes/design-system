@@ -10,6 +10,7 @@ animation duplicated verbatim five times in one file.
 │ My Resumes                 │  label   · body, medium, fg-muted
 │ 12                         │  value   · display, tabular-nums
 │ [+18%] from last week      │  delta   · chip + caption, body
+│ ╱╲_╱‾                      │  trend   · optional slot, mt-3
 └────────────────────────────┘
    radius-control · border-strong · surface · p-4
 ```
@@ -32,7 +33,20 @@ the tile is still correct — the animation is an enhancement, not the source.
 |---|---|
 | positive | `success-tint` chip, `+N%` |
 | negative | `danger-tint` chip, `−N%` |
+| zero | `neutral-tint` chip, `0%`, no sign |
 | none | no chip — the caption takes the line instead |
+
+`rising="bad"` swaps `success` and `danger` for a metric where less is better
+(time to close, errors). The sign never changes: it is arithmetic, the tone is
+the judgement. The vocabulary is shared with slope-chart's `rising` and a
+metric-ticker item's `rising`, so one word means one thing across the system.
+
+## Trend
+
+An optional `trend` slot under the delta line, for a sparkline. It is drawn
+only when given, flush with the template's left edge so that a tile without it
+renders byte for byte as in 1.x (`StatTileUnchangedTest`). The slot's
+attributes land on its box.
 
 **A missing comparison is not a zero.** "No change since last week" and "nothing
 to compare against yet" are different statements, and a `0%` chip asserts the

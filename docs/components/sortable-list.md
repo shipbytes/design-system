@@ -40,6 +40,9 @@ foreach ($ids as $position => $id) {
 |---|---|---|---|
 | `name` | string | — | Posts the order as `name[]`, one hidden input per row |
 | `label` | string | — | The list's accessible name |
+| `hideLabel` | bool | `true` | Pass `false` to show `label` above the list, in the field label's style; the list is then named by it |
+| `help` | string | — | Guidance under the list, tied to it by `aria-describedby`. Replaced by `error`, never stacked with it |
+| `error` | string | — | Validation message under the list, in help's place |
 | `handle` | bool | `true` | Drag by the handle only. `false`: a mouse or pen drags from anywhere on a row that is not a control; touch keeps the handle, so the page scrolls |
 | `disabled` | bool | `false` | Nothing moves; the order still posts |
 | `instructions` | string | *English* | Read with each handle: how to move a row from the keyboard |

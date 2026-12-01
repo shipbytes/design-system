@@ -98,7 +98,10 @@ A **plain file input** beside the avatar, named `name`, posting the original
 photo for the server to crop; and, when there is a photo, a **Remove photo
 checkbox** posting `{name}_remove=1`. Fully usable: it is the form a 2010
 profile page had. With the script both are hidden; the input is still the one
-that posts, and the Remove button ticks the same checkbox.
+that posts, and the Remove button ticks the same checkbox. The file input is named by
+the component's label (`aria-labelledby="{id}-label"`) from the first paint;
+until 30B it had no accessible name before the script ran. Not a `label for`:
+its press would open the posting input's picker past the crop dialog.
 
 ## Remove
 

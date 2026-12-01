@@ -28,7 +28,7 @@
  *
  * The scope exposes `dsMatched` and `dsBusy` and nothing else.
  */
-import { swallow, announce, onRestore, own } from '../shared/confirm.js';
+import { swallow, announce, onRestore, own, wentNowhere } from '../shared/confirm.js';
 
 const SCOPE = '[data-ds-confirm-dialog]';
 
@@ -64,6 +64,9 @@ export function confirmDialog(Alpine) {
                         announce(control, 'confirm');
                         if (loading) {
                             this.dsBusy = true;
+                            setTimeout(() => {
+                                if (wentNowhere(event, control)) this.dsBusy = false;
+                            });
                             return;
                         }
                         // After the click has reached the form and the host.
@@ -85,7 +88,15 @@ export function confirmDialog(Alpine) {
                     if (this.dsMatched && !this.dsBusy) control?.click();
                 };
 
+                // The host's word that the action failed: no longer busy, and
+                // the panel stays open to try again or cancel.
+                const onFailed = () => {
+                    this.dsBusy = false;
+                };
                 root.addEventListener('click', onClick, true);
+                root.addEventListener('confirm-failed', onFailed);
+                // From a Livewire action too: $this->dispatch() fires on the window.
+                window.addEventListener('confirm-failed', onFailed);
                 field?.addEventListener('input', onInput);
                 field?.addEventListener('keydown', onFieldKey);
 
@@ -111,6 +122,8 @@ export function confirmDialog(Alpine) {
                 teardown = () => {
                     unRestore();
                     root.removeEventListener('click', onClick, true);
+                    root.removeEventListener('confirm-failed', onFailed);
+                    window.removeEventListener('confirm-failed', onFailed);
                     field?.removeEventListener('input', onInput);
                     field?.removeEventListener('keydown', onFieldKey);
                 };

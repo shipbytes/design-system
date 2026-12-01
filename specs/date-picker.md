@@ -155,6 +155,15 @@ arithmetically from it rather than being a second list that can fall out of step
 - `min`/`max` disable days rather than hiding them, so the shape of the month
   stays readable.
 
+## In a filter row
+
+The root is `relative block`, not `w-full` (until 30B it was, and a filter
+bar had to wrap it in a fixed-width box): it is as wide as its parent gives
+it, and a host sets a width with `class`. `hideLabel` keeps the label as the
+accessible name (the trigger is still named by the label and its value) and
+draws it `sr-only`, so the field sits level with the selects and inputs
+beside it. An `aria-label` with no `label` does the same.
+
 ## Do not
 
 - **Do not use it on a phone-first screen.** See the top of this file.

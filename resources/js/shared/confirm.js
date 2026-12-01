@@ -34,6 +34,18 @@ export function announce(control, name) {
  * left, mid-submit included: a spinner that never stops, a question still
  * asked. `fn` puts the component back at rest. Returns the teardown.
  */
+/*
+ * Whether a confirm press went nowhere, checked once the click has reached
+ * the form and the host: the host prevented it, or it is a submit whose form
+ * the browser will not send (a field is invalid). A `loading` control that
+ * went nowhere must not stay busy.
+ */
+export function wentNowhere(event, control) {
+    if (event.defaultPrevented) return true;
+    const form = control?.type === 'submit' ? control.form : null;
+    return Boolean(form && !form.noValidate && !control.formNoValidate && !form.checkValidity());
+}
+
 export function onRestore(fn) {
     const listener = (event) => {
         if (event.persisted) fn();

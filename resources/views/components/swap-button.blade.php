@@ -1,14 +1,17 @@
 {{--
-    ds::swap-button. `swapped` is read from the attribute bag BEFORE @props,
-    on purpose: the server state and the second face share the name
-    `swapped`, and Blade hands a named slot to the view under the variable a
-    prop of that name would take, so a declared prop would be overwritten by
-    the slot and the state lost. The bag still holds the state; the variable
-    is the slot.
+    ds::swap-button. The server state is `active`; the second face is the
+    `swapped` slot. Until 2.0 the state was also called `swapped` and had to
+    be read from the attribute bag before @props, because Blade hands a named
+    slot to the view under the variable a prop of that name would take. A
+    `swapped` attribute now says where it went rather than landing on the
+    button as a stray attribute.
 --}}
 @php
-    $swappedState = filter_var($attributes->get('swapped', false), FILTER_VALIDATE_BOOLEAN);
-    $attributes = $attributes->except('swapped');
+    if ($attributes->has('swapped')) {
+        throw new \InvalidArgumentException(
+            'ds::swap-button: the server state is `active` now (:active="true"); `swapped` is only the slot, the face it swaps to.'
+        );
+    }
 @endphp
 
 @props([
@@ -30,6 +33,12 @@
     'variant' => 'secondary',
     /** sm | md | lg, as ds::button. */
     'size' => 'md',
+    /**
+     * The server's state: render with the swapped face showing, and for a
+     * toggle, pressed. After a reload, "Following" for someone already
+     * followed.
+     */
+    'active' => false,
 ])
 
 @php
@@ -39,6 +48,7 @@
         );
     }
 
+    $swappedState = filter_var($active, FILTER_VALIDATE_BOOLEAN);
     $revert = max(0, (int) $revert);
     $swapOnClick = $swapOnClick === null ? $event === null : (bool) $swapOnClick;
     // A toggle is a button that stays swapped until pressed again, and its

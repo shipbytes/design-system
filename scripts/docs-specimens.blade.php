@@ -264,18 +264,18 @@
                         <x-ds::icon name="plus" /> Follow
                         <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
                     </x-ds::swap-button>
-                    <x-ds::swap-button variant="secondary" :revert="0" :swapped="true">
+                    <x-ds::swap-button variant="secondary" :revert="0" :active="true">
                         <x-ds::icon name="plus" /> Follow
                         <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
                     </x-ds::swap-button>
                 </div>
                 <div class="flex items-center gap-2">
                     <x-ds::swap-button event="docs-never" variant="secondary">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
-                    <x-ds::swap-button event="docs-never" variant="secondary" :revert="0" :swapped="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
+                    <x-ds::swap-button event="docs-never" variant="secondary" :revert="0" :active="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
                 </div>
                 <div class="flex items-center gap-2">
                     <x-ds::swap-button variant="ghost" size="sm" :revert="0"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
-                    <x-ds::swap-button variant="ghost" size="sm" :revert="0" :swapped="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
+                    <x-ds::swap-button variant="ghost" size="sm" :revert="0" :active="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
                 </div>
             </div>
         </div>
@@ -605,6 +605,11 @@
                     <x-ds::table-cell>Q3 revenue</x-ds::table-cell>
                 </x-ds::table-row>
             </x-ds::table>
+            {{-- checkbox-group: a legend, help, and a box that sets the others (mixed here). --}}
+            <x-ds::checkbox-group label="It can" help="Give it only what the script needs." all="Everything" class="mt-5">
+                <x-ds::checkbox name="cg{{ $t }}[]" value="read" label="Read projects" :checked="true" />
+                <x-ds::checkbox name="cg{{ $t }}[]" value="write" label="Change projects" help="Includes archiving." />
+            </x-ds::checkbox-group>
         </div>
     @endforeach
 </div>
@@ -650,6 +655,11 @@
                      which is the sort of thing only a picture shows. --}}
                 <x-ds::stat-tile label="Open tasks" value="31" :delta="0" />
                 <x-ds::stat-tile label="Page views" value="2847" caption="Total public views" />
+                {{-- Less is better: the fall is the good news, and keeps its sign. --}}
+                <x-ds::stat-tile label="Time to close" value="2.4 days" :delta="-23" rising="bad" caption="from 3.1 days" />
+                <x-ds::stat-tile label="Signups" value="480" :delta="12" :countUp="false">
+                    <x-slot:trend class="h-8"><x-ds::sparkline :values="[30, 42, 38, 51, 48, 57, 63]" label="Signups" /></x-slot:trend>
+                </x-ds::stat-tile>
             </div>
         </div>
     @endforeach
@@ -661,7 +671,7 @@
 @php
     $figures = [
         ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [31, 34, 33, 38, 41, 44, 48], 'tone' => 'success'],
-        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'trend' => [0.6, 0.55, 0.5, 0.48, 0.42], 'tone' => 'danger'],
+        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'rising' => 'bad', 'trend' => [0.6, 0.55, 0.5, 0.48, 0.42], 'tone' => 'success'],
         ['label' => 'Queue', 'value' => 1204, 'delta' => 0],
         ['label' => 'p95', 'value' => 182, 'format' => ['suffix' => ' ms']],
     ];

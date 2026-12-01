@@ -31,7 +31,7 @@ posting `name=prompt` (the full `prompt`, the label when none) in the host's
 form; outside a form a button does nothing natively, and the event is the way
 in. `x-ds-prompt` (an enhancement, in `ENHANCEMENTS`) adds:
 
-1. `select` dispatched from the suggestion, bubbling and cancelable, detail
+1. `choose` (not `select`: the native event a field fires when text in it is selected; renamed in 30B) dispatched from the suggestion, bubbling and cancelable, detail
    `{ prompt }`;
 2. cancelled: the press stops there (no fill, post or navigation);
 3. otherwise, with `for` naming a field that exists: the field's value is

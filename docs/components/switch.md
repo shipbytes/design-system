@@ -16,7 +16,8 @@ A setting that takes effect. Not a [checkbox](checkbox.md).
 |---|---|---|---|
 | `label` | string | *required* | The setting's name. |
 | `name` | string | — | Submitted field name. |
-| `help` | string | — | Guidance under the label. |
+| `help` | string | — | Guidance under the label. Replaced by `error`, never stacked with it. |
+| `error` | string | — | Validation message under the label, in help's place. Sets `aria-invalid`. |
 | `checked` | bool | `false` | |
 | `disabled` | bool | `false` | |
 | `submitUnchecked` | bool | `true` | Emit a hidden `0` so the field posts when off. |

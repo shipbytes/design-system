@@ -5,6 +5,12 @@
     'value',
     /** Week-over-week change as a percentage. Null hides the chip entirely. */
     'delta' => null,
+    /**
+     * good | bad — what a rise in `delta` means. bad (time to close, cost,
+     * churn) draws a rise in danger and a fall in success; the sign stays
+     * the arithmetic's. The same word as slope-chart's `rising`.
+     */
+    'rising' => 'good',
     /** Replaces the delta line when there is no meaningful comparison. */
     'caption' => null,
     /** Makes the whole tile a link. A tile that drills down should be an `a` element. */
@@ -50,9 +56,12 @@
      */
     $direction = $delta === null ? null : ((float) $delta <=> 0.0);
 
+    // A rise is only good news when more is better: `rising="bad"` swaps
+    // the two tones and leaves the sign alone.
+    $good = $rising === 'bad' ? -1 : 1;
     $deltaClasses = match ($direction) {
-        1 => 'bg-success-tint text-on-success-tint',
-        -1 => 'bg-danger-tint text-on-danger-tint',
+        $good => 'bg-success-tint text-on-success-tint',
+        -$good => 'bg-danger-tint text-on-danger-tint',
         0 => 'bg-neutral-tint text-on-neutral-tint',
         default => '',
     };
@@ -99,6 +108,12 @@
              against yet" are different statements, and a 0% reads as the first. --}}
         <div class="mt-2 text-body text-fg-muted">{{ $caption }}</div>
     @endif
+@isset($trend)
+    {{-- Flush left, so a tile with no trend renders byte for byte as
+         before. A sparkline, usually: decoration under the figures, which
+         say the same thing in words. --}}
+    <div {{ $trend->attributes->class(['mt-3']) }}>{{ $trend }}</div>
+@endisset
 </{{ $tag }}>
 
 @once

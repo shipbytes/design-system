@@ -88,6 +88,19 @@ Each box is a Tab stop. A roving tabindex would make the group one stop, but
 someone tabbing back to fix one digit expects to land in it, and every OTP
 field people meet elsewhere tabs box by box.
 
+## Without the script
+
+Since 30B, one real text field posts the code: named, `autocomplete="one-time-code"`,
+`inputmode="numeric"` for a numeric code, `maxlength` and a `pattern` of the
+length, `required` when the host asks, in a field shell. Alpine hides its shell
+(`x-bind:hidden`) and shows the boxes' group, drawn `hidden`; the boxes are drawn
+`disabled` (a hidden control must not block the form, nor post) and enabled by
+an Alpine binding, and they take `required`, while the field is bound back to
+`type="hidden"`, so its `required` and pattern no longer hold the form.
+dsOtp writes the joined code into the field, as it wrote the hidden input
+before. Until 30B the field was `type="hidden"` and nothing could be typed with
+no script.
+
 ## Do not
 
 - **Do not use it for a password** or anything without a fixed length.

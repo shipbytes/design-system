@@ -27,6 +27,11 @@ Put it last inside the form:
 Save is the form's own submit button and Discard its own reset button, so
 both work with no script at all.
 
+> **Livewire, or any `wire:model` form:** the bar cannot see those fields
+> (they post nothing by name), so it would never come up. Pass
+> `:dirty="false"` and let Livewire say when the form is dirty: see
+> [With Livewire](#with-livewire). This is the one setup to get right first.
+
 ## Props
 
 | Prop | Type | Default | What it does |

@@ -8872,7 +8872,7 @@ group('batch 23: agent activity (native details and CSS; x-ds-keep-toggle on top
 group('batch 24: chat building blocks (x-ds-prompt, dsFeedback; the rest native)');
 {
     await page.evaluate(() => document.getElementById('b24').scrollIntoView({ block: 'start' }));
-    await check('a starter prompt fills the field named by for: the text, a native input event, focus, the caret at the end, and select', async () => {
+    await check('a starter prompt fills the field named by for: the text, a native input event, focus, the caret at the end, and choose', async () => {
         await page.click('#b24-sp button:has-text("Draft")');
         await settle(50);
         const s = await page.evaluate(() => {
@@ -9248,9 +9248,9 @@ group('batch 25: shell parts (dsSaveBar, dsRowSelect, dsSelectionBar, dsEmit; to
         });
         return (s.bar === 'report.pdf:40' && s.said === '|q3.csv: Failed. Too large|logo.png: Uploaded' && s.summary === '1 of 3 uploaded' && s.link === '#b25-logo') || JSON.stringify(s);
     });
-    await check('Cancel, Retry and Remove dispatch cancel, retry and remove with the file\'s id', async () => {
+    await check('Cancel, Retry and Remove dispatch cancel-upload, retry and remove with the file\'s id', async () => {
         await page.evaluate(() => { window.b25Files = []; });
-        await page.click('[data-ds-upload-status="uploading"] [data-ds-emit="cancel"]');
+        await page.click('[data-ds-upload-status="uploading"] [data-ds-emit="cancel-upload"]');
         await page.click('[data-ds-upload-status="failed"] [data-ds-emit="retry"]');
         await page.click('[data-ds-upload-status="failed"] [data-ds-emit="remove"]');
         await page.click('[data-ds-upload-status="done"] [data-ds-emit="remove"]');
@@ -9302,6 +9302,130 @@ group('batch 25: shell parts (dsSaveBar, dsRowSelect, dsSelectionBar, dsEmit; to
         return (name === 'Unread: Maya commented' && s === 'read:7 dismiss:7') || JSON.stringify({ name, s });
     });
 }
+
+// ---------------------------------------------------------------- batch 30B: form controls
+
+group('batch 30B: form controls (select attributes, …)');
+{
+    const nameOf = (sel) => page.locator(sel).evaluate((el) => {
+        // The accessible name as the trigger's own markup gives it: aria-label,
+        // else the text of what aria-labelledby points at.
+        if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+        return (el.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent.trim()).join(' ');
+    });
+
+    await check('select: x-model on a host property called `value` binds the host, not the select itself; the host\'s value wins at start', async () => {
+        const start = { shown: (await page.locator('#b30-sel-x').innerText()).trim(), host: await page.locator('#b30-sel-x-out').innerText() };
+        await page.click('#b30-sel-x');
+        await page.click('#b30-sel-x-listbox [data-value="a"]');
+        await settle(100);
+        const chosen = await page.locator('#b30-sel-x-out').innerText();
+        await page.click('#b30-sel-x-set');
+        await settle(100);
+        const set = { shown: (await page.locator('#b30-sel-x').innerText()).trim(), posted: await page.locator('#b30-sel-x').evaluate((el) => el.parentElement.querySelector('input[type=hidden]').value) };
+        return (start.shown === 'Bravo' && start.host === 'b' && chosen === 'a' && set.shown === 'Charlie' && set.posted === 'c')
+            || JSON.stringify({ start, chosen, set });
+    });
+
+    await check('select: aria-label names the trigger and the list; hideLabel keeps the label as the name', async () => {
+        const aria = await nameOf('#b30-sel-aria');
+        const list = await page.locator('#b30-sel-aria-listbox').getAttribute('aria-label');
+        const hidden = await nameOf('#b30-sel-hidden');
+        const shown = await page.locator('#b30-sel-hidden').evaluate((el) => document.querySelector(`label[for="${el.id}"]`).getBoundingClientRect().width > 1);
+        return (aria === 'Rows per page' && list === 'Rows per page' && hidden.startsWith('Time zone') && !shown) || JSON.stringify({ aria, list, hidden, shown });
+    });
+
+    await check('select: required stops the form until something is chosen, and the browser\'s focus goes on to the trigger', async () => {
+        const before = await page.evaluate(() => document.getElementById('b30-sel-form').checkValidity());
+        await page.evaluate(() => document.getElementById('b30-sel-form').reportValidity());
+        await settle(100);
+        const focused = await page.evaluate(() => document.activeElement?.id);
+        await page.click('#b30-sel-req');
+        await page.click('#b30-sel-req-listbox [data-value="pro"]');
+        await settle(100);
+        const after = await page.evaluate(() => document.getElementById('b30-sel-form').checkValidity());
+        const posted = await page.evaluate(() => new FormData(document.getElementById('b30-sel-form')).getAll('plan'));
+        return (before === false && focused === 'b30-sel-req' && after === true && JSON.stringify(posted) === '["pro"]')
+            || JSON.stringify({ before, focused, after, posted });
+    });
+
+    await check('date picker: with hideLabel it sits level with a select in a filter row, and is named by its label and value', async () => {
+        const s = await page.evaluate(() => {
+            const sel = document.getElementById('b30-row-sel').getBoundingClientRect();
+            const trigger = document.getElementById('b30-row-date');
+            const date = trigger.getBoundingClientRect();
+            const names = (trigger.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent.trim());
+            return { top: Math.round(date.top - sel.top), bottom: Math.round(date.bottom - sel.bottom), width: Math.round(trigger.closest('[x-data]').getBoundingClientRect().width), name: names.join(' ') };
+        });
+        return (s.top === 0 && s.bottom === 0 && s.width === 256 && s.name.startsWith('Updated')) || JSON.stringify(s);
+    });
+
+    await check('inline edit: help is described and shown, and hidden while a failed save\'s error shows', async () => {
+        const before = await page.evaluate(() => ({
+            described: document.getElementById('b30-ie').getAttribute('aria-describedby'),
+            shown: document.getElementById('b30-ie-help').checkVisibility(),
+        }));
+        await page.evaluate(() => document.getElementById('b30-ie').closest('[data-ds-inline-edit]').setAttribute('data-ds-error', 'Could not save.'));
+        await settle(50);
+        const hidden = !(await page.evaluate(() => document.getElementById('b30-ie-help').checkVisibility()));
+        await page.evaluate(() => document.getElementById('b30-ie').closest('[data-ds-inline-edit]').removeAttribute('data-ds-error'));
+        return (before.described === 'b30-ie-error b30-ie-help' && before.shown && hidden) || JSON.stringify({ ...before, hidden });
+    });
+
+    await check('segmented control: the error is under the track, describes the group, and the track takes the danger border', async () => {
+        const s = await page.evaluate(() => {
+            const set = document.getElementById('b30-seg');
+            const track = set.querySelector('[data-ds-glide]');
+            const error = document.getElementById('b30-seg-error');
+            return { described: set.getAttribute('aria-describedby'), below: error.getBoundingClientRect().top >= track.getBoundingClientRect().bottom, border: getComputedStyle(track).borderTopColor, danger: getComputedStyle(error).color };
+        });
+        return (s.described === 'b30-seg-error' && s.below && s.border === s.danger) || JSON.stringify(s);
+    });
+
+    const boxes = () => page.evaluate(() => {
+        const all = document.querySelector('#b30-cg [data-ds-check-all]');
+        return { shown: all.checkVisibility(), all: all.checked, mixed: all.indeterminate, on: [...document.querySelectorAll('#b30-cg [data-ds-check-item]')].map((b) => b.checked) };
+    });
+
+    await check('checkbox group: the all box is shown with the script, mixed from the boxes as drawn, and sets every enabled box', async () => {
+        const start = await boxes();
+        await page.click('#b30-cg [data-ds-check-all]');
+        const on = await boxes();
+        await page.click('#b30-cg [data-ds-check-all]');
+        const off = await boxes();
+        return (start.shown && start.mixed && !start.all && JSON.stringify(on.on) === '[true,true,false]' && on.all && !on.mixed
+            && JSON.stringify(off.on) === '[false,false,false]' && !off.all && !off.mixed) || JSON.stringify({ start, on, off });
+    });
+
+    await check('checkbox group: a box\'s change makes the all box checked or mixed; a reset works it out again', async () => {
+        await page.click('#b30-cg input[value="read"]');
+        await page.click('#b30-cg input[value="write"]');
+        const both = await boxes();
+        await page.click('#b30-cg input[value="write"]');
+        const one = await boxes();
+        await page.click('#b30-cg-reset');
+        await settle(50);
+        const reset = await boxes();
+        const posted = await page.evaluate(() => new FormData(document.getElementById('b30-cg-form')).getAll('scopes[]'));
+        return (both.all && !both.mixed && one.mixed && reset.mixed && JSON.stringify(reset.on) === '[true,false,false]' && JSON.stringify(posted) === '["read"]')
+            || JSON.stringify({ both, one, reset, posted });
+    });
+
+    await check('checkbox: x-ds-indeterminate sets the mixed state, and a re-render that drops or adds the attribute clears or sets it', async () => {
+        const start = await page.evaluate(() => document.getElementById('b30-ind').indeterminate);
+        await page.evaluate(() => document.getElementById('b30-ind').removeAttribute('x-ds-indeterminate'));
+        await settle(50);
+        const dropped = await page.evaluate(() => document.getElementById('b30-ind').indeterminate);
+        await page.evaluate(() => document.getElementById('b30-ind').setAttribute('x-ds-indeterminate', ''));
+        await settle(50);
+        const added = await page.evaluate(() => document.getElementById('b30-ind').indeterminate);
+        return (start === true && dropped === false && added === true) || JSON.stringify({ start, dropped, added });
+    });
+
+    await check('hold button: enabled by its script, so a hold still confirms', async () =>
+        (await page.evaluate(() => !document.getElementById('b30-hold').disabled && !document.getElementById('b30-hold').hasAttribute('data-ds-hold-pending'))) || 'still disabled');
+}
+
 
 // ---------------------------------------------------------------- focus indicators
 
@@ -9586,6 +9710,9 @@ const b22Markup = specimens.match(/<div id="b22"[\s\S]*?<!-- \/b22 -->/)?.[0];
 const b23Markup = specimens.match(/<div id="b23"[\s\S]*?<!-- \/b23 -->/)?.[0];
 const b24Markup = specimens.match(/<div id="b24"[\s\S]*?<!-- \/b24 -->/)?.[0];
 const b25Markup = specimens.match(/<div id="b25"[\s\S]*?<!-- \/b25 -->/)?.[0];
+const b30HoldMarkup = specimens.match(/<div id="b30-holdwrap"[\s\S]*?<!-- \/b30-hold -->/)?.[0];
+const b30pMarkup = specimens.match(/<div id="b30p"[\s\S]*?<!-- \/b30p -->/)?.[0];
+const b30bMarkup = specimens.match(/<div id="b30b"[\s\S]*?<!-- \/b30b -->/)?.[0];
 const clipMarkup = specimens.match(/<div class="mt-6" id="clip"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
 
 const hostPages = {
@@ -9751,6 +9878,24 @@ ${include}
 <style>${css}</style>
 <script defer src="alpine.js"></script>
 </head><body>${b24Markup}</body></html>`,
+
+    // Batch 30B's hold button with Alpine and no include.
+    'b30b-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b30HoldMarkup}</body></html>`,
+
+    // Batch 30B with JavaScript off, in its own context.
+    'b30b-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+</head><body>${b30bMarkup}${b30pMarkup}</body></html>`,
+
+    // Batch 30B section 5 with the script.
+    'b30p.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+${include}
+<script defer src="alpine.js"></script>
+</head><body>${b30pMarkup}</body></html>`,
 
     // Batch 25 with JavaScript off (its own context), then with Alpine and no include.
     'b25-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
@@ -9998,7 +10143,7 @@ group('host setup (c): Livewire\'s bundled Alpine, include loaded twice');
     await tab.close();
 }
 
-group('wire:model on otp-input, tag-input, chip-group, radio-cards, segmented-control, toggle-group, slider, time-picker, inline-edit, team-switcher, money-input, phone-input, shortcut-input, an expanding search, mention-input, color-picker and a histogram slider\'s number fields, in a real Livewire component');
+group('wire:model on select, otp-input, tag-input, chip-group, radio-cards, segmented-control, toggle-group, slider, time-picker, inline-edit, team-switcher, money-input, phone-input, shortcut-input, an expanding search, mention-input, color-picker and a histogram slider\'s number fields, in a real Livewire component');
 {
     const { tab, errors } = await openHost('_ds/livewire', LARAVEL);
     const wire = (name) => tab.evaluate((n) => JSON.parse(JSON.stringify(window.Livewire.first()[n])), name);
@@ -10011,6 +10156,27 @@ group('wire:model on otp-input, tag-input, chip-group, radio-cards, segmented-co
     await check('Livewire injected its own script, and the include had registered when it started Alpine', async () => {
         if (!(await tab.evaluate(() => Boolean(window.Livewire?.first())))) return 'no Livewire component on the page';
         return (await tab.evaluate(() => window.dsRegisteredAtInit)) === true || 'registered late, or never';
+    });
+
+    // The harness answers GETs only, so no check here makes a Livewire round
+    // trip: like every control on this page, the select is bound without .live.
+    await check('select: the option the reader picks reaches $wire.region, and posts', async () => {
+        await tab.click('#lw-region');
+        await tab.click('#lw-region-listbox [data-value="us"]');
+        await tab.waitForTimeout(100);
+        const s = await tab.evaluate(() => ({
+            shown: document.getElementById('lw-region').innerText.trim(),
+            posted: document.querySelector('input[name=region]').value,
+        }));
+        return ((await wire('region')) === 'us' && s.shown === 'United States' && s.posted === 'us') || JSON.stringify({ wire: await wire('region'), ...s });
+    });
+
+    await check('select: a region Livewire sets on $wire.region is shown on the trigger', async () => {
+        await tab.evaluate(() => { window.Livewire.first().region = 'apac'; });
+        await tab.waitForTimeout(600);
+        const shown = await tab.locator('#lw-region').innerText();
+        const posted = await tab.locator('input[name=region]').inputValue();
+        return (shown.trim() === 'Asia Pacific' && posted === 'apac') || JSON.stringify({ shown, posted });
     });
 
     await check('otp: a digit the reader types reaches $wire.code', async () => {
@@ -10145,6 +10311,16 @@ group('wire:model on otp-input, tag-input, chip-group, radio-cards, segmented-co
         const after = await wire('team');
         const face = await tab.locator('#lw-team [data-ds-team-trigger] [data-ds-team-name]').innerText();
         return (before === '2' && after === '3' && face === 'Initech') || JSON.stringify({ before, after, face });
+    });
+
+    await check('team switcher: a team Livewire sets on $wire.team is drawn on the trigger and selected in the list', async () => {
+        await tab.evaluate(() => { window.Livewire.first().team = '1'; });
+        await tab.waitForTimeout(150);
+        const s = await tab.evaluate(() => ({
+            face: document.querySelector('#lw-team [data-ds-team-trigger] [data-ds-team-name]').textContent.trim(),
+            selected: document.querySelector('#lw-team [data-ds-team-option][aria-selected="true"]')?.dataset.value,
+        }));
+        return (s.face === 'Acme Inc' && s.selected === '1') || JSON.stringify(s);
     });
 
     await check('money input: a typed amount reaches $wire.price as digits; one Livewire sets is drawn', async () => {
@@ -10491,12 +10667,12 @@ for (const [name, label] of [['guards-missing.html', 'no script'], ['guards-stat
         return (r.control === 0 && r.sent === 0 && r.clicks === 0) || JSON.stringify(r);
     });
 
-    await check(`${label}: a press on the hold button submits nothing`, async () => {
-        await tab.click('#g-hb');
+    await check(`${label}: a press on the hold button submits nothing; it is drawn disabled, as at rest`, async () => {
+        await tab.click('#g-hb', { force: true });
         await tab.keyboard.press('Enter');
         await tab.waitForTimeout(200);
-        const r = await tab.evaluate(() => ({ sent: window.gSent ?? 0, type: document.getElementById('g-hb').type }));
-        return (r.sent === 0 && r.type === 'button') || JSON.stringify(r);
+        const r = await tab.evaluate(() => ({ sent: window.gSent ?? 0, type: document.getElementById('g-hb').type, disabled: document.getElementById('g-hb').disabled, opacity: getComputedStyle(document.getElementById('g-hb')).opacity }));
+        return (r.sent === 0 && r.type === 'button' && r.disabled && r.opacity === '1') || JSON.stringify(r);
     });
 
     await check(`${label}: the confirm popover never opens, so its confirm control is out of reach`, async () => {
@@ -11974,6 +12150,101 @@ for (const host of ['b24-nojs.html', 'b24-missing.html']) {
     await tab.close();
 }
 
+group('batch 30B: what posts, with the script');
+{
+    const { tab } = await openHost('b30p.html');
+    await tab.waitForTimeout(300);
+    await check('with the script: the otp boxes show and take required, the one field is hidden and posts what they hold', async () => {
+        const s = await tab.evaluate(() => {
+            const field = document.getElementById('b30-otp');
+            const box = document.getElementById('b30-otp-1');
+            return { field: field.checkVisibility(), fieldRequired: field.type !== 'hidden', box: box.checkVisibility(), boxRequired: box.required, boxDisabled: box.disabled };
+        });
+        await tab.focus('#b30-otp-1');
+        await tab.keyboard.type('1234');
+        const posted = await tab.evaluate(() => new FormData(document.getElementById('b30-post')).getAll('code'));
+        return (!s.field && !s.fieldRequired && s.box && s.boxRequired && !s.boxDisabled && JSON.stringify(posted) === '["1234"]') || JSON.stringify({ ...s, posted });
+    });
+
+    await check('with the script: tags and the combobox post only through their own inputs', async () => {
+        const f = await tab.evaluate(() => { const d = new FormData(document.getElementById('b30-post')); return { text: d.has('emails_text'), owner: d.getAll('owner'), labels: d.getAll('labels[]'), native: document.querySelector('#b30-post select[name="owner"]').checkVisibility() }; });
+        return (!f.text && JSON.stringify(f.owner) === '["a"]' && JSON.stringify(f.labels) === '["x"]' && !f.native) || JSON.stringify(f);
+    });
+
+    await check('confirm button: a loading confirm whose form is invalid is not left busy', async () => {
+        await tab.click('#b30-busy-form [data-ds-confirm-trigger]');
+        await tab.waitForTimeout(100);
+        await tab.click('#b30-busy');
+        await tab.waitForTimeout(100);
+        const s = await tab.evaluate(() => ({ busy: document.getElementById('b30-busy').getAttribute('aria-busy'), shown: document.getElementById('b30-busy').checkVisibility() }));
+        return (s.busy === null && s.shown) || JSON.stringify(s);
+    });
+
+    await tab.close();
+}
+
+group('batch 30B with JavaScript off');
+{
+    const noJs = await browser.newContext({ viewport: { width: 1200, height: 1000 }, javaScriptEnabled: false });
+    await noJs.route(`${ORIGIN}/**`, serveHostPage);
+    const tab = await noJs.newPage();
+    await tab.goto(`${ORIGIN}/b30b-nojs.html`, { waitUntil: 'load' });
+
+    await check('checkbox group: no all box; each box posts as it is checked; a mixed box shows unchecked', async () => {
+        const s = await tab.evaluate(() => ({
+            all: document.querySelector('#b30-cg [data-ds-check-all]').checkVisibility(),
+            posted: new FormData(document.getElementById('b30-cg-form')).getAll('scopes[]'),
+            mixed: document.getElementById('b30-ind').matches(':indeterminate'),
+        }));
+        return (!s.all && JSON.stringify(s.posted) === '["read"]' && !s.mixed) || JSON.stringify(s);
+    });
+
+    await check('otp: one text field takes the code and posts it, and required holds the form; the boxes are not drawn', async () => {
+        const empty = await tab.evaluate(() => document.getElementById('b30-otp').checkValidity());
+        await tab.fill('#b30-otp', '4821');
+        const s = await tab.evaluate(() => ({
+            boxes: document.getElementById('b30-otp-1').checkVisibility(),
+            valid: document.getElementById('b30-otp').checkValidity(),
+            posted: new FormData(document.getElementById('b30-post')).getAll('code'),
+            autocomplete: document.getElementById('b30-otp').autocomplete,
+        }));
+        return (empty === false && !s.boxes && s.valid && JSON.stringify(s.posted) === '["4821"]' && s.autocomplete === 'one-time-code') || JSON.stringify({ empty, ...s });
+    });
+
+    await check('tags: what is typed posts as emails_text beside the chips', async () => {
+        await tab.fill('#b30-tags', 'bo@example.com, cy@example.com');
+        const f = await tab.evaluate(() => { const d = new FormData(document.getElementById('b30-post')); return { tags: d.getAll('emails[]'), text: d.get('emails_text') }; });
+        return (JSON.stringify(f.tags) === '["ada@example.com"]' && f.text === 'bo@example.com, cy@example.com') || JSON.stringify(f);
+    });
+
+    await check('combobox: a native select posts the reader\'s choice, single and multiple; the filter field is not drawn', async () => {
+        await tab.selectOption('#b30-post select[name="owner"]', 'b');
+        await tab.selectOption('#b30-post select[name="labels[]"]', ['x', 'y']);
+        const f = await tab.evaluate(() => {
+            const d = new FormData(document.getElementById('b30-post'));
+            return { owner: d.getAll('owner'), labels: d.getAll('labels[]'), field: document.getElementById('b30-cb').checkVisibility() };
+        });
+        return (JSON.stringify(f.owner) === '["b"]' && JSON.stringify(f.labels) === '["x","y"]' && !f.field) || JSON.stringify(f);
+    });
+
+    await check('colour picker: with no colour it posts what is typed, not the picker\'s #000000', async () => {
+        const before = await tab.evaluate(() => new FormData(document.getElementById('b30-post')).getAll('brand'));
+        await tab.fill('#b30-col', '#3366cc');
+        const after = await tab.evaluate(() => new FormData(document.getElementById('b30-post')).getAll('brand'));
+        return (JSON.stringify(before) === '[""]' && JSON.stringify(after) === '["#3366cc"]') || JSON.stringify({ before, after });
+    });
+
+    await check('confirm button with confirmField: the button at rest submits, without the field', async () => {
+        const [request] = await Promise.all([
+            tab.waitForRequest((r) => r.url().includes('/b30-post'), { timeout: 5000 }).catch(() => null),
+            tab.click('#b30-post [data-ds-confirm-trigger]'),
+        ]);
+        const url = request ? new URL(request.url()) : null;
+        return (url && !url.searchParams.has('confirmed') && url.searchParams.get('code') === '4821') || (url ? url.search : 'no request');
+    });
+    await noJs.close();
+}
+
 group('batch 25 with JavaScript off: every part is a plain, working page');
 {
     const noJs = await browser.newContext({ viewport: { width: 1200, height: 1000 }, javaScriptEnabled: false });
@@ -12006,6 +12277,18 @@ group('batch 25 with JavaScript off: every part is a plain, working page');
     });
     await tab.close();
     await noJs.close();
+}
+
+group('batch 30B with Alpine and no include: a hold button is inert');
+{
+    const { tab } = await openHost('b30b-missing.html');
+    await check('a host @click on a hold button does not run on one click when the script is missing', async () => {
+        const s = await tab.evaluate(() => ({ disabled: document.getElementById('b30-hold').disabled, faded: getComputedStyle(document.getElementById('b30-hold')).opacity }));
+        await tab.click('#b30-hold', { force: true });
+        const held = await tab.evaluate(() => window.b30Held ?? 0);
+        return (s.disabled && s.faded === '1' && held === 0) || JSON.stringify({ ...s, held });
+    });
+    await tab.close();
 }
 
 group('batch 25 with Alpine and no include: the inline parts work, the rest says what is missing');
@@ -12445,7 +12728,7 @@ group('blocks (how a block\'s components work together; each component has its o
         await tab.setViewportSize({ width: 1280, height: 900 });
         await tab.waitForTimeout(300);
         const area = (role) => tab.evaluate((r) => {
-            const all = document.querySelector(`[data-group-all][data-role="${r}"]`);
+            const all = document.querySelector(`[data-ds-check-all="${r}"]`);
             const boxes = [...all.closest('tbody').querySelectorAll(`[data-permission][data-role="${r}"]`)];
             return { checked: all.checked, mixed: all.indeterminate, on: boxes.filter((b) => b.checked).length, of: boxes.length };
         }, role);
@@ -12454,7 +12737,7 @@ group('blocks (how a block\'s components work together; each component has its o
             return (s.mixed && !s.checked && s.on === 3 && s.of === 4) || JSON.stringify(s);
         });
         await check('roles: the area box sets every box under it, and the save bar comes up', async () => {
-            await tab.click('[data-group-all][data-role="editor"]');
+            await tab.click('[data-ds-check-all="editor"]');
             await tab.waitForTimeout(450);
             const s = { ...(await area('editor')), bar: await barUp(tab, 'permissions') };
             return (s.checked && !s.mixed && s.on === 4 && s.bar) || JSON.stringify(s);
@@ -12466,7 +12749,7 @@ group('blocks (how a block\'s components work together; each component has its o
             return (s.mixed && !s.checked && s.on === 3) || JSON.stringify(s);
         });
         await check('roles: Discard puts every box back, the mixed mark included, and the bar goes', async () => {
-            await tab.click('[data-group-all][data-role="viewer"]');
+            await tab.click('[data-ds-check-all="viewer"]');
             await tab.waitForTimeout(200);
             await tab.locator('form#permissions button[type="reset"]').click();
             await tab.waitForTimeout(450);

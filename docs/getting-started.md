@@ -106,7 +106,7 @@ for all of them.
 ### How the script loads
 
 The script comes in pieces, and a page loads only the ones it uses: a
-**core** that every page gets, about 53 kB (18 kB compressed), and a **part**
+**core** that every page gets, about 56 kB (19 kB compressed), and a **part**
 for each larger or rarer behaviour (the calendar, the colour picker, the
 charts, the sortable list and so on), each between 2 and 12 kB. All of it
 together is about 175 kB (58 kB compressed).
@@ -263,13 +263,15 @@ use the component.
 | `dsDictation` | Behind `ds::dictation-button`. Shows the button only where the browser has speech recognition; a press listens, in `lang`, and a second press, Escape, the page hidden or `timeout` without speech stops it; types the final words into the field named by `for` at its caret with an `input` event, and says the words as heard with `interim`; dispatches `start`, `end`, `result` with `{ text, final }` and `error` with `{ error }`. |
 | `x-ds-json` | A directive, behind `ds::json-viewer`. The tree's keys on its rows, Expand all and Collapse all, and Copy value and Copy path on the node under the pointer or focus; dispatches `expand` and `collapse` with `{ path, keys, stub }` from a node the reader opens or closes. An enhancement: without it every node opens and closes natively. |
 | `x-ds-presence` | A directive, behind `ds::presence-stack`. When a re-render removes a face, fades it out where it was before it goes; with `announce`, says who joined and who left. An enhancement: without it faces simply come and go. |
+| `x-ds-indeterminate` | A directive, behind `ds::checkbox`'s `indeterminate`. Sets the box's mixed state, a DOM property with no attribute, and clears it when a re-render (a Livewire morph) drops the attribute. |
+| `x-ds-check-all` | A directive, behind `ds::checkbox-group`'s `all`, and usable on any container: a `[data-ds-check-all="key"]` box sets the enabled `[data-ds-check-item="key"]` boxes and shows checked, unchecked or mixed as they change; worked out again after a form reset. Shows elements marked `data-ds-check-all-hidden`. |
 | `x-ds-roll` | A directive, behind `ds::counter` when its value comes from the server. Rolls the digits when a re-render (a Livewire morph) changes the number; with `.in`, rolls up from zero the first time the counter is half in view. Instant under reduced motion. |
 | `x-ds-scroll-shadows` | A directive, behind `ds::scroll-area`. Where the browser cannot draw the edge shadows from CSS (no scroll-driven animations), marks each edge that has more content past it, on scroll and on resize. Does nothing where CSS can. |
 | `x-ds-chart` | A directive, behind `ds::bar-chart`, `ds::line-chart`, `ds::donut-chart`, `ds::split-bar`, `ds::waffle-chart`, `ds::activity-rings`, `ds::slope-chart`, `ds::funnel-chart`, `ds::radar-chart` and `ds::treemap` when `interactive` (the default). Shows a readout (label, value, series) beside the mark under the pointer or keyboard focus; makes the marks reachable through one Tab stop per chart, the arrow keys moving along a series and across to the next, Home and End to the ends, Escape putting the readout away; and, on a chart with several series, turns the legend's entries into buttons that show and hide their series without re-scaling anything. |
 | `x-ds-sheet` | A directive, behind `ds::sheet`'s `snap` and `draggable`. Draws the sheet at its highest point and slides it to the one it is at; drags it by the handle and header (and the content below the top, the nested-scroll rule); settles on the nearest point by position and speed, or closes it past the lowest; makes the handle a button (Enter, Space, the arrows) that says Expanded, Half or Collapsed; follows the visual viewport and an on-screen keyboard; dispatches `snap` with `{ index, value }`. An enhancement: without it the sheet opens at its natural height. |
 | `x-ds-shortcut` | A directive, behind `ds::kbd`'s `shortcut` (and so `ds::shortcut-input`'s keys). Redraws a stored shortcut for a Mac, ⌘⇧K in place of Ctrl + Shift + K, with words for screen readers, and again when its `data-ds-shortcut` changes. An enhancement: without it the server's words form stands. |
 | `x-ds-keep-toggle` | A directive, behind the native disclosures of `ds::reasoning`, `ds::tool-call`, `ds::tool-call-group`, `ds::agent-plan`'s `collapsible`, `ds::agent-timeline`'s fold and `ds::timeline-item`'s `collapsible`. Keeps a `details` open or closed as the reader last left it when a re-render (a Livewire morph) says otherwise; refuses to close one while focus is inside it; lets one marked `data-ds-open-required` (a tool call waiting for approval) open regardless. Never moves focus. An enhancement: without it each opens and closes natively, and a re-render sets it as the server says. |
-| `x-ds-prompt` | A directive, behind `ds::starter-prompts`. On a press dispatches `select` with `{ prompt }` (cancel it to stop there); with `for`, writes the prompt into that field, dispatches `input` on it and focuses it with the caret at the end. An enhancement: without it each suggestion is the link or submit button it is drawn as. |
+| `x-ds-prompt` | A directive, behind `ds::starter-prompts`. On a press dispatches `choose` with `{ prompt }` (cancel it to stop there); with `for`, writes the prompt into that field, dispatches `input` on it and focuses it with the caret at the end. An enhancement: without it each suggestion is the link or submit button it is drawn as. |
 | `dsFeedback` | Behind `ds::response-feedback`. On a thumb or Send, dispatches a cancelable `feedback` with `{ value, reasons, comment }`; in a form with an `action` nobody cancelled, lets it post; otherwise draws the pressed thumb (a second press clears), opens the follow-up after a thumbs down, and shows the thanks once the choice is final. |
 | `dsEmit` | Behind the buttons of `ds::file-upload-item` (`cancel`, `retry`, `remove`, with `{ id, name }`) and `ds::notification-item` (`read`, `dismiss`, with `{ id }`). One listener: a press on a button with `data-ds-emit` dispatches that event from it, bubbling, with `data-ds-emit-detail` as its detail. Yours to use too, in place of an inline `onclick`. |
 | `dsSaveBar` | Behind `ds::save-bar`. Floats the bar; with `dirty` left `null`, compares what the form would post with what it posted on load after every `input`, `change` and `reset` and when a field's value attribute changes, and sets `data-ds-dirty`; says the message once each time the bar appears, whoever set it; dispatches `discard` from the form after its reset; with `guard`, asks before the page is left while dirty. |
@@ -426,8 +428,9 @@ with native date fields under it that post the value; `avatar-upload` is a
 plain file input, posting the original for the server to crop, and a Remove
 checkbox. `user-menu` is a dropdown, and so needs Alpine alone.
 
-Eleven more use it for **optional props**, and work without them otherwise:
-`checkbox`'s `indeterminate`, `nav-item`'s `collapsedWhen`, `toast`'s
+Twelve more use it for **optional props**, and work without them otherwise:
+`checkbox`'s `indeterminate` (a mixed box shows unchecked without it),
+`checkbox-group`'s `all` (not drawn without it), `nav-item`'s `collapsedWhen`, `toast`'s
 `dismiss` and the undo toast's `duration` and `actionLabel`,
 `skeleton-swap`'s `event`, `input`'s `reveal`, `clearable` and `expanding` (which opens and
 closes from CSS; Escape and its `shortcut` are the script's), `kbd`'s
@@ -765,6 +768,28 @@ composer update shipbytes/blade-ui
   the range again from there.
 - `wire:model` and `x-model` on the date picker now bind the value (`Y-m-d`,
   or `[from, to]`).
+- **`ds::date-picker`'s root is no longer `w-full`**, so it sits in a filter
+  row like a select. In a column (a form) it is as wide as before; inside a
+  flex row, give it a width with `class` (`class="w-64"`, `class="w-full"`).
+  New: `hideLabel`, and `aria-label` with no `label`.
+- **`ds::select` passes on what you write on it.** `wire:model` and `x-model`
+  go on its root and bind the value; `aria-*`, `autofocus` and `title` go on
+  the trigger (an `aria-label` with no `label` also names the list); `form`
+  on the input that posts; `required` adds a field the browser validates. Any
+  other attribute goes on the root, as in 1.x. While bound, its own state is
+  named `dsOpen`, `dsValue` and `dsLabel`, so your `value` is yours. New:
+  `hideLabel`.
+- **`ds::combobox` posts the reader's choice without Alpine.** A native select
+  of the same options is drawn in the filter field's place until Alpine runs
+  (which disables and hides it), and the hidden input that posts is drawn
+  disabled until Alpine enables it. In 1.x a page without Alpine posted the
+  initial value. `wire:model` and `x-model` now bind it.
+- **`ds::checkbox`**: the box sits on the label's first line (its cell is one
+  line tall; it was centred against the label and help together), and
+  `indeterminate` renders `x-ds-indeterminate` in place of
+  `x-init="$el.indeterminate = true"`, so it needs the package's script as
+  well as Alpine, and a Livewire morph that drops it clears the mixed mark.
+  `label` and `help` take slots.
 
 ## Troubleshooting
 

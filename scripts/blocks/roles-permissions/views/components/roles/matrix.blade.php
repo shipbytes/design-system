@@ -37,7 +37,8 @@
     </thead>
 
     @foreach ($permissions as $area => $rows)
-        <tbody class="border-t border-divider">
+        {{-- An area's box sets every box under it; any box sets its area's box: on, off or mixed. --}}
+        <tbody class="border-t border-divider" x-data x-ds-check-all>
             <tr class="bg-surface-subtle">
                 <th scope="rowgroup" class="sticky start-0 z-10 bg-surface-subtle px-4 py-2 text-left text-body font-medium text-fg">{{ $area }}</th>
                 @foreach ($roles as $key => $role)
@@ -53,7 +54,7 @@
                             :indeterminate="! $locked && $on > 0 && $on < count($rows)"
                             :disabled="$locked"
                             :aria-describedby="$locked ? 'owner-locked' : null"
-                            data-group-all
+                            :data-ds-check-all="$locked ? null : $key"
                             :data-role="$key"
                             class="justify-center"
                         />
@@ -75,6 +76,7 @@
                                 :disabled="$locked"
                                 :aria-describedby="$locked ? 'owner-locked' : null"
                                 data-permission
+                                :data-ds-check-item="$locked ? null : $key"
                                 :data-role="$key"
                                 class="justify-center"
                             />

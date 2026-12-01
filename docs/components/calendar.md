@@ -40,6 +40,8 @@ $request->validate([
 |---|---|---|---|
 | `name` | string | — | Field name. Without one, nothing posts (bind it instead). |
 | `label` | string | — | Shown above, and names the calendar. Without it pass `aria-label`. |
+| `help` | string | — | Guidance under the calendar, tied to it by `aria-describedby`. Replaced by `error`, never stacked with it. |
+| `error` | string | — | Validation message under the calendar, in help's place. |
 | `value` | date \| array | — | `Y-m-d` or a `DateTimeInterface`; `[from, to]` with `range`; a list with `multiple`. |
 | `range` | bool | `false` | A start and an end. |
 | `multiple` | bool | `false` | Any number of days. |

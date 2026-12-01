@@ -31,7 +31,7 @@ A ds::button whose face swaps to confirm what it did: "Save" to "Saved",
 |---|---|
 | at rest | Default face; swapped face `invisible opacity-0 translate-y-1`, `aria-hidden`, `inert` |
 | swapped | The reverse: rest face fades up and out, swapped face fades up in |
-| swapped from the server (`swapped`) | Drawn swapped before Alpine; with `revert` > 0 the timer starts on init |
+| swapped from the server (`active`) | Drawn swapped before Alpine; with `revert` > 0 the timer starts on init |
 | toggle (`revert="0"`, swap on click) | As above, plus `aria-pressed` |
 | disabled, hover, focus, loading | As ds::button |
 
@@ -52,8 +52,11 @@ once.
 The press is never prevented: a submit still submits, a link still navigates.
 The status region is written from a `$watch`, so the first paint says nothing.
 
-`swapped` is read from the attribute bag BEFORE `@props`: a named slot called
-`swapped` would otherwise overwrite a prop of the same name.
+The server state is the `active` prop and the second face the `swapped` slot.
+They shared the name `swapped` during 2.0's build, which forced the state to be
+read from the attribute bag before `@props` (Blade hands a named slot to the
+view under a same-named prop's variable). A `swapped` attribute now throws,
+naming `active`.
 
 ## Accessibility
 
@@ -77,5 +80,5 @@ or "Following, pressed" reads as two claims. The faces still change for sight.
 - **Do not swap before the work is done.** Use `event` for a save that can fail.
 - **Do not put the status inside the button.**
 - **Do not let the button change width.** That is what the one cell is for.
-- **Do not name the slot's prop.** `swapped` is a slot and an attribute; there
-  is no `@props` entry for it.
+- **Do not give a prop a slot's name.** `swapped` is the slot only; the state
+  is `active`.

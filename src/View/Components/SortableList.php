@@ -54,6 +54,9 @@ final class SortableList extends Component
         /** The row's buttons, for a reader who cannot drag; :item is its label. */
         public string $moveUpText = 'Move :item up',
         public string $moveDownText = 'Move :item down',
+        public ?string $help = null,
+        public ?string $error = null,
+        public bool $hideLabel = true,
     ) {
         $this->id = 'ds-sortable-'.substr(md5($label.'|'.$name), 0, 8);
         $this->dsSortable = [

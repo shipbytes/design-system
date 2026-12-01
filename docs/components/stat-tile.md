@@ -17,10 +17,15 @@ One number, with its change.
 | `label` | string | *required* | What is being counted. |
 | `value` | string\|int | *required* | The number. Passed as-is when not numeric, so `"—"` works. |
 | `delta` | int\|float | — | The change, as a **number**. `null` hides the chip. |
+| `rising` | `good` `bad` | `good` | What a rise means. `bad` (time to close, churn, errors) draws a rise in `danger` and a fall in `success`; the sign is unchanged. The same word as [slope-chart](slope-chart.md)'s and [metric-ticker](metric-ticker.md)'s. |
 | `caption` | string | `from last week` | The text beside the delta, or replaces it when there is no delta. |
 | `href` | string | — | Makes the whole tile a link. |
 | `countUp` | bool | `true` | Count up from zero on first paint. |
 | `roll` | bool | `false` | Draw the number as a [counter](counter.md), whose digits roll when a re-render changes it. |
+
+| Slot | What goes in it |
+|---|---|
+| `trend` | Drawn under the figures, usually a [sparkline](sparkline.md). Its attributes (a `class` for its height) go on the box that holds it. Decoration beside numbers that already say it, so give the sparkline the tile's `label`. |
 
 ## `delta` is a number, and its sign picks the colour
 
@@ -46,9 +51,21 @@ means neither. A dashboard of those quietly claims everything is growing.
 There is no `deltaTone` prop. Passing a string like `"+12%"` does **not** error —
 it just compares as a string and lands on the wrong colour.
 
-> A rise is not always good news. For a metric where up is bad — churn, errors,
-> latency — the automatic green will be wrong. Either omit `delta` and use
-> `caption`, or show the inverse.
+A rise is not always good news. For a metric where up is bad (churn, errors,
+time to close) pass `rising="bad"`: the tones swap, the sign stays the
+arithmetic's.
+
+```blade
+<x-ds::stat-tile label="Median time to close" value="2.4 days" :delta="-23" rising="bad" caption="from 3.1 days" />   {{-- green, "-23%" --}}
+```
+
+## A trend under the figures
+
+```blade
+<x-ds::stat-tile label="Signups" value="480" :delta="12">
+    <x-slot:trend class="h-8"><x-ds::sparkline :values="$daily" label="Signups" /></x-slot:trend>
+</x-ds::stat-tile>
+```
 
 ## No delta, or no comparison yet
 
@@ -97,5 +114,7 @@ rolls up from zero instead of counting.
 - **Don't use it for a value that is not a headline.** A grid of nine tiles has no
   headline.
 - **Don't pass a pre-formatted delta string.** See above.
+- **Don't flip the sign of a lower-is-better delta to get green.** "+23%" for a
+  wait that got shorter is a lie in the words; use `rising="bad"`.
 
 More in [specs/stat-tile.md](../../specs/stat-tile.md).

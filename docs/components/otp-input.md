@@ -5,7 +5,8 @@ field.
 
 ![OTP input](../images/otp-input.png)
 
-> **Needs Alpine** and the package's script. See [getting started](../getting-started.md#3-add-the-script).
+> The boxes need Alpine and the package's script. See [getting started](../getting-started.md#3-add-the-script).
+> Without them it is **one text field** that posts the code (below).
 
 ## Use it
 
@@ -13,9 +14,15 @@ field.
 <x-ds::otp-input name="code" label="Verification code" help="We sent a six-digit code to your phone." />
 ```
 
-The form posts `code=482193`. The boxes have no `name`; one hidden input
-carries the joined code, so your controller reads one field, exactly as it
-would from a plain text input.
+The form posts `code=482193`. The boxes have no `name`; one field carries the
+joined code, so your controller reads one field, exactly as it would from a
+plain text input.
+
+**Without the script** that field is the control: one real text field, named,
+with `autocomplete="one-time-code"` (so the browser offers the code it was
+sent), `inputmode="numeric"`, the length and a `pattern`, so it validates
+natively. Alpine hides it and shows the boxes, and from then on it only
+carries what they hold.
 
 ## Props
 
@@ -33,8 +40,9 @@ would from a plain text input.
 | `value` | string | — | The code so far, rendered into the boxes by the server. |
 
 `wire:model` and `x-model` go on the wrapper and bind both ways (see below).
-Anything else you pass (`@complete`, `required`, `data-*`) goes on the hidden
-input that posts. A `class` goes on the wrapper.
+Anything else you pass (`@complete`, `data-*`) goes on the field that posts.
+`required` goes on it without the script, and on the boxes with it. A `class`
+goes on the wrapper.
 
 ## What it does
 
@@ -69,7 +77,7 @@ changes and is still complete, so a corrected code is sent again.
 </form>
 ```
 
-`$el` there is the hidden input, which knows its form. Keep the button: someone
+`$el` there is the field that posts, which knows its form. Keep the button: someone
 who pastes a code and then corrects one digit, or whose browser blocks the
 script, still needs a way to send it.
 
@@ -110,8 +118,10 @@ bound property wins over `value`, as `x-model` on an ordinary field does.
 
 The boxes refuse characters the field does not take, but that is a courtesy.
 Check the length and the characters in your validation rules, as you would for
-any field. `required` on the component reaches the hidden input, which browsers
-do not validate, so it does not stop the form being sent.
+any field. `required` stops the form being sent while the code is empty: on
+the one field without the script, on the boxes with it (the browser points
+at the first empty one). Until 30B it reached a hidden input, which browsers
+do not validate.
 
 ## Accessibility
 

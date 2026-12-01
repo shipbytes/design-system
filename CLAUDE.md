@@ -849,9 +849,19 @@ dropdown's scoped flag. The line is roughly ten lines of Alpine, or a second
 component wanting the same thing; past either, it is a behaviour. Behaviour
 that has to be right before Alpine boots is PHP, not either of these.
 
+**Form controls share one message pattern** (batch 30B). A control's help
+and error are `partials/field-message` (`{id}-help` / `{id}-error`, the
+field recipe's classes, help replaced by error, never stacked), named by
+`Support\Field::describedBy()`. A new control with help or error uses them,
+and a change to a control that keeps old output pins it with an unchanged
+fixture (`FieldMessagesUnchangedTest`, `SelectUnchangedTest`). No-script
+contracts from the same batch: otp-input's one real field, tag-input's
+`{name}_text` (`Support\Tags::from`), combobox's native select,
+confirm-button's `confirmField`, hold-button disabled until dsHold.
+
 **The core and the parts** (batch 30A). The classic script is split: a core
 every page loads (the loader, the shared helpers, and the small, common
-behaviours: about 54 kB minified, 19 kB gzip, against 179 / 60 kB for
+behaviours: about 56 kB minified, 19.5 kB gzip, against 181 / 60 kB for
 everything) and a part per heavy or rarely used behaviour, 2.5 to 12 kB each.
 `resources/js/parts.json` names the parts; a shared helper used by the core
 or by two parts is put in the core, one used by a single part goes in it.
@@ -964,11 +974,11 @@ generated, so after editing `resources/js/` run `npm run build` before
 
 ## State
 
-**Built — 166 components**, plus `ds::pagination` and `ds::simple-pagination`
+**Built — 167 components**, plus `ds::pagination` and `ds::simple-pagination`
 (and their `-livewire` variants):
 
 accordion, accordion-item, activity-heatmap, activity-rings, agent-handoff, agent-plan, agent-plan-step, agent-status, agent-timeline, agent-timeline-item, alert, announcement-bar, api-key-field, audio-player, avatar, avatar-group, avatar-upload, badge, bar-chart, bottom-nav,
-bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, chip,
+bottom-nav-item, breadcrumb, breadcrumb-item, button, calendar, checkbox, checkbox-group, chip,
 button-group, checklist, checklist-item, chip-group, citation, code-block, color-picker, combobox, command-group, command-item, command-palette, confirm-button, confirm-popover, copy-button, counter, date-picker, donut-chart, drawer, dropdown,
 context-menu, dictation-button, dropdown-item, empty-state, expandable-text, file-upload, file-upload-item, filter-bar, filter-chip, funnel-chart, gauge, generation-stats, hold-button, hover-card, icon, icon-swap,
 inline-edit, input, json-viewer, kbd, lightbox, line-chart, link-preview, loader, mention-input, metric-ticker, modal, money-input,

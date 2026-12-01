@@ -105,6 +105,19 @@ Alpine component either way, and the single case costs nothing to make correct.
 - **An empty result shows a message.** A listbox that renders nothing reads as a
   broken control rather than as no matches.
 
+## Without Alpine
+
+Since 30B a native `select` of the same options (a list box with `multiple`)
+posts the same name, so the reader's choice posts. Alpine disables and hides it
+(`x-bind:disabled`, `x-bind:hidden`) and shows the filter field, which is drawn
+`hidden`; the single case's hidden input is drawn `disabled` and enabled by
+Alpine. Until 30B a page without Alpine posted the initial value.
+
+`wire:model` and `x-model` go on the root with `x-modelable="dsValue"`; while
+bound, `dsValue` follows `selected` both ways (a string, or a list with
+`multiple`), each side written only when it differs. The host's value wins at
+start.
+
 ## Do not
 
 - **Do not use it under fifteen options.** See the table above.

@@ -41,6 +41,20 @@ So: **your server's rules decide** what is accepted. Laravel's
 cannot. Use the meter to help someone choose before they press Save, never to
 decide whether they may.
 
+What it does not see, so a password can score Strong and still be weak:
+
+- **Words and names.** Only a short list of the commonest passwords is known,
+  in English. `Correcthorsebattery1!` and a pet's name with a year score on
+  length and mix alone.
+- **Dates and numbers that mean something**: birthdays, phone numbers, years.
+- **The person and the site**: their email, their name, the product's name.
+- **Breaches.** No list of leaked passwords beyond that short one.
+- **Other alphabets.** Letters outside A to Z count as symbols, so
+  a long password in Hindi or Greek scores on length and that one kind.
+
+Runs it does catch: `abcd`, `1234`, `aaaa` and the keyboard rows (`qwerty`,
+`asdf`, `zxcv`), forwards and back.
+
 ## Props
 
 | Prop | Type | Default | What it does |

@@ -53,7 +53,7 @@ button.
 
 The button is clicked **once**, after `confirm`: a `@click` or `wire:click` on
 it runs then and at no other time. Every other click is stopped before it
-reaches them. Prefer `@confirm`: see "Without the script".
+reaches them. See "Without the script".
 
 ## How it is confirmed
 
@@ -93,8 +93,11 @@ confirmed and the browser shows why.
 A press **submits nothing**: the button is `type="button"` and only the script
 makes it a submitter. That is why `@confirm` and `type="submit"` are the safe
 ways to hang the action on it. A `@click` or `wire:click` you put on the button
-yourself is a different matter: without the script, Alpine or Livewire still
-run it on a single click.
+yourself is safe too, since 30B: the button is rendered **disabled** (drawn as
+at rest, not faded) and only the script enables it, so where the script is
+missing but Alpine or Livewire runs, nothing acts on one click. It carries
+`wire:ignore.self` so a Livewire morph does not disable it again; pass your own
+`disabled` and that is left to you.
 
 ## Don't
 

@@ -81,6 +81,18 @@ toolbar's.
 | Not colour alone | The filled face |
 | Motion | Highlight only, `motion-safe` |
 
+## Help and error
+
+Since batch 30B, `help` and `error` in the one field pattern every control
+shares (`partials/field-message`, the markup ds::input draws): the help as
+muted meta text, or in its place the error with its icon in the danger
+colour, never both. The message's id (`{id}-help`, `{id}-error`) is named by
+the control's `aria-describedby`, after anything the host passed. With
+neither prop the control renders exactly as before
+(`tests/FieldMessagesUnchangedTest.php`).
+
+`hideLabel` defaults to `true`, the group's name staying an `aria-label` as before; `false` draws it above in the field label's style and names the group by it. A shown label or a message needs a box around the group: the host's `class` goes on that box then, and `id` and the rest stay on the group. A single group (a radiogroup) takes `aria-invalid` with an error; a multiple group (role group) does not support it, and the message says it.
+
 ## Do not
 
 - **Do not use for actions.** Use buttons.

@@ -261,15 +261,15 @@ export const tokens = {
       "dark": "#d95926"
     },
     "series-3": {
-      "light": "#1baf7a",
+      "light": "#0ba975",
       "dark": "#199e70"
     },
     "series-4": {
-      "light": "#eda100",
+      "light": "#c78702",
       "dark": "#c98500"
     },
     "series-5": {
-      "light": "#e87ba4",
+      "light": "#dd719a",
       "dark": "#d55181"
     },
     "series-6": {
@@ -283,6 +283,14 @@ export const tokens = {
     "series-8": {
       "light": "#e34948",
       "dark": "#e66767"
+    },
+    "ink-dark": {
+      "light": "oklch(14.1% 0.005 285.823)",
+      "dark": "oklch(14.1% 0.005 285.823)"
+    },
+    "ink-light": {
+      "light": "#ffffff",
+      "dark": "#ffffff"
     }
   },
   "radius": {

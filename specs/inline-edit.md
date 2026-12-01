@@ -93,6 +93,18 @@ error, so a page that forgot the include is told. Until the script starts
 the field shows, so the first paint of a page with the script shows fields
 for a moment.
 
+## Help and error
+
+Since batch 30B, `help` and `error` in the one field pattern every control
+shares (`partials/field-message`, the markup ds::input draws): the help as
+muted meta text, or in its place the error with its icon in the danger
+colour, never both. The message's id (`{id}-help`, `{id}-error`) is named by
+the control's `aria-describedby`, after anything the host passed. With
+neither prop the control renders exactly as before
+(`tests/FieldMessagesUnchangedTest.php`).
+
+inline-edit always had `error` (the save's message, which the script also writes). It gains `help`, drawn after the error's slot and hidden by CSS while the root carries `data-ds-error`, so a failed save's message replaces it without script of its own; the field's `aria-describedby` names both. `hideLabel` defaults to `true` (the label names the field and the button); `false` also shows it above the text.
+
 ## Do not
 
 - **Do not use it for a form.** One value at a time; several fields that

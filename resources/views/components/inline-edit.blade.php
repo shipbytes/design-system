@@ -21,6 +21,10 @@
     'saving' => false,
     /** A failed save's message. Rendered in edit mode, with the field marked invalid. */
     'error' => null,
+    /** Guidance under the text. Hidden while an error shows, never stacked with it. */
+    'help' => null,
+    /** True by default: the label names the field without being shown. False shows it above, in the field label's style. */
+    'hideLabel' => true,
     'disabled' => false,
 ])
 
@@ -93,7 +97,7 @@
         'aria-label' => e((string) $label),
         'placeholder' => $placeholder !== null ? e($placeholder) : null,
         'aria-invalid' => $error ? 'true' : null,
-        'aria-describedby' => "{$id}-error",
+        'aria-describedby' => filled($help) ? "{$id}-error {$id}-help" : "{$id}-error",
         'disabled' => $disabled ? true : null,
         'rows' => $multiline ? 3 : null,
         'class' => $control,
@@ -119,6 +123,9 @@
     @if ($error) data-ds-error="{{ $error }}" @endif
     {{ $attributes->only('class')->merge(['class' => 'group/inline min-w-0 max-w-full']) }}
 >
+@unless ($hideLabel)
+    <div class="mb-0.5 {{ $field['label'] }}">{{ $label }}</div>
+@endunless
     @if ($action !== null)
         <form method="{{ $formMethod }}" action="{{ $action }}" data-ds-inline-form>
             @if ($token)<input type="hidden" name="_token" value="{{ $token }}" autocomplete="off" />@endif
@@ -172,6 +179,10 @@
         <x-ds::icon name="exclamation-circle" size="3.5" class="mt-0.5" />
         <span data-ds-inline-message-text>{{ $error }}</span>
     </p>
+@if (filled($help))
+    {{-- Hidden while the root carries an error, the script's or the server's. --}}
+    <p id="{{ $id }}-help" class="{{ $field['help'] }} group-data-ds-error/inline:hidden">{{ $help }}</p>
+@endif
 
     @if ($action !== null)
         </form>

@@ -29,7 +29,6 @@ final class BlocksTest extends TestCase
      * occur (every_known_component_gap_is_still_there), so a fix removes it.
      */
     private const KNOWN = [
-        '/^input#ds-[0-9a-f]+\[name=(logo|photo)\] has no accessible name$/' => 'avatar-upload: the file input before the script is not tied to its label (needs aria-labelledby="{id}-label")',
     ];
 
     public static function states(): array
@@ -90,6 +89,9 @@ final class BlocksTest extends TestCase
         foreach (self::KNOWN as $pattern => $why) {
             $this->assertArrayHasKey($pattern, $seen, "no block shows the known gap \"{$why}\" any more: remove it from BlocksTest::KNOWN");
         }
+        // KNOWN is empty since batch 30B fixed the last gap: the loop then
+        // asserts nothing, and the test still stands for the next one.
+        $this->addToAssertionCount(1);
     }
 
     /** The KNOWN pattern a problem matches, if any. */

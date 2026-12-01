@@ -5,6 +5,10 @@
     'label',
     /** Kept as the group's accessible name, not shown: for a row whose meaning is plain from what is around it. */
     'hideLabel' => false,
+    /** Guidance under the control. Replaced by `error`, never stacked with it. */
+    'help' => null,
+    /** Validation message under the control, tied to the group by aria-describedby. */
+    'error' => null,
     /** Any number chosen (checkboxes), rather than one (radios). */
     'multiple' => false,
     /** sm | md | lg, for every chip. */
@@ -44,23 +48,34 @@
     $chips = new \Illuminate\Support\HtmlString(str_replace($hook, trim((string) $model), $html));
 
     // Stable under wire:model, random otherwise: see Support\ControlId.
-    $labelId = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name).'-label';
-    $legend = $hideLabel ? 'sr-only' : 'mb-2 block text-meta font-medium text-fg-muted';
+    $baseId = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name);
+    $labelId = $baseId.'-label';
+    // The field label's style, as on every other control (since 30B; it was
+    // smaller and muted).
+    $legend = $hideLabel ? 'sr-only' : 'mb-1.5 '.\Shipbytes\BladeUi\Support\Field::recipe()['label'];
+    $describedBy = \Shipbytes\BladeUi\Support\Field::describedBy($baseId, $error, $help);
+    $messages = $describedBy === null ? [] : ['aria-describedby' => $describedBy];
     $row = 'flex flex-wrap items-center gap-2';
 @endphp
 
 @if ($links)
     {{-- Links to filtered views are navigation: a nav named by the label, the
          current filter marked aria-current by the chip. --}}
-    <nav {{ $attributes->merge(['aria-labelledby' => $labelId, 'class' => 'min-w-0']) }}>
+    <nav {{ $attributes->merge(['aria-labelledby' => $labelId, 'class' => 'min-w-0'] + $messages) }}>
         <span id="{{ $labelId }}" class="{{ $legend }}">{{ $label }}</span>
         <div class="{{ $row }}">{{ $chips }}</div>
+@if ($describedBy)
+        @include('ds::partials.field-message', ['id' => $baseId, 'error' => $error, 'help' => $help])
+@endif
     </nav>
 @else
     {{-- A fieldset whose legend is the question, so a screen reader entering
          the group hears what the chips are for before the first one. --}}
-    <fieldset {{ $attributes->filter(fn ($value, $key) => ! $isModel($value, $key))->merge(['class' => 'min-w-0']) }}>
+    <fieldset {{ $attributes->filter(fn ($value, $key) => ! $isModel($value, $key))->merge(['class' => 'min-w-0'] + $messages) }}>
         <legend class="{{ $legend }}">{{ $label }}</legend>
         <div class="{{ $row }}">{{ $chips }}</div>
+@if ($describedBy)
+        @include('ds::partials.field-message', ['id' => $baseId, 'error' => $error, 'help' => $help])
+@endif
     </fieldset>
 @endif

@@ -3,6 +3,10 @@
     'name' => null,
     /** Names the calendar, shown above it. Without one, pass aria-label. */
     'label' => null,
+    /** Guidance under the calendar. Replaced by `error`, never stacked with it. */
+    'help' => null,
+    /** Validation message under the calendar, tied to the group by aria-describedby. */
+    'error' => null,
     /** Y-m-d or a DateTimeInterface; [from, to] with `range`; a list with `multiple`. */
     'value' => null,
     /** Choose a start and an end. */
@@ -124,6 +128,10 @@
     $isModel = fn ($v, $key) => str_starts_with($key, 'wire:model') || str_starts_with($key, 'x-model');
     $model = $attributes->filter($isModel);
     $rest = $attributes->except(['class'])->filter(fn ($v, $key) => ! $isModel($v, $key));
+    // The message is tied to the group; the host's own description joins it.
+    if (filled($error) || filled($help)) {
+        $rest = $rest->except(['aria-describedby'])->merge(['aria-describedby' => \Shipbytes\BladeUi\Support\Field::describedBy($id, $error, $help, $rest->get('aria-describedby'))]);
+    }
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsCalendar');
     $field = \Shipbytes\BladeUi\Support\Field::recipe();
 
@@ -170,4 +178,8 @@
                 </label>
             @endforeach
     </div>
+@if (filled($error) || filled($help))
+    {{-- Flush left, so a calendar with neither renders as before. --}}
+    @include('ds::partials.field-message', ['id' => $id, 'error' => $error, 'help' => $help])
+@endif
 </div>

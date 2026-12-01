@@ -41,13 +41,36 @@
      * aria-multiselectable are the whole difference. Two components would mean
      * two copies of the arrow-key logic, which is exactly the pair that drifts.
      */
-    $state = json_encode([
+    /*
+     * wire:model and x-model go on the root beside x-modelable, tied to
+     * `dsValue`, which follows `selected` both ways: a value, or with
+     * `multiple` a list. Only when bound, so an unbound combobox's scope is
+     * as it was.
+     */
+    $isModel = fn ($v, $key) => str_starts_with($key, 'wire:model') || str_starts_with($key, 'x-model');
+    $model = $attributes->filter($isModel);
+    $bound = $model->isNotEmpty();
+
+    $state = json_encode(array_merge([
         'open' => false,
         'query' => '',
         'selected' => $selected,
         'multiple' => (bool) $multiple,
         'options' => $options,
-    ]);
+    ], $bound ? ['dsValue' => $multiple ? $selected : ($selected[0] ?? null)] : []));
+
+    // dsValue to selected, and back; each side only when it differs, so the
+    // two watchers do not chase each other. The host's value wins at start.
+    $sync = <<<'JS'
+        const list = (v) => v === null || v === undefined || v === '' ? [] : (Array.isArray(v) ? v.map(String) : [String(v)]);
+        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        const fromHost = () => { const n = list(dsValue); if (! same(n, selected)) selected = multiple ? n : n.slice(0, 1) };
+        $watch('dsValue', fromHost);
+        $watch('selected', (v) => { const n = multiple ? [...v] : (v[0] ?? null); if (! same(n, dsValue)) dsValue = n });
+        $nextTick(fromHost);
+        JS;
+
+    $nativeOptions = collect($options);
 
     $field = implode(' ', [
         'flex w-full flex-wrap items-center gap-1.5 rounded-control border bg-surface',
@@ -65,6 +88,7 @@
 
 <div
     x-data="{{ $state }}"
+    @if ($bound) x-modelable="dsValue" {{ $model }} x-init="{{ $sync }}" @endif
     {{ $attributes->only('class')->merge(['class' => 'relative block w-full']) }}
 >
     @if ($label)
@@ -74,11 +98,11 @@
     {{-- The value posts through hidden inputs, so this submits in a plain form
          exactly like a native `select`.
 
-         The single case is ONE static input, rendered by PHP and bound for
-         Alpine, so the field still posts the current value in a host where the
-         JS never runs. The multiple case cannot be: an unknown number of inputs
-         needs x-for, and x-for needs Alpine. That is the honest limit, and
-         docs say so — a combobox is an Alpine component either way. --}}
+         They post only with Alpine: the single case's one static input is
+         drawn disabled and enabled by Alpine, and the multiple case's are
+         x-for's. Without Alpine the native select below posts instead, the
+         reader's own choice (until 30B a page without Alpine posted the
+         initial value, whatever the reader did). --}}
     @if ($multiple)
         <template x-for="picked in selected" :key="picked">
             <input type="hidden" name="{{ $name }}[]" :value="picked" />
@@ -89,12 +113,38 @@
             name="{{ $name }}"
             value="{{ $selected[0] ?? '' }}"
             :value="selected[0] ?? ''"
+            disabled
+            x-bind:disabled="false"
         />
     @endif
 
+    {{-- Without Alpine, the field: a native select of the same options,
+         posting the same name, so what the reader chooses is what posts.
+         Alpine disables and hides it (a disabled field posts nothing), and
+         shows the filter field below, which is drawn hidden. --}}
+    <select
+        name="{{ $multiple ? $name.'[]' : $name }}"
+        @if ($multiple) multiple size="{{ min(6, max(2, count($options))) }}" @endif
+        @if ($label) aria-labelledby="{{ $id }}-label" @endif
+        @if ($error) aria-invalid="true" @endif
+        @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+        @disabled($disabled)
+        x-bind:disabled="true"
+        x-bind:hidden="true"
+        data-ds-combobox-native
+        class="block w-full rounded-control border bg-surface px-[calc(--spacing(3)-1px)] py-[calc(--spacing(2)-1px)] text-body text-fg shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring {{ $error ? 'border-danger' : 'border-border' }}"
+    >
+        @unless ($multiple)
+            <option value="">{{ $placeholder }}</option>
+        @endunless
+        @foreach ($nativeOptions as $option)
+            <option value="{{ $option['value'] }}" @selected(in_array($option['value'], $selected, true))>{{ $option['label'] }}</option>
+        @endforeach
+    </select>
+
     {{-- Clicking anywhere in the field focuses the text input. A combobox whose
          chips take the click and leave the caret elsewhere feels broken. --}}
-    <div class="{{ $field }}" @unless ($disabled) @click="open = true; $refs.search.focus()" @endunless>
+    <div class="{{ $field }}" hidden x-bind:hidden="false" @unless ($disabled) @click="open = true; $refs.search.focus()" @endunless>
         @if ($multiple)
             {{-- Chips live INSIDE the field rather than under it: a list of
                  choices that sits below the control reads as results, and people

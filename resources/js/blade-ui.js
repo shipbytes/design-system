@@ -19,6 +19,7 @@ import { audio } from './behaviours/audio.js';
 import { avatarUpload } from './behaviours/avatar-upload.js';
 import { calendar } from './behaviours/calendar.js';
 import { chart } from './behaviours/chart.js';
+import { checkAll } from './behaviours/check-all.js';
 import { clamp } from './behaviours/clamp.js';
 import { clear } from './behaviours/clear.js';
 import { clipboard } from './behaviours/clipboard.js';
@@ -70,7 +71,7 @@ import { toolbar } from './behaviours/toolbar.js';
 import { tree } from './behaviours/tree.js';
 import { treegrid } from './behaviours/treegrid.js';
 
-const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection };
+const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll };
 
 // Each behaviour is marked on the Alpine it registered with, under its own
 // Symbol.for key (shared/register.js). Symbol.for, not a module-level flag:

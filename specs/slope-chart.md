@@ -28,7 +28,7 @@ the right one with its change. Suits up to about ten items.
 
 | Part | Token | Why |
 |---|---|---|
-| Lines and dots | `colourBy="series"`: `series-1` … `series-8` by position. `colourBy="direction"`: `success` up, `danger` down, the neutral tone flat. A row's own `tone` or `series` wins either way. | specs/chart-series.md |
+| Lines and dots | `colourBy="series"`: `series-1` … `series-8` by position. `colourBy="direction"`: `success` up, `danger` down, the neutral tone flat; with `rising="bad"`, `danger` up and `success` down. A row's own `tone` or `series` wins either way. | specs/chart-series.md |
 | Muted (not in `highlight`) | `fg-subtle`, a thinner line, labels in `fg-muted` | they step back without leaving |
 | Labels | `text-meta`, the body colour; the value `font-medium`; the change `fg-muted` | never a series colour on text |
 | Axes | the gridline colour | |
@@ -88,5 +88,4 @@ item, both values and the change.
   and the lines become a hairball; filter, or highlight the few that matter.
 - **Do not use it for more than two points in time.** That is a line chart.
 - **Do not colour by direction when a rise is bad news** (cost, latency,
-  churn): `success` would call it good. Give those rows their own `tone`, or
-  colour by series.
+  churn) without `rising="bad"`: `success` would call it good.

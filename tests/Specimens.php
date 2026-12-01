@@ -659,6 +659,27 @@ final class Specimens
                 <x-ds::checkbox name="offon" label="Locked on" :disabled="true" :checked="true" />
                 BLADE,
 
+            // Slots for a label and help that hold a link; the box on the first line.
+            'checkbox/slots' => <<<'BLADE'
+                <x-ds::checkbox name="terms">
+                    <x-slot:label>I agree to the <a href="/terms" class="underline">terms of service</a> and the privacy policy, which say how the data is kept</x-slot:label>
+                    <x-slot:help>Read them <a href="/terms" class="underline">in full</a> first.</x-slot:help>
+                </x-ds::checkbox>
+                BLADE,
+
+            // A group: legend, help, a box that sets the others, and an error.
+            'checkbox-group/all' => <<<'BLADE'
+                <x-ds::checkbox-group label="It can" help="Give it only what the script needs." all="Everything">
+                    <x-ds::checkbox name="scopes[]" value="read" label="Read projects" :checked="true" />
+                    <x-ds::checkbox name="scopes[]" value="write" label="Change projects" help="Includes archiving." />
+                    <x-ds::checkbox name="scopes[]" value="delete" label="Delete projects" :disabled="true" />
+                </x-ds::checkbox-group>
+                <x-ds::checkbox-group label="Notify me about" error="Choose at least one." class="mt-4">
+                    <x-ds::checkbox name="notify[]" value="mentions" label="Mentions" />
+                    <x-ds::checkbox name="notify[]" value="replies" label="Replies" />
+                </x-ds::checkbox-group>
+                BLADE,
+
             // Hidden label: the select column of a table, header and rows.
             'checkbox/hidden-label' => <<<'BLADE'
                 <x-ds::table>
@@ -864,6 +885,32 @@ final class Specimens
                 <x-ds::select name="empty" label="Region" :options="['eu' => 'Europe']" placeholder="Choose a region…" />
                 <x-ds::select name="bad" label="Currency" :options="['gbp' => 'GBP']" error="Pick a currency." />
                 <x-ds::select name="off" label="Locked" :options="['a' => 'A']" value="a" :disabled="true" />
+                BLADE,
+
+            // Batch 30B: help and error on the controls that had neither.
+            'switch/messages' => <<<'BLADE'
+                <div class="flex max-w-md flex-col gap-4">
+                    <x-ds::switch name="digest" label="Weekly digest" error="Turn this on to get the report." />
+                    <x-ds::toggle-group name="align" label="Alignment" :hideLabel="false" help="Applies to the whole document.">
+                        <x-ds::toggle value="left" label="Left" icon="bars-3-bottom-left" :pressed="true" />
+                        <x-ds::toggle value="right" label="Right" icon="bars-3-bottom-right" />
+                    </x-ds::toggle-group>
+                    <x-ds::segmented-control name="period" label="Billed" error="Choose how often to pay.">
+                        <x-ds::segment value="month">Monthly</x-ds::segment>
+                        <x-ds::segment value="year">Yearly</x-ds::segment>
+                    </x-ds::segmented-control>
+                    <x-ds::chip-group name="channels" label="Notify me by" :multiple="true" help="Pick any.">
+                        <x-ds::chip value="email" :checked="true">Email</x-ds::chip>
+                        <x-ds::chip value="sms">SMS</x-ds::chip>
+                    </x-ds::chip-group>
+                    <x-ds::sortable-list name="order[]" label="Priority" :hideLabel="false" help="First is shown first.">
+                        <x-ds::sortable-item value="1">Bugs</x-ds::sortable-item>
+                        <x-ds::sortable-item value="2">Features</x-ds::sortable-item>
+                    </x-ds::sortable-list>
+                    <x-ds::inline-edit name="title" label="Title" value="Q3 roadmap" :hideLabel="false" help="Shown on the board." />
+                    <x-ds::calendar name="day" label="Delivery day" today="2026-03-10" month="2026-03" error="We do not deliver on Sundays." />
+                    <x-ds::date-picker name="updated" label="Updated" :hideLabel="true" placeholder="Any time" class="w-64" />
+                </div>
                 BLADE,
 
             'switch/all' => <<<'BLADE'
@@ -1211,6 +1258,7 @@ final class Specimens
                 <x-ds::slope-chart label="Satisfaction" fromLabel="Before" toLabel="After" colourBy="direction" highlight="Billing" height="lg" :table="true" :interactive="false"
                     :data="[['label' => 'Billing', 'from' => 54, 'to' => 71], ['label' => 'A team with a very long name indeed', 'from' => 68, 'to' => 59, 'tone' => 'warning'], ['label' => 'Mobile', 'from' => 66, 'to' => 66, 'series' => 5]]" />
                 <x-ds::slope-chart fromLabel="2024" toLabel="2025" height="sm" :data="['Only' => [5, 5]]" summary="Unchanged." />
+                <x-ds::slope-chart label="Latency" fromLabel="v1" toLabel="v2" colourBy="direction" rising="bad" :format="['suffix' => ' ms']" :data="['Search' => [320, 290], 'Login' => [180, 260]]" />
                 <x-ds::slope-chart fromLabel="Then" toLabel="Now" colourBy="direction" :data="['a' => [1, 2], 'b' => [1, 2], 'c' => [1, 2], 'd' => [1, 2], 'e' => [1, 2], 'f' => [2, 1], 'g' => [2, 1], 'h' => [2, 1], 'i' => [2, 2], 'j' => [3, 1]]" />
                 <x-ds::slope-chart fromLabel="Then" toLabel="Now" :data="[]" empty="Nothing to compare" />
                 <x-ds::slope-chart fromLabel="Then" toLabel="Now" :data="['a' => [1, 2]]" height="nonsense" colourBy="nonsense" :highlight="'nobody'" :format="'nonsense'" />
@@ -1511,7 +1559,7 @@ final class Specimens
                     <x-ds::icon name="plus" /> Follow
                     <x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped>
                 </x-ds::swap-button>
-                <x-ds::swap-button :swapped="true" :revert="0" variant="ghost" id="fav">Star<x-slot:swapped>Starred</x-slot:swapped></x-ds::swap-button>
+                <x-ds::swap-button :active="true" :revert="0" variant="ghost" id="fav">Star<x-slot:swapped>Starred</x-slot:swapped></x-ds::swap-button>
                 <x-ds::swap-button event="saved" type="submit" variant="primary" size="lg" wire:click="save">Save changes<x-slot:swapped>Saved</x-slot:swapped></x-ds::swap-button>
                 <x-ds::swap-button event="invited" :swapOnClick="true" :revert="1500" href="/invite" variant="danger">Invite<x-slot:swapped>Invited</x-slot:swapped></x-ds::swap-button>
                 <x-ds::swap-button :revert="-5" variant="nonsense" size="huge">Odd<x-slot:swapped>Even</x-slot:swapped></x-ds::swap-button>
@@ -1725,7 +1773,7 @@ final class Specimens
                 @php
                     $figures = [
                         ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [3, 4, 4, 6, 7], 'tone' => 'success', 'href' => '/mrr'],
-                        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'announce' => true],
+                        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'rising' => 'bad', 'announce' => true],
                         ['label' => 'Queue', 'value' => 1204, 'delta' => 0, 'trend' => [9, 7, 8], 'tone' => 'warning'],
                         ['label' => 'Region', 'value' => 'eu-west'],
                     ];
@@ -1733,6 +1781,13 @@ final class Specimens
                 <x-ds::metric-ticker :items="$figures" label="Live" />
                 <x-ds::metric-ticker :items="$figures" scroll="scroll" size="sm" :dividers="false" />
                 <x-ds::metric-ticker :items="$figures" scroll="marquee" size="lg" pauseLabel="Pause figures" />
+                BLADE,
+
+            'stat-tile/rising-and-trend' => <<<'BLADE'
+                <x-ds::stat-tile label="Time to close" value="2.4 days" :delta="-23" rising="bad" caption="from 3.1 days" />
+                <x-ds::stat-tile label="Signups" value="480" :delta="12" :countUp="false">
+                    <x-slot:trend class="h-8"><x-ds::sparkline :values="[30, 42, 38, 51, 48]" label="Signups" /></x-slot:trend>
+                </x-ds::stat-tile>
                 BLADE,
 
             'stat-tile/roll' => <<<'BLADE'

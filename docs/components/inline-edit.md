@@ -35,6 +35,8 @@ cancels, and focus goes back to the text. A save dispatches `save` with
 | `method` | string | `POST` | With `action`: `POST`, `PUT`, `PATCH`, `DELETE` (spoofed) or `GET`. |
 | `saving` | bool | `false` | Rendered saving: a spinner by the text. |
 | `error` | string | — | A failed save's message: rendered editing, marked invalid. |
+| `help` | string | — | Guidance under the text, tied to the field by `aria-describedby`; hidden while an error shows. |
+| `hideLabel` | bool | `true` | Pass `false` to show `label` above the text, in the field label's style. |
 | `size` | `md` `sm` | `md` | `sm` has less room around the text, for a table cell. The text takes the size of where it sits. |
 | `disabled` | bool | `false` | |
 

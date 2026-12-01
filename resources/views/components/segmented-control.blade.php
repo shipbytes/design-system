@@ -5,6 +5,10 @@
     'label',
     /** Kept as the accessible name, not shown: for a control whose meaning is plain from what is around it. */
     'hideLabel' => false,
+    /** Guidance under the control. Replaced by `error`, never stacked with it. */
+    'help' => null,
+    /** Validation message under the control, tied to the group by aria-describedby. */
+    'error' => null,
     /** sm | md | lg — the control's height, that of a button of the same size. */
     'size' => 'md',
     /** Stretch to the container's width, the segments sharing it equally. */
@@ -56,11 +60,16 @@
     ];
 
     // Stable under wire:model, random otherwise: see Support\ControlId.
-    $labelId = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name).'-label';
-    $legend = $hideLabel ? 'sr-only' : 'mb-2 block text-meta font-medium text-fg-muted';
+    $baseId = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name);
+    $labelId = $baseId.'-label';
+    // The field label's style, as on every other control (since 30B; it was
+    // smaller and muted).
+    $legend = $hideLabel ? 'sr-only' : 'mb-1.5 '.\Shipbytes\BladeUi\Support\Field::recipe()['label'];
+    $describedBy = \Shipbytes\BladeUi\Support\Field::describedBy($baseId, $error, $help);
+    $messages = $describedBy === null ? [] : ['aria-describedby' => $describedBy];
 
     $track = implode(' ', [
-        'group/glide relative max-w-full items-stretch rounded-control border border-border bg-surface-sunken p-0.5',
+        'group/glide relative max-w-full items-stretch rounded-control border '.(filled($error) ? 'border-danger' : 'border-border').' bg-surface-sunken p-0.5',
         $fullWidth ? 'flex w-full' : 'inline-flex',
         $sizes[$size] ?? $sizes['md'],
     ]);
@@ -83,21 +92,27 @@
 @if ($links)
     {{-- Links that switch the view are navigation: a nav named by the label,
          the current view marked aria-current="page" by its segment. --}}
-    <nav {{ $attributes->merge(['aria-labelledby' => $labelId, 'class' => 'min-w-0']) }}>
+    <nav {{ $attributes->merge(['aria-labelledby' => $labelId, 'class' => 'min-w-0'] + $messages) }}>
         <span id="{{ $labelId }}" class="{{ $legend }}">{{ $label }}</span>
         <div x-data x-ds-glide data-ds-glide class="{{ $track }}">
             <span data-ds-glide-highlight hidden aria-hidden="true" class="{{ $highlight }}"></span>
             {{ $segments }}
         </div>
+@if ($describedBy)
+        @include('ds::partials.field-message', ['id' => $baseId, 'error' => $error, 'help' => $help])
+@endif
     </nav>
 @else
     {{-- A fieldset of real radios: they post, take the arrow keys and
          validate natively, with or without any script. --}}
-    <fieldset {{ $attributes->filter(fn ($value, $key) => ! $isModel($value, $key))->merge(['class' => 'min-w-0']) }}>
+    <fieldset {{ $attributes->filter(fn ($value, $key) => ! $isModel($value, $key))->merge(['class' => 'min-w-0'] + $messages) }}>
         <legend class="{{ $legend }}">{{ $label }}</legend>
         <div x-data x-ds-glide="{{ $bound }}" data-ds-glide class="{{ $track }}">
             <span data-ds-glide-highlight hidden aria-hidden="true" class="{{ $highlight }}"></span>
             {{ $segments }}
         </div>
+@if ($describedBy)
+        @include('ds::partials.field-message', ['id' => $baseId, 'error' => $error, 'help' => $help])
+@endif
     </fieldset>
 @endif

@@ -87,13 +87,14 @@ As a `file-upload-item` these are props, with `removeLabel`, `retryLabel`,
 `cancelLabel` and `statusText` (`[status => words]`).
 
 The buttons dispatch, bubbling, with `{ id, name }` as the detail: **Cancel**
-(`cancel`) on a queued or uploading file, **Retry** (`retry`) on a failed
+(`cancel-upload`) on a queued or uploading file, **Retry** (`retry`) on a failed
 one, **Remove** (`remove`) on a finished or failed one. They need Alpine and
 the package's script ([getting started](../getting-started.md#3-add-the-script)).
 
-> **The file input's own `cancel` bubbles too.** A browser fires `cancel` on
-> the input when the reader closes the file dialog without choosing. It has
-> no `detail`; check for one: `x-on:cancel="$event.detail && cancel($event.detail.id)"`.
+> **Why `cancel-upload` and not `cancel`:** a browser fires its own `cancel`
+> on the file input when the reader closes the file dialog without choosing,
+> and it bubbles through the same ancestors. Before 30B the button's event was
+> `cancel` too, and a listener had to check for a `detail`.
 
 ### End to end with Livewire
 
@@ -105,7 +106,7 @@ when the upload finishes they give way to your rows:
 
 ```blade
 <div x-on:remove="$wire.removeUpload('docs', $event.detail.id)"
-     x-on:cancel="$event.detail && $wire.cancelUpload('docs')">
+     x-on:cancel-upload="$wire.cancelUpload('docs')">
     <x-ds::file-upload name="docs" label="Documents" :multiple="true" wire:model="docs"
         :files="collect($docs)->map(fn ($file) => [
             'id' => $file->getFilename(),

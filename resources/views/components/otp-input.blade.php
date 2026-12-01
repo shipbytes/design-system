@@ -57,11 +57,34 @@
     // Everything else the host passes, bar the class, goes to the hidden input
     // that posts. `complete` is dispatched from there, so a listener on the
     // component tag hears it.
-    $posted = $attributes->except(['class', 'id'])->filter(fn ($value, $key) => ! $isModel($value, $key))->merge([
+    /*
+     * Without the script this field IS the control: one real text field,
+     * named, that takes the code from the browser's autofill and validates
+     * natively (`required`, the length, digits). Alpine hides its box, and
+     * the boxes, drawn hidden and disabled, take over; it is then a hidden
+     * input again, posting what they hold, and `required` is the boxes'.
+     */
+    $required = $attributes->has('required') && ! in_array($attributes->get('required'), [false, null], true);
+    $posted = $attributes->except(['class', 'id', 'required'])->filter(fn ($value, $key) => ! $isModel($value, $key))->merge(array_filter([
         'id' => $id,
         'name' => $name,
         'value' => $joined,
-    ]);
+        'type' => 'text',
+        'autocomplete' => 'one-time-code',
+        'inputmode' => $numeric ? 'numeric' : null,
+        'autocapitalize' => 'off',
+        'spellcheck' => 'false',
+        'maxlength' => $length,
+        'pattern' => ($numeric ? '[0-9]' : '[A-Za-z0-9]').'{'.$length.'}',
+        'required' => $required ?: null,
+        // With Alpine, a hidden field again, so neither `required` nor the
+        // pattern holds the form: the boxes are what is checked then.
+        'x-bind:type' => "'hidden'",
+        'aria-labelledby' => $label ? "{$id}-label" : null,
+        'aria-invalid' => $error ? 'true' : null,
+        'aria-describedby' => $describedBy,
+        'class' => $field['control']((bool) $error, false, (bool) $disabled).' font-medium tabular-nums tracking-[0.3em]',
+    ], fn ($v) => $v !== null));
 
     $group = new \Illuminate\View\ComponentAttributeBag(array_filter([
         'aria-labelledby' => $label ? "{$id}-label" : null,
@@ -75,11 +98,13 @@
         <label id="{{ $id }}-label" for="{{ $id }}-1" class="{{ $field['label'] }}">{{ $label }}</label>
     @endif
 
-    <input type="hidden" {{ $posted }} data-ds-otp-value @disabled($disabled) />
+    <span @class([$field['shell']((bool) $disabled), 'mt-1.5' => (bool) $label, 'max-w-48']) x-bind:hidden="true">
+        <input {{ $posted }} data-ds-otp-value @disabled($disabled) />
+    </span>
 
     {{-- One row that narrows rather than wraps: a code broken over two lines
-         reads as two codes. --}}
-    <div role="group" {{ $group }} @class(['flex gap-2', 'mt-1.5' => (bool) $label])>
+         reads as two codes. Drawn hidden: Alpine shows it. --}}
+    <div role="group" {{ $group }} @class(['flex gap-2', 'mt-1.5' => (bool) $label]) hidden x-bind:hidden="false">
         @for ($i = 0; $i < $length; $i++)
             @php
                 $boxAttributes = new \Illuminate\View\ComponentAttributeBag(array_filter([
@@ -101,7 +126,11 @@
                     'aria-invalid' => $error ? 'true' : null,
                     'aria-describedby' => $describedBy,
                     'autofocus' => $autofocus && ! $disabled && $i === $resume ? true : null,
-                    'disabled' => $disabled ? true : null,
+                    // Disabled until Alpine shows them: a hidden box must not
+                    // block the form, nor post. `required` is theirs then.
+                    'disabled' => true,
+                    'x-bind:disabled' => $disabled ? 'true' : 'false',
+                    'required' => $required ? true : null,
                     'class' => $box,
                 ], fn ($v) => $v !== null && $v !== false));
             @endphp

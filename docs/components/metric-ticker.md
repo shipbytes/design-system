@@ -14,7 +14,7 @@ Everything else is plain Blade and CSS, the marquee included.
 ```blade
 <x-ds::metric-ticker label="Live metrics" :items="[
     ['label' => 'MRR', 'value' => $mrr, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => $mrrTrend, 'tone' => 'success'],
-    ['label' => 'Error rate', 'value' => $errors, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12],
+    ['label' => 'Error rate', 'value' => $errors, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'rising' => 'bad'],
     ['label' => 'Queue', 'value' => $queued, 'href' => route('horizon.index')],
 ]" />
 ```
@@ -39,6 +39,7 @@ Per item:
 | `label`, `value` | Needed. A value that is not a number is shown as written. |
 | `format` | The [counter](counter.md)'s format: `prefix`, `suffix`, `decimals`, `compact`. |
 | `delta` | A percentage, as on [stat tile](stat-tile.md): its sign picks the colour, and an arrow says which way. |
+| `rising` | `good` (default) or `bad`: what a rise means. With `bad` a fall is drawn in `success` and a rise in `danger`; the sign and the arrow stay as they are. The same word as [stat tile](stat-tile.md)'s and [slope chart](slope-chart.md)'s. |
 | `trend` | A list of numbers, drawn as a [sparkline](sparkline.md) in `tone`. |
 | `tone` | `success` `warning` `danger` `accent` `neutral`. |
 | `href` | Makes the item a link. |

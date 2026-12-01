@@ -40,6 +40,25 @@ inside the field:
 | `error` | string | — | |
 | `disabled` | bool | `false` | |
 
+`wire:model` and `x-model` bind the value both ways: a string, or with
+`multiple` an array of strings. They go on the component's root, tied to the
+filter field by `x-modelable`.
+
+```blade
+<x-ds::combobox name="owner" label="Owner" :options="$people" wire:model.live="owner" />
+```
+
+The combobox's own scope has `open`, `query`, `selected`, `multiple`,
+`options` and `dsValue`: an `x-model` on a host property with one of those
+names would read the combobox's instead. Rename the host's.
+
+## Without the script
+
+Without Alpine the filter field is not drawn; a **native select** of the same
+options takes its place, posting the same name (`name[]` with `multiple`, a
+list box), so what the reader chooses is what posts. Alpine disables and hides
+it, and shows the filter field.
+
 ## Which control
 
 | Options | Reach for |

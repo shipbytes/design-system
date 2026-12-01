@@ -90,9 +90,12 @@ pressing it twice. Needs Alpine and the package's script (`dsHold`).
 
 ## Limits
 
-- Without the script a host `@click` or `wire:click` on the button still runs
-  on one click: Alpine and Livewire bind it themselves. `@confirm` and
-  `type="submit"` stay inert. The docs say so.
+- Until 30B, without the script a host `@click` or `wire:click` on the button
+  still ran on one click: Alpine and Livewire bind it themselves. Now the
+  button is rendered `disabled` with `data-ds-hold-pending` (drawn at rest,
+  not faded) and `wire:ignore.self`, and dsHold enables it on init, so it is
+  inert until the script that guards it is there. A host's own `disabled` is
+  left alone (no pending mark).
 - A pointer user who can neither hold nor use a keyboard has no two-step
   path. Assistive technology that synthesises clicks does.
 

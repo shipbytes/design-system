@@ -61,9 +61,16 @@ Each press also dispatches `input` and `change` from the toggle, for
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `label` | string | — | What the toggles set ("Alignment", "Text style"). The group's accessible name. Required. |
+| `hideLabel` | bool | `true` | Pass `false` to show `label` above the toggles, in the field label's style. |
+| `help` | string | — | Guidance under the toggles, tied to the group by `aria-describedby`. Replaced by `error`, never stacked with it. |
+| `error` | string | — | Validation message under the toggles, in help's place (`aria-invalid` on a single group, a radiogroup). |
 | `type` | string | `single` | `single` (one pressed at a time, radio semantics) or `multiple` (any, each a pressed button). Anything else throws. |
 | `name` | string | — | Posts the pressed values through hidden inputs; `[]` is added for `multiple`. |
 | `size` | string | `md` | `sm` (32px) or `md` (36px). Inside a toolbar, the toolbar's unless set here. |
+
+With a shown label, `help` or `error`, the group sits in a box that holds them,
+and your `class` goes on that box; the group keeps `id` and your other
+attributes. With none of them, the group is the root, as before.
 
 `ds::toggle`:
 

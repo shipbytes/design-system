@@ -40,11 +40,22 @@
      * corners. A finger held on it must not scroll the page, select its words
      * or open the browser's long-press menu, any of which ends the hold.
      */
-    $button = $attributes->merge([
+    /*
+     * Disabled until dsHold enables it: where the script is missing but
+     * Alpine or Livewire runs, the host's @click or wire:click would act on
+     * one plain click. Drawn as at rest meanwhile, not faded. wire:ignore.self
+     * keeps a Livewire morph from disabling it again. A host's own `disabled`
+     * is left to the host.
+     */
+    $pending = ! $attributes->has('disabled');
+    $button = $attributes->merge(array_filter([
         'type' => 'button',
         'data-ds-hold' => true,
-        'class' => 'overflow-hidden select-none touch-none [-webkit-touch-callout:none]',
-    ]);
+        'disabled' => $pending ?: null,
+        'data-ds-hold-pending' => $pending ?: null,
+        'wire:ignore.self' => $pending ?: null,
+        'class' => 'overflow-hidden select-none touch-none [-webkit-touch-callout:none] data-ds-hold-pending:disabled:opacity-100 data-ds-hold-pending:disabled:cursor-default',
+    ], fn ($v) => $v !== null));
 
     $face = 'col-start-1 row-start-1';
     $armed = \Illuminate\Support\Js::from($armedLabel);

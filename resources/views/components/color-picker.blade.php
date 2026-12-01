@@ -52,7 +52,7 @@
             $c[3] = 1.0;
         }
         $out = Colour::write($c, $format, $alpha);
-        $presets[] = ['hex' => Colour::hex($c, $c[3] < 1), 'value' => $out, 'name' => $word ?? strtoupper(Colour::hex($c, $c[3] < 1)), 'checked' => $out === $posted, 'ink' => \Shipbytes\BladeUi\Support\Ink::pick(Colour::hex($c)) === 'dark' ? 'text-zinc-950' : 'text-white'];
+        $presets[] = ['hex' => Colour::hex($c, $c[3] < 1), 'value' => $out, 'name' => $word ?? strtoupper(Colour::hex($c, $c[3] < 1)), 'checked' => $out === $posted, 'ink' => \Shipbytes\BladeUi\Support\Ink::pick(Colour::hex($c)) === 'dark' ? 'text-ink-dark' : 'text-ink-light'];
     }
 
     $isModel = fn ($v, $key) => str_starts_with($key, 'wire:model') || str_starts_with($key, 'x-model');
@@ -156,6 +156,11 @@
             'aria-invalid' => $error || ($given !== '' && $colour === null) ? 'true' : null,
             'disabled' => $disabled ? true : null,
             'class' => $field['control']((bool) $error, false, (bool) $disabled).' font-mono',
+            // With no colour to show, the browser's picker would post its
+            // own #000000, which nobody chose: the text field posts instead,
+            // until the script takes over.
+            'name' => $colour === null ? e((string) $name) : null,
+            'x-bind:name' => $colour === null ? 'null' : null,
         ], fn ($v) => $v !== null)))->getAttributes());
 
         $hidden = new \Illuminate\View\ComponentAttributeBag(array_filter([
@@ -195,10 +200,10 @@
                  back, so either can be used with no script at all. --}}
             <input
                 type="color"
-                name="{{ $name }}"
+                @if ($colour) name="{{ $name }}" @endif
                 value="{{ $colour ? Colour::hex($colour) : '#000000' }}"
                 aria-label="{{ $pick }}"
-                x-bind:name="$data.dsReady ? null : {{ $js((string) $name) }}"
+                x-bind:name="$data.dsReady || {{ $colour ? 'false' : 'true' }} ? null : {{ $js((string) $name) }}"
                 x-bind:hidden="$data.dsReady"
                 oninput="this.parentNode.querySelector('[data-ds-colour-text=field]').value = this.value"
                 class="h-11 w-12 shrink-0 cursor-pointer rounded-control border border-border bg-surface p-1 sm:h-9 sm:w-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed"

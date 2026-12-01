@@ -232,19 +232,19 @@
     "series-3": {
       "$description": "Categorical chart series, slot 3 of 8 (aqua).",
       "$type": "color",
-      "$value": "#1baf7a",
+      "$value": "#0ba975",
       "$extensions": { "shipbytes.dark": "#199e70" }
     },
     "series-4": {
       "$description": "Categorical chart series, slot 4 of 8 (yellow).",
       "$type": "color",
-      "$value": "#eda100",
+      "$value": "#c78702",
       "$extensions": { "shipbytes.dark": "#c98500" }
     },
     "series-5": {
       "$description": "Categorical chart series, slot 5 of 8 (magenta).",
       "$type": "color",
-      "$value": "#e87ba4",
+      "$value": "#dd719a",
       "$extensions": { "shipbytes.dark": "#d55181" }
     },
     "series-6": {
@@ -264,6 +264,19 @@
       "$type": "color",
       "$value": "#e34948",
       "$extensions": { "shipbytes.dark": "#e66767" }
+    },
+
+    "ink-dark": {
+      "$description": "Text drawn ON a coloured mark or swatch that is light in both themes: a treemap tile's label, a value in a funnel's bar, the tick on a colour-picker preset. The SAME in both themes, because the fill under it is (a series slot or a swatch is the colour it is, whatever the page does). Support\\Ink picks between this and ink-light by contrast; never pick by eye.",
+      "$type": "color",
+      "$value": "{color.zinc.950}",
+      "$extensions": { "shipbytes.dark": "{color.zinc.950}" }
+    },
+    "ink-light": {
+      "$description": "Text drawn ON a coloured mark or swatch that is dark in both themes. The pair of ink-dark, and the same in both themes for its reason.",
+      "$type": "color",
+      "$value": "{color.white}",
+      "$extensions": { "shipbytes.dark": "{color.white}" }
     }
   }
 }

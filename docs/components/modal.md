@@ -29,6 +29,7 @@ A surface that blocks the page until the reader deals with it.
 |---|---|---|---|
 | `open` | Alpine **reference** | *required* | The boolean **you** declare. Must be assignable — see below. |
 | `title` | string | — | Heading, and the dialog's accessible name. |
+| `id` | string | — | The panel's id, and the base of its title and description ids. Without it they are hashed from what the modal says, so give one where two modals say the same (`avatar-upload` gives its crop dialog `{id}-crop`). |
 | `description` | string | — | Second line, for the "are you sure" sentence. |
 | `size` | `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` `full` | `md` | Max width. Full width less a gutter on a phone, at every size. |
 | `dismissible` | bool | `true` | Backdrop click, Escape, and a close button. |

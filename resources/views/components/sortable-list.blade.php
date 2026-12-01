@@ -9,6 +9,16 @@
     dsSortable adds the handles, the buttons and everything that moves.
 --}}
 @php
+    // The field message's ids, `-field-help` and `-field-error`: the
+    // keyboard instructions already have `{id}-help`.
+    $messageId = $id.'-field';
+    $describedBy = \Shipbytes\BladeUi\Support\Field::describedBy($messageId, $error, $help);
+    $shown = filled($label) && ! $hideLabel;
+    $listName = new \Illuminate\View\ComponentAttributeBag(array_filter([
+        'aria-label' => $shown ? null : e((string) $label),
+        'aria-labelledby' => $shown ? "{$id}-label" : null,
+        'aria-describedby' => $describedBy,
+    ]));
     $state = \Shipbytes\BladeUi\Support\Behaviour::data('dsSortable', [
         'handle' => $handle,
         'disabled' => $disabled,
@@ -29,9 +39,12 @@
     data-ds-sortable
     {{ $attributes->merge(['class' => 'relative data-dragging:cursor-grabbing data-dragging:select-none']) }}
 >
+@if ($shown)
+    <div id="{{ $id }}-label" class="mb-1.5 {{ \Shipbytes\BladeUi\Support\Field::recipe()['label'] }}">{{ $label }}</div>
+@endif
     <ul
         role="list"
-        @if ($label) aria-label="{{ $label }}" @endif
+        @if ($label || $describedBy) {{ $listName }} @endif
         data-ds-sortable-list
         class="flex flex-col gap-2"
     >{{ $slot }}</ul>
@@ -42,4 +55,7 @@
 
     <p id="{{ $id }}-help" hidden>{{ $instructions }}</p>
     <div role="status" data-ds-sortable-status class="sr-only"></div>
+@if ($describedBy)
+    @include('ds::partials.field-message', ['id' => $messageId, 'error' => $error, 'help' => $help])
+@endif
 </div>

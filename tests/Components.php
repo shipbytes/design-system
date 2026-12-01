@@ -24,6 +24,7 @@ final class Components
         'agent-timeline-item' => 'agent-timeline',
         'bottom-nav-item' => 'bottom-nav',
         'breadcrumb-item' => 'breadcrumb',
+        'checkbox-group' => 'checkbox',
         'checklist-item' => 'checklist',
         'citation' => 'sources',
         'chip' => 'chip-group',

@@ -1946,6 +1946,91 @@ const __ds_behaviours_chart = (() => {
     return { chart };
 })();
 
+// behaviours/check-all.js
+const __ds_behaviours_check_all = (() => {
+    /*
+     * x-ds-indeterminate and x-ds-check-all: a checkbox's mixed state, and a
+     * box that sets the boxes under it.
+     *
+     *   x-ds-indeterminate   on a checkbox: the server says it is mixed
+     *
+     * HTML has no indeterminate attribute; it is a DOM property. ds::checkbox
+     * renders this directive when `indeterminate` is set, and it sets the
+     * property. A Livewire morph that drops the attribute (the server no longer
+     * says mixed) runs the cleanup, which clears it, and one that adds it sets
+     * it again, so the mark follows the server either way. With no script the
+     * box shows unchecked, which is what it posts and what a screen reader says.
+     *
+     *   x-ds-check-all       on a container (ds::checkbox-group's fieldset, a
+     *                        table's tbody)
+     *     [data-ds-check-all="key"]    the box that sets the others
+     *     [data-ds-check-item="key"]   the boxes it sets
+     *
+     * The key pairs them, so one container can hold several sets (a column per
+     * role); "" is fine for one. Pressing the all box sets every enabled item to
+     * it (a disabled one is left, and not counted); any item's change makes the
+     * all box checked, unchecked or mixed. A form reset puts the items back
+     * natively; the all box is worked out again after it. Items set here dispatch nothing: the all box's own change, which
+     * bubbles past this container on its way to the form, is the one event, so
+     * a save bar listening on the form compares the boxes as they are left.
+     *
+     * Elements marked data-ds-check-all-hidden are shown once this runs: an all
+     * box that does nothing without the script is not drawn without it.
+     *
+     * ENHANCEMENTS (test-js.mjs): without them each box still posts as checked.
+     */
+    function checkAll(Alpine) {
+        Alpine.directive('ds-indeterminate', (el, _directive, { cleanup }) => {
+            el.indeterminate = true;
+            cleanup(() => {
+                el.indeterminate = false;
+            });
+        });
+
+        Alpine.directive('ds-check-all', (el, _directive, { cleanup }) => {
+            // A disabled box is left as it is, and does not count: the all box says
+            // what it can set.
+            const items = (key) => [...el.querySelectorAll('[data-ds-check-item]')].filter((b) => b.dataset.dsCheckItem === key && !b.disabled);
+
+            const recount = (all) => {
+                const boxes = items(all.dataset.dsCheckAll);
+                const on = boxes.filter((b) => b.checked).length;
+                all.checked = boxes.length > 0 && on === boxes.length;
+                all.indeterminate = on > 0 && on < boxes.length;
+            };
+            const recountAll = () => el.querySelectorAll('[data-ds-check-all]').forEach((all) => {
+                if (!all.disabled) recount(all);
+            });
+
+            const change = (event) => {
+                const box = event.target;
+                if (box.matches?.('[data-ds-check-all]')) {
+                    items(box.dataset.dsCheckAll).forEach((b) => { b.checked = box.checked; });
+                    recount(box);
+                } else if (box.matches?.('[data-ds-check-item]')) {
+                    el.querySelectorAll('[data-ds-check-all]').forEach((all) => {
+                        if (all.dataset.dsCheckAll === box.dataset.dsCheckItem && !all.disabled) recount(all);
+                    });
+                }
+            };
+            const reset = () => setTimeout(recountAll);
+            const form = el.closest('form');
+
+            el.addEventListener('change', change);
+            form?.addEventListener('reset', reset);
+            el.querySelectorAll('[data-ds-check-all-hidden]').forEach((h) => { h.hidden = false; });
+            recountAll();
+
+            cleanup(() => {
+                el.removeEventListener('change', change);
+                form?.removeEventListener('reset', reset);
+            });
+        });
+    }
+
+    return { checkAll };
+})();
+
 // behaviours/clamp.js
 const __ds_behaviours_clamp = (() => {
     /*
@@ -3564,6 +3649,18 @@ const __ds_shared_confirm = (() => {
      * left, mid-submit included: a spinner that never stops, a question still
      * asked. `fn` puts the component back at rest. Returns the teardown.
      */
+    /*
+     * Whether a confirm press went nowhere, checked once the click has reached
+     * the form and the host: the host prevented it, or it is a submit whose form
+     * the browser will not send (a field is invalid). A `loading` control that
+     * went nowhere must not stay busy.
+     */
+    function wentNowhere(event, control) {
+        if (event.defaultPrevented) return true;
+        const form = control?.type === 'submit' ? control.form : null;
+        return Boolean(form && !form.noValidate && !control.formNoValidate && !form.checkValidity());
+    }
+
     function onRestore(fn) {
         const listener = (event) => {
             if (event.persisted) fn();
@@ -3600,7 +3697,7 @@ const __ds_shared_confirm = (() => {
         });
     }
 
-    return { swallow, announce, onRestore, own, focusWhenShown };
+    return { swallow, announce, wentNowhere, onRestore, own, focusWhenShown };
 })();
 
 // behaviours/confirm-dialog.js
@@ -3635,7 +3732,7 @@ const __ds_behaviours_confirm_dialog = (() => {
      *
      * The scope exposes `dsMatched` and `dsBusy` and nothing else.
      */
-    const { swallow, announce, onRestore, own } = __ds_shared_confirm;
+    const { swallow, announce, onRestore, own, wentNowhere } = __ds_shared_confirm;
 
     const SCOPE = '[data-ds-confirm-dialog]';
 
@@ -3671,6 +3768,9 @@ const __ds_behaviours_confirm_dialog = (() => {
                             announce(control, 'confirm');
                             if (loading) {
                                 this.dsBusy = true;
+                                setTimeout(() => {
+                                    if (wentNowhere(event, control)) this.dsBusy = false;
+                                });
                                 return;
                             }
                             // After the click has reached the form and the host.
@@ -3692,7 +3792,15 @@ const __ds_behaviours_confirm_dialog = (() => {
                         if (this.dsMatched && !this.dsBusy) control?.click();
                     };
 
+                    // The host's word that the action failed: no longer busy, and
+                    // the panel stays open to try again or cancel.
+                    const onFailed = () => {
+                        this.dsBusy = false;
+                    };
                     root.addEventListener('click', onClick, true);
+                    root.addEventListener('confirm-failed', onFailed);
+                    // From a Livewire action too: $this->dispatch() fires on the window.
+                    window.addEventListener('confirm-failed', onFailed);
                     field?.addEventListener('input', onInput);
                     field?.addEventListener('keydown', onFieldKey);
 
@@ -3718,6 +3826,8 @@ const __ds_behaviours_confirm_dialog = (() => {
                     teardown = () => {
                         unRestore();
                         root.removeEventListener('click', onClick, true);
+                        root.removeEventListener('confirm-failed', onFailed);
+                        window.removeEventListener('confirm-failed', onFailed);
                         field?.removeEventListener('input', onInput);
                         field?.removeEventListener('keydown', onFieldKey);
                     };
@@ -4150,6 +4260,12 @@ const __ds_behaviours_hold = (() => {
      * type=button and becomes a submitter only for that click, so a page without
      * this script cannot submit anything from one press.
      *
+     * Nor run anything: the view renders the button disabled and marked
+     * data-ds-hold-pending, and this enables it. Without this script (Alpine and
+     * Livewire still running), the host's @click or wire:click on it would
+     * otherwise act on one plain click. The view adds wire:ignore.self, so a
+     * Livewire morph does not disable it again.
+     *
      * Reduced motion: the fill moves in quarters rather than sweeping, and
      * rewinds at once.
      *
@@ -4179,6 +4295,10 @@ const __ds_behaviours_hold = (() => {
                     const root = this.$el;
                     const button = root.querySelector('[data-ds-hold]');
                     if (!button) return;
+                    if (button.hasAttribute('data-ds-hold-pending')) {
+                        button.removeAttribute('data-ds-hold-pending');
+                        button.disabled = false;
+                    }
 
                     const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -4432,7 +4552,11 @@ const __ds_behaviours_confirm = (() => {
      *     click goes on to the control's own listeners and the form, untouched.
      *     With `loading`, the control then shows its spinner and refuses every
      *     later press, for a form that is submitting or a row about to go;
-     *     without, the button is put back at rest once the click is done
+     *     without, the button is put back at rest once the click is done. A
+     *     busy control whose press went nowhere (the host prevented it, or its
+     *     form is invalid and will not send) is not busy any more; a host whose
+     *     action failed later dispatches `confirm-failed` on the component, and
+     *     it goes back to rest
      *
      * Until it asks, the confirm control is not on screen, so nothing the host
      * hung on it can run from one press: without this script, or without Alpine,
@@ -4440,7 +4564,7 @@ const __ds_behaviours_confirm = (() => {
      *
      * The scope exposes `dsAsking` and `dsBusy` and nothing else.
      */
-    const { swallow, announce, onRestore, own, focusWhenShown } = __ds_shared_confirm;
+    const { swallow, announce, onRestore, own, focusWhenShown, wentNowhere } = __ds_shared_confirm;
 
     const SCOPE = '[data-ds-confirm]';
 
@@ -4498,6 +4622,15 @@ const __ds_behaviours_confirm = (() => {
                             announce(control, 'confirm');
                             if (loading) {
                                 this.dsBusy = true;
+                                // Busy only while something is happening: a press
+                                // the host prevented, or a form that will not
+                                // send, puts it back to asking.
+                                setTimeout(() => {
+                                    if (wentNowhere(event, control)) {
+                                        this.dsBusy = false;
+                                        startTimer();
+                                    }
+                                });
                                 return;
                             }
                             // After the click has reached the form and the
@@ -4558,11 +4691,26 @@ const __ds_behaviours_confirm = (() => {
                         this.dsBusy = false;
                         this.dsAsking = false;
                     });
+                    // The host's word that the action failed (a request that
+                    // errored): the button goes back to rest, focus to it.
+                    const onFailed = () => {
+                        if (!this.dsBusy) return;
+                        stopTimer();
+                        const had = root.contains(document.activeElement);
+                        this.dsBusy = false;
+                        this.dsAsking = false;
+                        if (had) focusWhenShown(trigger);
+                    };
+                    root.addEventListener('confirm-failed', onFailed);
+                    // From a Livewire action too: $this->dispatch() fires on the window.
+                    window.addEventListener('confirm-failed', onFailed);
 
                     parts = () => {
                         stopTimer();
                         unRestore();
                         root.removeEventListener('click', onClick, true);
+                        root.removeEventListener('confirm-failed', onFailed);
+                        window.removeEventListener('confirm-failed', onFailed);
                         root.removeEventListener('keydown', onKeyDown);
                         root.removeEventListener('pointerenter', onEnter);
                         root.removeEventListener('pointerleave', onLeave);
@@ -8691,7 +8839,8 @@ const __ds_behaviours_prompt = (() => {
      *
      * Each suggestion is marked data-ds-prompt with its full text. A press:
      *
-     *   - dispatches `select` from the suggestion, bubbling and cancelable,
+     *   - dispatches `choose` from the suggestion, bubbling and cancelable,
+     *     (not `select`, the native event a field fires on selected text),
      *     with { prompt } as its detail;
      *   - if the host cancelled it, the press does nothing more (a Livewire
      *     host that sends the prompt itself);
@@ -8714,7 +8863,7 @@ const __ds_behaviours_prompt = (() => {
                 if (!item || !el.contains(item)) return;
                 const text = item.getAttribute('data-ds-prompt') ?? '';
 
-                const chosen = item.dispatchEvent(new CustomEvent('select', { bubbles: true, cancelable: true, detail: { prompt: text } }));
+                const chosen = item.dispatchEvent(new CustomEvent('choose', { bubbles: true, cancelable: true, detail: { prompt: text } }));
                 if (!chosen) {
                     event.preventDefault();
                     return;
@@ -11806,12 +11955,8 @@ const __ds_behaviours_team_switcher = (() => {
                         if (popover) Alpine.$data(popover).dsOpen = false;
                     };
 
-                    function choose(option) {
-                        if (option.matches('a[href]')) {
-                            close();
-                            return;
-                        }
-                        const id = option.dataset.value;
+                    // The option chosen, on the list and the trigger's face.
+                    function show(option) {
                         for (const o of all()) {
                             o.setAttribute('aria-selected', o === option ? 'true' : 'false');
                             if (!find('[data-ds-team-search]')) o.toggleAttribute('data-ds-autofocus', o === option);
@@ -11822,6 +11967,15 @@ const __ds_behaviours_team_switcher = (() => {
                             if (to) to.textContent = option.querySelector(`[data-ds-team-${part}]`)?.textContent ?? '';
                         }
                         face?.querySelector('[data-ds-team-avatar]')?.replaceWith(option.querySelector('[data-ds-team-avatar]').cloneNode(true));
+                    }
+
+                    function choose(option) {
+                        if (option.matches('a[href]')) {
+                            close();
+                            return;
+                        }
+                        const id = option.dataset.value;
+                        show(option);
                         close();
 
                         const select = find('[data-ds-team-select]');
@@ -11851,6 +12005,15 @@ const __ds_behaviours_team_switcher = (() => {
                     };
 
                     root.addEventListener('click', onClick);
+
+                    // A value the host sets through wire:model or x-model reaches
+                    // the select without an event; follow it onto the face too.
+                    if (typeof options.bound === 'string') {
+                        this.$watch(options.bound, (id) => {
+                            const option = all().find((o) => o.dataset.value === String(id));
+                            if (option && option.getAttribute('aria-selected') !== 'true') show(option);
+                        });
+                    }
                     this.dsReady = true;
 
                     teardown = () => {
@@ -12996,6 +13159,7 @@ const __ds_blade_ui = (() => {
     const { avatarUpload } = __ds_behaviours_avatar_upload;
     const { calendar } = __ds_behaviours_calendar;
     const { chart } = __ds_behaviours_chart;
+    const { checkAll } = __ds_behaviours_check_all;
     const { clamp } = __ds_behaviours_clamp;
     const { clear } = __ds_behaviours_clear;
     const { clipboard } = __ds_behaviours_clipboard;
@@ -13047,7 +13211,7 @@ const __ds_blade_ui = (() => {
     const { tree } = __ds_behaviours_tree;
     const { treegrid } = __ds_behaviours_treegrid;
 
-    const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection };
+    const BEHAVIOURS = { clipboard, otp, tagInput, numberField, password, glide, toolbar, toggleGroup, anchorDirective, popover, hoverCard, contextMenu, theme, dismiss, inlineConfirm, hold, confirmDialog, roll, chart, clamp, clear, tree, slider, timePicker, inlineEdit, scrollShadows, commandPalette, sortable, split, swap, teamSwitcher, moneyInput, phoneInput, search, kbdShortcut, shortcutInput, colour, mention, calendar, avatarUpload, sheet, swipe, pullRefresh, treegrid, jsonView, presence, lightbox, audio, dictation, keepToggle, prompt, feedback, emit, saveBar, selection, checkAll };
 
     // Each behaviour is marked on the Alpine it registered with, under its own
     // Symbol.for key (shared/register.js). Symbol.for, not a module-level flag:

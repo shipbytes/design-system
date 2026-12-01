@@ -29,6 +29,14 @@
      * wire:click, inside a form it must not submit.
      */
     'type' => 'submit',
+    /**
+     * Reachable with no script, inside a form: the button at rest submits the
+     * form WITHOUT this field, for the host to ask on a page of its own, and
+     * the confirm control posts it as `1`. Name it, check it on the server:
+     * present, act; absent, ask. Null keeps the action unreachable without
+     * the script, as before.
+     */
+    'confirmField' => null,
 ])
 
 @php
@@ -58,6 +66,7 @@
     $control = $attributes->except('class')->merge([
         'type' => $type,
         'data-ds-confirm-confirm' => true,
+        ...(filled($confirmField) ? ['name' => $confirmField, 'value' => '1'] : []),
         'x-bind:aria-busy' => "\$data.dsBusy ? 'true' : null",
         'x-bind:aria-disabled' => "\$data.dsBusy ? 'true' : null",
         'x-bind:class' => "{ 'cursor-wait': \$data.dsBusy === true }",
@@ -82,6 +91,8 @@
         :size="$size"
         data-ds-confirm-trigger
         x-show="! $data.dsAsking"
+        :type="filled($confirmField) && $type === 'submit' ? 'submit' : 'button'"
+        :x-bind:type="filled($confirmField) && $type === 'submit' ? '\'button\'' : null"
     >{{ $label }}</x-ds::button>
 
     {{-- Hidden from the server: until the script shows it, the action is

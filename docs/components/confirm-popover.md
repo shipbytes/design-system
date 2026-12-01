@@ -87,6 +87,7 @@ say the action is done.
 | `strict` | bool | `true` | `false`: the typed text may differ in letter case and in spaces around it. |
 | `loading` | bool | `false` | After the press, keep the card open with a spinner on Confirm and refuse every later press, until it closes. |
 | `type` | string | `submit` | Confirm's type. `button` inside a form it must not submit. |
+| `confirmField` | string | — | Confirm posts this field as `1`, so the server can tell a confirmed submit from a plain one that reached it with no script. See below. |
 | `placement` | string | `bottom-start` | As [popover](popover.md): the preferred side, flipped when it lacks room. |
 | `width` | string | `md` | As [popover](popover.md): `sm`, `md`, `lg`. |
 | `open` | string | — | As [popover](popover.md): an assignable Alpine reference holding the open state. |
@@ -102,6 +103,11 @@ Both from Confirm, bubbling.
 |---|---|
 | `confirm` | Confirm was pressed. Before the click reaches its own listeners and the form. |
 | `cancel` | It closed without a confirmation: Cancel, Escape, a press outside, or focus leaving it. |
+
+With `loading`, the spinner stays only while something is happening: a press
+your listener prevents, or a submit whose form is invalid, is not busy. When
+the action fails later, dispatch `confirm-failed` (from Confirm, or
+`$this->dispatch('confirm-failed')` from Livewire) and it can be pressed again.
 
 ## What it does
 
@@ -129,6 +135,19 @@ Both from Confirm, bubbling.
 ## Without the script
 
 It **fails safe**: the card never opens, so Confirm cannot be reached.
+
+To make it **reachable**, give it a `confirmField` and put a plain submit of
+your own beside the trigger, shown only with no script. It posts without the
+field; Confirm posts it as `1`. The server acts when the field is there and
+asks on a page of its own when it is not (the [data table page](block-data-table-page.md)
+block does this):
+
+```blade
+<x-ds::confirm-popover title="Delete 3 issues?" confirmField="confirmed" class="[@media(scripting:none)]:hidden">
+    <x-slot:trigger><x-ds::button variant="danger">Delete</x-ds::button></x-slot:trigger>
+</x-ds::confirm-popover>
+<x-ds::button type="submit" variant="danger" class="[@media(scripting:enabled)]:hidden">Delete</x-ds::button>
+```
 
 ## Don't
 

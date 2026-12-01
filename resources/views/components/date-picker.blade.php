@@ -6,6 +6,11 @@
      */
     'name',
     'label' => null,
+    /**
+     * Keep the label as the accessible name but do not show it, for a picker
+     * its row already names (a filter bar). Or pass `aria-label` and no label.
+     */
+    'hideLabel' => false,
     /** Y-m-d, a DateTimeInterface, or null. With `range`, an array of two. */
     'value' => null,
     /** Pick a start and an end rather than one day. */
@@ -42,6 +47,13 @@
      * post the same names (see "Without the script" in specs/date-picker.md).
      */
     // Stable under wire:model, random otherwise: see Support\ControlId.
+    // An aria-label with no label is a hidden label: the trigger is then
+    // named by it AND its value ("Updated, Any time"), the dialog and the
+    // native fields by it, as with a label.
+    if (blank($label) && filled($attributes->get('aria-label'))) {
+        $label = (string) $attributes->get('aria-label');
+        $hideLabel = true;
+    }
     $id = \Shipbytes\BladeUi\Support\ControlId::for($attributes, $label, $name);
     $describedBy = $error ? "{$id}-error" : ($help ? "{$id}-help" : null);
 
@@ -134,10 +146,10 @@
     x-modelable="dsValue"
     {{ $model }}
     data-ds-calendar="{{ json_encode($options, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}"
-    {{ $attributes->only('class')->merge(['class' => 'relative block w-full']) }}
+    {{ $attributes->only('class')->merge(['class' => 'relative block']) }}
 >
     @if ($label)
-        <label id="{{ $id }}-label" for="{{ $id }}" class="mb-1.5 block text-body font-medium text-fg">{{ $label }}</label>
+        <label id="{{ $id }}-label" for="{{ $id }}" class="{{ $hideLabel ? 'sr-only' : 'mb-1.5 block text-body font-medium text-fg' }}">{{ $label }}</label>
     @endif
 
     {{-- Without the script these native date fields are the control and post

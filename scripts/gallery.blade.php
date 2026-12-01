@@ -291,9 +291,9 @@
         <div class="ds-plate-label">Toggle <span>&middot; <code>revert="0"</code>, at rest and swapped</span></div>
         <div class="{{ $row }} px-4">
             <x-ds::swap-button variant="primary" :revert="0"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button variant="primary" :revert="0" :swapped="true"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button variant="primary" :revert="0" :active="true"><x-ds::icon name="plus" /> Follow<x-slot:swapped><x-ds::icon name="check" /> Following</x-slot:swapped></x-ds::swap-button>
             <x-ds::swap-button variant="ghost" size="sm" :revert="0"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button variant="ghost" size="sm" :revert="0" :swapped="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button variant="ghost" size="sm" :revert="0" :active="true"><x-ds::icon name="star" /> Star<x-slot:swapped><x-ds::icon name="star" variant="solid" class="text-warning" /> Starred</x-slot:swapped></x-ds::swap-button>
         </div>
     </div>
 
@@ -301,7 +301,7 @@
         <div class="ds-plate-label">Confirmation after a save <span>&middot; <code>event</code> swaps when the host says the save worked, not on the press</span></div>
         <div class="{{ $row }} px-4">
             <x-ds::swap-button event="gallery-saved" type="submit">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
-            <x-ds::swap-button event="gallery-saved" :revert="0" :swapped="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
+            <x-ds::swap-button event="gallery-saved" :revert="0" :active="true">Save changes<x-slot:swapped><x-ds::icon name="check" /> Saved</x-slot:swapped></x-ds::swap-button>
             <x-ds::swap-button size="lg" variant="secondary">Send invite<x-slot:swapped><x-ds::icon name="paper-airplane" /> Sent</x-slot:swapped></x-ds::swap-button>
         </div>
     </div>
@@ -3072,6 +3072,17 @@
             <x-ds::checkbox name="g3" label="Required" error="You must agree to continue." />
             <x-ds::checkbox name="g4" label="Not available on this plan" :disabled="true" />
             <x-ds::checkbox name="g5" label="Locked on" :disabled="true" :checked="true" />
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
+        <div class="ds-plate-label">Checkbox group <span>&middot; a fieldset with a legend; <code>all</code> draws a box that sets the others and shows mixed</span></div>
+        <div class="px-4">
+            <x-ds::checkbox-group label="It can" help="Give it only what the script needs." all="Everything">
+                <x-ds::checkbox name="g-cg[]" value="read" label="Read projects" :checked="true" />
+                <x-ds::checkbox name="g-cg[]" value="write" label="Change projects" help="Includes archiving." />
+                <x-ds::checkbox name="g-cg[]" value="delete" label="Delete projects" />
+            </x-ds::checkbox-group>
         </div>
     </div>
 
