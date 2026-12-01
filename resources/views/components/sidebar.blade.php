@@ -58,9 +58,9 @@
     // trap, Escape, focus in and back, the scroll lock and the overlay
     // stack. Only while open, so the rail beside the page is never a trap.
     $layer = \Shipbytes\BladeUi\Support\Modal::recipe();
-    $focus = $layer['focus']('dsSidebarOpen', '[data-ds-sidebar-panel]');
-    $escape = $layer['escape']('dsSidebarOpen');
-    $trap = 'if (!dsSidebarOpen) return; $event.preventDefault(); '.trim($layer['trap']);
+    $focus = $layer['caught']($layer['focus']('dsSidebarOpen', '[data-ds-sidebar-panel]'));
+    $escape = $layer['caught']($layer['escape']('dsSidebarOpen'));
+    $trap = $layer['caught']('if (!dsSidebarOpen) return; $event.preventDefault(); '.trim($layer['trap']));
 
     // Visibility waits for the slide out to finish, but not in: at the
     // first frame of a transition from hidden it is still hidden, and focus

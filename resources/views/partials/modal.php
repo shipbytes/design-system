@@ -63,6 +63,18 @@ return [
         JS,
 
     /*
+     * For a layer whose state comes from a ds… behaviour (Behaviour::data):
+     * a leading statement before an expression that starts with `if`.
+     * Alpine runs an expression starting with `if` as a separate async
+     * function, and an error in it escapes Alpine's error hook as an uncaught
+     * promise; so with the include missing, "dsOpen is not defined" would
+     * print however quietly the set-aside component asks (batch 30D). With
+     * `$el;` in front, Alpine runs it in place and the hook sees the error.
+     * Nothing else changes: the statement does nothing.
+     */
+    'caught' => fn (string $expression) => '$el; '.ltrim($expression),
+
+    /*
      * Escape, on the window, for the open-state expression: only the layer on
      * top closes. The event is marked as it is used, because the layer below
      * stops being covered the moment the top one's state changes, and a real

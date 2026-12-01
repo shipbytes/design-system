@@ -10213,6 +10213,12 @@ ${include}
 <script defer src="alpine.js"></script>
 </head><body>${b22Markup}</body></html>`,
 
+    // Alpine, and no include: the tree table must show every row (batch 30D).
+    'tg-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b21NoJsMarkup}</body></html>`,
+
     'b21-missing.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
 <script defer src="alpine.js"></script>
@@ -12713,6 +12719,22 @@ group('JSON viewer, presence stack and ticker with Alpine and no include (each i
         }));
         return (s.faces === 1 && s.pause) || JSON.stringify(s);
     });
+    await tab.close();
+}
+
+group('tree table with Alpine and no include: every row shows, the toggles do not');
+{
+    const { tab, errors } = await openHost('tg-missing.html');
+    await check('the rows under closed rows show, and no chevron is drawn', async () => {
+        await tab.waitForFunction(() => document.querySelector('#b21-tg [data-ds-missing]') || document.querySelector('#b21-tg')?.hasAttribute('data-ds-missing'));
+        const s = await tab.evaluate(() => ({
+            rows: [...document.querySelectorAll('#b21-tg tr[data-ds-treegrid-row]')].filter((r) => r.checkVisibility()).length,
+            all: document.querySelectorAll('#b21-tg tr[data-ds-treegrid-row]').length,
+            toggles: [...document.querySelectorAll('#b21-tg [data-ds-treegrid-toggle]')].filter((t) => getComputedStyle(t).visibility === 'visible').length,
+        }));
+        return (s.rows === s.all && s.all > 3 && s.toggles === 0) || JSON.stringify(s);
+    });
+    await check('the console names the missing include once, and says nothing else', async () => saysMissingOnce(errors, ['dsTreegrid']));
     await tab.close();
 }
 

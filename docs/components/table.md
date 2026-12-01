@@ -192,6 +192,11 @@ cells are Tab stops of their own.
 **Sorting is yours.** Sort the siblings in your query and keep each child
 after its parent; a sortable column on a tree table sorts nothing by itself.
 
+**Without the script every row shows.** With JavaScript off, and with Alpine
+but no `<x-ds::scripts />`, nothing could open a closed row again, so the rows
+under closed rows show and the chevrons are hidden (their space kept). Only
+where the script runs are closed rows hidden.
+
 ### Loading children, with Livewire
 
 Opening or closing a row dispatches `expand` or `collapse`, bubbling, with

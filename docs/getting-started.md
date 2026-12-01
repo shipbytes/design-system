@@ -314,8 +314,11 @@ It is one uncaught error, so an error tracker sees it too, and nothing else
 follows it: each such component is set aside the way `x-ignore` sets an
 element aside, so the bindings inside it do not each report the state they
 never got (1.x printed a cascade of `dsOpen is not defined`). The component
-renders, because the server rendered it, and does nothing when pressed. In your own `x-data` the same cause reads as Alpine's
-`dsClipboard is not defined`.
+renders, because the server rendered it, and does nothing when pressed. It
+is marked `data-ds-missing`, which the package's CSS reads where the server's
+markup alone would hide something only the script can show again (a tree
+table's closed rows show). In your own `x-data` the same cause reads as
+Alpine's `dsClipboard is not defined`.
 
 `x-ds-glide`, `x-ds-anchor`, `x-ds-roll`, `x-ds-chart`,
 `x-ds-scroll-shadows`, `x-ds-scroll-region`, `x-ds-sheet`, `x-ds-json` and `x-ds-presence` are the nine registrations that are silent when missing, on purpose. `x-ds-glide` only adds the sliding highlight, and

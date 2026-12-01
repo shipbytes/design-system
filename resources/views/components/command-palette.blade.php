@@ -42,7 +42,7 @@
 
     // The modal's own layer, not a second dialog: the same trap, focus in and
     // back out, scroll lock, backdrop and transitions (partials/modal.php).
-    $focus = $layer['focus']('dsOpen', '[data-ds-command-panel]', '[data-ds-command-input]');
+    $focus = $layer['caught']($layer['focus']('dsOpen', '[data-ds-command-panel]', '[data-ds-command-input]'));
     $backdropTransition = new \Illuminate\View\ComponentAttributeBag($layer['backdropTransition']);
     $panelTransition = new \Illuminate\View\ComponentAttributeBag($layer['panelTransition']);
 @endphp
@@ -59,7 +59,7 @@
         x-show="dsOpen"
         x-cloak
         x-effect="{{ $focus }}"
-        @keydown.escape.window="{{ $layer['escape']('dsOpen') }}"
+        @keydown.escape.window="{{ $layer['caught']($layer['escape']('dsOpen')) }}"
         class="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-[12vh]"
     >
         <div x-show="dsOpen" @click="dsOpen = false" {{ $backdropTransition }} class="{{ $layer['backdrop'] }}"></div>

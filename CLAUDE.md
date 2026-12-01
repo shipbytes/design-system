@@ -470,11 +470,19 @@ In a host without ds::scripts, `x-data="dsClipboard"` reached Alpine as
 but it names the behaviour rather than the include, so it reads like a bug in
 the package. `Support\Behaviour::data()` writes the x-data instead: it tests
 `typeof` first; when it is missing (batch 30D) it sets the element aside
-(`$el._x_ignore`, which Alpine reads after the element's own directives, so
-its children's bindings do not echo `dsOpen is not defined`), adds the name
-to `window.dsMissing`, and the first such name per page schedules ONE
-uncaught error naming them all: "dsClipboard, dsOtp are not registered: add
-<x-ds::scripts /> above the Alpine script…". A DIRECTIVE has no such hook: Alpine skips an `x-ds-*` it has no
+(`$el._x_ignore`) and marks it `data-ds-missing`, adds the name to
+`window.dsMissing`, and the first such name per page schedules ONE uncaught
+error naming them all: "dsClipboard, dsOtp are not registered: add
+<x-ds::scripts /> above the Alpine script…", and installs
+`Alpine.setErrorHandler` to drop expression errors from inside a
+`[data-ds-missing]` element (the children's bindings were queued before
+`_x_ignore` could stop them; without the hook each echoed `dsOpen is not
+defined`). Alpine runs an expression that STARTS WITH `if` (or `let`/`const`)
+as an inner async function whose error never reaches that hook (an uncaught
+promise): under a `Behaviour::data()` root, put `$layer['caught'](...)`
+(partials/modal.php, a leading `$el;`) in front of such an expression that
+reads the behaviour's state. CSS that must undo a script-only hide reads
+`[data-ds-missing]` (table-row's closed rows). A DIRECTIVE has no such hook: Alpine skips an `x-ds-*` it has no
 handler for, in silence, the same way it skips `x-trap` without the focus
 plugin. So a component never relies on a directive alone; `test-js.mjs` fails a
 view that uses `x-ds-*` without a `Behaviour::data()` scope, and one that writes
@@ -1223,7 +1231,19 @@ nothing else. The script never adds a class: a consumer's Tailwind only sees
 classes in resources/views, so visual state travels as an attribute
 (`hidden`, `aria-pressed`, `data-level`) that a variant in the view reads, and
 a cloned `template` carries any markup the script has to create. The strings a
-behaviour speaks are passed in from the view, in English.
+behaviour speaks are passed in from the view, from the language file.
+
+**Words go through `lang/en` (batch 30D).** A component's own words are
+`__('ds::forms.…')` or `__('ds::script.…')`, a group handed to the script
+whole is `Support\Words::of('forms.calendar')` (English fills what a
+locale leaves out, in English order), and a prop for the word still wins.
+The script's JS has no English fallback (`options.more ?? ''`): the view
+always passes it. StrayLiteralsTest holds the translated views
+(`TRANSLATED`) and the JS to zero and ratchets the rest (`REMAINING`, may
+only go down; `php tests/Fixtures/stray-literals.php` lists them). Moving a
+component's words: add it to `TRANSLATED`, lower `REMAINING`, prove the
+English unchanged with the fixtures. TranslationTest renders the French
+fixture locale in tests/Fixtures/lang/vendor/ds/fr.
 
 The alert's dismiss used to be Alpine's `@click`, then a plain `onclick`:
 with `@click` the ✕ rendered, looked pressable, and did nothing at all in a

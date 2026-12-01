@@ -87,8 +87,10 @@
         ->class([
             'group/row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring',
             // Hidden under a closed row only where scripts run: with them off
-            // nothing could open it again, so every row shows.
-            '[@media(scripting:enabled)]:data-ds-row-hidden:hidden',
+            // nothing could open it again, so every row shows. Nor with
+            // Alpine and no include: the tree table is then set aside and
+            // marked data-ds-missing (Support\Behaviour), which shows them.
+            '[@media(scripting:enabled)]:data-ds-row-hidden:hidden [[data-ds-missing]_&]:data-ds-row-hidden:table-row',
             'motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle' => $hover,
         ]);
 @endphp

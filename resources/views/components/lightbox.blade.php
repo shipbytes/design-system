@@ -28,7 +28,7 @@
     // The modal's own layer: the trap, Escape, focus in and back out, the
     // scroll lock and the stack (partials/modal.php). Focus goes to the
     // panel, so the arrow keys work at once.
-    $focus = $layer['focus']('dsOpen', '[data-ds-lightbox-panel]');
+    $focus = $layer['caught']($layer['focus']('dsOpen', '[data-ds-lightbox-panel]'));
     $fade = new \Illuminate\View\ComponentAttributeBag($layer['backdropTransition']);
 
     $control = 'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-fg motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent';
@@ -44,7 +44,7 @@
         x-show="dsOpen"
         x-cloak
         x-effect="{{ $focus }}"
-        @keydown.escape.window="{{ $layer['escape']('dsOpen') }}"
+        @keydown.escape.window="{{ $layer['caught']($layer['escape']('dsOpen')) }}"
         data-ds-lightbox-layer
         class="dark fixed inset-0 z-50"
     >

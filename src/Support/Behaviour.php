@@ -59,7 +59,9 @@ final class Behaviour
         // skips its children), so its inner bindings do not echo "dsOpen is
         // not defined" one by one, and the page says so ONCE, after Alpine
         // has started, as one uncaught error naming every missing behaviour
-        // and the fix, which an error tracker sees too (batch 30D).
+        // and the fix, which an error tracker sees too (batch 30D). The
+        // element is marked data-ds-missing, for CSS that must undo what
+        // only the script would manage (a tree table's closed rows show).
         $tail = json_encode(
             ' not registered: add <x-ds::scripts /> above the Alpine script, '
             .'or call Alpine.plugin(bladeUi) where Alpine is bundled. Their components stay as the server rendered them.',
@@ -72,9 +74,9 @@ final class Behaviour
         // error hook (3.13 and later), set once, which drops an expression
         // error from inside a set-aside element and reports any other as
         // Alpine always does.
-        $quiet = "window.Alpine?.setErrorHandler?.((e, el, x) => { for (let n = el; n; n = n.parentNode) if (n._x_dsMissing) return; console.warn('Alpine Expression Error: ' + e?.message + (x ? '\\n\\nExpression: \"' + x + '\"' : ''), el); setTimeout(() => { throw e }) })";
+        $quiet = "window.Alpine?.setErrorHandler?.((e, el, x) => { for (let n = el; n; n = n.parentNode) if (n.hasAttribute?.('data-ds-missing')) return; console.warn('Alpine Expression Error: ' + e?.message + (x ? '\\n\\nExpression: \"' + x + '\"' : ''), el); setTimeout(() => { throw e }) })";
 
-        return "typeof {$name} === 'function' ? {$call} : ((m) => (m.size || (setTimeout(() => { throw new Error([...m].join(', ') + (m.size > 1 ? ' are' : ' is') + {$tail}) }), {$quiet}), m.add('{$name}'), \$el._x_ignore = \$el._x_dsMissing = true, {}))(window.dsMissing ??= new Set())";
+        return "typeof {$name} === 'function' ? {$call} : ((m) => (m.size || (setTimeout(() => { throw new Error([...m].join(', ') + (m.size > 1 ? ' are' : ' is') + {$tail}) }), {$quiet}), m.add('{$name}'), \$el._x_ignore = true, \$el.setAttribute('data-ds-missing', ''), {}))(window.dsMissing ??= new Set())";
     }
 
     /**

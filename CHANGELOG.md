@@ -147,8 +147,10 @@ screenshots.
   spec (role, name, keyboard table, focus), and the behaviour suite drives it.
 - A focus walk tabs through every focusable component in both themes at
   1200 and 375 px and fails a stop that draws no system ring.
-- Contrast: every token pair is AA in both themes and checked; the docs build
-  measures every rendered screenshot and fails under 3:1.
+- Contrast: every required token pair is AA in both themes and checked; the
+  docs build measures every rendered screenshot and fails under 3:1. Two
+  known shortfalls stay recorded as advisory: `fg-muted` and `danger` on the
+  app's sunken ground (about 4.4:1 in the light theme, AA wants 4.5).
 - Reduced motion is honoured everywhere, by test.
 - Forms: one help-and-error pattern (`aria-describedby`, `aria-invalid`) on
   every control; every control posts a real field without JavaScript.
