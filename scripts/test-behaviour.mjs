@@ -298,6 +298,29 @@ await writeFile(join(TMP, 'b19-missing.blade.php'), `<div x-data="{ open: false 
 </div>`);
 const b19MissingMarkup = await render(join(TMP, 'b19-missing.blade.php'));
 
+/*
+  The blocks (tests/Blocks.php), every state, for the few checks of how a
+  block's components work together that no component's own check covers.
+  Each state is a host page of its own (block-<slug>-<state>.html at ORIGIN,
+  below), so its ids only have to be unique in its own document, as in an app.
+*/
+const BLOCK_BODY = 'min-h-dvh bg-surface-sunken font-sans text-fg-body antialiased';
+let blocks;
+try {
+    blocks = JSON.parse((await run('php', [join(ROOT, 'scripts/blocks.php'), 'render'], {
+        cwd: ROOT,
+        maxBuffer: 64 * 1024 * 1024,
+    })).stdout);
+} catch (err) {
+    console.error('\nthe blocks did not render:\n');
+    console.error(String(err.stderr || err).slice(0, 800));
+    process.exit(1);
+}
+await writeFile(
+    join(TMP, 'blocks.html'),
+    `<body class="${BLOCK_BODY}">\n` + Object.values(blocks).flatMap((b) => Object.values(b.states)).join('\n'),
+);
+
 await writeFile(
     join(TMP, 'in.css'),
     `@import "tailwindcss";
@@ -311,6 +334,7 @@ await writeFile(
 @source "${join(TMP, 'roll.html')}";
 @source "${join(TMP, 'c-morph.html')}";
 @source "${join(TMP, 'b21-morph.html')}";
+@source "${join(TMP, 'blocks.html')}";
 `,
 );
 
@@ -368,6 +392,20 @@ ${include}
 <script defer src="alpine.js"></script>
 </head><body class="bg-surface">${focusMarkup}</body></html>`,
 );
+
+for (const [slug, block] of Object.entries(blocks)) {
+    for (const [state, html] of Object.entries(block.states)) {
+        await writeFile(
+            join(TMP, `block-${slug}-${state}.html`),
+            `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>${css}</style>
+${include}
+<script defer src="/alpine.js"></script>
+</head><body class="${BLOCK_BODY}">${html}</body></html>`,
+        );
+    }
+}
 
 // ------------------------------------------------------------ 2. drive it
 
@@ -11896,6 +11934,77 @@ group('a host WITHOUT the script');
         uncaught.some((e) => e.includes('dsClipboard is not registered'))
         || `uncaught: ${uncaught.join(' | ') || 'nothing'}`);
     await tab.close();
+}
+
+group('blocks (how a block\'s components work together; each component has its own checks above)');
+{
+    await check('every state of every block loads with no error or warning', async () => {
+        const bad = [];
+        for (const [slug, block] of Object.entries(blocks)) {
+            for (const state of Object.keys(block.states)) {
+                const { tab, errors } = await openHost(`block-${slug}-${state}.html`);
+                if (errors.length) bad.push(`${slug}/${state}: ${errors.join(' | ')}`);
+                await tab.close();
+            }
+        }
+        return !bad.length || bad.join('; ');
+    });
+
+    {
+        const { tab } = await openHost('block-sign-up-errors.html');
+        await check('sign up: the error summary has focus on arrival, and its link puts focus in the field', async () => {
+            const first = await tab.evaluate(() => document.activeElement?.contains(document.querySelector('a[href="#name"]')) ?? false);
+            await tab.click('a[href="#email"]');
+            await tab.waitForTimeout(150);
+            const then = await tab.evaluate(() => document.activeElement?.id);
+            return (first && then === 'email') || JSON.stringify({ first, then });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-multi-step-form-team.html');
+        await check('multi-step form: arriving from another step, focus is on the step heading', async () => {
+            const s = await tab.evaluate(() => ({ id: document.activeElement?.id, text: document.activeElement?.textContent.trim() }));
+            return (s.id === 'step-heading' && s.text === 'Step 2 of 4: Team') || JSON.stringify(s);
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-two-factor-setup-codes.html');
+        await check('two-factor setup: Finish waits for "I have saved these codes"', async () => {
+            const finish = () => tab.evaluate(() => [...document.querySelectorAll('button[type="submit"]')].find((b) => b.textContent.trim() === 'Finish').disabled);
+            const before = await finish();
+            await tab.check('input[name="saved"]');
+            await tab.waitForTimeout(100);
+            const after = await finish();
+            return (before === true && after === false) || JSON.stringify({ before, after });
+        });
+        await tab.close();
+    }
+
+    {
+        const { tab } = await openHost('block-every-input-sheet.html');
+        const bar = () => tab.evaluate(() => {
+            const b = document.querySelector('#every-input [data-ds-save-bar-status]').closest('[role="region"]');
+            return { floating: b.dataset.dsSaveBar, dirty: b.hasAttribute('data-ds-dirty'), shown: b.checkVisibility({ visibilityProperty: true }) };
+        });
+        await check('every input type: with every control started, the form is still clean and the save bar out of sight', async () => {
+            // A long page of components: give Alpine and the bar's slide time to finish.
+            await tab.waitForFunction(() => document.querySelector('form#every-input [data-ds-save-bar="floating"]'), null, { timeout: 3000 }).catch(() => {});
+            await tab.waitForTimeout(800);
+            const s = await bar();
+            return (s.floating === 'floating' && !s.dirty && !s.shown) || JSON.stringify(s);
+        });
+        await check('every input type: a change brings the save bar up', async () => {
+            await tab.fill('input[name="workspace"]', 'Tidewater Ferries Ltd');
+            await tab.waitForTimeout(450);
+            const s = await bar();
+            return (s.floating === 'floating' && s.dirty && s.shown) || JSON.stringify(s);
+        });
+        await tab.close();
+    }
 }
 
 // ---------------------------------------------------------------- summary

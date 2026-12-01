@@ -3,6 +3,8 @@
 Rows the reader puts in order, by dragging, by keyboard, or with buttons.
 Covers `sortable-list` and `sortable-item`. Vertical only.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

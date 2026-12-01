@@ -2,6 +2,8 @@
 
 One independent yes/no. Not one of a set — that is [radio.md](radio.md).
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

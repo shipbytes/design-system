@@ -291,6 +291,38 @@ fades a departing face and makes `announce` speak.
 Every component lives under the `ds` namespace, so it can never collide with
 your own components.
 
+### A base layout
+
+Everything above, in one place: the document every page of yours sits in.
+The blocks, whole screens such as [Sign in](components/block-sign-in.md),
+assume this one, as
+`resources/views/components/layouts/base.blade.php`:
+
+```blade
+@props(['title'])
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} · {{ config('app.name') }}</title>
+    @vite('resources/css/app.css')
+    <x-ds::theme-script />
+    <x-ds::scripts />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+</head>
+<body class="min-h-dvh bg-surface-sunken font-sans text-fg-body antialiased">
+    {{ $slot }}
+</body>
+</html>
+```
+
+A page then reads `<x-layouts.base title="Settings">…</x-layouts.base>`. It
+draws no landmarks of its own: the page inside it brings its header, `main`
+and footer, so a sign-in screen and an app shell can share it.
+`ds::theme-script` keeps a dark theme from flashing light on load; see
+[theme switcher](components/theme-switcher.md).
+
 ## Dark mode
 
 Put a `dark` class on `<html>`. Nothing else changes — no second set of

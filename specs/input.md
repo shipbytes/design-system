@@ -3,6 +3,8 @@
 A Catalyst-style double layer. In the app this is a ~40-line class string pasted
 at roughly 40 sites; it is one component.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Why two layers
 
 The visible field is built from two pseudo-elements rather than borders on the

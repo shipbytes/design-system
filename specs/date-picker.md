@@ -2,6 +2,8 @@
 
 A calendar popover for one date or a range.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## The native field already exists
 
 `<x-ds::input type="date" />` gives the platform's own date field, and on a

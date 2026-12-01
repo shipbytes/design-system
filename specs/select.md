@@ -2,6 +2,8 @@
 
 A styled single-choice field. A listbox, not a `<select>`.
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## When to use the native one instead
 
 There are **two** selects in this system, and the native one is still there:

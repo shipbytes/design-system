@@ -7,6 +7,8 @@ all, and nothing inside the field is styled. Behind `dsMention`, with the list
 hung off the caret by `x-ds-anchor` and filtered by the command palette's
 ranking (`shared/rank.js`).
 
+**Form control.** It takes input in a form, so it is drawn on the [Every input type](../docs/components/block-every-input.md) block, beside every other control, as it starts and with an error where it has one.
+
 ## Anatomy
 
 ```

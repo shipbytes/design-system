@@ -1,0 +1,232 @@
+<!-- specimen -->
+<fieldset
+    class="min-w-0"
+     aria-describedby="ds-group-ID-help"     >
+    <legend class="text-body font-medium text-fg">Billing period</legend>
+
+            <p id="ds-group-ID-help" class="mt-0.5 text-meta text-fg-muted">You can change this later.</p>
+    
+    <div class="mt-2.5 flex flex-col gap-2.5">
+        <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-pointer hover:border-fg/30 forced-colors:appearance-auto" name="period" value="monthly"
+            checked                                />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-pointer"
+        >Monthly</label>
+
+            </div>
+</div>
+    <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-pointer hover:border-fg/30 forced-colors:appearance-auto" name="period" value="yearly"
+                                     aria-describedby="ds-ID-help"         />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-pointer"
+        >Yearly</label>
+
+                    <p id="ds-ID-help" class="mt-0.5 text-meta text-fg-muted">Two months free.</p>
+            </div>
+</div>
+    <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-not-allowed bg-surface-subtle checked:border-fg-subtle checked:bg-fg-subtle forced-colors:appearance-auto" name="period" value="none"
+                        disabled                    />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-not-allowed text-fg-muted"
+        >Not now</label>
+
+            </div>
+</div>
+    </div>
+
+    </fieldset>
+<fieldset
+    class="min-w-0"
+     aria-describedby="ds-group-ID-error"      aria-invalid="true" >
+    <legend class="text-body font-medium text-fg">Plan</legend>
+
+    
+    <div class="mt-2.5 flex flex-col gap-2.5">
+        <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-pointer hover:border-fg/30 forced-colors:appearance-auto" name="plan" value="free"
+                                            />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-pointer"
+        >Free</label>
+
+            </div>
+</div>
+    </div>
+
+            <p id="ds-group-ID-error" class="mt-2 flex items-start gap-1.5 text-meta text-danger">
+            <svg aria-hidden="true" class="size-3.5 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+</svg>            <span>Choose a plan to continue.</span>
+        </p>
+    </fieldset>
+
+<!-- help only -->
+<fieldset
+    class="min-w-0"
+     aria-describedby="ds-group-ID-help"     >
+    <legend class="text-body font-medium text-fg">Week starts on</legend>
+
+            <p id="ds-group-ID-help" class="mt-0.5 text-meta text-fg-muted">For calendars.</p>
+    
+    <div class="mt-2.5 flex flex-col gap-2.5">
+        <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-pointer hover:border-fg/30 forced-colors:appearance-auto" name="w" value="mon"
+                                            />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-pointer"
+        >Monday</label>
+
+            </div>
+</div>
+    </div>
+
+    </fieldset>
+
+<!-- error only -->
+<fieldset
+    class="min-w-0"
+     aria-describedby="ds-group-ID-error"      aria-invalid="true" >
+    <legend class="text-body font-medium text-fg">Time format</legend>
+
+    
+    <div class="mt-2.5 flex flex-col gap-2.5">
+        <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-pointer hover:border-fg/30 forced-colors:appearance-auto" name="t" value="24"
+                                            />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-pointer"
+        >24-hour</label>
+
+            </div>
+</div>
+    </div>
+
+            <p id="ds-group-ID-error" class="mt-2 flex items-start gap-1.5 text-meta text-danger">
+            <svg aria-hidden="true" class="size-3.5 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+</svg>            <span>Choose one.</span>
+        </p>
+    </fieldset>
+
+<!-- neither -->
+<fieldset
+    class="min-w-0 mt-2"
+        >
+    <legend class="text-body font-medium text-fg">Size</legend>
+
+    
+    <div class="mt-2.5 flex flex-col gap-2.5">
+        <div class="flex gap-2.5">
+    <div class="grid shrink-0 grid-cols-1 grid-rows-1 place-items-center pt-0.5">
+        <input
+            type="radio"
+            id="ds-ID"
+            class="peer col-start-1 row-start-1 size-4.5 shrink-0 appearance-none rounded-full border bg-surface motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-border-strong cursor-pointer hover:border-fg/30 forced-colors:appearance-auto" name="s" value="m"
+                                            />
+
+        
+        <span
+            class="pointer-events-none col-start-1 row-start-1 size-1.5 rounded-full bg-on-accent opacity-0 peer-checked:opacity-100"
+            aria-hidden="true"
+        ></span>
+    </div>
+
+    <div class="min-w-0">
+        <label
+            for="ds-ID"
+            class="block text-body text-fg cursor-pointer"
+        >Medium</label>
+
+            </div>
+</div>
+    </div>
+
+    </fieldset>
+

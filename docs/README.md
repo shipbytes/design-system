@@ -198,6 +198,36 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [API key field](components/api-key-field.md) | Enter, test, replace and remove a provider's key without the page ever holding it; a panel of them for several providers |
 | [Provider status](components/provider-status.md) | Whether each provider is up, as a list or grid with recent checks, or one summary pill |
 
+## Blocks
+
+Whole screens built from the components above, to copy into an app and wire
+up: the markup, what the host supplies, and the states that matter. A block
+ships nothing of its own: no component, no script, no CSS. Each page's markup
+is the exact Blade the test suite renders, so it compiles and passes the same
+accessibility checks.
+
+Block pages live in `components/` as `block-<name>.md`, because the docs site
+renders only the pages under `components/`; their screenshots are
+`images/block-<name>.png`, and `images/block-<name>-phone.png` for a whole
+page.
+
+**Every block assumes a [base layout](getting-started.md#a-base-layout)**,
+a component that writes the document around it: the CSS, the theme script,
+the package's script and Alpine in the head, and the app's ground on the
+body. Each block's view is wrapped in `<x-layouts.base title="…">`.
+
+The blocks draw their own landmarks (header, `main`, footer), so the layout
+draws none. Icons are Heroicons through [Icon](components/icon.md), which the
+package already requires.
+
+| | |
+|---|---|
+| [Sign in](components/block-sign-in.md) | Email, then a six-digit code: wrong and expired codes, too many attempts, resend after a wait |
+| [Sign up](components/block-sign-up.md) | Name, email, a new password with its strength, the terms; field errors with a summary, then "check your inbox" |
+| [Two-factor setup](components/block-two-factor-setup.md) | Scan a QR code or type the key, confirm with a code, save the recovery codes; wired to Laravel Fortify |
+| [Multi-step form](components/block-multi-step-form.md) | A four-step wizard: per-step validation, progress in the heading and focus moved to it, a review with Edit links, success; no script needed |
+| [Every input type](components/block-every-input.md) | Every form control, as it starts and with an error, with required and disabled in each section, section links and the save bar; the package's tests keep it complete |
+
 ## See everything at once
 
 `dist/gallery.html` is a single self-contained page rendering **every** component
