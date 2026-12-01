@@ -3076,6 +3076,17 @@
     </div>
 
     <div class="{{ $plate }}">
+        <div class="ds-plate-label">Checkbox group <span>&middot; a fieldset with a legend; <code>all</code> draws a box that sets the others and shows mixed</span></div>
+        <div class="px-4">
+            <x-ds::checkbox-group label="It can" help="Give it only what the script needs." all="Everything">
+                <x-ds::checkbox name="g-cg[]" value="read" label="Read projects" :checked="true" />
+                <x-ds::checkbox name="g-cg[]" value="write" label="Change projects" help="Includes archiving." />
+                <x-ds::checkbox name="g-cg[]" value="delete" label="Delete projects" />
+            </x-ds::checkbox-group>
+        </div>
+    </div>
+
+    <div class="{{ $plate }}">
         <div class="ds-plate-label">Checkbox, <code>hideLabel</code> <span>&middot; a select column: the row names the thing, the label stays the accessible name, and a 44px square around the box takes the press</span></div>
         <div class="px-4">
             <x-ds::table>

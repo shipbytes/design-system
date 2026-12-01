@@ -605,6 +605,11 @@
                     <x-ds::table-cell>Q3 revenue</x-ds::table-cell>
                 </x-ds::table-row>
             </x-ds::table>
+            {{-- checkbox-group: a legend, help, and a box that sets the others (mixed here). --}}
+            <x-ds::checkbox-group label="It can" help="Give it only what the script needs." all="Everything" class="mt-5">
+                <x-ds::checkbox name="cg{{ $t }}[]" value="read" label="Read projects" :checked="true" />
+                <x-ds::checkbox name="cg{{ $t }}[]" value="write" label="Change projects" help="Includes archiving." />
+            </x-ds::checkbox-group>
         </div>
     @endforeach
 </div>

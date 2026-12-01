@@ -95,7 +95,8 @@ Since 30B, one real text field posts the code: named, `autocomplete="one-time-co
 length, `required` when the host asks, in a field shell. Alpine hides its shell
 (`x-bind:hidden`) and shows the boxes' group, drawn `hidden`; the boxes are drawn
 `disabled` (a hidden control must not block the form, nor post) and enabled by
-an Alpine binding, and they take `required`, while the field's is bound off.
+an Alpine binding, and they take `required`, while the field is bound back to
+`type="hidden"`, so its `required` and pattern no longer hold the form.
 dsOtp writes the joined code into the field, as it wrote the hidden input
 before. Until 30B the field was `type="hidden"` and nothing could be typed with
 no script.

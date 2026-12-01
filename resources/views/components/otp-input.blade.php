@@ -61,8 +61,8 @@
      * Without the script this field IS the control: one real text field,
      * named, that takes the code from the browser's autofill and validates
      * natively (`required`, the length, digits). Alpine hides its box, and
-     * the boxes, drawn hidden and disabled, take over; it then only posts
-     * what they hold, and leaves `required` to the boxes.
+     * the boxes, drawn hidden and disabled, take over; it is then a hidden
+     * input again, posting what they hold, and `required` is the boxes'.
      */
     $required = $attributes->has('required') && ! in_array($attributes->get('required'), [false, null], true);
     $posted = $attributes->except(['class', 'id', 'required'])->filter(fn ($value, $key) => ! $isModel($value, $key))->merge(array_filter([
@@ -77,7 +77,9 @@
         'maxlength' => $length,
         'pattern' => ($numeric ? '[0-9]' : '[A-Za-z0-9]').'{'.$length.'}',
         'required' => $required ?: null,
-        'x-bind:required' => $required ? 'false' : null,
+        // With Alpine, a hidden field again, so neither `required` nor the
+        // pattern holds the form: the boxes are what is checked then.
+        'x-bind:type' => "'hidden'",
         'aria-labelledby' => $label ? "{$id}-label" : null,
         'aria-invalid' => $error ? 'true' : null,
         'aria-describedby' => $describedBy,

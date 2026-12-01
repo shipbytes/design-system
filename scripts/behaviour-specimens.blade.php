@@ -1578,10 +1578,10 @@
     <div id="b24" class="mt-6 flex w-[640px] flex-col gap-6">
         <textarea id="b24-box" class="border" oninput="window.b24Input = event.constructor.name + ':' + event.target.value">Old text</textarea>
         <x-ds::starter-prompts id="b24-sp" for="b24-box" :prompts="['Summarise this', ['label' => 'Draft', 'prompt' => 'Draft a reply']]"
-            x-on:select="window.b24Selected = $event.detail?.prompt" />
+            x-on:choose="window.b24Selected = $event.detail?.prompt" />
         <form id="b24-spf" onsubmit="event.preventDefault(); window.b24SpPosted = [...new FormData(event.target, event.submitter)].map(([k, v]) => k + '=' + v)">
             <x-ds::starter-prompts id="b24-spp" label="Posted prompts" :prompts="['Posted']" />
-            <x-ds::starter-prompts id="b24-spx" label="Cancelled prompts" :prompts="['Cancelled']" x-on:select.prevent="window.b24Cancelled = $event.detail.prompt" />
+            <x-ds::starter-prompts id="b24-spx" label="Cancelled prompts" :prompts="['Cancelled']" x-on:choose.prevent="window.b24Cancelled = $event.detail.prompt" />
         </form>
 
         <p id="b24-answer">The answer, to copy.</p>
@@ -1662,7 +1662,7 @@
             </x-ds::table>
         </form>
 
-        <div x-data x-on:remove="(window.b25Files ??= []).push('remove:' + $event.detail.id)" x-on:retry="(window.b25Files ??= []).push('retry:' + $event.detail.id)" x-on:cancel="$event.detail && (window.b25Files ??= []).push('cancel:' + $event.detail.id)">
+        <div x-data x-on:remove="(window.b25Files ??= []).push('remove:' + $event.detail.id)" x-on:retry="(window.b25Files ??= []).push('retry:' + $event.detail.id)" x-on:cancel-upload="(window.b25Files ??= []).push('cancel:' + $event.detail.id)">
             <x-ds::file-upload id="b25-fu" name="docs[]" label="Documents" :multiple="true" :files="[
                 ['id' => 1, 'name' => 'report.pdf', 'status' => 'uploading', 'progress' => 40],
                 ['id' => 2, 'name' => 'q3.csv', 'status' => 'failed', 'error' => 'Too large'],
@@ -1696,8 +1696,57 @@
             <x-ds::select id="b30-sel-req" name="plan" label="Plan" required :options="['free' => 'Free', 'pro' => 'Pro']" />
             <button type="submit" id="b30-sel-submit">Continue</button>
         </form>
+        {{-- Section 3: one help and error pattern; a date picker level in a filter row. --}}
+        <div id="b30-row" class="flex items-end gap-3">
+            <x-ds::select id="b30-row-sel" name="status" label="Status" :hideLabel="true" :options="['open' => 'Open', 'closed' => 'Closed']" class="w-40" />
+            <x-ds::date-picker id="b30-row-date" name="updated" label="Updated" :hideLabel="true" placeholder="Any time" class="w-64 shrink-0" />
+        </div>
+        <x-ds::inline-edit id="b30-ie" name="title" label="Title" value="Q3 roadmap" help="Shown on the board." />
+        <x-ds::segmented-control id="b30-seg" name="billed" label="Billed" error="Choose how often to pay.">
+            <x-ds::segment value="month">Monthly</x-ds::segment>
+            <x-ds::segment value="year">Yearly</x-ds::segment>
+        </x-ds::segmented-control>
+        {{-- Section 4: a checkbox group with an all box; a box the server says is mixed. --}}
+        <form id="b30-cg-form" method="get" action="/b30-cg">
+            <x-ds::checkbox-group id="b30-cg" label="It can" all="Everything" help="Give it only what it needs.">
+                <x-ds::checkbox name="scopes[]" value="read" label="Read" :checked="true" />
+                <x-ds::checkbox name="scopes[]" value="write" label="Write" />
+                <x-ds::checkbox name="scopes[]" value="delete" label="Delete" :disabled="true" />
+            </x-ds::checkbox-group>
+            <div x-data>
+                <x-ds::checkbox id="b30-ind" name="mixed" label="Some are on" :indeterminate="true" />
+            </div>
+            <button type="reset" id="b30-cg-reset">Reset</button>
+            <button type="submit" id="b30-cg-submit">Send</button>
+        </form>
+        <div id="b30-holdwrap" x-data>
+            <x-ds::hold-button id="b30-hold" label="Hold to delete" @click="window.b30Held = (window.b30Held ?? 0) + 1" />
+        </div>
+        <!-- /b30-hold -->
     </div>
     <!-- /b30b -->
+
+    {{-- Batch 30B section 5, in a template so its controls are not on this
+         page (older checks find a tag input or an otp by kind, not by id):
+         copied into the b30p host pages, with the script and without. --}}
+    <template id="b30p-template">
+    <div id="b30p" class="flex max-w-md flex-col gap-4">
+        {{-- Section 5: what posts with no script. --}}
+        <form id="b30-post" method="get" action="/b30-post" novalidate>
+            <x-ds::otp-input id="b30-otp" name="code" label="Code" :length="4" required />
+            <x-ds::tag-input id="b30-tags" name="emails" label="Emails" :value="['ada@example.com']" />
+            <x-ds::combobox id="b30-cb" name="owner" label="Owner" :options="['a' => 'Ada', 'b' => 'Bo']" value="a" />
+            <x-ds::combobox id="b30-cbm" name="labels" label="Labels" :multiple="true" :options="['x' => 'Bug', 'y' => 'Docs']" :value="['x']" />
+            <x-ds::color-picker id="b30-col" name="brand" label="Brand" />
+            <x-ds::confirm-button id="b30-confirm" label="Delete" confirmField="confirmed" />
+        </form>
+        <form id="b30-busy-form" action="/b30-busy">
+            <input name="must" id="b30-busy-must" required aria-label="Must" />
+            <x-ds::confirm-button id="b30-busy" label="Delete" :loading="true" />
+        </form>
+    </div>
+    <!-- /b30p -->
+    </template>
 
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}

@@ -659,6 +659,27 @@ final class Specimens
                 <x-ds::checkbox name="offon" label="Locked on" :disabled="true" :checked="true" />
                 BLADE,
 
+            // Slots for a label and help that hold a link; the box on the first line.
+            'checkbox/slots' => <<<'BLADE'
+                <x-ds::checkbox name="terms">
+                    <x-slot:label>I agree to the <a href="/terms" class="underline">terms of service</a> and the privacy policy, which say how the data is kept</x-slot:label>
+                    <x-slot:help>Read them <a href="/terms" class="underline">in full</a> first.</x-slot:help>
+                </x-ds::checkbox>
+                BLADE,
+
+            // A group: legend, help, a box that sets the others, and an error.
+            'checkbox-group/all' => <<<'BLADE'
+                <x-ds::checkbox-group label="It can" help="Give it only what the script needs." all="Everything">
+                    <x-ds::checkbox name="scopes[]" value="read" label="Read projects" :checked="true" />
+                    <x-ds::checkbox name="scopes[]" value="write" label="Change projects" help="Includes archiving." />
+                    <x-ds::checkbox name="scopes[]" value="delete" label="Delete projects" :disabled="true" />
+                </x-ds::checkbox-group>
+                <x-ds::checkbox-group label="Notify me about" error="Choose at least one." class="mt-6">
+                    <x-ds::checkbox name="notify[]" value="mentions" label="Mentions" />
+                    <x-ds::checkbox name="notify[]" value="replies" label="Replies" />
+                </x-ds::checkbox-group>
+                BLADE,
+
             // Hidden label: the select column of a table, header and rows.
             'checkbox/hidden-label' => <<<'BLADE'
                 <x-ds::table>
@@ -864,6 +885,32 @@ final class Specimens
                 <x-ds::select name="empty" label="Region" :options="['eu' => 'Europe']" placeholder="Choose a region…" />
                 <x-ds::select name="bad" label="Currency" :options="['gbp' => 'GBP']" error="Pick a currency." />
                 <x-ds::select name="off" label="Locked" :options="['a' => 'A']" value="a" :disabled="true" />
+                BLADE,
+
+            // Batch 30B: help and error on the controls that had neither.
+            'switch/messages' => <<<'BLADE'
+                <div class="flex max-w-md flex-col gap-6">
+                    <x-ds::switch name="digest" label="Weekly digest" error="Turn this on to get the report." />
+                    <x-ds::toggle-group name="align" label="Alignment" :hideLabel="false" help="Applies to the whole document.">
+                        <x-ds::toggle value="left" label="Left" icon="bars-3-bottom-left" :pressed="true" />
+                        <x-ds::toggle value="right" label="Right" icon="bars-3-bottom-right" />
+                    </x-ds::toggle-group>
+                    <x-ds::segmented-control name="period" label="Billed" error="Choose how often to pay.">
+                        <x-ds::segment value="month">Monthly</x-ds::segment>
+                        <x-ds::segment value="year">Yearly</x-ds::segment>
+                    </x-ds::segmented-control>
+                    <x-ds::chip-group name="channels" label="Notify me by" :multiple="true" help="Pick any.">
+                        <x-ds::chip value="email" :checked="true">Email</x-ds::chip>
+                        <x-ds::chip value="sms">SMS</x-ds::chip>
+                    </x-ds::chip-group>
+                    <x-ds::sortable-list name="order[]" label="Priority" :hideLabel="false" help="First is shown first.">
+                        <x-ds::sortable-item value="1">Bugs</x-ds::sortable-item>
+                        <x-ds::sortable-item value="2">Features</x-ds::sortable-item>
+                    </x-ds::sortable-list>
+                    <x-ds::inline-edit name="title" label="Title" value="Q3 roadmap" :hideLabel="false" help="Shown on the board." />
+                    <x-ds::calendar name="day" label="Delivery day" today="2026-03-10" month="2026-03" error="We do not deliver on Sundays." />
+                    <x-ds::date-picker name="updated" label="Updated" :hideLabel="true" placeholder="Any time" class="w-64" />
+                </div>
                 BLADE,
 
             'switch/all' => <<<'BLADE'
