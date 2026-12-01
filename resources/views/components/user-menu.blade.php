@@ -1,3 +1,8 @@
+@aware([
+    /* Set only inside a ds::sidebar; see nav-item. */
+    'dsSidebar' => null,
+])
+
 @props([
     /** Required: the signed-in person's name. The trigger shows it, the panel's header too. */
     'name' => null,
@@ -10,8 +15,19 @@
     'initials' => null,
     /** A badge in the panel's header, beside the name: the plan ("Pro"). */
     'plan' => null,
-    /** The avatar alone, for a collapsed sidebar or a crowded header. The name moves into the button's label. */
-    'compact' => false,
+    /**
+     * The avatar alone, for a collapsed sidebar or a crowded header. The
+     * name moves into the button's label. With `compactWhen`, the state it
+     * STARTS in. Inside a collapsible ds::sidebar, the sidebar's starting
+     * state unless set.
+     */
+    'compact' => null,
+    /**
+     * Alpine expression that is true while the menu should be compact, as
+     * team-switcher's: one trigger, both looks, swapped live. Inside a
+     * collapsible ds::sidebar, the sidebar's `collapsed`.
+     */
+    'compactWhen' => null,
     /** start | end: which edge of the trigger the panel lines up with. It opens below, and above when there is no room. */
     'align' => 'end',
     /**
@@ -31,6 +47,11 @@
             'ds::user-menu needs a `name`: it is what the trigger shows and what a screen reader hears it called.'
         );
     }
+
+    if ($compactWhen === null && ($dsSidebar['collapsible'] ?? false)) {
+        $compactWhen = $dsSidebar['expression'];
+    }
+    $compact = (bool) ($compact ?? ($compactWhen ? ($dsSidebar['collapsed'] ?? false) : false));
 
     $align = $align === 'start' ? 'start' : 'end';
     $line = $meta ?? $email;
@@ -52,6 +73,16 @@
             : 'w-full gap-2.5 rounded-control p-1.5 hover:bg-fg/5',
     ]);
 
+    // compactWhen: drawn for the state it starts in, swapped by the object
+    // form of x-bind:class, as team-switcher. Empty without one: unchanged.
+    $when = $compactWhen ? e($compactWhen) : null;
+    $triggerBind = $when
+        ? ' x-bind:class="{ \'rounded-full\': '.$when.', \'w-full gap-2.5 rounded-control p-1.5 hover:bg-fg/5\': !('.$when.') }"'
+            .' x-bind:aria-label="('.$when.') ? '.e(json_encode($name)).' : null"'
+        : '';
+    $fullBind = $when ? ' x-show="!('.$when.')"'.($compact ? ' style="display: none"' : '') : '';
+    $chevronBind = new \Illuminate\View\ComponentAttributeBag($when ? array_filter(['x-show' => "!({$compactWhen})", 'style' => $compact ? 'display: none' : null]) : []);
+
     // Adjacent groups in the default slot part by a hairline; a lone list of
     // items, or a single group, draws none.
     $groups = '*:[[role=group]+[role=group]]:mt-1 *:[[role=group]+[role=group]]:border-t *:[[role=group]+[role=group]]:border-divider *:[[role=group]+[role=group]]:pt-1';
@@ -65,17 +96,17 @@
 --}}
 <x-ds::dropdown :placement="'bottom-'.$align" :open="$open" :attributes="$attributes">
     <x-slot:trigger>
-        <button type="button" class="{{ $trigger }}" @if ($compact) aria-label="{{ $name }}" @endif data-ds-user-menu-trigger>
+        <button type="button" class="{{ $trigger }}"{!! $triggerBind !!} @if ($compact) aria-label="{{ $name }}" @endif data-ds-user-menu-trigger>
             <x-ds::avatar :name="$name" :src="$src" :initials="$initials" size="sm" :decorative="true" />
-            @unless ($compact)
-                <span class="min-w-0 flex-1">
+            @if (! $compact || $when)
+                <span class="min-w-0 flex-1"{!! $fullBind !!}>
                     <span class="block truncate text-body font-medium text-fg">{{ $name }}</span>
                     @if ($line)
                         <span class="block truncate text-meta text-fg-muted">{{ $line }}</span>
                     @endif
                 </span>
-                <x-ds::icon-swap from="chevron-down" preset="rotate" size="4" class="text-fg-muted" />
-            @endunless
+                <x-ds::icon-swap from="chevron-down" preset="rotate" size="4" class="text-fg-muted" :attributes="$chevronBind" />
+            @endif
         </button>
     </x-slot:trigger>
 

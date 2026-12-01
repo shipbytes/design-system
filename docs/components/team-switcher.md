@@ -59,7 +59,8 @@ waiting for a re-render.
 | `method` | string | `POST` | With `action`: `POST`, or `PUT`, `PATCH`, `DELETE` spoofed with `_method`. |
 | `label` | string | `"Switch team"` | What it does: the accessible name of the panel and the list, and the no-script select's label. |
 | `searchFrom` | int | `6` | A search field heads the list when there are MORE teams than this. |
-| `compact` | bool | `false` | The avatar alone on the trigger, for a collapsed sidebar. |
+| `compact` | bool | `false` | The avatar alone on the trigger, for a collapsed sidebar. With `compactWhen`, the state it starts in. |
+| `compactWhen` | Alpine expression | — | True while the trigger should be compact: a rail that collapses as you watch. One trigger draws both looks and the expression swaps them, so the switcher is on the page once. Inside a collapsible [sidebar](sidebar.md), the sidebar's `collapsed`. |
 | `placeholder` | string | `"Find a team…"` | The search field's placeholder and name. |
 | `emptyText` | string | `"No teams match"` | Said when the search matches nothing. |
 | `submitLabel` | string | `"Switch"` | The no-script form's button. |

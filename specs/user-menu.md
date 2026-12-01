@@ -46,6 +46,8 @@ ds::dropdown-item, ds::badge and, in its slot, ds::theme-switcher.
 | closed, open | The dropdown's: `x-show`, the menu transition, the chevron turned |
 | hover, focus-visible | Trigger: `bg-fg/5`; the ring with `outline-offset-2`. Items: the dropdown's |
 | no `signOutAction` | No form, no sign-out item |
+| compact | The avatar alone, `rounded-full`, the name in `aria-label` |
+| `compactWhen` | Both looks on one trigger: the server draws `compact`'s, the expression swaps them (object-form `x-bind:class`, `x-show` on the name and chevron, a bound `aria-label`). Inside a collapsible `ds::sidebar`, its `collapsed` |
 
 ## Phones
 
