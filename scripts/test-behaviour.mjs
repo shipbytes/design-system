@@ -1849,19 +1849,33 @@ await check('placed under the current item on start, and the container marked re
     return glideOn('#glide-raw', '#glide-b');
 });
 
+// Sampling the position 60 ms after the click failed on a loaded machine: the
+// 150 ms slide had already arrived. So the slide is read from the transition
+// itself, caught as it starts: a CSS transition on `translate`, 150 ms long,
+// from the old item's x to the new one's, which then runs to its end.
 await check('follows the watched expression to the new item, by a 150 ms slide', async () => {
     const from = await glideX('#glide-raw');
-    await page.click('#glide-to-c');
-    await settle(60);
-    const mid = await glideX('#glide-raw');
     const to = await itemX('#glide-raw', '#glide-c');
-    const style = await page.evaluate(() => {
-        const s = getComputedStyle(document.querySelector('#glide-raw [data-ds-glide-highlight]'));
-        return `${s.transitionDuration}`;
+    await page.evaluate(() => {
+        const h = document.querySelector('#glide-raw [data-ds-glide-highlight]');
+        const seen = window.dsGlideRun = { runs: 0, ended: false };
+        h.addEventListener('transitionrun', (e) => {
+            if (e.propertyName !== 'translate') return;
+            seen.runs++;
+            const a = h.getAnimations().find((x) => x.transitionProperty === 'translate');
+            seen.duration = a?.effect.getTiming().duration;
+            seen.frames = a?.effect.getKeyframes().map((k) => parseFloat(k.translate));
+        });
+        h.addEventListener('transitionend', (e) => { if (e.propertyName === 'translate') seen.ended = true; });
     });
-    await settle(300);
-    if (!(mid > from && mid < to)) return `mid-way it was at ${mid}, between ${from} and ${to}?`;
-    if (!style.startsWith('0.15s')) return `transition ${style}`;
+    await page.click('#glide-to-c');
+    const ended = await page.waitForFunction(() => window.dsGlideRun.ended, null, { timeout: 2000 }).then(() => true, () => false);
+    const seen = await page.evaluate(() => window.dsGlideRun);
+    if (!seen.runs) return 'no transition on translate started: it jumped';
+    if (seen.duration !== 150) return `the translate transition lasts ${seen.duration} ms`;
+    const [a, b] = seen.frames ?? [];
+    if (!(Math.abs(a - from) <= 1 && Math.abs(b - to) <= 1)) return `it slid from ${a} to ${b}, not from ${from} to ${to}`;
+    if (!ended) return 'the slide never ended';
     return glideOn('#glide-raw', '#glide-c');
 });
 
