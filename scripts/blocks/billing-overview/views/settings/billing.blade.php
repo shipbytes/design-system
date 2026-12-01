@@ -155,7 +155,7 @@
                     @forelse ($invoices as $invoice)
                         @php [$word, $tone] = $invoiceStatus[$invoice['status']]; @endphp
                         <x-ds::table-row>
-                            <x-ds::table-cell :nowrap="true" class="font-medium text-fg tabular-nums">{{ $invoice['number'] }}</x-ds::table-cell>
+                            <x-ds::table-cell :rowHeader="true" :nowrap="true" class="tabular-nums">{{ $invoice['number'] }}</x-ds::table-cell>
                             <x-ds::table-cell :nowrap="true">{{ $date($invoice['date']) }}</x-ds::table-cell>
                             <x-ds::table-cell align="right" :nowrap="true" class="tabular-nums">{{ $money($invoice['total']) }}</x-ds::table-cell>
                             <x-ds::table-cell :nowrap="true"><x-ds::badge :tone="$tone">{{ $word }}</x-ds::badge></x-ds::table-cell>

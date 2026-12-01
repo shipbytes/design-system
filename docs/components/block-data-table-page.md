@@ -243,6 +243,7 @@ select-all box and the row menus.
                                 id="issues"
                                 label="Issues"
                                 :selectable="true"
+                                :stickyFirst="true"
                                 :sort="$sort"
                                 :direction="$direction"
                                 :columns="[
@@ -256,11 +257,11 @@ select-all box and the row menus.
                             >
                                 @forelse ($issues as $issue)
                                     <x-ds::table-row :value="$issue['id']" :selected="in_array((string) $issue['id'], $checked, true)" :selectLabel="'Select '.$issue['key']">
-                                        <x-ds::table-cell>
-                                            {{-- The first column says which issue it is, so a phone scrolled sideways still has it. --}}
-                                            <a href="{{ route('issues.show', $issue['key']) }}" class="group flex min-w-64 flex-col rounded-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-                                                <span class="text-meta tabular-nums text-fg-muted">{{ $issue['key'] }}</span>
-                                                <span class="font-medium text-fg group-hover:underline">{{ $issue['title'] }}</span>
+                                        {{-- The row's header, and it stays put: a phone scrolled sideways still says which issue a row is. --}}
+                                        <x-ds::table-cell :rowHeader="true">
+                                            <a href="{{ route('issues.show', $issue['key']) }}" class="group flex min-w-44 flex-col rounded-chip sm:min-w-64 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                                                <span class="text-meta font-normal tabular-nums text-fg-muted">{{ $issue['key'] }}</span>
+                                                <span class="group-hover:underline">{{ $issue['title'] }}</span>
                                             </a>
                                         </x-ds::table-cell>
                                         <x-ds::table-cell :nowrap="true"><x-ds::badge :tone="$tones[$issue['status']]">{{ $statuses[$issue['status']] }}</x-ds::badge></x-ds::table-cell>
@@ -577,8 +578,9 @@ the components' documented Livewire hooks, not run in a Livewire app.
   draw every row a second time, with a second set of boxes posting the
   same ids, or need a component the package does not have, and the
   table's sorting, select-all and selection bar would not carry over. The
-  issue's key and title are the first column, so a row is known before
-  scrolling. (The table cannot pin that column or its header yet.) The
+  issue's key and title are the first column, the row's header, and it
+  stays put (`stickyFirst`) while the others scroll under it, so a row is
+  always known. The
   filter controls fold behind a "Filter issues" button, the search
   staying in the row; the pagination is Previous, "1 / 25" and Next.
 - **Keyboard**: the search, the controls, Apply, the status chips, each
