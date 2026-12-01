@@ -74,7 +74,12 @@
         // significant figures of it, rather than a row of zeros.
         $places = Money::decimals((string) $currency);
         if ((float) $cost > 0 && (float) $cost < 1) {
+            $least = $places;
             $places = max($places, min(6, (int) ceil(-log10((float) $cost)) + 1));
+            // …but no trailing zero for it: 0.0009 is "$0.0009", not "$0.00090".
+            while ($places > $least && round((float) $cost, $places - 1) === round((float) $cost, $places)) {
+                $places--;
+            }
         }
         $rows[] = ['key' => 'cost', 'label' => 'Cost', 'value' => Money::format((string) $cost, (string) $currency, $locale, $places, symbol: 'symbol'), 'unit' => null, 'title' => null];
     }

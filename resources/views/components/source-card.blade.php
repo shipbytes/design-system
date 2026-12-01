@@ -65,7 +65,7 @@
 
 <{{ $url['safe'] ? 'a' : 'span' }} {{ $root }}>
     @if ($number !== null)
-        <span id="{{ $base }}-n" class="mt-px grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-fg/5 px-1 text-meta font-semibold tabular-nums leading-none text-fg-muted"><span class="sr-only">Source </span>{{ $number }}<span class="sr-only">:</span></span>
+        <span id="{{ $base }}-n" class="mt-px grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-fg/5 px-1 text-meta font-semibold tabular-nums leading-none text-fg-body"><span class="sr-only">Source </span>{{ $number }}<span class="sr-only">:</span></span>
     @else
         <span id="{{ $base }}-n" hidden></span>
     @endif

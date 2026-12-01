@@ -2781,7 +2781,7 @@
                     <x-ds::provider-status variant="inline" :providers="[['name' => 'A', 'status' => 'degraded'], ['name' => 'B', 'status' => 'down']]" />
                 </div>
                 <x-ds::provider-status :providers="[['name' => 'OpenAI', 'status' => 'operational', 'latency' => 412, 'uptime' => ['up', 'up', 'up', 'up', 'degraded', 'up', 'up', 'up', 'up', 'up']], ['name' => 'Anthropic', 'status' => 'degraded', 'message' => 'Elevated errors on long requests', 'latency' => 1830, 'uptime' => ['up', 'up', 'up', 'degraded', 'degraded', 'down', 'degraded', 'degraded', 'up', 'degraded']]]">
-                    <x-ds::provider-status-item name="Mistral" status="maintenance" message="Until 14:00 UTC" checkedAt="2026-12-01T10:00:00Z" />
+                    <x-ds::provider-status-item name="Mistral" status="maintenance" message="Until 14:00 UTC" :checkedAt="now()->subMinutes(2)" />
                 </x-ds::provider-status>
             </div>
         </div>

@@ -121,10 +121,12 @@
         'x-on:click' => "\$el.dispatchEvent(new CustomEvent('test', { bubbles: true, cancelable: true })) || \$event.preventDefault()",
     ]);
 
+    // The mark carries the green; success-coloured words at meta size fall
+    // short of 4.5:1 on a light surface.
     $tones = [
         'set' => 'text-fg-muted',
         'checking' => 'text-fg-muted',
-        'valid' => 'text-success',
+        'valid' => 'text-fg-body',
         'invalid' => 'text-danger',
         'unset' => 'text-fg-muted',
     ];

@@ -32,13 +32,21 @@
      * the paragraph it cites from.
      */
     $marker = 'inline-grid h-4 min-w-4 place-items-center rounded-full bg-fg/10 px-1 text-[0.6875rem] font-semibold tabular-nums leading-none text-fg-body no-underline hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter';
-@endphp
 
+    // A citation sits against the words and the punctuation around it, in
+    // the middle of a sentence: any whitespace this view writes around the
+    // marker, or hover-card writes between its trigger and its (absolutely
+    // placed) panel inside its inline-block, shows as a space before the
+    // comma. So it is gathered, and whitespace between tags dropped. Every
+    // text in it is inside an element, so no words run together.
+    ob_start();
+@endphp
 @if ($card)
-    <x-ds::hover-card placement="top-start" width="sm" data-ds-citation="{{ $number }}" {{ $attributes->merge(['class' => 'mx-0.5 align-super']) }}>
+    <x-ds::hover-card placement="top-start" width="sm" data-ds-citation="{{ $number }}" {{ $attributes->merge(['class' => 'ms-0.5 align-super']) }}>
         <x-slot:trigger><a href="{{ $href }}" aria-label="{{ $name }}" class="{{ $marker }}">{{ $number }}</a></x-slot:trigger>
         <x-ds::source-card :number="$number" :title="$title" :url="$url" :favicon="$favicon" :snippet="$snippet" variant="detailed" anchor="" :bare="true" />
     </x-ds::hover-card>
 @else
-    <span data-ds-citation="{{ $number }}" {{ $attributes->merge(['class' => 'mx-0.5 inline-block align-super']) }}><a href="{{ $href }}" aria-label="{{ $name }}" class="{{ $marker }}">{{ $number }}</a></span>
+    <span data-ds-citation="{{ $number }}" {{ $attributes->merge(['class' => 'ms-0.5 inline-block align-super']) }}><a href="{{ $href }}" aria-label="{{ $name }}" class="{{ $marker }}">{{ $number }}</a></span>
 @endif
+{!! preg_replace('/>\s+</', '><', trim(ob_get_clean())) !!}
