@@ -8,10 +8,47 @@ upload anything.
 The component owns the field, the drop zone, the chosen-file list and the
 thumbnails. It does not own a transport.
 
-**Progress bars need somewhere to upload to**, and the moment a component knows
+**An upload needs somewhere to upload to**, and the moment a component knows
 that, it has a backend contract — which is the one thing nothing else in this
 system has. Livewire already solves the transport with `wire:model`; a plain form
 POST already solves it with a `<form>`. Neither needs this component's help.
+
+## Host-driven rows (2.0, batch 25)
+
+What it CAN do is draw what the host's uploader reports. `files` (or
+`ds::file-upload-item` in the slot) adds a list of rows under the field:
+
+```
+p[data-ds-upload-summary]   ":done of :total uploaded" (plain text)
+ul[aria-label=listLabel]
+└── li[data-ds-upload-status=queued|uploading|done|failed][x-data=dsEmit?]
+    ├── img (thumbnail) | tile with document / warning icon
+    ├── name (a link once done, with href) · status words · % · size  (aria-hidden)
+    ├── error (aria-hidden; said in the status)
+    ├── ds::progress label=name, value, sm, accent     uploading only; null = indeterminate
+    ├── span[role=status].sr-only                       "{name}: Uploaded" / "{name}: Failed. {error}"
+    └── button[data-ds-emit=cancel|retry|remove]        named "{verb} {name}"
+```
+
+Each row's status region is empty until the file finishes or fails, so it
+speaks once per file and never per percent; the bar's value is an attribute
+and the visible percentage is hidden from assistive technology. The summary
+counts the `files` rows and the slot's items (read from the rendered slot).
+
+The buttons dispatch `cancel` (queued, uploading), `retry` (failed) and
+`remove` (done, failed; not when `removable` is false), bubbling, with
+`{ id, name }`, through dsEmit. The file input's own `cancel` (a dialog
+closed with nothing chosen) bubbles through the same ancestors with no
+detail: the docs say to check for one.
+
+Given `files` (even empty), the root also listens for Livewire's
+`livewire-upload-start / -progress / -finish / -error / -cancel`, which
+bubble from the input, and draws `sent` (the batch's percentage: Livewire
+sends every chosen file in one request) as a bar on each just-chosen chip;
+on finish the chips clear, since the host's rows now hold the files.
+
+Without `files` or slot items none of this renders, and the field is byte
+for byte what it was before (FileUploadUnchangedTest).
 
 ## It is a real `<input type="file">`
 
@@ -78,6 +115,8 @@ discarding it means the reader assumes it uploaded.
 - Thumbnails are `alt=""`: the filename beside them is the name.
 
 ## Do not
+
+- **Do not fetch or post from the rows.** They draw what the host reports.
 
 - **Do not use it as an upload widget.** It has no transport. See the top.
 - **Do not rely on `accept` or `maxSize` for validation.** Both are hints to the
