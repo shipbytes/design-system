@@ -1726,7 +1726,7 @@ final class Specimens
                 @php
                     $figures = [
                         ['label' => 'MRR', 'value' => 48200, 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [3, 4, 4, 6, 7], 'tone' => 'success', 'href' => '/mrr'],
-                        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'announce' => true],
+                        ['label' => 'Error rate', 'value' => 0.42, 'format' => ['suffix' => '%', 'decimals' => 2], 'delta' => -12, 'rising' => 'bad', 'announce' => true],
                         ['label' => 'Queue', 'value' => 1204, 'delta' => 0, 'trend' => [9, 7, 8], 'tone' => 'warning'],
                         ['label' => 'Region', 'value' => 'eu-west'],
                     ];
@@ -1734,6 +1734,13 @@ final class Specimens
                 <x-ds::metric-ticker :items="$figures" label="Live" />
                 <x-ds::metric-ticker :items="$figures" scroll="scroll" size="sm" :dividers="false" />
                 <x-ds::metric-ticker :items="$figures" scroll="marquee" size="lg" pauseLabel="Pause figures" />
+                BLADE,
+
+            'stat-tile/rising-and-trend' => <<<'BLADE'
+                <x-ds::stat-tile label="Time to close" value="2.4 days" :delta="-23" rising="bad" caption="from 3.1 days" />
+                <x-ds::stat-tile label="Signups" value="480" :delta="12" :countUp="false">
+                    <x-slot:trend class="h-8"><x-ds::sparkline :values="[30, 42, 38, 51, 48]" label="Signups" /></x-slot:trend>
+                </x-ds::stat-tile>
                 BLADE,
 
             'stat-tile/roll' => <<<'BLADE'

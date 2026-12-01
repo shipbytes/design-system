@@ -3,8 +3,9 @@
      * The figures, in order: rows of ['label' => 'MRR', 'value' => 48200,
      * 'format' => ['prefix' => '$'], 'delta' => 3.2, 'trend' => [values…],
      * 'href' => …, 'tone' => success|warning|danger|accent|neutral,
-     * 'announce' => true], arrays or objects. `label` and `value` are needed.
-     * `delta` is a percentage, as on ds::stat-tile; `trend` draws a
+     * 'rising' => good|bad, 'announce' => true], arrays or objects. `label`
+     * and `value` are needed. `delta` is a percentage, as on ds::stat-tile,
+     * and `rising="bad"` paints its rise as bad news, as there; `trend` draws a
      * sparkline in the item's `tone`; `announce` makes that ONE figure a
      * polite live region, for a number someone is waiting on.
      */
@@ -45,13 +46,19 @@
         $delta = data_get($item, 'delta');
         $trend = data_get($item, 'trend');
         $tone = data_get($item, 'tone');
+        $way = $delta === null ? null : (float) $delta <=> 0.0;
+        $chip = $way === null ? null : $chips[$way];
+        // `rising: bad` swaps the two tones, never the sign or the arrow.
+        if ($way !== null && $way !== 0 && data_get($item, 'rising') === 'bad') {
+            $chip[0] = $chips[-$way][0];
+        }
 
         return [
             'label' => (string) data_get($item, 'label', ''),
             'value' => data_get($item, 'value'),
             'format' => (array) data_get($item, 'format', []),
             'delta' => $delta,
-            'chip' => $delta === null ? null : $chips[(float) $delta <=> 0.0],
+            'chip' => $chip,
             'trend' => is_iterable($trend) ? $trend : null,
             'tone' => in_array($tone, ['neutral', 'accent', 'success', 'warning', 'danger'], true) ? $tone : 'neutral',
             'href' => data_get($item, 'href'),

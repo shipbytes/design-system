@@ -16,7 +16,7 @@ sideways, or moves as a marquee.
 | Part | Token | Why |
 |---|---|---|
 | Figure | `ds::counter`, `md` / `lg` / `xl` for sm / md / lg | Rolls on a re-render with the script; plain text without. |
-| Chip | stat tile's tints, with `arrow-up` / `arrow-down` | The stat tile's rules: sign picks the colour, an arrow says which way. Zero is neutral, no sign. |
+| Chip | stat tile's tints, with `arrow-up` / `arrow-down` | The stat tile's rules: sign picks the colour, an arrow says which way. Zero is neutral, no sign. An item's `rising: bad` swaps the two tones (as stat tile's `rising`), never the sign or the arrow. |
 | Trend | `ds::sparkline` in the item's `tone` | |
 | Divider | `border-s border-divider` on every item, list pulled `-ms-px`, box clipping | The first item on each wrapped line has its rule outside the box, so no line starts with one. `not-first:` put a rule at the start of every line after the first. |
 

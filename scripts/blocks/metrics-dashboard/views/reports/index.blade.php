@@ -47,7 +47,7 @@
             @if ($ready)
                 @foreach ($report['kpis'] as $kpi)
                     @if ($compare)
-                        <x-ds::stat-tile :label="$kpi['label']" :value="$kpi['value']" :delta="$kpi['delta']" :caption="$kpi['previous'] ?? 'on '.$period['previous']" :countUp="false" />
+                        <x-ds::stat-tile :label="$kpi['label']" :value="$kpi['value']" :delta="$kpi['delta']" :rising="$kpi['rising'] ?? 'good'" :caption="$kpi['previous'] ?? 'on '.$period['previous']" :countUp="false" />
                     @else
                         <x-ds::stat-tile :label="$kpi['label']" :value="$kpi['value']" :caption="$span" :countUp="false" />
                     @endif

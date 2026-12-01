@@ -137,7 +137,7 @@ script.
             @if ($ready)
                 @foreach ($report['kpis'] as $kpi)
                     @if ($compare)
-                        <x-ds::stat-tile :label="$kpi['label']" :value="$kpi['value']" :delta="$kpi['delta']" :caption="$kpi['previous'] ?? 'on '.$period['previous']" :countUp="false" />
+                        <x-ds::stat-tile :label="$kpi['label']" :value="$kpi['value']" :delta="$kpi['delta']" :rising="$kpi['rising'] ?? 'good'" :caption="$kpi['previous'] ?? 'on '.$period['previous']" :countUp="false" />
                     @else
                         <x-ds::stat-tile :label="$kpi['label']" :value="$kpi['value']" :caption="$span" :countUp="false" />
                     @endif
@@ -328,7 +328,7 @@ data an array of label => number in the order to draw it:
 
 | Key | What it is |
 |---|---|
-| `kpis` | four of `label`, `value` (a number, or words such as "2.4 days"), `delta` (the change in per cent, or null for none) and `previous` (a caption to use instead of "on 2–31 October", or null) |
+| `kpis` | four of `label`, `value` (a number, or words such as "2.4 days"), `delta` (the change in per cent, or null for none), `rising` (`bad` where less is better, such as time to close; optional) and `previous` (a caption to use instead of "on 2–31 October", or null) |
 | `today` | the ticker's items: `label`, `value`, `trend` (numbers through the day) and `tone` |
 | `daily` | day => `['Opened' => n, 'Closed' => n]`, one per day of the period |
 | `byProject`, `byPriority`, `flow` | name => count, for the bars, the donut and the funnel |

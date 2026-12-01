@@ -13,8 +13,8 @@ $report = [
     'kpis' => [
         ['label' => 'Issues closed', 'value' => 287, 'delta' => 14, 'previous' => null],
         ['label' => 'Issues opened', 'value' => 312, 'delta' => 8, 'previous' => null],
-        // Lower is better, so no delta: its colour would say the opposite.
-        ['label' => 'Median time to close', 'value' => '2.4 days', 'delta' => null, 'previous' => 'down from 3.1 days'],
+        // Lower is better: rising "bad" paints its fall as good news.
+        ['label' => 'Median time to close', 'value' => '2.4 days', 'delta' => -23, 'rising' => 'bad', 'previous' => 'from 3.1 days'],
         ['label' => 'Active members', 'value' => 23, 'delta' => 0, 'previous' => null],
     ],
     'today' => [

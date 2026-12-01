@@ -355,6 +355,56 @@ final class DataComponentsTest extends TestCase
     }
 
     #[Test]
+    public function a_stat_tile_with_rising_bad_paints_a_fall_as_good_and_keeps_the_sign(): void
+    {
+        $chip = fn (string $html) => $this->first($html, '//span[contains(@class, "rounded-chip")]');
+
+        $down = $chip(Blade::render('<x-ds::stat-tile label="Time to close" value="2.4 days" :delta="-23" rising="bad" />'));
+        $this->assertStringContainsString('bg-success-tint', $down->getAttribute('class'));
+        $this->assertSame('-23%', trim($down->textContent));
+
+        $up = $chip(Blade::render('<x-ds::stat-tile label="Time to close" value="3 days" :delta="5" rising="bad" />'));
+        $this->assertStringContainsString('bg-danger-tint', $up->getAttribute('class'));
+        $this->assertSame('+5%', trim($up->textContent));
+
+        $flat = $chip(Blade::render('<x-ds::stat-tile label="Time to close" value="3 days" :delta="0" rising="bad" />'));
+        $this->assertStringContainsString('bg-neutral-tint', $flat->getAttribute('class'));
+
+        // good is the default, and says nothing new.
+        $this->assertSame(
+            Blade::render('<x-ds::stat-tile label="Users" value="12" :delta="4" :countUp="false" />'),
+            Blade::render('<x-ds::stat-tile label="Users" value="12" :delta="4" rising="good" :countUp="false" />'),
+        );
+    }
+
+    #[Test]
+    public function a_stat_tile_draws_its_trend_slot_under_the_figures(): void
+    {
+        $html = Blade::render('<x-ds::stat-tile label="Signups" value="48" :delta="12" :countUp="false"><x-slot:trend class="h-8"><x-ds::sparkline :values="[3, 5, 4, 8]" label="Signups" /></x-slot:trend></x-ds::stat-tile>');
+
+        $trend = $this->first($html, '//div[contains(@class, "mt-3")]');
+        $this->assertSame('mt-3 h-8', $trend->getAttribute('class'));
+        $this->assertSame(1, $this->xpath($html)->query('//div[contains(@class, "mt-3")]//svg')->length);
+    }
+
+    #[Test]
+    public function a_metric_ticker_item_with_rising_bad_swaps_the_tones_not_the_arrow(): void
+    {
+        $html = Blade::render('<x-ds::metric-ticker :items="[
+            [\'label\' => \'Errors\', \'value\' => 12, \'delta\' => -8, \'rising\' => \'bad\'],
+            [\'label\' => \'Latency\', \'value\' => 240, \'delta\' => 3, \'rising\' => \'bad\'],
+            [\'label\' => \'Signups\', \'value\' => 40, \'delta\' => 3],
+        ]" />');
+
+        $chips = iterator_to_array($this->xpath($html)->query('//span[contains(@class, "-tint ")]'));
+        $this->assertCount(3, $chips);
+        $this->assertStringContainsString('bg-success-tint', $chips[0]->getAttribute('class'));
+        $this->assertStringContainsString('bg-danger-tint', $chips[1]->getAttribute('class'));
+        $this->assertStringContainsString('bg-success-tint', $chips[2]->getAttribute('class'));
+        $this->assertStringContainsString('+3%', $chips[1]->textContent);
+    }
+
+    #[Test]
     public function a_slope_chart_needs_both_column_names(): void
     {
         $this->expectExceptionMessage('needs fromLabel and toLabel');
