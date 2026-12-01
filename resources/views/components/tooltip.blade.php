@@ -10,6 +10,13 @@
     'text',
     /** top | bottom | left | right */
     'placement' => 'top',
+    /**
+     * Whether the tip describes its trigger (`aria-describedby`). False when
+     * it repeats the trigger's accessible name, as an icon-only button's tip
+     * showing its own label does: a description equal to the name is read
+     * twice. A trigger whose `aria-label` is the tip is detected anyway.
+     */
+    'describe' => true,
 ])
 
 @php
@@ -33,6 +40,43 @@
     $anchor = "{ open: tipOpen, reference: \$el.previousElementSibling, placement: '{$placement}' }";
 
     $id = 'ds-tip-'.substr(md5($text.$placement.uniqid()), 0, 8);
+
+    // The description goes on the element that takes focus, because that is
+    // what a screen reader describes. Until 2.0 it sat on this component's
+    // own `contents` wrapper, which nothing focuses, so no trigger was ever
+    // described. The slot is markup the host wrote, so the first focusable
+    // opening tag in it is found as text (quoted attribute values may hold
+    // a closing angle bracket) and given the id, joined to any it already
+    // names; with none focusable, the first element takes it.
+    $trigger = (string) $slot;
+    $tag = '<([a-zA-Z][\w-]*)\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>';
+    preg_match_all('/'.$tag.'/', $trigger, $tags, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+    $target = null;
+    foreach ($tags as $t) {
+        $name = strtolower($t[1][0]);
+        $attrs = $t[2][0];
+        $focusable = in_array($name, ['a', 'button', 'input', 'select', 'textarea', 'summary'], true)
+            || preg_match('/\stabindex\s*=\s*["\']?(?!-)\d/', $attrs);
+        if ($focusable) {
+            $target = $t;
+            break;
+        }
+    }
+    $target ??= $tags[0] ?? null;
+
+    if ($target !== null && $describe) {
+        $attrs = $target[2][0];
+        preg_match('/\saria-label\s*=\s*"([^"]*)"/', $attrs, $label);
+        $repeats = isset($label[1]) && trim(html_entity_decode($label[1], ENT_QUOTES)) === trim($text);
+
+        if (! $repeats) {
+            $attrs = preg_match('/\saria-describedby\s*=\s*"([^"]*)"/', $attrs)
+                ? preg_replace('/(\saria-describedby\s*=\s*")([^"]*)"/', '$1$2 '.$id.'"', $attrs, 1)
+                : ' aria-describedby="'.$id.'"'.$attrs;
+            $open = '<'.$target[1][0].$attrs.'>';
+            $trigger = substr_replace($trigger, $open, $target[0][1], strlen($target[0][0]));
+        }
+    }
 @endphp
 
 {{--
@@ -55,7 +99,7 @@
     @keydown.escape="tipOpen = false"
     {{ $attributes->merge(['class' => 'relative inline-flex h-fit']) }}
 >
-    <span class="contents" aria-describedby="{{ $id }}">{{ $slot }}</span>
+    <span class="contents">{!! $trigger !!}</span>
 
     <span
         x-show="tipOpen"

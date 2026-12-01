@@ -725,8 +725,9 @@ await check('hidden until asked for', async () =>
 await check('describes its trigger without stealing its name', async () => {
     const result = await page.evaluate(() => {
         const button = document.querySelector('#tip-trigger');
-        const id = button.closest('[data-ds-tooltip]')?.querySelector('[aria-describedby]')
-            ?.getAttribute('aria-describedby');
+        // On the button itself: until 2.0 it sat on the tooltip's own
+        // wrapper, which nothing focuses, so the button was never described.
+        const id = button.getAttribute('aria-describedby');
         return { text: id && document.getElementById(id)?.textContent?.trim(), label: button.getAttribute('aria-label') };
     });
     if (result.text !== 'Delete this report permanently') return `describedby resolves to ${JSON.stringify(result.text)}`;

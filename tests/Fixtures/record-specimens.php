@@ -4,6 +4,8 @@
 //
 //   php tests/Fixtures/record-specimens.php            every current specimen
 //   php tests/Fixtures/record-specimens.php tooltip/all  only these keys
+//   php tests/Fixtures/record-specimens.php --30c tooltip/all
+//       the same keys in batch 30C's specimens-before-30c.html.gz
 //
 // Only for a DELIBERATE change of output, listed in the PR.
 
@@ -20,8 +22,12 @@ $app = Orchestra\Testbench\Foundation\Application::create(
     ]]],
 );
 
-$fixture = __DIR__.'/specimens-before-30d.html.gz';
 $keys = array_slice($argv, 1);
+$fixture = __DIR__.'/specimens-before-30d.html.gz';
+if (($keys[0] ?? null) === '--30c') {
+    $fixture = __DIR__.'/specimens-before-30c.html.gz';
+    array_shift($keys);
+}
 $all = Shipbytes\BladeUi\Tests\Specimens::all();
 $before = is_file($fixture) && $keys !== []
     ? Shipbytes\BladeUi\Tests\SpecimensUnchangedTest::split(gzdecode(file_get_contents($fixture)))

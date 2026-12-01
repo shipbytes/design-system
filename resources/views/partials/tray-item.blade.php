@@ -19,7 +19,9 @@
 @endphp
 
 @if ($tip !== null && $tip !== false && $tip !== '')
-    <x-ds::tooltip :text="$tip" :placement="$placement">
+    {{-- A tip that IS the label shows it; describing the button by its own
+         name would have it read twice. --}}
+    <x-ds::tooltip :text="$tip" :placement="$placement" :describe="$tooltip !== true">
         <{{ $tag }} {{ $item }}>
             @if ($icon)
                 <x-ds::icon :name="$icon" :size="$glyph" />

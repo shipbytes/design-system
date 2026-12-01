@@ -16,6 +16,15 @@ reader *must* know cannot live only here.
 The common mistake is an icon-only button whose only label is its tooltip. Give
 the button an `aria-label` and let the tip add to it.
 
+The `aria-describedby` goes on **the element that takes focus**, found in the
+slot's markup on the server (the first link, button, field, `summary` or
+non-negative `tabindex`), joined to any ids it already names. 1.x wrote it on
+the component's own `display: contents` wrapper, which is never focused, so a
+screen reader described nothing. A tip that repeats the trigger's name (its
+`aria-label`, or `describe` false, as a toolbar's icon-only buttons pass when
+the tip is their label) describes nothing, since the same words would be read
+twice.
+
 ## Anatomy
 
 ```
