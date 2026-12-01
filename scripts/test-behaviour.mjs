@@ -8893,6 +8893,306 @@ group('batch 24: chat building blocks (x-ds-prompt, dsFeedback; the rest native)
     });
 }
 
+group('batch 25: shell parts (dsSaveBar, dsRowSelect, dsSelectionBar, dsEmit; top nav and page header on inline Alpine)');
+{
+    const shown = (sel) => page.evaluate((q) => document.querySelector(q)?.checkVisibility({ visibilityProperty: true }) ?? null, sel);
+
+    await page.evaluate(() => document.getElementById('b25').scrollIntoView({ block: 'start' }));
+
+    await check('a narrow top nav swaps its items for a menu button; a wide one keeps them, with no button', async () => {
+        const s = {
+            narrowItems: await shown('#b25-tn > div nav'),
+            narrowButton: await shown('#b25-tn button[aria-haspopup="dialog"]'),
+            wideItems: await shown('#b25-tnw > div nav'),
+            wideButton: await shown('#b25-tnw button[aria-haspopup="dialog"]'),
+        };
+        return (!s.narrowItems && s.narrowButton && s.wideItems && !s.wideButton) || JSON.stringify(s);
+    });
+
+    await check('the menu button opens a drawer holding the items, the current one marked; a link in it closes the drawer', async () => {
+        await page.click('#b25-tn button[aria-haspopup="dialog"]');
+        await settle(450);
+        const open = await page.evaluate(() => {
+            const d = document.querySelector('#b25-tn [role="dialog"]');
+            return {
+                shown: d.checkVisibility(),
+                expanded: document.querySelector('#b25-tn button[aria-haspopup="dialog"]').getAttribute('aria-expanded'),
+                links: [...d.querySelectorAll('[data-ds-top-nav-menu] > li > a, [data-ds-top-nav-menu] > li > details > summary')].map((a) => a.textContent.trim().replace(/\s+/g, ' ')),
+                current: d.querySelector('a[aria-current="page"]')?.textContent.trim(),
+                copies: document.querySelectorAll('#b25-tn a[aria-current="page"]').length,
+            };
+        });
+        await page.click('#b25-tn [role="dialog"] a[href="#b25-inbox"]');
+        await settle(450);
+        const after = await page.evaluate(() => ({ shown: document.querySelector('#b25-tn [role="dialog"]').checkVisibility(), hash: location.hash, copies: document.querySelectorAll('#b25-tn a[aria-current="page"]').length }));
+        return (open.shown && open.expanded === 'true' && open.links.join('|') === 'Home|Inbox 3|Reports' && open.current === 'Home' && open.copies === 2
+            && !after.shown && after.hash === '#b25-inbox' && after.copies === 1) || JSON.stringify({ open, after });
+    });
+
+    const disclosure = () => page.evaluate(() => {
+        const d = document.querySelector('#b25-tnw details');
+        return { open: d.open, panel: d.querySelector('[data-ds-top-nav-panel]').checkVisibility(), current: d.querySelector('summary').hasAttribute('data-current'), focus: document.activeElement?.id || document.activeElement?.tagName };
+    });
+    await check('a disclosure, not a menu: the summary opens a list of links (no menu roles), drawn current when one of them is', async () => {
+        await page.click('#b25-tnw summary');
+        await settle(100);
+        const s = await disclosure();
+        const roles = await page.evaluate(() => document.querySelectorAll('#b25-tnw [role="menu"], #b25-tnw [role="menuitem"], #b25-tnw [role="menubar"]').length);
+        return (s.open && s.panel && s.current && roles === 0) || JSON.stringify({ ...s, roles });
+    });
+    await check('Escape inside closes it and gives focus back to the summary', async () => {
+        await page.focus('#b25-tnw [data-ds-top-nav-panel] a[href="#b25-sales"]');
+        await page.keyboard.press('Escape');
+        await settle(50);
+        const s = await disclosure();
+        return (!s.open && s.focus === 'SUMMARY') || JSON.stringify(s);
+    });
+    await check('Tab past its last link closes it; so does a press outside', async () => {
+        await page.click('#b25-tnw summary');
+        await settle(50);
+        await page.focus('#b25-tnw [data-ds-top-nav-panel] a[href="#b25-costs"]');
+        await page.keyboard.press('Tab');
+        await settle(50);
+        const tabbed = await disclosure();
+        await page.click('#b25-tnw summary');
+        await settle(50);
+        await page.click('#b25-phw h1');
+        await settle(50);
+        const pressed = await disclosure();
+        return (!tabbed.open && tabbed.focus === 'b25-tn-after' && !pressed.open) || JSON.stringify({ tabbed, pressed });
+    });
+
+    await check('a narrow page header folds its secondary actions into More; a wide one shows them as buttons', async () => {
+        const s = {
+            narrowButtons: await shown('#b25-phn a[href="#b25-export"]:not([role])'),
+            narrowMore: await shown('#b25-phn [data-ds-dropdown] button'),
+            wideButtons: await shown('#b25-phw a[href="#b25-export"]:not([role])'),
+            wideMore: await shown('#b25-phw [data-ds-dropdown] button'),
+        };
+        await page.click('#b25-phn [data-ds-dropdown] button');
+        await settle(250);
+        s.items = await page.evaluate(() => [...document.querySelectorAll('#b25-phn [role="menuitem"]')].filter((i) => i.checkVisibility()).map((i) => i.textContent.trim()).join('|'));
+        await page.keyboard.press('Escape');
+        await settle(200);
+        return (!s.narrowButtons && s.narrowMore && s.wideButtons && !s.wideMore && s.items === 'Export|Archive') || JSON.stringify(s);
+    });
+
+    const bar = (sel = '#b25-sb') => page.evaluate((q) => {
+        const b = document.querySelector(q);
+        return { floating: b.dataset.dsSaveBar, dirty: b.hasAttribute('data-ds-dirty'), shown: b.checkVisibility({ visibilityProperty: true }), said: b.querySelector('[data-ds-save-bar-status]').textContent };
+    }, sel);
+    await page.evaluate(() => document.getElementById('b25-sf').scrollIntoView({ block: 'start' }));
+    await check('the save bar floats once the script runs, and is out of sight while the form is clean', async () => {
+        const s = await bar();
+        return (s.floating === 'floating' && !s.dirty && !s.shown && s.said === '') || JSON.stringify(s);
+    });
+    await check('a change shows it and says its message once; changing it back hides it again', async () => {
+        await page.fill('#b25-sf-name', 'Acme Ltd');
+        await settle(450);
+        const dirty = await bar();
+        await page.fill('#b25-sf-name', 'Acme');
+        await settle(450);
+        const clean = await bar();
+        return (dirty.dirty && dirty.shown && dirty.said === 'You have unsaved changes' && !clean.dirty && !clean.shown && clean.said === '') || JSON.stringify({ dirty, clean });
+    });
+    await check('a checkbox, a multiple select and a hidden field written by a script all count', async () => {
+        const seen = [];
+        await page.check('#b25-sf-news');
+        await settle(100);
+        seen.push((await bar()).dirty);
+        await page.uncheck('#b25-sf-news');
+        await settle(100);
+        seen.push((await bar()).dirty);
+        await page.selectOption('#b25-sf-tags', ['a', 'b']);
+        await settle(100);
+        seen.push((await bar()).dirty);
+        await page.selectOption('#b25-sf-tags', ['a']);
+        await settle(100);
+        seen.push((await bar()).dirty);
+        await page.click('#b25-sf-paint');
+        await settle(100);
+        seen.push((await bar()).dirty);
+        await page.evaluate(() => { document.getElementById('b25-sf-hidden').value = '#000000'; });
+        await settle(100);
+        seen.push((await bar()).dirty);
+        return seen.join(',') === 'true,false,true,false,true,false' || seen.join(',');
+    });
+    await check('while dirty the guard asks before unloading; clean, it does not', async () => {
+        const ask = () => page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+        const clean = await ask();
+        await page.fill('#b25-sf-name', 'Acme Ltd');
+        await settle(100);
+        const dirty = await ask();
+        return (!clean && dirty) || JSON.stringify({ clean, dirty });
+    });
+    await check('Discard is the form\'s reset: the fields go back, discard is dispatched after, and the bar hides', async () => {
+        await page.click('#b25-sb button[type="reset"]');
+        await settle(450);
+        const s = { ...(await bar()), name: await page.inputValue('#b25-sf-name'), discarded: await page.evaluate(() => window.b25Discarded) };
+        return (!s.dirty && !s.shown && s.name === 'Acme' && s.discarded === 'Acme') || JSON.stringify(s);
+    });
+    await check('Save is the form\'s submit, and the guard stays quiet for it', async () => {
+        await page.fill('#b25-sf-name', 'Acme Ltd');
+        await settle(450);
+        await page.click('#b25-sb button[type="submit"]');
+        await settle(50);
+        const s = await page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return { saved: window.b25Saved, asked: e.defaultPrevented }; });
+        return (s.saved?.includes('name=Acme Ltd') && !s.asked) || JSON.stringify(s);
+    });
+    await check('host-driven: it watches nothing, and shows and speaks when the host sets data-ds-dirty (wire:dirty.attr)', async () => {
+        const before = await bar('#b25-sbh');
+        await page.evaluate(() => document.getElementById('b25-sbh').setAttribute('data-ds-dirty', ''));
+        await settle(450);
+        const on = await bar('#b25-sbh');
+        await page.evaluate(() => document.getElementById('b25-sbh').removeAttribute('data-ds-dirty'));
+        await settle(450);
+        const off = await bar('#b25-sbh');
+        return (!before.shown && on.shown && on.said === 'Host-driven' && !off.shown && off.said === '') || JSON.stringify({ before, on, off });
+    });
+
+    await page.evaluate(() => document.getElementById('b25-bf').scrollIntoView({ block: 'start' }));
+    const row = (n) => `#b25-tbl [data-ds-select-row][value="${n}"]`;
+    const sel = () => page.evaluate(() => {
+        const b = document.getElementById('b25-bar');
+        const all = document.querySelector('#b25-tbl [data-ds-select-all]');
+        return {
+            shown: b.checkVisibility(),
+            count: b.querySelector('[data-ds-selection-count]').textContent.trim(),
+            said: b.querySelector('[data-ds-selection-status]').textContent,
+            checked: [...document.querySelectorAll('#b25-tbl [data-ds-select-row]:checked')].map((x) => x.value).join(','),
+            all: all.checked ? 'all' : all.indeterminate ? 'mixed' : 'none',
+            everything: b.querySelector('[data-ds-selection-all]').checkVisibility(),
+            posts: !b.querySelector('[data-ds-selection-all-input]').disabled,
+        };
+    });
+    await check('the script shows the select-all box; the bar is hidden while nothing is selected', async () => {
+        const wrap = await shown('#b25-tbl [data-ds-select-all-wrap]');
+        const s = await sel();
+        return (wrap && !s.shown && s.all === 'none') || JSON.stringify({ wrap, ...s });
+    });
+    await check('a row\'s box brings up the bar with the count, said a moment later; the header goes mixed', async () => {
+        await page.click(row(41));
+        await settle(50);
+        const now = await sel();
+        await settle(500);
+        const later = await sel();
+        return (now.shown && now.count === '1 selected' && now.said === '' && now.all === 'mixed' && later.said === '1 selected') || JSON.stringify({ now, later });
+    });
+    await check('Shift with a press checks the run between; at every row the header is full and "Select all 240" is offered', async () => {
+        await page.click(row(44), { modifiers: ['Shift'] });
+        await settle(50);
+        const s = await sel();
+        return (s.checked === '41,42,43,44' && s.all === 'all' && s.everything && s.count === '4 selected') || JSON.stringify(s);
+    });
+    await check('"Select all 240": the form posts all=1 with the rows, the count says so, select-all fires; a change takes it back', async () => {
+        await page.click('#b25-bar [data-ds-selection-all]');
+        await settle(50);
+        const chosen = await sel();
+        const fired = await page.evaluate(() => window.b25All);
+        await page.click('#b25-archive');
+        await settle(50);
+        const posted = await page.evaluate(() => window.b25Bulk.join('&'));
+        await page.click(row(42));
+        await settle(50);
+        const back = await sel();
+        return (chosen.count === 'All 240 selected' && chosen.posts && !chosen.everything && fired === 240
+            && posted === 'all=1&action=archive&selected[]=41&selected[]=42&selected[]=43&selected[]=44'
+            && back.count === '3 selected' && !back.posts && back.all === 'mixed') || JSON.stringify({ chosen, fired, posted, back });
+    });
+    await check('the header box sets every row, each with a native change event (never a CustomEvent)', async () => {
+        await page.evaluate(() => {
+            window.b25Changes = [];
+            document.getElementById('b25-tbl').addEventListener('change', (e) => e.target.matches('[data-ds-select-row]') && window.b25Changes.push(`${e.target.value}:${e.constructor.name}`));
+        });
+        await page.click('#b25-tbl [data-ds-select-all]');
+        await settle(50);
+        const full = await sel();
+        await page.click('#b25-tbl [data-ds-select-all]');
+        await settle(50);
+        const none = await sel();
+        const changes = await page.evaluate(() => window.b25Changes.join(' '));
+        return (full.checked === '41,42,43,44' && none.checked === '' && !none.shown && changes === '42:Event 41:Event 42:Event 43:Event 44:Event') || JSON.stringify({ full, none, changes });
+    });
+    await check('Clear empties every box and gives focus to the header box, since the bar is going', async () => {
+        await page.click(row(41));
+        await page.click(row(43));
+        await settle(50);
+        await page.click('#b25-bar [data-ds-selection-clear]');
+        await settle(50);
+        const s = await sel();
+        const focus = await page.evaluate(() => document.activeElement?.hasAttribute('data-ds-select-all'));
+        return (s.checked === '' && !s.shown && focus) || JSON.stringify({ ...s, focus });
+    });
+
+    await page.evaluate(() => document.getElementById('b25-fu').closest('.block').scrollIntoView({ block: 'start' }));
+    await check('file rows: a bar named by the file, the visible words hidden, one polite status per finished file, and the tally', async () => {
+        const s = await page.evaluate(() => {
+            const root = document.getElementById('b25-fu').closest('.block');
+            const bar = root.querySelector('[data-ds-upload-status="uploading"] [role="progressbar"]');
+            return {
+                bar: `${bar?.getAttribute('aria-label')}:${bar?.getAttribute('aria-valuenow')}`,
+                said: [...root.querySelectorAll('li[data-ds-upload-status] [role="status"]')].map((x) => x.textContent.trim()).join('|'),
+                summary: root.querySelector('[data-ds-upload-summary]')?.textContent.trim(),
+                link: root.querySelector('[data-ds-upload-status="done"] a')?.getAttribute('href'),
+            };
+        });
+        return (s.bar === 'report.pdf:40' && s.said === '|q3.csv: Failed. Too large|logo.png: Uploaded' && s.summary === '1 of 3 uploaded' && s.link === '#b25-logo') || JSON.stringify(s);
+    });
+    await check('Cancel, Retry and Remove dispatch cancel, retry and remove with the file\'s id', async () => {
+        await page.evaluate(() => { window.b25Files = []; });
+        await page.click('[data-ds-upload-status="uploading"] [data-ds-emit="cancel"]');
+        await page.click('[data-ds-upload-status="failed"] [data-ds-emit="retry"]');
+        await page.click('[data-ds-upload-status="failed"] [data-ds-emit="remove"]');
+        await page.click('[data-ds-upload-status="done"] [data-ds-emit="remove"]');
+        await settle(50);
+        const s = await page.evaluate(() => window.b25Files.join(' '));
+        return s === 'cancel:1 retry:2 remove:2 remove:3' || s;
+    });
+    await check('a Livewire upload\'s progress is drawn on the files just chosen, which give way when it finishes', async () => {
+        await page.setInputFiles('#b25-fu', [{ name: 'new.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }]);
+        await settle(50);
+        const fire = (name, detail) => page.evaluate(([n, d]) => document.getElementById('b25-fu').dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })), [name, detail]);
+        await fire('livewire-upload-start', null);
+        await fire('livewire-upload-progress', { progress: 55 });
+        await settle(50);
+        const during = await page.evaluate(() => {
+            const bars = [...document.getElementById('b25-fu').closest('.block').querySelectorAll('[role="progressbar"]')].filter((b) => b.checkVisibility());
+            const chip = bars.find((b) => b.getAttribute('aria-label') === 'new.txt');
+            return chip ? `${chip.getAttribute('aria-valuenow')}:${chip.style.getPropertyValue('--ds-progress').trim()}` : bars.map((b) => b.getAttribute('aria-label')).join(',');
+        });
+        await fire('livewire-upload-finish', null);
+        await settle(50);
+        const chips = await page.evaluate(() => [...document.getElementById('b25-fu').closest('.block').querySelectorAll('template + li, li')].filter((li) => li.textContent.includes('new.txt')).length);
+        return (during === '55:55' && chips === 0) || JSON.stringify({ during, chips });
+    });
+
+    await page.evaluate(() => { document.getElementById('b25-nl').scrollIntoView({ block: 'start' }); history.replaceState(null, '', location.pathname); });
+    await check('a notification row is one link: a press on its body follows it, and its actions stay their own buttons', async () => {
+        // A real press where the body's words are: the link's ::after covers them.
+        const at = await page.evaluate(() => {
+            const body = [...document.querySelectorAll('#b25-nl li *')].find((el) => el.children.length === 0 && el.textContent.trim() === 'Looks good.');
+            const r = body.getBoundingClientRect();
+            return { x: r.left + 8, y: r.top + r.height / 2, hit: document.elementFromPoint(r.left + 8, r.top + r.height / 2)?.closest('a')?.getAttribute('href') };
+        });
+        await page.mouse.click(at.x, at.y);
+        await settle(50);
+        const followed = await page.evaluate(() => location.hash);
+        await page.evaluate(() => history.replaceState(null, '', location.pathname));
+        await page.click('#b25-accept');
+        await settle(50);
+        const s = await page.evaluate(() => ({ accepted: window.b25Accepted, hash: location.hash, nested: document.querySelectorAll('#b25-nl a button, #b25-nl a a, #b25-nl a input').length }));
+        return (followed === '#b25-n7' && s.accepted && s.hash === '' && s.nested === 0) || JSON.stringify({ followed, ...s });
+    });
+    await check('unread: a dot, and "Unread:" in the link\'s name; Mark as read and Dismiss dispatch read and dismiss with the id', async () => {
+        const name = await page.evaluate(() => document.querySelector('#b25-nl a[data-ds-notification-link]').textContent.trim().replace(/\s+/g, ' '));
+        await page.click('#b25-nl [data-ds-emit="read"]');
+        await page.click('#b25-nl [data-ds-emit="dismiss"]');
+        await settle(50);
+        const s = await page.evaluate(() => window.b25Notes?.join(' '));
+        return (name === 'Unread: Maya commented' && s === 'read:7 dismiss:7') || JSON.stringify({ name, s });
+    });
+}
+
 // ---------------------------------------------------------------- focus indicators
 
 /*
@@ -9175,6 +9475,7 @@ const b19sMarkup = specimens.match(/<div class="mt-6 max-w-\[480px\]" id="b19s"[
 const b22Markup = specimens.match(/<div id="b22"[\s\S]*?<!-- \/b22 -->/)?.[0];
 const b23Markup = specimens.match(/<div id="b23"[\s\S]*?<!-- \/b23 -->/)?.[0];
 const b24Markup = specimens.match(/<div id="b24"[\s\S]*?<!-- \/b24 -->/)?.[0];
+const b25Markup = specimens.match(/<div id="b25"[\s\S]*?<!-- \/b25 -->/)?.[0];
 const clipMarkup = specimens.match(/<div class="mt-6" id="clip"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
 
 const hostPages = {
@@ -9340,6 +9641,16 @@ ${include}
 <style>${css}</style>
 <script defer src="alpine.js"></script>
 </head><body>${b24Markup}</body></html>`,
+
+    // Batch 25 with JavaScript off (its own context), then with Alpine and no include.
+    'b25-nojs.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+</head><body>${b25Markup}</body></html>`,
+
+    'b25-missing.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+<script defer src="alpine.js"></script>
+</head><body>${b25Markup}</body></html>`,
 
     'b23-morph.html': `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
@@ -9534,7 +9845,7 @@ group('host setup (b): Alpine bundled by the host, Alpine.plugin(bladeUi)');
     await check('the plugin works', () => copiesOn(tab));
     await check('plugin twice plus the include: each name registered exactly once', async () => {
         const names = await tab.evaluate(() => window.dsRegistered);
-        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback'];
+        const expected = ['dsClipboard', 'dsOtp', 'dsTagInput', 'dsNumberField', 'dsPassword', 'dsPasswordStrength', 'dsToolbar', 'dsToggleGroup', 'dsPopover', 'dsHoverCard', 'dsContextMenu', 'dsTheme', 'dsDismiss', 'dsConfirm', 'dsHold', 'dsConfirmDialog', 'dsRoll', 'dsClamp', 'dsClear', 'dsTree', 'dsSlider', 'dsTimePicker', 'dsInlineEdit', 'dsCommandPalette', 'dsSortable', 'dsSplit', 'dsSwap', 'dsTeamSwitcher', 'dsMoneyInput', 'dsPhoneInput', 'dsSearch', 'dsShortcutInput', 'dsColour', 'dsMention', 'dsCalendar', 'dsAvatarUpload', 'dsSwipe', 'dsPullRefresh', 'dsTreegrid', 'dsLightbox', 'dsAudio', 'dsDictation', 'dsFeedback', 'dsEmit', 'dsSaveBar', 'dsRowSelect', 'dsSelectionBar'];
         return JSON.stringify(names) === JSON.stringify(expected) || `registered ${JSON.stringify(names)}`;
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
@@ -11429,6 +11740,63 @@ for (const host of ['b24-nojs.html', 'b24-missing.html']) {
             return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ')}`;
         });
     }
+    await tab.close();
+}
+
+group('batch 25 with JavaScript off: every part is a plain, working page');
+{
+    const noJs = await browser.newContext({ viewport: { width: 1200, height: 1000 }, javaScriptEnabled: false });
+    await noJs.route(`${ORIGIN}/**`, serveHostPage);
+    const tab = await noJs.newPage();
+    await tab.goto(`${ORIGIN}/b25-nojs.html`, { waitUntil: 'load' });
+    const s = await tab.evaluate(() => {
+        const v = (q) => document.querySelector(q)?.checkVisibility({ visibilityProperty: true }) ?? null;
+        return {
+            saveBar: v('#b25-sb') && v('#b25-sb button[type="submit"]') && v('#b25-sb button[type="reset"]') && !document.getElementById('b25-sb').hasAttribute('data-ds-save-bar'),
+            bulk: v('#b25-bar') && v('#b25-archive'),
+            clear: v('#b25-bar [data-ds-selection-clear]'),
+            all: v('#b25-tbl [data-ds-select-all-wrap]'),
+            rows: [...document.querySelectorAll('#b25-tbl [data-ds-select-row]')].filter((x) => x.checkVisibility()).length,
+            items: v('#b25-tn > div nav'),
+            menu: v('#b25-tn button[aria-haspopup="dialog"]'),
+            drawer: v('#b25-tn [role="dialog"]'),
+            link: document.querySelector('#b25-nl a[data-ds-notification-link]')?.getAttribute('href'),
+            more: v('#b25-phn a[href="#b25-export"]:not([role])'),
+        };
+    });
+    await check('the save bar is a row of Save and Discard; the bulk actions show, Clear and the select-all box do not; the boxes are there', async () =>
+        (s.saveBar && s.bulk && !s.clear && !s.all && s.rows === 4) || JSON.stringify(s));
+    await check('the top nav\'s items stay, wrapping, with no menu button or drawer; the page header\'s actions stay buttons; a notification is a link', async () =>
+        (s.items && !s.menu && !s.drawer && s.more && s.link === '#b25-n7') || JSON.stringify(s));
+    await check('the top nav\'s disclosure opens natively', async () => {
+        await tab.click('#b25-tnw summary');
+        const open = await tab.evaluate(() => document.querySelector('#b25-tnw details').open && document.querySelector('#b25-tnw [data-ds-top-nav-panel]').checkVisibility());
+        return open || 'did not open';
+    });
+    await tab.close();
+    await noJs.close();
+}
+
+group('batch 25 with Alpine and no include: the inline parts work, the rest says what is missing');
+{
+    const { tab, errors } = await openHost('b25-missing.html');
+    await check('the top nav still collapses into its drawer, and the disclosure still closes on Escape', async () => {
+        await tab.click('#b25-tn button[aria-haspopup="dialog"]');
+        await tab.waitForTimeout(450);
+        const drawer = await tab.evaluate(() => document.querySelector('#b25-tn [role="dialog"]').checkVisibility());
+        await tab.keyboard.press('Escape');
+        await tab.waitForTimeout(450);
+        await tab.click('#b25-tnw summary');
+        await tab.focus('#b25-tnw [data-ds-top-nav-panel] a');
+        await tab.keyboard.press('Escape');
+        const closed = await tab.evaluate(() => !document.querySelector('#b25-tnw details').open);
+        return (drawer && closed) || JSON.stringify({ drawer, closed });
+    });
+    await check('the console names the missing include for each behaviour, and says nothing else', async () => {
+        const named = ['dsSaveBar', 'dsRowSelect', 'dsSelectionBar', 'dsEmit'].filter((n) => !errors.some((e) => e.includes(`${n} is not registered: add <x-ds::scripts />`)));
+        const other = errors.filter((e) => !/is not registered: add <x-ds::scripts \/>|^JSHandle@node$/.test(e.trim()));
+        return (!named.length && !other.length) || `not named: ${named.join(', ')}; other: ${[...new Set(other.map((e) => e.split('\n')[0]))].join(' | ')}`;
+    });
     await tab.close();
 }
 

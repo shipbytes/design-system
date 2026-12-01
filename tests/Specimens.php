@@ -1984,6 +1984,98 @@ final class Specimens
                 <x-ds::provider-status variant="nonsense" />
                 BLADE,
 
+            // Batch 25: the shell parts.
+            'top-nav/all' => <<<'BLADE'
+                <x-ds::top-nav skipTo="main" :sticky="true" container="wide">
+                    <x-slot:brand><a href="/">Acme</a></x-slot:brand>
+                    <x-ds::top-nav-item href="/" label="Dashboard" :active="true" icon="home" />
+                    <x-ds::top-nav-item href="/inbox" label="Inbox" badge="3" />
+                    <x-ds::top-nav-item label="Reports" icon="chart-bar">
+                        <x-ds::top-nav-item href="/reports/sales" label="Sales" />
+                        <x-ds::top-nav-item href="/reports/costs" label="Costs" :active="true" />
+                    </x-ds::top-nav-item>
+                    <x-slot:actions><x-ds::button variant="ghost" iconOnly aria-label="Notifications, 3 unread" icon="bell" badge="3" /></x-slot:actions>
+                </x-ds::top-nav>
+                <x-ds::top-nav label="Docs" :collapseAt="null" :bordered="false" container="narrow">
+                    <x-ds::top-nav-item href="/a" label="Guides" />
+                </x-ds::top-nav>
+                <x-ds::top-nav collapseAt="lg"><x-ds::top-nav-item href="/a" label="A" /></x-ds::top-nav>
+                BLADE,
+            'page-header/all' => <<<'BLADE'
+                <x-ds::page-header title="Q3 revenue report" description="Every invoice paid between July and September." backHref="/reports" :bordered="true" :collapseActions="true"
+                    :secondary="[['label' => 'Export', 'href' => '/export', 'icon' => 'arrow-down-tray'], ['label' => 'Archive', 'attributes' => ['wire:click' => 'archive']], ['label' => 'Delete', 'tone' => 'danger', 'attributes' => ['data-x' => 'a&b']]]">
+                    <x-slot:breadcrumb>
+                        <x-ds::breadcrumb><x-ds::breadcrumb-item href="/">Home</x-ds::breadcrumb-item><x-ds::breadcrumb-item>Reports</x-ds::breadcrumb-item></x-ds::breadcrumb>
+                    </x-slot:breadcrumb>
+                    <x-slot:meta><x-ds::badge tone="success">Published</x-ds::badge></x-slot:meta>
+                    <x-slot:actions><x-ds::button>Share</x-ds::button></x-slot:actions>
+                    <x-slot:tabs>
+                        <x-ds::tabs label="Report" :navigation="true"><x-ds::tab href="/o" :active="true">Overview</x-ds::tab><x-ds::tab href="/i">Invoices</x-ds::tab></x-ds::tabs>
+                    </x-slot:tabs>
+                </x-ds::page-header>
+                <x-ds::page-header title="A very long title that will not fit on one line in a narrow column" as="h2" :truncate="true" :sticky="true" />
+                <x-ds::page-header title="Settings" as="h3"><x-slot:description>Saved <strong>automatically</strong>.</x-slot:description></x-ds::page-header>
+                BLADE,
+            'save-bar/all' => <<<'BLADE'
+                <form id="settings-form"><x-ds::save-bar form="settings-form" /></form>
+                <form><x-ds::save-bar message="Unsaved changes to Billing" saveLabel="Save billing" discardLabel="Reset" :guard="true" position="top" /></form>
+                <x-ds::save-bar form="f2" :dirty="true" :saving="true" />
+                <x-ds::save-bar form="f3" :dirty="false" error="The name is already taken." />
+                BLADE,
+            'selection-bar/all' => <<<'BLADE'
+                <form id="bulk" method="post">
+                    <x-ds::selection-bar for="bulk-table" :count="1" :total="1240">
+                        <x-ds::button type="submit" formaction="/archive" variant="secondary" size="sm">Archive</x-ds::button>
+                        <x-ds::button type="submit" formaction="/delete" variant="danger" size="sm">Delete</x-ds::button>
+                    </x-ds::selection-bar>
+                    <x-ds::table id="bulk-table" selectable :columns="['Invoice', ['label' => 'Total', 'align' => 'right']]">
+                        <x-ds::table-row value="42" selectLabel="Select invoice 42" :selected="true"><x-ds::table-cell>42</x-ds::table-cell><x-ds::table-cell align="right">£120</x-ds::table-cell></x-ds::table-row>
+                        <x-ds::table-row value="43" selectLabel="Select invoice 43"><x-ds::table-cell>43</x-ds::table-cell><x-ds::table-cell align="right">£80</x-ds::table-cell></x-ds::table-row>
+                        <x-ds::table-row :hover="false"><x-ds::table-cell colspan="3">No more</x-ds::table-cell></x-ds::table-row>
+                    </x-ds::table>
+                </form>
+                <x-ds::selection-bar position="floating" countLabel=":count chosen" clearLabel="Clear" form="bulk" />
+                <x-ds::table selectable selectName="ids[]" selectModel="$wire.selected" selectAllLabel="Choose all"><x-ds::table-row value="a&b"><x-ds::table-cell>A</x-ds::table-cell></x-ds::table-row></x-ds::table>
+                BLADE,
+            'file-upload/rows' => <<<'BLADE'
+                <x-ds::file-upload name="docs[]" label="Documents" :multiple="true" :files="[
+                    ['id' => 1, 'name' => 'report.pdf', 'size' => 482000, 'status' => 'uploading', 'progress' => 40],
+                    ['id' => 2, 'name' => 'scan.tiff', 'status' => 'uploading'],
+                    ['id' => 3, 'name' => 'q3.csv', 'size' => 12000, 'status' => 'failed', 'error' => 'Over 10 MB.'],
+                    ['id' => 4, 'name' => 'logo.png', 'size' => 3200000, 'status' => 'done', 'href' => '/files/4', 'thumbnail' => '/files/4/thumb.png'],
+                    ['id' => 5, 'name' => 'kept.txt', 'status' => 'done', 'removable' => false],
+                ]">
+                    <x-ds::file-upload-item id="6" name="notes.txt" status="queued" :statusText="['queued' => 'In line']" removeLabel="Delete" />
+                </x-ds::file-upload>
+                <x-ds::file-upload name="none" label="Empty rows" :files="[]" summaryLabel=":done/:total" listLabel="Files" />
+                BLADE,
+            'notification-list/all' => <<<'BLADE'
+                <x-ds::notification-list :unread="2" footerHref="/notifications">
+                    <x-slot:actions><x-ds::button variant="ghost" size="sm">Mark all as read</x-ds::button></x-slot:actions>
+                    <x-ds::notification-group label="Today">
+                        <x-ds::notification-item id="7" title="Maya commented on Q3 report" href="/reports/3#c7" :unread="true" time="2026-12-01T09:00:00Z" :dismissible="true" icon="chat-bubble-left">Looks good to me.</x-ds::notification-item>
+                        <x-ds::notification-item id="8" title="Sam invited you to Globex" tone="accent" icon="user-plus" time="10 min ago" datetime="2026-12-01T09:50:00Z" :unread="true">
+                            <x-slot:actions><x-ds::button size="sm">Accept</x-ds::button><x-ds::button size="sm" variant="secondary">Decline</x-ds::button></x-slot:actions>
+                        </x-ds::notification-item>
+                    </x-ds::notification-group>
+                    <x-ds::notification-group label="Earlier">
+                        <x-ds::notification-item title="Export ready" tone="success" icon="check-circle" href="/exports/1" readLabel="Read" dismissLabel="Hide" unreadLabel="New">
+                            <x-slot:avatar><x-ds::avatar name="Maya Patel" size="sm" /></x-slot:avatar>
+                        </x-ds::notification-item>
+                    </x-ds::notification-group>
+                </x-ds::notification-list>
+                <x-ds::notification-list title="Alerts" emptyTitle="Nothing here" emptyDescription="New alerts land here.">
+                    <x-slot:footer><a href="/settings">Settings</a></x-slot:footer>
+                </x-ds::notification-list>
+                <x-ds::notification-list id="n-flat"><x-ds::notification-item title="Flat row" tone="danger" icon="exclamation-triangle" /></x-ds::notification-list>
+                BLADE,
+            'button/badge' => <<<'BLADE'
+                <x-ds::button variant="ghost" iconOnly aria-label="Notifications, 3 unread" icon="bell" badge="3" />
+                <x-ds::button variant="secondary" badge="120">Inbox</x-ds::button>
+                <x-ds::button variant="ghost" iconOnly aria-label="Notifications, new" icon="bell" :badge="true" />
+                <x-ds::button :badge="false">No badge</x-ds::button>
+                BLADE,
+
             // Not a visual component, but it renders inside a host's layout and
             // so inside a Livewire render too; this puts it through the markers
             // test with everything else.

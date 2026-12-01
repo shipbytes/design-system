@@ -185,6 +185,18 @@
 <section data-focus="api-key-field" class="max-w-md"><x-ds::api-key-field provider="A" hint="sk-…a1b2" :test="true" error="Too short." /></section>
 {{-- The pill's link, then a status page link in the list. --}}
 <section data-focus="provider-status" class="max-w-md"><x-ds::provider-status variant="inline" href="#f-status" :providers="[['name' => 'A', 'status' => 'up']]" /><x-ds::provider-status :providers="[['name' => 'A', 'status' => 'up', 'href' => 'https://status.example.com']]" /></section>
+{{-- The skip link, the current link, a group's summary; wide enough not to fold. --}}
+<section data-focus="top-nav"><x-ds::top-nav skipTo="f-end" :collapseAt="null"><x-ds::top-nav-item href="#f-tn" label="Home" :active="true" /><x-ds::top-nav-item label="More"><x-ds::top-nav-item href="#f-tn2" label="Sub" /></x-ds::top-nav-item></x-ds::top-nav></section>
+{{-- The back link, then a secondary action. --}}
+<section data-focus="page-header" class="max-w-3xl"><x-ds::page-header title="F" backHref="#f-ph" :secondary="[['label' => 'Export', 'href' => '#f-ph2']]" /></section>
+{{-- Discard and Save, shown: the host says dirty. --}}
+<section data-focus="save-bar" class="max-w-md"><form id="f-sb" onsubmit="return false"><x-ds::save-bar form="f-sb" :dirty="true" /></form></section>
+{{-- A row's box, then the bar's Clear and its action. --}}
+<section data-focus="selection-bar" class="max-w-md"><form id="f-sel" onsubmit="return false"><x-ds::selection-bar for="f-selt" :count="1"><x-ds::button size="sm" variant="secondary">Archive</x-ds::button></x-ds::selection-bar><x-ds::table id="f-selt" selectable :columns="['A']"><x-ds::table-row value="1" :selected="true"><x-ds::table-cell>One</x-ds::table-cell></x-ds::table-row></x-ds::table></form></section>
+{{-- A done row's link and Remove, a failed row's Retry. --}}
+<section data-focus="file-upload-item" class="max-w-md"><ul><x-ds::file-upload-item id="1" name="a.pdf" status="done" href="#f-fu" /><x-ds::file-upload-item id="2" name="b.pdf" status="failed" error="No." /></ul></section>
+{{-- The stretched link draws its ring on the row; then Mark as read and Dismiss. --}}
+<section data-focus="notification-list" class="max-w-md"><x-ds::notification-list :footerHref="null"><x-ds::notification-item id="1" title="N" href="#f-nl" :unread="true" :dismissible="true" /></x-ds::notification-list></section>
 {{-- The walk stops here. A plain button, so it is not checked. --}}
 <p><button id="f-end" type="button">end</button></p>
 </div>

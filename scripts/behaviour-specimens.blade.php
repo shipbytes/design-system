@@ -1613,6 +1613,74 @@
     </div>
     <!-- /b24 -->
 
+    {{-- ── Batch 25: the shell parts. A page with no script and a page with
+         Alpine and no include reuse everything inside #b25. ── --}}
+    <div id="b25" class="mt-10 flex flex-col gap-8">
+        <div class="w-[30rem]">
+            <x-ds::top-nav id="b25-tn" label="Narrow">
+                <x-slot:brand><span>Acme</span></x-slot:brand>
+                <x-ds::top-nav-item href="#b25-home" label="Home" :active="true" />
+                <x-ds::top-nav-item href="#b25-inbox" label="Inbox" badge="3" />
+                <x-ds::top-nav-item label="Reports">
+                    <x-ds::top-nav-item href="#b25-sales" label="Sales" />
+                </x-ds::top-nav-item>
+            </x-ds::top-nav>
+        </div>
+        <x-ds::top-nav id="b25-tnw" label="Wide">
+            <x-ds::top-nav-item href="#b25-home" label="Home" />
+            <x-ds::top-nav-item label="Reports">
+                <x-ds::top-nav-item href="#b25-sales" label="Sales" />
+                <x-ds::top-nav-item href="#b25-costs" label="Costs" :active="true" />
+            </x-ds::top-nav-item>
+            <x-slot:actions><button type="button" id="b25-tn-after">After</button></x-slot:actions>
+        </x-ds::top-nav>
+
+        <div class="w-[30rem]">
+            <x-ds::page-header id="b25-phn" title="Narrow header" :collapseActions="true" :secondary="[['label' => 'Export', 'href' => '#b25-export'], ['label' => 'Archive']]" />
+        </div>
+        <x-ds::page-header id="b25-phw" title="Wide header" :collapseActions="true" :secondary="[['label' => 'Export', 'href' => '#b25-export'], ['label' => 'Archive']]" />
+
+        <form id="b25-sf" onsubmit="event.preventDefault(); window.b25Saved = [...new FormData(event.target)].map(([k, v]) => k + '=' + v)">
+            <input id="b25-sf-name" name="name" value="Acme" />
+            <input type="checkbox" id="b25-sf-news" name="news" value="1" />
+            <select id="b25-sf-tags" name="tags[]" multiple><option value="a" selected>A</option><option value="b">B</option></select>
+            <input type="hidden" id="b25-sf-hidden" name="colour" value="#000000" />
+            <button type="button" id="b25-sf-paint" onclick="document.getElementById('b25-sf-hidden').value = '#ff0000'">Paint</button>
+            <div class="h-40"></div>
+            <x-ds::save-bar id="b25-sb" form="b25-sf" :guard="true" x-on:discard.window="window.b25Discarded = document.getElementById('b25-sf-name').value" />
+        </form>
+        <x-ds::save-bar id="b25-sbh" form="b25-none" :dirty="false" message="Host-driven" />
+
+        <form id="b25-bf" onsubmit="event.preventDefault(); window.b25Bulk = [...new FormData(event.target, event.submitter)].map(([k, v]) => k + '=' + v)">
+            <x-ds::selection-bar id="b25-bar" for="b25-tbl" :total="240" x-on:select-all="window.b25All = $event.detail.total">
+                <x-ds::button type="submit" id="b25-archive" name="action" value="archive" size="sm" variant="secondary">Archive</x-ds::button>
+            </x-ds::selection-bar>
+            <x-ds::table id="b25-tbl" selectable :columns="['Invoice']">
+                @foreach ([41, 42, 43, 44] as $n)
+                    <x-ds::table-row :value="$n" :selectLabel="'Select invoice '.$n"><x-ds::table-cell>Invoice {{ $n }}</x-ds::table-cell></x-ds::table-row>
+                @endforeach
+            </x-ds::table>
+        </form>
+
+        <div x-data x-on:remove="(window.b25Files ??= []).push('remove:' + $event.detail.id)" x-on:retry="(window.b25Files ??= []).push('retry:' + $event.detail.id)" x-on:cancel="$event.detail && (window.b25Files ??= []).push('cancel:' + $event.detail.id)">
+            <x-ds::file-upload id="b25-fu" name="docs[]" label="Documents" :multiple="true" :files="[
+                ['id' => 1, 'name' => 'report.pdf', 'status' => 'uploading', 'progress' => 40],
+                ['id' => 2, 'name' => 'q3.csv', 'status' => 'failed', 'error' => 'Too large'],
+                ['id' => 3, 'name' => 'logo.png', 'status' => 'done', 'href' => '#b25-logo'],
+            ]" />
+        </div>
+
+        <div x-data x-on:read="(window.b25Notes ??= []).push('read:' + $event.detail.id)" x-on:dismiss="(window.b25Notes ??= []).push('dismiss:' + $event.detail.id)">
+            <x-ds::notification-list id="b25-nl" class="w-96">
+                <x-ds::notification-item id="7" title="Maya commented" href="#b25-n7" :unread="true" :dismissible="true">Looks good.</x-ds::notification-item>
+                <x-ds::notification-item id="8" title="Sam invited you" href="#b25-n8">
+                    <x-slot:actions><button type="button" id="b25-accept" onclick="window.b25Accepted = true">Accept</button></x-slot:actions>
+                </x-ds::notification-item>
+            </x-ds::notification-list>
+        </div>
+    </div>
+    <!-- /b25 -->
+
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}
     <div class="mt-6" x-data="{ mnModal: false }">
