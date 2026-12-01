@@ -20,9 +20,44 @@
      * when a sort has carried a child away from its parent.
      */
     'parent' => null,
+    /**
+     * In a ds::table with `selectable`: what this row's box posts. A row
+     * without one draws no box, so give a full-width row (an empty message)
+     * a colspan that counts the box's column.
+     */
+    'value' => null,
+    /** Its box starts checked. */
+    'selected' => false,
+    /** The box's accessible name: "Select Invoice 42", not "Select" forty times. */
+    'selectLabel' => null,
 ])
 
-@if ($level === null)
+@aware([
+    'selectable' => false,
+    'selectName' => 'selected[]',
+    'selectModel' => null,
+])
+
+@if ($level === null && $selectable && $value !== null)
+@php
+    // A stable id, from the field and the value: Livewire keys a morph by
+    // id, and a random one would replace every box on every response.
+    $box = new \Illuminate\View\ComponentAttributeBag(array_filter([
+        'id' => 'ds-select-'.substr(md5($selectName.'|'.$value), 0, 10),
+        'name' => e($selectName),
+        'value' => e((string) $value),
+        'data-ds-select-row' => true,
+        'x-model' => $selectModel ? e($selectModel) : null,
+    ], fn ($v) => $v !== null));
+@endphp
+<tr {{ $attributes->class([
+    'has-[[data-ds-select-row]:checked]:bg-accent-wash',
+    'motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle' => $hover,
+]) }}>
+    <td class="w-12 px-4 py-3"><x-ds::checkbox :label="$selectLabel ?? 'Select '.$value" :hideLabel="true" :checked="$selected" :attributes="$box" /></td>
+    {{ $slot }}
+</tr>
+@elseif ($level === null)
 <tr {{ $attributes->class(['motion-safe:transition-colors motion-safe:duration-popover-enter motion-safe:ease-enter hover:bg-surface-subtle' => $hover]) }}>
     {{ $slot }}
 </tr>

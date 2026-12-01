@@ -80,4 +80,29 @@ final class TableUnchangedTest extends TestCase
 
         $this->assertSame(file_get_contents($fixture), $rendered);
     }
+
+    /**
+     * Batch 25 added `selectable` (with `selectName`, `selectModel`,
+     * `selectAllLabel`) and the row's `value`, `selected` and `selectLabel`.
+     * Off, or a row without a value, they change nothing.
+     */
+    #[Test]
+    public function a_table_with_selectable_off_renders_as_the_plain_table(): void
+    {
+        $plain = Blade::render(self::cases()['specimen']);
+        $off = Blade::render(str_replace(
+            '<x-ds::table :columns',
+            '<x-ds::table :selectable="false" selectName="ids[]" selectModel="picked" selectAllLabel="All" :columns',
+            self::cases()['specimen'],
+        ));
+
+        $this->assertSame($plain, $off);
+
+        // A row with no `value` in a selectable table draws no box: its
+        // body is the plain table's, only the header gains a column.
+        $body = fn (string $html) => preg_replace('/^.*<tbody[^>]*>|<\/tbody>.*$/s', '', $html);
+        $selectable = Blade::render(str_replace('<x-ds::table :columns', '<x-ds::table :selectable="true" :columns', self::cases()['specimen']));
+
+        $this->assertSame($body($plain), $body($selectable));
+    }
 }

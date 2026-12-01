@@ -211,6 +211,28 @@ them:
 
 Without that, a re-render puts every row back as the server last drew it.
 
+## Selecting rows
+
+`selectable` puts a checkbox on every row given a `value`, posting
+`selected[]`, and with `columns` a select-all box in the header. With the
+package's script the select-all box goes mixed and full, and Shift with a
+press selects a run:
+
+```blade
+<x-ds::table id="invoices" selectable :columns="['Invoice', 'Total']">
+    @foreach ($invoices as $invoice)
+        <x-ds::table-row :value="$invoice->id" :selectLabel="'Select invoice '.$invoice->number">
+            <x-ds::table-cell>{{ $invoice->number }}</x-ds::table-cell>
+            <x-ds::table-cell>{{ $invoice->total }}</x-ds::table-cell>
+        </x-ds::table-row>
+    @endforeach
+</x-ds::table>
+```
+
+The bulk actions belong in a [selection bar](selection-bar.md), which has the
+full table of props (`selectName`, `selectModel`, `selectAllLabel`, and the
+row's `value`, `selected`, `selectLabel`). Not with `tree`.
+
 ## Linking a row
 
 **`table-row` has no `href`.** A `<tr>` cannot be a link, and wrapping one in an

@@ -44,15 +44,45 @@
     'tree' => false,
     /** The table's name, as a visually hidden caption. A tree table should have one. */
     'label' => null,
+    /**
+     * Rows the reader can select. Each ds::table-row given a `value` draws a
+     * checkbox posting it as `selectName`, so the table is a column of
+     * checkboxes in whatever form holds it. With `columns`, the header gains
+     * a select-all box. The package's script (dsRowSelect) shows that box,
+     * keeps it mixed or full, and adds Shift-press ranges.
+     */
+    'selectable' => false,
+    /** The field every row's box posts. */
+    'selectName' => 'selected[]',
+    /** An Alpine expression every row's box is x-model'd to: `picked`, or `$wire.selected` in Livewire. */
+    'selectModel' => null,
+    /** The select-all box's accessible name. */
+    'selectAllLabel' => 'Select all rows',
 ])
 
 @php
     $direction = $direction === 'desc' ? 'desc' : 'asc';
 
-    // Echoed into the tags, so a table without `tree` or `label` renders
-    // exactly what it did before either existed (TableUnchangedTest).
+    if ($tree && $selectable) {
+        throw new \InvalidArgumentException(
+            'ds::table cannot be both `tree` and `selectable` yet: the tree draws its toggle into the first cell, where the selection box would go.'
+        );
+    }
+
+    // Echoed into the tags, so a table without `tree`, `label` or
+    // `selectable` renders exactly what it did before any of them existed
+    // (TableUnchangedTest).
     $treeRoot = $tree ? ' x-data="'.e(\Shipbytes\BladeUi\Support\Behaviour::data('dsTreegrid')).'" data-ds-treegrid' : '';
-    $treeTable = $tree ? ' role="treegrid"' : '';
+    $treeTable = $tree ? ' role="treegrid"' : ($selectable ? ' x-data="'.e(\Shipbytes\BladeUi\Support\Behaviour::data('dsRowSelect')).'" data-ds-row-select' : '');
+    // The select-all cell, rendered hidden: without the script it could do
+    // nothing, and dsRowSelect shows it. Echoed, like the caption, so a
+    // table without `selectable` keeps its whitespace.
+    $selectAll = $selectable && $columns
+        ? \Illuminate\Support\Facades\Blade::render(
+            '<th scope="col" class="w-12 px-4 py-3"><span data-ds-select-all-wrap hidden><x-ds::checkbox :label="$label" :hideLabel="true" data-ds-select-all /></span></th>',
+            ['label' => $selectAllLabel],
+        )
+        : '';
     $caption = $label !== null && $label !== '' ? '<caption class="sr-only">'.e($label).'</caption>' : '';
     $rows = $tree ? new \Illuminate\Support\HtmlString(\Shipbytes\BladeUi\Support\TreeGrid::rows((string) $slot)) : $slot;
 
@@ -153,7 +183,7 @@
     <table class="w-full divide-y divide-divider"{!! $treeTable !!}>{!! $caption !!}
         @if ($columns)
             <thead class="bg-surface-subtle">
-                <tr>
+                <tr>{!! $selectAll !!}
                     @foreach ($columns as $index => $col)
                         @php $c = $normalise($col, $index); @endphp
                         <th
