@@ -9,7 +9,8 @@
 
 @php
     $id = 'ds-group-'.substr(md5($label.uniqid()), 0, 8);
-    $describedBy = trim(($error ? "{$id}-error " : '').($help ? "{$id}-help" : ''));
+    // The error replaces the help below, so it replaces it here too.
+    $describedBy = $error ? "{$id}-error" : ($help ? "{$id}-help" : '');
 @endphp
 
 {{--
