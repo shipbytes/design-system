@@ -167,12 +167,7 @@ script.
             </x-ds::skeleton-swap>
         </x-ds::panel>
 
-        {{--
-            relative and overflow-clip only because a chart's visually hidden
-            values table cannot shrink to nothing (a table ignores sr-only's
-            width), and at the right edge it would scroll the page sideways.
-        --}}
-        <div class="relative grid gap-4 overflow-clip @3xl:grid-cols-3">
+        <div class="grid gap-4 @3xl:grid-cols-3">
             <x-ds::panel title="Closed by project" body="plain">
                 <x-ds::skeleton-swap :loaded="$ready">
                     <x-slot:placeholder><x-ds::skeleton :lines="5" /></x-slot:placeholder>
