@@ -161,6 +161,18 @@ const typeRows = TYPE_ORDER.map((name) => {
 
 // Opened from disk, a page without a charset is read as windows-1252 and every
 // £, – or … in a plate shows as two or three wrong characters.
+/*
+  Alpine, from the copy in node_modules, written into the page last: the
+  gallery is a file opened from disk, so it fetches nothing, and a classic
+  script at the end of the body starts Alpine once every specimen is in the
+  document, after the package's script (inline, in the specimens) has
+  listened for alpine:init. So the overlays open, the menus and lists can be
+  reviewed open, and what the gallery shows is what a host's page does.
+*/
+const alpineSource = await readFile(join(ROOT, 'node_modules/alpinejs/dist/cdn.min.js'), 'utf8');
+if (/<\/script|<!--/i.test(alpineSource)) throw new Error('Alpine\'s file cannot be written into a script element as it is');
+const alpine = `<script>\n${alpineSource}</script>`;
+
 const page = `<meta charset="utf-8">
 <title>Shipbytes Component Gallery</title>
 
@@ -516,6 +528,7 @@ ${typeRows}
   apply(saved === 'dark' ? 'dark' : 'light');
 })();
 </script>
+${alpine}
 `;
 
 await mkdir(join(ROOT, 'dist'), { recursive: true });
