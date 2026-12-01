@@ -26,6 +26,7 @@
 ])
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-json');
     use Shipbytes\BladeUi\Support\Json;
 
     if ($json !== null && $data !== null) {

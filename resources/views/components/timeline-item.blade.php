@@ -24,6 +24,7 @@
 ])
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-keep-toggle');
     $tone = in_array($tone, ['neutral', 'accent', 'success', 'warning', 'danger'], true) ? $tone : 'neutral';
 
     /*

@@ -8,6 +8,7 @@
 ])
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-keep-toggle');
     use Shipbytes\BladeUi\Support\AgentState;
 
     /*

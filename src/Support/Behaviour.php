@@ -21,6 +21,11 @@ use InvalidArgumentException;
  *
  * `typeof` is the one test that does not itself throw on a name that was never
  * registered.
+ *
+ * It also records the behaviour for this request (Support\ScriptParts), so
+ * that ds::scripts, rendered after the page in a layout, writes the part of
+ * the script it is in. A view that uses a part's directive and no behaviour
+ * from that part says so with Behaviour::needs('ds-chart').
  */
 final class Behaviour
 {
@@ -38,6 +43,8 @@ final class Behaviour
             );
         }
 
+        ScriptParts::need($name);
+
         $call = match (true) {
             $arguments === null => "{$name}()",
             is_array($arguments) => $name.'('.json_encode((object) $arguments, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).')',
@@ -51,5 +58,15 @@ final class Behaviour
         );
 
         return "typeof {$name} === 'function' ? {$call} : (() => { throw new Error({$message}) })()";
+    }
+
+    /**
+     * Record that this page uses these directives (`ds-chart`) or behaviours
+     * (`dsCalendar`), for a view that uses a part's directive without asking
+     * for a behaviour from it through data(). Writes nothing.
+     */
+    public static function needs(string ...$names): void
+    {
+        ScriptParts::need(...$names);
     }
 }

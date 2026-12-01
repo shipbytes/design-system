@@ -17,6 +17,7 @@
     the motion tokens, not a spring.
 --}}
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-sheet');
     $modal = $modal !== false;
     $dismissible = $dismissible !== false;
     $handle = $handle !== false;

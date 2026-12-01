@@ -80,6 +80,25 @@ try {
 await writeFile(join(TMP, 'specimens.html'), specimens);
 
 /*
+  Two fields from one part of the split script (number-field), for the pages
+  that prove how a part reaches a page: written by the include of a layout,
+  fetched by the core for a page whose include came first, brought by a
+  Livewire morph, and fetched under a nonce policy.
+*/
+await writeFile(join(TMP, 'split-fields.blade.php'), '<x-ds::number-field name="qty" id="sp-qty" label="Quantity" :value="2" :min="1" :max="5" />'
+    + '<x-ds::number-field name="more" id="sp-more" label="More" :value="2" :min="1" :max="5" />');
+const splitFields = await render(join(TMP, 'split-fields.blade.php'));
+await writeFile(join(TMP, 'split-layout.blade.php'), `<!doctype html><html><head><meta charset="utf-8">
+<x-ds::scripts />
+<script>document.addEventListener('alpine:init', () => { window.spAtInit = Boolean(window.Alpine[Symbol.for('shipbytes.blade-ui:numberField')]); });</script>
+<script defer src="http://localhost:7357/alpine.js"></script>
+</head><body>@yield('body')</body></html>`);
+await writeFile(join(TMP, 'split-hinted.blade.php'), `@extends('pages::split-layout')
+@section('body')
+<x-ds::number-field name="qty" id="sp-qty" label="Quantity" :value="2" :min="1" :max="5" />
+@endsection`);
+
+/*
   The overlays whose x-ds-anchor is an enhancement, for a page with Alpine and
   NO include: each must still open, where its absolute classes put it, and
   say nothing in the console. Rendered here so its classes are compiled into
@@ -1069,7 +1088,7 @@ const scriptSrc = include.match(/src="([^"]+)"/)?.[1] ?? '';
 const scriptResponse = () => fromLaravel.find((r) => r.path === new URL(scriptSrc, LARAVEL).pathname);
 
 await check('the include is a src, at a URL carrying a content hash', async () =>
-    /\/blade-ui\/blade-ui\.[0-9a-f]{16}\.js$/.test(scriptSrc) || `src is ${JSON.stringify(scriptSrc)}`);
+    /\/blade-ui\/blade-ui\.core\.[0-9a-f]{16}\.js$/.test(scriptSrc) || `src is ${JSON.stringify(scriptSrc)}`);
 
 await check('a classic script: no defer, no async, no type=module', async () =>
     !/\b(defer|async)\b|type="module"/.test(include) || include);
@@ -9889,6 +9908,29 @@ ${include}
 <script src="livewire.js"></script>
 </body></html>`,
 
+    // The split script's later paths. An include written above the page's
+    // components in one template (no part asked for in time), so the core
+    // fetches the part; a morph that brings a part the page never had; and
+    // the same under a nonce policy.
+    'split-lazy.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+${include}
+<script defer src="alpine.js"></script>
+</head><body>${splitFields}</body></html>`,
+
+    'split-morph.html': `<!doctype html><html><head><meta charset="utf-8">
+<style>${css}</style>
+${include}
+</head><body><div id="sp-morph"><p>Nothing yet</p></div>
+<script>window.spNext = ${JSON.stringify('<div id="sp-morph">' + splitFields + '</div>')};</script>
+<script src="livewire.js"></script>
+</body></html>`,
+
+    'csp-split.html': `<!doctype html><html><head><meta charset="utf-8">
+${includeWithNonce}
+<script nonce="t3st" defer src="alpine.js"></script>
+</head><body>${splitFields}</body></html>`,
+
     // Served under the policy the CSP pages use: only a script with the
     // nonce runs.
     'csp-theme.html': `<!doctype html><html><head><meta charset="utf-8">
@@ -10182,6 +10224,83 @@ group('wire:model on otp-input, tag-input, chip-group, radio-cards, segmented-co
     });
     await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
     await tab.close();
+}
+
+group('the split script: the core on every page, and only the parts a page uses');
+{
+    const partRequests = (part, from) => fromLaravel.slice(from).filter((r) => r.path.includes(`/blade-ui.${part}.`) && !r.path.endsWith('.map'));
+    const stepsUp = async (tab, id) => {
+        await tab.locator(`#${id} ~ span [data-ds-step="up"]`).click();
+        const value = await tab.locator(`#${id}`).inputValue();
+        return value === '3' || `#${id} is ${value} after +`;
+    };
+
+    {
+        const from = fromLaravel.length;
+        const { tab, errors } = await openHost('_ds/split-hinted', LARAVEL);
+        await check('in a layout, the include writes a script for each part the page asked for: after the core, before Alpine', async () => {
+            const order = await tab.evaluate(() => [...document.head.querySelectorAll('script[src]')]
+                .map((s) => s.dataset.dsPart ?? (s.hasAttribute('data-ds-scripts') ? 'core' : 'other')));
+            return JSON.stringify(order) === JSON.stringify(['core', 'number-field', 'other']) || `scripts in the head: ${order.join(', ')}`;
+        });
+        await check('so the part had registered when Alpine started, and was fetched once, by that script', async () => {
+            if ((await tab.evaluate(() => window.spAtInit)) !== true) return 'numberField was not registered at alpine:init';
+            return partRequests('number-field', from).length === 1 || `fetched ${partRequests('number-field', from).length} times`;
+        });
+        await check('the field works', () => stepsUp(tab, 'sp-qty'));
+        await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
+        await tab.close();
+    }
+
+    {
+        const from = fromLaravel.length;
+        const { tab, errors } = await openHost('split-lazy.html');
+        await check('an include that came before the fields: the core fetches their part once, for both, and nothing else', async () => {
+            const n = partRequests('number-field', from).length;
+            const others = fromLaravel.slice(from).map((r) => r.path)
+                .filter((p) => /\/blade-ui\.[a-z-]+\.[0-9a-f]{16}\.js$/.test(p) && !/\.(core|number-field)\./.test(p));
+            return (n === 1 && !others.length) || `number-field fetched ${n} times; also ${others.join(', ') || 'nothing'}`;
+        });
+        await check('from the package\'s route, as JavaScript, cacheable for a year', async () => {
+            const [r] = partRequests('number-field', from);
+            if (!r || r.status !== 200) return `status ${r?.status}`;
+            if (!r.headers['Content-Type']?.startsWith('text/javascript')) return `Content-Type ${r.headers['Content-Type']}`;
+            return /immutable/.test(r.headers['Cache-Control']) || `Cache-Control ${r.headers['Cache-Control']}`;
+        });
+        await check('both fields start once it has registered, and work', async () => {
+            const first = await stepsUp(tab, 'sp-qty');
+            return first === true ? stepsUp(tab, 'sp-more') : first;
+        });
+        await check('until then they were left alone, not half-started: no errors or warnings', async () => !errors.length || errors.join(' | '));
+        await tab.close();
+    }
+
+    {
+        const from = fromLaravel.length;
+        const { tab, errors } = await openHost('split-morph.html');
+        await check('a Livewire morph that brings a field from a part the page never had: the part is fetched, and the field starts', async () => {
+            if (partRequests('number-field', from).length) return 'the part was fetched before anything needed it';
+            await tab.evaluate(() => window.Alpine.morph(document.getElementById('sp-morph'), window.spNext));
+            await tab.waitForFunction(() => document.getElementById('sp-qty')?.closest('[x-data]')?._x_dataStack, null, { timeout: 5000 });
+            const works = await stepsUp(tab, 'sp-qty');
+            if (works !== true) return works;
+            return partRequests('number-field', from).length === 1 || `fetched ${partRequests('number-field', from).length} times`;
+        });
+        await check('no errors or warnings on the page', async () => !errors.length || errors.join(' | '));
+        await tab.close();
+    }
+
+    {
+        const { tab, errors } = await openHost('csp-split.html');
+        await check('under a nonce policy, the part fetched later carries the include\'s nonce, and runs', async () => {
+            const works = await stepsUp(tab, 'sp-qty');
+            if (works !== true) return works;
+            const nonces = await tab.evaluate(() => [...document.querySelectorAll('script[data-ds-part]')].map((s) => s.nonce));
+            return (nonces.length === 1 && nonces[0] === 't3st') || `part scripts carry ${JSON.stringify(nonces)}`;
+        });
+        await check('no violations reported', async () => !errors.length || errors.join(' | '));
+        await tab.close();
+    }
 }
 
 group('a host with a Content Security Policy');
@@ -12076,6 +12195,10 @@ group('blocks (how a block\'s components work together; each component has its o
             // one of them, then for the bar to come to rest.
             await tab.waitForFunction(() => document.querySelector('form#every-input [data-ds-save-bar="floating"]')
                 && [...document.querySelectorAll('[x-data]')].every((el) => el._x_dataStack), null, { timeout: 10000 }).catch(() => {});
+            // A control from a part fetched after the page loaded starts late,
+            // and the bar takes its baseline again a few frames after that
+            // (ds-started): give it those frames, then judge.
+            await tab.waitForFunction(() => !document.querySelector('#every-input [data-ds-save-bar-status]').closest('[role="region"]').hasAttribute('data-ds-dirty'), null, { timeout: 3000 }).catch(() => {});
             await barAtRest();
             const s = await bar();
             return (s.floating === 'floating' && !s.dirty && !s.shown) || JSON.stringify(s);

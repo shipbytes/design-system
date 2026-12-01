@@ -34,7 +34,7 @@ const measure = (s) => {
 // BEHAVIOURS, in the order the plugin lists them, mapped to their files.
 const plugin = await readFile(join(SRC, 'blade-ui.js'), 'utf8');
 const importOf = new Map([...plugin.matchAll(/import \{ (\w+) \} from '\.\/(behaviours\/[\w-]+\.js)'/g)].map((m) => [m[1], m[2]]));
-const order = plugin.match(/const BEHAVIOURS = \[([^\]]+)\]/)[1].split(',').map((s) => s.trim());
+const order = plugin.match(/const BEHAVIOURS = \{([^}]+)\}/)[1].split(',').map((s) => s.trim());
 
 // Which names a behaviour registers: run it against an Alpine that records.
 async function namesOf(file, fn) {

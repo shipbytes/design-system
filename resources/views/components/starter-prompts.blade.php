@@ -20,6 +20,7 @@
 ])
 
 @php
+    \Shipbytes\BladeUi\Support\Behaviour::needs('ds-prompt');
     $variant = $variant === 'cards' ? 'cards' : 'chips';
     $columns = is_numeric($columns) ? max(1, min(4, (int) $columns)) : 2;
 
