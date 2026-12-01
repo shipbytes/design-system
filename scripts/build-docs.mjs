@@ -868,6 +868,18 @@ for (const [name, slug, state, view] of blockShots) {
     console.log(`  ${name.padEnd(26)} ${String(width * 2 + 1).padStart(4)}×${String(tallest).padEnd(5)} @${scale}x  ${(size / 1024).toFixed(0)} kB`);
     names.push(name);
     await shotTab.close();
+
+    // The blocks index shows each block small: the top of the light pane of
+    // its main shot, 1.6 to 1, scaled down to 480×300 from the image above.
+    if (name === `block-${slug}`) {
+        const thumb = { width: 480, height: 300 };
+        const thumbTab = await browser.newPage({ viewport: thumb, deviceScaleFactor: 1 });
+        const shrink = thumb.width / width;
+        await thumbTab.setContent(`<!doctype html><style>body{margin:0;background:#fff}div{width:${thumb.width}px;height:${thumb.height}px;overflow:hidden}img{display:block;width:${(width * 2 + 1) * shrink}px}</style><div><img src="data:image/png;base64,${(await readFile(join(OUT, `${name}.png`))).toString('base64')}"></div>`);
+        await thumbTab.waitForFunction(() => document.querySelector('img').complete);
+        await thumbTab.locator('div').screenshot({ path: join(OUT, `${name}-thumb.png`) });
+        await thumbTab.close();
+    }
 }
 
 /*
