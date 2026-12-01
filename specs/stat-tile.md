@@ -65,8 +65,8 @@ indefinitely because it only affects people who are not in the room.
 
 Implemented as one vanilla script pushed once per page, not per tile, and not in
 Alpine — the component is presentation only, and a count-up should not decide
-which JavaScript framework the host application runs. React and Vue
-implementations do this their own way; the contract is only *what* happens.
+which JavaScript framework the host application runs. The contract is only
+*what* happens.
 
 ## Roll
 

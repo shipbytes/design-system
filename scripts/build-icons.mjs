@@ -6,8 +6,8 @@
  *
  * The system this was extracted from carried 694 inlined SVGs and no icon
  * package. The paths turned out to be Heroicons, which is why the icon layer
- * ports across frameworks for free — the same set exists as blade-heroicons,
- * @heroicons/react and @heroicons/vue.
+ * ports across stacks for free — blade-heroicons draws the same set under the
+ * same names as the heroicons package itself.
  *
  * icons/icons.json is already generated and checked in. Re-run this only to
  * derive the manifest from a different app.
@@ -105,8 +105,8 @@ for await (const file of blades(VIEWS)) {
  * Heroicons v1 -> v2 renames, for the names the app actually uses.
  *
  * The dashboard was built against v1 and picked up v2 icons later, so it now
- * runs a mix. v2 renamed a third of the set, and blade-heroicons /
- * @heroicons/react / @heroicons/vue all ship v2 — so without this map those
+ * runs a mix. v2 renamed a third of the set, and blade-heroicons ships
+ * v2 — so without this map those
  * names simply fail to resolve. Standardising on v2 also redraws a handful of
  * icons that kept their name; that is accepted, and flagged per icon below.
  */
@@ -208,9 +208,9 @@ const icons = [...byName.values()]
 
 const manifest = {
     $description:
-        'Heroicons used by the dashboard, derived by matching inlined SVG path data against the heroicons package. Consume via blade-heroicons, @heroicons/react or @heroicons/vue — the names are identical across all three.',
+        'Heroicons used by the dashboard, derived by matching inlined SVG path data against the heroicons package. Consume via blade-heroicons — the names are the heroicons package\'s own.',
     generated: 'scripts/build-icons.mjs',
-    target: 'heroicons v2 — blade-heroicons, @heroicons/react and @heroicons/vue all ship v2',
+    target: 'heroicons v2 — blade-heroicons ships v2',
     totals: {
         distinctPaths: seen.size,
         resolvedToHeroicons: matched.length,
