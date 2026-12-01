@@ -1681,6 +1681,24 @@
     </div>
     <!-- /b25 -->
 
+    {{-- ── batch 30B: form controls. The select's forwarded attributes;
+         later items add theirs. Copied whole into the b30b host pages
+         (no script, no Alpine), so everything here must make sense there. ── --}}
+    <div id="b30b" class="mt-6 flex max-w-md flex-col gap-4">
+        <div x-data="{ value: 'b' }">
+            <x-ds::select id="b30-sel-x" name="letter" label="Letter" x-model="value" :options="['a' => 'Alpha', 'b' => 'Bravo', 'c' => 'Charlie']" value="a" />
+            <button type="button" id="b30-sel-x-set" @click="value = 'c'">Set Charlie</button>
+            <output id="b30-sel-x-out" x-text="value"></output>
+        </div>
+        <x-ds::select id="b30-sel-aria" name="per_page" aria-label="Rows per page" :options="[10 => '10', 25 => '25']" value="25" />
+        <x-ds::select id="b30-sel-hidden" name="tz" label="Time zone" :hideLabel="true" :options="['utc' => 'UTC', 'cet' => 'CET']" />
+        <form id="b30-sel-form">
+            <x-ds::select id="b30-sel-req" name="plan" label="Plan" required :options="['free' => 'Free', 'pro' => 'Pro']" />
+            <button type="submit" id="b30-sel-submit">Continue</button>
+        </form>
+    </div>
+    <!-- /b30b -->
+
     {{-- Outside #b17, which a page without Alpine reuses: a mention input in
          a modal, whose Escape must close the list and not the modal. --}}
     <div class="mt-6" x-data="{ mnModal: false }">

@@ -9303,6 +9303,53 @@ group('batch 25: shell parts (dsSaveBar, dsRowSelect, dsSelectionBar, dsEmit; to
     });
 }
 
+// ---------------------------------------------------------------- batch 30B: form controls
+
+group('batch 30B: form controls (select attributes, …)');
+{
+    const nameOf = (sel) => page.locator(sel).evaluate((el) => {
+        // The accessible name as the trigger's own markup gives it: aria-label,
+        // else the text of what aria-labelledby points at.
+        if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+        return (el.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent.trim()).join(' ');
+    });
+
+    await check('select: x-model on a host property called `value` binds the host, not the select itself; the host\'s value wins at start', async () => {
+        const start = { shown: (await page.locator('#b30-sel-x').innerText()).trim(), host: await page.locator('#b30-sel-x-out').innerText() };
+        await page.click('#b30-sel-x');
+        await page.click('#b30-sel-x-listbox [data-value="a"]');
+        await settle(100);
+        const chosen = await page.locator('#b30-sel-x-out').innerText();
+        await page.click('#b30-sel-x-set');
+        await settle(100);
+        const set = { shown: (await page.locator('#b30-sel-x').innerText()).trim(), posted: await page.locator('#b30-sel-x').evaluate((el) => el.parentElement.querySelector('input[type=hidden]').value) };
+        return (start.shown === 'Bravo' && start.host === 'b' && chosen === 'a' && set.shown === 'Charlie' && set.posted === 'c')
+            || JSON.stringify({ start, chosen, set });
+    });
+
+    await check('select: aria-label names the trigger and the list; hideLabel keeps the label as the name', async () => {
+        const aria = await nameOf('#b30-sel-aria');
+        const list = await page.locator('#b30-sel-aria-listbox').getAttribute('aria-label');
+        const hidden = await nameOf('#b30-sel-hidden');
+        const shown = await page.locator('#b30-sel-hidden').evaluate((el) => document.querySelector(`label[for="${el.id}"]`).checkVisibility());
+        return (aria === 'Rows per page' && list === 'Rows per page' && hidden.startsWith('Time zone') && !shown) || JSON.stringify({ aria, list, hidden, shown });
+    });
+
+    await check('select: required stops the form until something is chosen, and the browser\'s focus goes on to the trigger', async () => {
+        const before = await page.evaluate(() => document.getElementById('b30-sel-form').checkValidity());
+        await page.evaluate(() => document.getElementById('b30-sel-form').reportValidity());
+        await settle(100);
+        const focused = await page.evaluate(() => document.activeElement?.id);
+        await page.click('#b30-sel-req');
+        await page.click('#b30-sel-req-listbox [data-value="pro"]');
+        await settle(100);
+        const after = await page.evaluate(() => document.getElementById('b30-sel-form').checkValidity());
+        const posted = await page.evaluate(() => new FormData(document.getElementById('b30-sel-form')).getAll('plan'));
+        return (before === false && focused === 'b30-sel-req' && after === true && JSON.stringify(posted) === '["pro"]')
+            || JSON.stringify({ before, focused, after, posted });
+    });
+}
+
 // ---------------------------------------------------------------- focus indicators
 
 /*
@@ -9998,7 +10045,7 @@ group('host setup (c): Livewire\'s bundled Alpine, include loaded twice');
     await tab.close();
 }
 
-group('wire:model on otp-input, tag-input, chip-group, radio-cards, segmented-control, toggle-group, slider, time-picker, inline-edit, team-switcher, money-input, phone-input, shortcut-input, an expanding search, mention-input, color-picker and a histogram slider\'s number fields, in a real Livewire component');
+group('wire:model on select, otp-input, tag-input, chip-group, radio-cards, segmented-control, toggle-group, slider, time-picker, inline-edit, team-switcher, money-input, phone-input, shortcut-input, an expanding search, mention-input, color-picker and a histogram slider\'s number fields, in a real Livewire component');
 {
     const { tab, errors } = await openHost('_ds/livewire', LARAVEL);
     const wire = (name) => tab.evaluate((n) => JSON.parse(JSON.stringify(window.Livewire.first()[n])), name);
@@ -10011,6 +10058,26 @@ group('wire:model on otp-input, tag-input, chip-group, radio-cards, segmented-co
     await check('Livewire injected its own script, and the include had registered when it started Alpine', async () => {
         if (!(await tab.evaluate(() => Boolean(window.Livewire?.first())))) return 'no Livewire component on the page';
         return (await tab.evaluate(() => window.dsRegisteredAtInit)) === true || 'registered late, or never';
+    });
+
+    await check('select: the option the reader picks reaches $wire.region, and the server\'s re-render keeps it', async () => {
+        await tab.click('#lw-region');
+        await tab.click('#lw-region-listbox [data-value="us"]');
+        await tab.waitForTimeout(600);
+        const s = await tab.evaluate(() => ({
+            shown: document.getElementById('lw-region').innerText.trim(),
+            posted: document.querySelector('input[name=region]').value,
+            echo: document.getElementById('lw-region-echo').textContent.trim(),
+        }));
+        return ((await wire('region')) === 'us' && s.shown === 'United States' && s.posted === 'us' && s.echo === 'us') || JSON.stringify({ wire: await wire('region'), ...s });
+    });
+
+    await check('select: a region Livewire sets on $wire.region is shown on the trigger', async () => {
+        await tab.evaluate(() => { window.Livewire.first().region = 'apac'; });
+        await tab.waitForTimeout(600);
+        const shown = await tab.locator('#lw-region').innerText();
+        const posted = await tab.locator('input[name=region]').inputValue();
+        return (shown.trim() === 'Asia Pacific' && posted === 'apac') || JSON.stringify({ shown, posted });
     });
 
     await check('otp: a digit the reader types reaches $wire.code', async () => {

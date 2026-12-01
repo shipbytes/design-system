@@ -7,7 +7,8 @@ namespace Shipbytes\BladeUi\Tests\Fixtures\Browser;
 use Livewire\Component;
 
 /**
- * The Livewire host the behaviour tests drive: otp-input, tag-input, chip-group,
+ * The Livewire host the behaviour tests drive: select (wire:model.live, so
+ * every pick is a round trip and a morph), otp-input, tag-input, chip-group,
  * radio-cards, segmented-control, toggle-group, slider, time-picker,
  * inline-edit, team-switcher, money-input, phone-input, shortcut-input, an
  * expanding search, mention-input, color-picker and a slider with a histogram
@@ -16,6 +17,8 @@ use Livewire\Component;
  */
 final class BindingHost extends Component
 {
+    public string $region = 'eu';
+
     public string $code = '12';
 
     /** @var list<string> */
@@ -58,6 +61,9 @@ final class BindingHost extends Component
     {
         return <<<'BLADE'
             <div>
+                <x-ds::select name="region" id="lw-region" label="Region" wire:model.live="region" :value="$region"
+                    :options="['eu' => 'Europe', 'us' => 'United States', 'apac' => 'Asia Pacific']" />
+                <span id="lw-region-echo">{{ $region }}</span>
                 <x-ds::otp-input name="code" id="lw-otp" label="Code" wire:model="code" :value="$code" />
                 <x-ds::tag-input name="tags" id="lw-tags" label="Tags" wire:model="tags" :value="$tags" />
                 <x-ds::chip-group name="filters" id="lw-chips" label="Filters" :multiple="true" wire:model="filters">
