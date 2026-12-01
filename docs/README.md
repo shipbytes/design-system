@@ -234,6 +234,10 @@ package already requires.
 | [Page header](components/block-page-header.md) | The top of a list page, a detail page and a settings page: actions that fold into More, the way back, status and people, tabs |
 | [Command palette](components/block-command-palette.md) | Ctrl+K or Cmd+K anywhere: pages and actions from a config array, recent issues, empty and loading states; searching on the server with Livewire |
 | [Notification center](components/block-notification-center.md) | The bell and its unread count, a popover on a desktop and a drawer on a phone, mark as read, invitations answered in place, and a page of them all with All and Unread |
+| [Settings page](components/block-settings-page.md) | A workspace's settings, a form per section with its own save bar: name, address, logo and time zone; switches and choices; a grid of notification defaults; deleting it behind a typed confirmation; the settings nav the next three share |
+| [Team members](components/block-team-members.md) | Invite by email against a seat limit, pending invitations, roles changed in place and saved together, remove with a confirmation, the owner protected; filters, an empty match, every seat taken |
+| [Roles and permissions](components/block-roles-permissions.md) | Built-in and custom roles, and a grid of permissions by role with a box per area that sets the lot, mixed when part granted; the owner locked; one role at a time on a phone |
+| [API keys](components/block-api-keys.md) | Keys with scopes, last use, expiry and status, filtered by tabs; a new key shown once with a copy button; revoke; wired to Laravel Sanctum |
 
 ## See everything at once
 

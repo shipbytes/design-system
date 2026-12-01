@@ -105,4 +105,19 @@ final class TableUnchangedTest extends TestCase
 
         $this->assertSame($body($plain), $body($selectable));
     }
+
+    /**
+     * A cell's class joins its own. It used to print as a second class
+     * attribute, which the browser drops; a cell given none renders exactly
+     * as before (the fixture above).
+     */
+    #[Test]
+    public function a_cells_class_joins_its_own(): void
+    {
+        $html = Blade::render('<x-ds::table-cell align="center" class="sticky start-0" data-x="1">A</x-ds::table-cell>');
+
+        $this->assertSame(1, substr_count($html, 'class='));
+        $this->assertStringContainsString('class="px-4 py-3 text-body text-fg-body text-center sticky start-0"', $html);
+        $this->assertStringContainsString('data-x="1"', $html);
+    }
 }

@@ -137,6 +137,8 @@ Livewire's own endpoint: pass `sortAction`, not nothing.
 | `table-cell` | `align` | `left` | `left` `center` `right`. |
 | `table-cell` | `nowrap` | `false` | Stops the cell wrapping. |
 
+A `class` on a cell joins the cell's own (before 2.0 it was dropped).
+
 **`nowrap` is right for dates, counts and badges; wrong for prose** — a
 non-wrapping sentence forces the whole table sideways.
 
