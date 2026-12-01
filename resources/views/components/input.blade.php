@@ -15,6 +15,8 @@
     'disabled' => false,
     /** A button that shows and hides the value. type="password" only; needs Alpine and the package's script. */
     'reveal' => false,
+    /** The reveal button's name, which does not change as it is pressed: "Show key" on an API key field. */
+    'revealLabel' => 'Show password',
     /**
      * A ✕ in the field that empties it, puts focus back in it and dispatches
      * `input` and `change`, for a search or filter field. Shown only while
@@ -144,7 +146,7 @@
                 x-data="{{ \Shipbytes\BladeUi\Support\Behaviour::data('dsPassword') }}"
                 aria-controls="{{ $id }}"
                 aria-pressed="false"
-                aria-label="Show password"
+                aria-label="{{ $revealLabel }}"
                 @disabled($disabled)
             >
                 <x-ds::icon name="eye" class="group-aria-pressed:hidden" />

@@ -74,6 +74,7 @@ trailing edge, inside the shell, and reserves that width as right padding so
 the dots never run under it. Off every other type and off by default, and when
 it is off the markup is byte for byte the 1.x field (`InputUnchangedTest`
 holds it to a fixture).
+Its name is `revealLabel`, "Show password" by default.
 
 | | |
 |---|---|

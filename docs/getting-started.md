@@ -115,7 +115,7 @@ group, so it starts no session and sets no cookie, and it works under
 
 **A page that cannot reach the route** (a static export, an HTML email
 preview, a host whose routing will not take a package's) can carry the script
-in the page instead, about 243 kB (61 kB compressed), uncached:
+in the page instead, about 268 kB (68 kB compressed), uncached:
 
 ```blade
 <x-ds::scripts inline />
@@ -238,6 +238,8 @@ use the component.
 | `x-ds-sheet` | A directive, behind `ds::sheet`'s `snap` and `draggable`. Draws the sheet at its highest point and slides it to the one it is at; drags it by the handle and header (and the content below the top, the nested-scroll rule); settles on the nearest point by position and speed, or closes it past the lowest; makes the handle a button (Enter, Space, the arrows) that says Expanded, Half or Collapsed; follows the visual viewport and an on-screen keyboard; dispatches `snap` with `{ index, value }`. An enhancement: without it the sheet opens at its natural height. |
 | `x-ds-shortcut` | A directive, behind `ds::kbd`'s `shortcut` (and so `ds::shortcut-input`'s keys). Redraws a stored shortcut for a Mac, ⌘⇧K in place of Ctrl + Shift + K, with words for screen readers, and again when its `data-ds-shortcut` changes. An enhancement: without it the server's words form stands. |
 | `x-ds-keep-toggle` | A directive, behind the native disclosures of `ds::reasoning`, `ds::tool-call`, `ds::tool-call-group`, `ds::agent-plan`'s `collapsible`, `ds::agent-timeline`'s fold and `ds::timeline-item`'s `collapsible`. Keeps a `details` open or closed as the reader last left it when a re-render (a Livewire morph) says otherwise; refuses to close one while focus is inside it; lets one marked `data-ds-open-required` (a tool call waiting for approval) open regardless. Never moves focus. An enhancement: without it each opens and closes natively, and a re-render sets it as the server says. |
+| `x-ds-prompt` | A directive, behind `ds::starter-prompts`. On a press dispatches `select` with `{ prompt }` (cancel it to stop there); with `for`, writes the prompt into that field, dispatches `input` on it and focuses it with the caret at the end. An enhancement: without it each suggestion is the link or submit button it is drawn as. |
+| `dsFeedback` | Behind `ds::response-feedback`. On a thumb or Send, dispatches a cancelable `feedback` with `{ value, reasons, comment }`; in a form with an `action` nobody cancelled, lets it post; otherwise draws the pressed thumb (a second press clears), opens the follow-up after a thumbs down, and shows the thanks once the choice is final. |
 
 ### When it is missing
 

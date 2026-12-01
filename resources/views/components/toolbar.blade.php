@@ -1,7 +1,7 @@
 @props([
     /** What the toolbar is for ("Text formatting", "3 selected"). Its accessible name. Required. */
     'label',
-    /** muted | floating — floating adds a hairline and the overlay shadow, for a tray over content. */
+    /** muted | floating | ghost — floating adds a hairline and the overlay shadow, for a tray over content; ghost has no tray at all, for the actions under a chat answer. */
     'variant' => 'muted',
     /** sm | md, for every button in it: 32px or 36px. */
     'size' => 'md',
@@ -26,7 +26,7 @@
     data-ds-glide
     x-data="{{ $state }}"
     x-ds-glide.hover
-    {{ $attributes->merge(['class' => $tray['tray']($variant === 'floating' ? 'floating' : 'muted', $vertical)]) }}
+    {{ $attributes->merge(['class' => $tray['tray'](in_array($variant, ['floating', 'ghost'], true) ? $variant : 'muted', $vertical)]) }}
 >
     <span data-ds-glide-highlight hidden aria-hidden="true" class="{{ $tray['highlight'] }}"></span>
     {{ $slot }}

@@ -1,6 +1,6 @@
 # Shipbytes Blade UI — documentation
 
-146 Blade components for Laravel, plus two pagination views. Presentation
+157 Blade components for Laravel, plus two pagination views. Presentation
 only: no state, no framework assumptions beyond Blade itself.
 
 **New here?** Start with [Getting started](getting-started.md) — install, three
@@ -184,6 +184,14 @@ prop table, copy-paste examples, and the mistakes worth avoiding.
 | [Tool call](components/tool-call.md) | One tool invocation with its arguments and result, approval, and a group that folds calls into "Used 4 tools" |
 | [Agent plan](components/agent-plan.md) | The agent's plan as a live task list: statuses, the current step, substeps, a compact line |
 | [Agent timeline](components/agent-timeline.md) | A run's trace on the timeline: markers by kind, a dashed rail ahead, earlier steps folded, follow |
+| [Chat building blocks](components/chat-building-blocks.md) | How the seven below fit around a chat: an empty state, an answer with sources and feedback, a handoff, and a providers settings page |
+| [Starter prompts](components/starter-prompts.md) | Suggested prompts on an empty chat, as chips or cards, that send, fill the message box or link |
+| [Sources](components/sources.md) | Numbered source cards under an answer, and the citations in its text that preview them |
+| [Response feedback](components/response-feedback.md) | Thumbs up and down, copy and your actions, with reasons and a comment after a thumbs down; needs Alpine and the script without an `action` |
+| [Agent handoff](components/agent-handoff.md) | Work passing from one agent or person to another, as a row or a divider |
+| [Generation stats](components/generation-stats.md) | Model, tokens, time, speed, cost and an unusual stop, on a line, a table or behind an info button |
+| [API key field](components/api-key-field.md) | Enter, test, replace and remove a provider's key without the page ever holding it; a panel of them for several providers |
+| [Provider status](components/provider-status.md) | Whether each provider is up, as a list or grid with recent checks, or one summary pill |
 
 ## See everything at once
 
@@ -253,6 +261,12 @@ needed by forty-nine components, and by optional props on others:
 | `upgrade-prompt` `loader` `shimmer` | **Never.** The prompt's close control is a plain handler, as the alert's. |
 | `reasoning` `tool-call` `tool-call-group` `agent-timeline` | **Never.** Each is native `details`. With Alpine and the package's script a re-render keeps what the reader opened or closed; without them a re-render sets it as the server says. A tool call's copy buttons (on by default) need both. |
 | `agent-status` `agent-plan` | **Never.** |
+| `starter-prompts` | **Never.** Each suggestion is a link or a submit button posting the prompt. With Alpine and the package's script, `for` fills a field instead, and each press dispatches `select`. |
+| `sources` `source-card` `agent-handoff` `provider-status` | **Never.** |
+| `citation` | Only for its preview, which also needs the package's script. Without them it is a link to its source card. |
+| `generation-stats` | **Never.** Its popover is native `details`; with Alpine it also closes on Escape and outside presses, and with the script it stays on screen. |
+| `response-feedback` | **Always, and the package's script too**, unless it has an `action`: then it is an ordinary form that posts the rating, and the script only spares the reload. |
+| `api-key-field` `provider-keys` | Only for the reveal toggle, Remove (which asks first, so without the script it does nothing) and Test's `test` event, which also need the package's script. The key, Test and Save post as a form. |
 | `announcement-bar` | Only for `dismissible` and `dismissKey`, which also need the package's script. Without them the bar shows with no close control. |
 | `photo-grid` | Only for `lightbox`, which also needs the package's script. Without them each tile is a link to its photo. |
 | `link-preview` | Only for `dismiss`, which also needs the package's script. Without them the preview shows with no remove button. |
@@ -261,7 +275,7 @@ needed by forty-nine components, and by optional props on others:
 
 The package also ships a small script of its own, the behaviours several
 components share, which goes in the layout as `<x-ds::scripts />` above Alpine.
-The thirty above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, the agent components' kept disclosures, `photo-grid`'s `lightbox`, and the dismissal of
+The thirty above that need it, and `sheet`'s snap points, `input`'s `reveal`, `table`'s `tree`, `json-viewer`'s keys and node copying, the agent components' kept disclosures, `starter-prompts`' `for`, `citation`'s preview, `response-feedback`, `api-key-field`'s reveal and Remove, `photo-grid`'s `lightbox`, and the dismissal of
 `announcement-bar`, `trial-banner`, `checklist` and `link-preview`, say so at the top of
 their pages. See [Add the script](getting-started.md#3-add-the-script).
 

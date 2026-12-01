@@ -37,13 +37,22 @@ return [
      * The tray. Its radius is the item's plus the 4px of padding, so the
      * corners of an item at either end run parallel to the tray's. Muted
      * carries a transparent border so it is the same size as floating.
+     * Ghost (batch 24) is no tray: muted, floating and their output are
+     * unchanged by it.
      */
     'tray' => static fn (string $variant, bool $vertical): string => implode(' ', [
-        'group/glide relative inline-flex max-w-full gap-0.5 rounded-panel border p-1',
+        $variant === 'ghost'
+            ? 'group/glide relative inline-flex max-w-full gap-0.5 rounded-panel border'
+            : 'group/glide relative inline-flex max-w-full gap-0.5 rounded-panel border p-1',
         $vertical ? 'flex-col items-stretch' : 'items-center',
-        $variant === 'floating'
-            ? 'border-border bg-surface shadow-overlay'
-            : 'border-transparent bg-fg/5',
+        match ($variant) {
+            'floating' => 'border-border bg-surface shadow-overlay',
+            // No tray at all: the buttons sit on whatever is under them, as
+            // the actions under a chat answer do. The padding goes too, so
+            // the first button lines up with the text above it.
+            'ghost' => 'border-transparent',
+            default => 'border-transparent bg-fg/5',
+        },
     ]),
 
     /*

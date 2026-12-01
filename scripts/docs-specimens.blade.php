@@ -2691,4 +2691,121 @@
     @endforeach
 </div>
 
+<div data-shot="starter-prompts" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-5">
+                <x-ds::starter-prompts :prompts="['Summarise this thread', ['label' => 'Draft a reply', 'icon' => 'pencil-square'], ['label' => 'What changed this week?', 'icon' => 'calendar']]" />
+                <x-ds::starter-prompts variant="cards" label="Try asking" :prompts="[['label' => 'Where is my order?', 'description' => 'Tracking for the most recent one', 'icon' => 'truck'], ['label' => 'Start a return', 'description' => 'For anything in the last 30 days', 'icon' => 'arrow-uturn-left'], ['label' => 'Change my address', 'description' => 'Before it ships', 'icon' => 'map-pin'], ['label' => 'Talk to a person', 'description' => 'Hands you to the team', 'icon' => 'user']]" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="sources" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-4">
+                <p class="text-body text-fg-body">Orders can be refunded for 30 days after delivery<x-ds::citation number="1" title="Refund policy" url="https://help.example.com/refunds" />, or 14 for opened electronics<x-ds::citation number="2" title="Opened electronics" url="https://help.example.com/electronics" />.</p>
+                <x-ds::sources :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds'], ['title' => 'Opened electronics', 'url' => 'https://help.example.com/electronics'], ['title' => 'Shipping times', 'url' => 'https://www.example.org/shipping']]" />
+                <x-ds::source-card number="4" anchor="d3-source" variant="detailed" title="Shipping times" url="https://www.example.org/shipping" snippet="Most orders arrive in two to four working days." />
+                <x-ds::sources :collapsed="true" anchor="d2-source" :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds'], ['title' => 'Shipping times', 'url' => 'https://www.example.org/shipping'], ['title' => 'Contact us', 'url' => 'https://example.net/contact']]" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="response-feedback" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-4">
+                <p id="d-answer" class="text-body text-fg-body">Yes, order 1042 can still be returned until 6 December.</p>
+                <x-ds::response-feedback copy="d-answer"><x-ds::toolbar-button label="Regenerate" icon="arrow-path" :iconOnly="true" /></x-ds::response-feedback>
+                <x-ds::response-feedback value="down" :reasons="['wrong' => 'Not correct', 'unhelpful' => 'Not helpful', 'Too long']" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="agent-handoff" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-5 rounded-panel border border-border bg-surface p-4">
+                <x-ds::agent-handoff variant="divider" from="Support agent" to="Billing agent" time="10:01" datetime="2026-12-01T10:01:00Z" />
+                <x-ds::agent-handoff :from="['name' => 'Billing agent']" :to="['name' => 'Maya Patel', 'kind' => 'human']" reason="A refund over £500 needs a person" summary="Order 1042, delivered 6 November." time="10:02" datetime="2026-12-01T10:02:00Z" status="waiting">
+                    <x-slot:actions><x-ds::button size="sm">Take over</x-ds::button></x-slot:actions>
+                </x-ds::agent-handoff>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="generation-stats" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-4">
+                <x-ds::generation-stats model="claude-sonnet" :inputTokens="1234" :outputTokens="356" :duration="2400" cost="0.0042" />
+                <x-ds::generation-stats model="claude-sonnet" :inputTokens="123456" :outputTokens="4096" :duration="31000" cost="0.41" :compact="true" finishReason="max_tokens" />
+                <x-ds::generation-stats variant="table" model="claude-haiku" :inputTokens="1234" :outputTokens="356" :cachedTokens="1000" :duration="850" cost="0.0009" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="api-key-field" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-5 rounded-panel border border-border bg-surface p-4">
+                <x-ds::api-key-field provider="OpenAI" prefix="sk-" help="Create one under API keys in your dashboard." :test="true" />
+                <x-ds::api-key-field provider="Anthropic" hint="sk-ant-…9f3c" status="valid" :test="true" />
+                <x-ds::api-key-field provider="Mistral" hint="key-…77d0" status="invalid" message="Rejected: the key was revoked" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="provider-keys" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <x-ds::provider-keys action="#" description="Stored encrypted. Only the last four characters are ever shown." :providers="[['id' => 'openai', 'provider' => 'OpenAI', 'hint' => 'sk-…a1b2', 'status' => 'valid', 'test' => true], ['id' => 'anthropic', 'provider' => 'Anthropic', 'prefix' => 'sk-ant-']]" />
+        </div>
+    @endforeach
+</div>
+
+<div data-shot="provider-status" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-4">
+                <div class="flex flex-wrap gap-2">
+                    <x-ds::provider-status variant="inline" :providers="[['name' => 'A', 'status' => 'operational']]" />
+                    <x-ds::provider-status variant="inline" :providers="[['name' => 'A', 'status' => 'degraded'], ['name' => 'B', 'status' => 'down']]" />
+                </div>
+                <x-ds::provider-status :providers="[['name' => 'OpenAI', 'status' => 'operational', 'latency' => 412, 'uptime' => ['up', 'up', 'up', 'up', 'degraded', 'up', 'up', 'up', 'up', 'up']], ['name' => 'Anthropic', 'status' => 'degraded', 'message' => 'Elevated errors on long requests', 'latency' => 1830, 'uptime' => ['up', 'up', 'up', 'degraded', 'degraded', 'down', 'degraded', 'degraded', 'up', 'degraded']]]">
+                    <x-ds::provider-status-item name="Mistral" status="maintenance" message="Until 14:00 UTC" :checkedAt="now()->subMinutes(2)" />
+                </x-ds::provider-status>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+{{-- The chat guide's picture: an answer with everything under it. --}}
+<div data-shot="chat-building-blocks" class="shot shot-wide">
+    @foreach ($themes as $t)
+        <div x-data="{ shown: true }" class="pane bg-surface-sunken {{ $t }}">
+            <div class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-5">
+                <x-ds::agent-handoff variant="divider" from="Support agent" to="Billing agent" time="10:01" datetime="2026-12-01T10:01:00Z" />
+                <article class="flex flex-col gap-3">
+                    <p id="c-answer" class="text-body text-fg-body">Yes. Orders can be refunded for 30 days after delivery<x-ds::citation number="1" anchor="c-source" title="Refund policy" url="https://help.example.com/refunds" />, and order 1042 was delivered on 6 November<x-ds::citation number="2" anchor="c-source" title="Order 1042" url="https://shop.example.com/orders/1042" />.</p>
+                    <x-ds::sources anchor="c-source" :sources="[['title' => 'Refund policy', 'url' => 'https://help.example.com/refunds'], ['title' => 'Order 1042', 'url' => 'https://shop.example.com/orders/1042']]" />
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <x-ds::response-feedback value="up" copy="c-answer" />
+                        <x-ds::generation-stats model="claude-sonnet" :inputTokens="1234" :outputTokens="356" :duration="2400" cost="0.0042" />
+                    </div>
+                </article>
+                <x-ds::starter-prompts label="Follow up" :prompts="['Start the return', 'Email me the label']" />
+            </div>
+        </div>
+    @endforeach
+</div>
+
 {{-- ─────────────────────────── In situ --}}

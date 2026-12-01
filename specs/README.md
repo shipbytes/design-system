@@ -136,6 +136,13 @@ independent implementations the same component rather than three lookalikes.
 | [tool-call.md](tool-call.md) | One invocation as a details card, what draws arguments and results, approval, the group's aggregate |
 | [agent-plan.md](agent-plan.md) | Steps read from the rendered slot, the current step marked in HTML, compact by CSS |
 | [agent-timeline.md](agent-timeline.md) | Built on the timeline: kind markers, a dashed rail ahead, a fold that leaves rows in place, follow |
+| [starter-prompts.md](starter-prompts.md) | A list of buttons or links that post with no script, fill a field with a native input event, a cancelable select |
+| [sources.md](sources.md) | Source cards as spans and one link, the shared URL rules, anchors per answer, the citation's hover card |
+| [response-feedback.md](response-feedback.md) | Toggle thumbs that clear, a form that posts without script, the in-flow follow-up, the thanks region |
+| [agent-handoff.md](agent-handoff.md) | One sentence carries it, avatars hidden, the shared status set, row and divider |
+| [generation-stats.md](generation-stats.md) | A dl with hidden names on one line, PHP formatting, unusual stops as a badge, a native-details popover |
+| [api-key-field.md](api-key-field.md) | Never holds a key: value refused, masked hint, the opt-out attributes, the hidden default button, intents |
+| [provider-status.md](provider-status.md) | The provider status set, a worst-of summary, one live region that speaks only on a change of state |
 | [metric-ticker.md](metric-ticker.md) | Counters with chips and sparklines; wrap, scroll and a pausable marquee that stands still under reduced motion |
 | [code-block.md](code-block.md) | Chrome without a highlighter, the token colours, the indentation trap, lines that copy |
 | [scroll-area.md](scroll-area.md) | Native scrolling, scroll-driven edge shadows with a script fallback, when the region is a Tab stop |
@@ -152,7 +159,8 @@ segmented-control.md, `toolbar-button` and `toolbar-separator` in toolbar.md,
 `toggle` in toggle-group.md, `tree-item` in tree.md, `filter-chip` in
 filter-bar.md, `swipe-action` in swipe-actions.md, `checklist-item` in checklist.md,
 `tool-call-group` in tool-call.md, `agent-plan-step` in agent-plan.md,
-`agent-timeline-item` in agent-timeline.md,
+`agent-timeline-item` in agent-timeline.md, `source-card` and `citation` in sources.md,
+`provider-keys` in api-key-field.md, `provider-status-item` in provider-status.md,
 and `toast-region` in toast.md.
 
 **Every built component now has a spec.** Specs are written **alongside** their

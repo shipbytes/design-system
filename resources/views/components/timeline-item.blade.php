@@ -23,46 +23,15 @@
     'open' => false,
 ])
 
-@use('Illuminate\Support\Carbon')
-
 @php
     $tone = in_array($tone, ['neutral', 'accent', 'success', 'warning', 'danger'], true) ? $tone : 'neutral';
 
     /*
      * A moment is a time element: the words a reader sees, and the value a
-     * machine reads. A date object or an ISO 8601 string is a moment and is
-     * formatted here; anything else is the host's own words, shown as
-     * written, a moment only when `datetime` says which.
+     * machine reads. Support\Moment decides which is which, for every
+     * component that says when something happened.
      */
-    $moment = null;
-    if ($time instanceof \DateTimeInterface) {
-        $moment = Carbon::instance($time);
-    } elseif (is_string($time) && preg_match('/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/', trim($time))) {
-        $moment = Carbon::parse(trim($time));
-    }
-
-    $when = null;
-    if ($moment) {
-        $dateOnly = is_string($time) && strlen(trim($time)) === 10;
-        $full = $dateOnly ? $moment->isoFormat('LL') : $moment->isoFormat('LLL');
-        $when = [
-            'datetime' => $dateOnly ? $moment->format('Y-m-d') : $moment->toAtomString(),
-            'text' => match (true) {
-                $timeFormat === 'relative' => $moment->diffForHumans(),
-                is_string($timeFormat) && $timeFormat !== '' => $moment->translatedFormat($timeFormat),
-                default => $full,
-            },
-            // A relative time goes stale on a page left open; the full one
-            // is a hover away.
-            'title' => $timeFormat === 'relative' ? $full : null,
-        ];
-    } elseif ($time !== null && trim((string) $time) !== '') {
-        $when = [
-            'datetime' => $datetime instanceof \DateTimeInterface ? Carbon::instance($datetime)->toAtomString() : ($datetime !== null ? (string) $datetime : null),
-            'text' => trim((string) $time),
-            'title' => null,
-        ];
-    }
+    $when = \Shipbytes\BladeUi\Support\Moment::of($time, $datetime, $timeFormat);
 
     $person = is_array($avatar) ? $avatar : ($avatar !== null && trim((string) $avatar) !== '' ? ['name' => (string) $avatar] : null);
 

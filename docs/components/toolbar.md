@@ -66,7 +66,7 @@ toolbar's arrow keys and its highlight:
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `label` | string | — | What the toolbar is for ("Formatting", "3 selected"). Its accessible name. Required. |
-| `variant` | string | `muted` | `muted`, a tinted tray in the page; or `floating`, a hairline and the overlay shadow, for a tray over content. |
+| `variant` | string | `muted` | `muted`, a tinted tray in the page; `floating`, a hairline and the overlay shadow, for a tray over content; or `ghost`, no tray at all, for a row of quiet buttons under content. |
 | `size` | string | `md` | `sm` (32px) or `md` (36px), for every button in it. |
 | `orientation` | string | `horizontal` | `horizontal` or `vertical`: which arrow keys move, and which way it lays out. |
 
