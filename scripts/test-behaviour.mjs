@@ -12901,6 +12901,13 @@ group('blocks (how a block\'s components work together; each component has its o
         const { tab } = await openHost('block-settings-page-workspace.html');
         await tab.setViewportSize({ width: 1280, height: 900 });
         await tab.waitForTimeout(300);
+        await check('settings page: a clean save bar keeps no room at the end of its form', async () => {
+            const s = await tab.evaluate(() => [...document.querySelectorAll('[data-ds-save-bar-status]')].map((st) => {
+                const bar = st.closest('[role="region"]');
+                return getComputedStyle(bar).position;
+            }));
+            return (s.length >= 3 && s.every((p) => p === 'absolute')) || JSON.stringify(s);
+        });
         await check('settings page: each section has its own save bar, and a change raises only that one', async () => {
             const before = { general: await barUp(tab, 'general'), preferences: await barUp(tab, 'preferences') };
             await tab.fill('input[name="name"]', 'Tidewater Ferries Ltd');

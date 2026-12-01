@@ -17,11 +17,14 @@ div[role=region][aria-label=message][x-data=dsSaveBar][data-ds-dirty?]
 ```
 
 Without the script: a static row at the end of the form, both buttons
-native. With it: `data-ds-save-bar="floating"` turns on `sticky`
-(bottom or top, clear of the safe area) and, without `data-ds-dirty`,
-`invisible opacity-0` and a 1rem slide, `motion-safe`. Sticky, not fixed: it
-stays in the form's column and keeps its room at the end of the form, so it
-never covers the last field.
+native. With it: `data-ds-save-bar="floating"` turns on `sticky` while
+`data-ds-dirty` (bottom or top, clear of the safe area) and, without it,
+`absolute invisible opacity-0` and a 1rem slide, `motion-safe`. Clean, it is
+out of the flow, so a form with nothing to save keeps no gap at its end.
+Sticky, not fixed: it stays in the form's column, takes its room at the
+end of the form while it is up (it never covers the last field), and sticks
+only within its own form's box, so the bars of several forms on one page
+never sit on one another.
 
 ## Dirty
 

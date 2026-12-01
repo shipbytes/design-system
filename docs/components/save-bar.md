@@ -87,9 +87,15 @@ property set while the action runs.
 
 It sticks to the foot of the form's scroll area while the form is longer
 than the window, and sits at the end of the form when the end is in view. It
-stays in the form's column, beside a sidebar or inside a panel, and keeps
-its room at the end of the form even while hidden, so it never covers the
-last field.
+stays in the form's column, beside a sidebar or inside a panel. While it is
+up it takes its room at the end of the form, so it never covers the last
+field; while there is nothing to save it takes none, so a form keeps no gap
+at its end.
+
+Several forms on one page (a settings page of sections) each have their own
+bar, and each sticks only within its own form: two forms with changes never
+stack their bars, the upper one stays at the end of its form as you scroll
+past it.
 
 A field higher up can still be under it as you Tab down the page. Tell the
 browser to keep that much clear:
